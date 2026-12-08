@@ -1,0 +1,151 @@
+[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m✱ [0mGlob "runs/E07_layouts/*" [90m0 matches[0m
+[0m✱ [0mGlob "experiments/{specs,reviews,configs}/*E07*" [90m13 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/E07_multistation.md 
+[0m$ [0mls -la runs/E07_layouts/ 2>&1 | head -30; ls runs/ 2>&1 | head
+total 23400
+drwxrwxr-x  2 hadar hadar     4096 Dec  6 19:22 .
+drwxrwxr-x 85 hadar hadar     4096 Dec  6 19:26 ..
+-rw-rw-r--  1 hadar hadar    16435 Dec  6 19:35 layouts.json
+-rw-rw-r--  1 hadar hadar    15845 Dec  6 19:40 null_plan.json
+-rw-rw-r--  1 hadar hadar 23914750 Dec  6 19:00 prep.npz
+C01_audit
+C01_cal_sw_stairs
+C01_edge_r1
+C01_fit_pilot
+C01_fit_pilot_tight
+C01_fit_r1
+C01_pilot_r0p48
+C01_pilot_r2
+C01_pilot_r2_cont
+C01_pilot_r3
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/E07_plan.md 
+[0m→ [0mRead experiments/reviews/E07_implementation_notes.md 
+> build · mimo-v2.6-pro
+Workflow read. Now let me gather the evidence. First, the referenced context docs for the PI question (S01 §10, E04), and the file inventory.
+[0m$ [0mwc -l experiments/reviews/S01_notes.md experiments/reviews/E04_results.md scripts/run_e07.sh tests/test_tilt.py tests/test_e07_layouts.py 2>&1; grep -n "^## " experiments/reviews/S01_notes.md | head -20
+372 experiments/reviews/S01_notes.md
+  151 experiments/reviews/E04_results.md
+  406 scripts/run_e07.sh
+  312 tests/test_tilt.py
+  142 tests/test_e07_layouts.py
+ 1383 total
+22:## 1. The model as implemented
+54:## 2. Fitted ingredients
+70:## 3. Validation step 1 — null closure
+105:## 4. Validation step 2 — combined amplitude over the six E02 sizes
+146:## 5. Speed
+157:## 6. Validation step 3 — prepared, not launched
+205:## 7. Tests
+215:## 8. Issues / risks
+247:## 9. Records
+253:## 10. r1 fixes + launch (task 28, 2026-12-06)
+[0m$ [0mls runs/E07_stations runs/E07_bittest runs/E07_g4check runs/E07_pilot_t45 runs/E07_pilot_null_t45 2>&1 | head -40; uptime
+runs/E07_bittest:
+bit_new_default
+bit_new.done
+bit_new.driver.log
+bit_new_void
+bit_old_default
+bit_old.done
+bit_old.driver.log
+bit_old.pid
+bit_old_void
+
+runs/E07_g4check:
+det_tilt.json
+t30
+t45
+t45m
+tilt0
+
+runs/E07_pilot_null_t45:
+sim
+timing.json
+
+runs/E07_pilot_t45:
+digi
+pilot_3deg.json
+pilot_6deg.json
+pilot.json
+sim
+
+runs/E07_stations:
+sw_stairs_t30
+sw_stairs_t45
+sw_stairs_t45m
+ 19:49:15 up 102 days, 20:26, 11 users,  load average: 194.27, 175.22, 174.16
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/S01_notes.md [90m[offset=253, limit=120][0m
+[0m→ [0mRead experiments/reviews/E04_results.md 
+> build · mimo-v2.6-pro
+Now let me resolve the 0.92 pilot-closure question against S01's null closure, and launch code-inspection subagents in parallel.
+[0m✓ [0mVerify E07 tilt implementation claims [90mExplore Agent[0m
+[0m✓ [0mVerify E07 run plan and rebase [90mExplore Agent[0m
+[0m→ [0mRead experiments/reviews/S01_notes.md [90m[limit=40, offset=70][0m
+> build · mimo-v2.6-pro
+While the inspection agents work, I'll run the fast tests (single-threaded, small output) and spot-check the pilot/g4check artifacts myself.
+[0m$ [0mjq '{ratio:.ratio, k_fit:.k_fit, chi2_per_dof:.chi2_per_dof, max_pull:.max_pull, rings:.ring_ratios}' runs/E07_pilot_t45/pilot_6deg.json 2>/dev/null | head -30; jq 'keys' runs/E07_pilot_t45/pilot_6deg.json
+/bin/bash: line 1: jq: command not found
+[0m$ [0muv run pytest -q tests/test_tilt.py tests/test_e07_layouts.py 2>&1 | tail -8
+Command moved to the background (shell ID: sh_24ceba9fe001y115sqYU4YAYx5).
+PID: 3881332
+Output is streaming to: /home/hadar/.local/share/opencode/shell/8c6b3e1228b7722dbd626f8cf0c749640d64a48f/sh_24ceba9fe001y115sqYU4YAYx5.out
+> build · mimo-v2.6-pro
+The tilt-implementation report is in. Let me spot-check the pilot closure artifact myself (jq is missing; using a tiny Python query) while the second agent finishes.
+[0m$ [0muv run python - <<'EOF'
+import json
+d = json.load(open('runs/E07_pilot_t45/pilot_6deg.json'))
+print("keys:", sorted(d.keys()))
+for k in ("ratio","k_fit","chi2_per_dof","chi2","dof","max_abs_pull","n_bins","n_tracks"):
+    if k in d: print(k, "=", d[k])
+r = d.get("ring_ratios") or d.get("rings")
+if r: print("rings:", json.dumps(r)[:600])
+g = json.load(open('runs/E07_g4check/det_tilt.json'))
+print("g4check keys:", sorted(g.keys())[:20])
+EOF
+keys: ['azimuth_y_deg', 'bin_deg', 'chi2', 'chi2_at_k', 'chi2_dof', 'chi2_dof_at_k', 'counts_total', 'criterion', 'dof', 'e_min_gev', 'exposure_s', 'k_fit_ls', 'k_fit_mle', 'max_abs_pull', 'min_model', 'model_total', 'n_bins_grid', 'n_bins_per_side', 'n_tracks', 'ratio', 'ratio_by_theta_det', 'sample', 'station_cfg', 'tan_max', 'tilt_deg', 'tilt_dir', 'tracks']
+ratio = 0.9167284887298318
+chi2 = 184.2173554417284
+dof = 164
+max_abs_pull = 2.897895420373492
+n_tracks = 4263
+g4check keys: ['g4check', 'pass', 'stations']
+> build · mimo-v2.6-pro
+Tests pass (44/44 in 3 s). Pilot artifact confirms ratio 0.9167, χ²/dof 1.12, max|pull| 2.90. One more tiny check while the plan-inspection agent finishes — the run records follow conventions:
+[0m$ [0mgrep -c E07 experiments/results.jsonl; grep E07 experiments/results.jsonl | tail -3 | cut -c1-220
+3
+{"run_id": "E07_pilot_t45_attempt1", "exp_id": "E07", "timestamp": "2026-12-06T18:42:15+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 8}, "params": {"generator": "standard-open-sky", "tilt_deg": 45, "outsi
+{"run_id": "E07_pilot_t45", "exp_id": "E07", "timestamp": "2026-12-06T18:42:15+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 8}, "params": {"generator": "standard-open-sky", "tilt_deg": 45, "outside_air_ma
+{"run_id": "E07_pilot_null_t45", "exp_id": "E07", "timestamp": "2026-12-06T19:27:56+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 8}, "params": {"generator": "standard-rock", "tilt_deg": 45, "window_theta"
+> build · mimo-v2.6-pro
+All evidence is in. One last quick check — seeds explicit in the plan?
+[0m$ [0mgrep -o '"seed[^"]*"[^,}]*' runs/E07_layouts/null_plan.json | head; grep -n "seed" tools/analysis/e07_null_plan.py experiments/configs/E07_sw_stairs_15m_az61.json | head
+(no output)
+> build · mimo-v2.6-pro
+No seeds are fixed anywhere in the null plan/configs — that's a checklist item to add. Now writing the review.
+[0m← [0mWrite experiments/reviews/E07_r1.md
+Created file successfully: experiments/reviews/E07_r1.md
+> build · mimo-v2.6-pro
+Written `experiments/reviews/E07_r1.md`.
+
+**VERDICT: CHANGES_REQUIRED** (tilt + layouts pass; launch gated on 3 items)
+
+**Q3 answer — closure-only.** The null validates the surrogate's r⁰ (frame, rebase, window, overburden) and measures per-station K/M + normalisation k; it must **not** be the reference map: r⁰ is smooth and MC-noise-free, while 21–42 tracks/bin is 15–25% per-bin noise, and the null constrains none of the nuisances that limit E04. N = 1e6/station suffices for closure + kernels (7–14 tracks/bin, ~20k MIP tracks vs S01's 6k). Yes — buy the E08 multi-station void anchor now (the R/Rᵀ fix has never been tested on an off-axis void).
+
+**Recommended run list** (h @32 threads; 25.5 h vs 40 h cap):
+- null × 5 stations of (iii) incl. sw_stairs — N 2e6, 15.0 h
+- null × 3 untilted of (ii) (T00/T03/T06_along_t0) — N 1e6, 4.5 h
+- void anchor × 2 (sw_stairs + T00_along_t45p, off-axis void, seeds paired with their nulls) — N 2e6, 6.0 h
+- Launch order: sw_stairs null + anchor first (no rebase, 6 h); rest after rebase gates.
+
+**Blockers / major:**
+1. (blocker) Mesh rebase is prose only — no rebaser exists and no rebased-vs-original ray-trace identity gate is defined; require both plus per-station g4check before launch.
+2. (major) 8 nulls exceed the spec's ≤6-station budget and the anchor is E08's → amend the Phase B spec; seeds are unfixed anywhere — set and record them.
+3. (major) No per-station overburden stored/checked against S(X) validity (58.1–105.8 m.w.e.) — badge before launch.
+
+Minor: build_geometry duplicate rotation (test-pinned); pilot "no trend" overstated (0.852→0.939) — carry k + ring profile as nuisance; T13 floor +1.93 m is a deployment gate, not a run blocker (on-site confirm; record k=4 fallback); run_e07.sh thread clamp. Pilot 0.92 is explained (same smooth acceptance deficiency as S01 §3; wrong-sign rejected), g4check and bit-identity evidence are solid.

@@ -1,0 +1,60 @@
+{
+  "id": "E07",
+  "panel": "experiments",
+  "order": 40,
+  "title": "Multi-station layouts",
+  "badge": "RUNNING",
+  "badge_note": "Geant4 stage 1+2 in progress · ETA 2026-12-09",
+  "badge_class": "inprogress",
+  "purpose": "Three optimised station layouts (2, 4 untilted, 5 with tilt) and the E08 multi-station anchor.",
+  "status": "layout search + station re-siting done (task 42) · 8/8 stations pass g4check · Geant4 stage 1 (sw_stairs null + anchor) and stage 2 (seven stations) RUNNING · ETA 2026-12-09",
+  "doc": "experiments/reviews/E07_plan.md",
+  "run": "runs/E07_layouts",
+  "sources": [
+    "experiments/reviews/E07_plan.md",
+    "runs/E07_layouts/layouts.json",
+    "runs/E07_layouts/task42_positions.json"
+  ],
+  "scene": {
+    "builder": "e07"
+  },
+  "camera": {
+    "pos": [
+      35.7,
+      -52.9,
+      132.3
+    ],
+    "target": [
+      -8,
+      4,
+      0
+    ]
+  },
+  "results": [
+    {
+      "type": "note",
+      "text": "Same voxel set and 1e-5 Hz rate cut as E06; \u03c3_t = 3.05\u00b0 (Phase A pilot). Layout (i) and (ii) are exhaustive optima; (iii) is the best of 7 greedy+local-search restarts (random control max F = 0.225 < 0.262)."
+    },
+    {
+      "type": "gen",
+      "name": "e07_layouts"
+    },
+    {
+      "type": "note",
+      "text": "E08 anchor: 3 m air box at (18.125, 8.125, 19.5) m, yaw 61\u00b0; views sw_stairs X = 58.3 m.w.e. (deficit 30.8 %) and T00_along_t45p X = 61.4 m.w.e. (32.7 %), stereo 96.9\u00b0, 16.1 m rock above."
+    },
+    {
+      "type": "note",
+      "text": "Run plan: stage 1 sw_stairs null + anchor (4\u00d710\u2076 events, ~6 h), stage 2 the other seven stations (13\u00d710\u2076, ~19.6 h), gated on rebase + g4check; launched after S01 (see HANDOFF)."
+    },
+    {
+      "type": "note",
+      "text": "Run status: Geant4 stage 1 (sw_stairs null + anchor, driver 1751155) and stage 2 (seven more stations, 8 runs, 13\u00d710\u2076 events) are RUNNING, ETA 2026-12-09. Until they finish, coverage, stereo and \u03b4z are geometry and rate proxies, not detection results."
+    }
+  ],
+  "reveal": {
+    "terrainOpacity": 0.12,
+    "tunnelMode": "xray",
+    "tunnelOpacity": 0.25
+  }
+}

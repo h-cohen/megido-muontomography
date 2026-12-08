@@ -1,0 +1,18 @@
+{
+  "run_id": "E01_pilot_s2_g4check",
+  "exp_id": "E01",
+  "cwd": "<repo root>",
+  "kind": "S2 navigator ray trace, tunnel-aware geometry (terrain_full.cfg)",
+  "command": "build/g4check/g4check data/geometry/sw_stairs_15m_az61/terrain_full.cfg runs/E01_pilot_s2_g4check/rays_g4.csv",
+  "params": {
+    "geant4": "11.4.3",
+    "expected_rays": 2880,
+    "scintillator": "G4_PLASTIC_SC_VINYLTOLUENE (fixed from polystyrene)"
+  },
+  "outputs": [
+    "runs/E01_pilot_s2_g4check/rays_g4.csv",
+    "runs/E01_pilot_s2_g4check/pathlength_comparison.json"
+  ],
+  "log": "experiments/logs/E01_pilot_s2_g4check.log",
+  "pid": null
+}

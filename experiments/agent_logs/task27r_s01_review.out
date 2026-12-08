@@ -1,0 +1,1669 @@
+[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGlob "experiments/specs/*" [90m8 matches[0m
+[0m✱ [0mGlob "experiments/reviews/*" [90m14 matches[0m
+[0m✱ [0mGlob "{HANDOFF.md,RESEARCH_STATE.md,WORKFLOWS/experiment-review.md}" [90m3 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead HANDOFF.md 
+[0m→ [0mRead RESEARCH_STATE.md 
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/S01_surrogate.md 
+[0m→ [0mRead experiments/reviews/S01_notes.md 
+> build · mimo-v2.6-pro
+Now let me read the E02 results and the cafeteria METHOD reference (§6).
+[0m→ [0mRead experiments/reviews/E02_results.md 
+[0m✱ [0mGrep "^## |^### " [90min docs/reference/cafeteria_two_view_METHOD.md · 40 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead docs/reference/cafeteria_two_view_METHOD.md [90m[offset=237, limit=30][0m
+[0m✱ [0mGlob "tools/surrogate/*.py" [90m6 matches[0m
+> build · mimo-v2.6-pro
+I have the context. Now let me look at the validation outputs and key artifacts to plan the checks.
+[0m$ [0mls -la runs/S01_validation/ && du -h runs/S01_validation/* 2>/dev/null
+total 276
+drwxrwxr-x  2 hadar hadar   4096 Dec  6 10:11 .
+drwxrwxr-x 58 hadar hadar   4096 Dec  6 09:43 ..
+-rw-rw-r--  1 hadar hadar 203018 Dec  6 10:11 station_E02.npz
+-rw-rw-r--  1 hadar hadar  42931 Dec  6 10:23 templates_and_maps.npz
+-rw-rw-r--  1 hadar hadar  22080 Dec  6 10:23 validation.json
+200K	runs/S01_validation/station_E02.npz
+44K	runs/S01_validation/templates_and_maps.npz
+24K	runs/S01_validation/validation.json
+[0m$ [0mpython3 -c "
+import json
+d = json.load(open('runs/S01_validation/validation.json'))
+def walk(o, p=''):
+    if isinstance(o, dict):
+        for k,v in o.items(): walk(v, p+'/'+k)
+    elif isinstance(o, list):
+        print(p, 'list len', len(o), repr(o[:3])[:120])
+    else:
+        print(p, '=', repr(o)[:100])
+walk(d)
+" | head -120
+/created = '2026-12-06T10:23:21+00:00'
+/station/name = 'E02_sw_stairs'
+/station/origin_m list len 3 [0.0, 0.0, 0.0]
+/station/azimuth_deg = 61.0
+/station/tilt_deg = 0.0
+/station/tilt_dir = 1
+/station/bin_deg = 3.0
+/station/tan_max = 1.0
+/station/n_bins = 37
+/station/central_bin = 18
+/survival/path = 'runs/E02_analysis_final/surrogate_inputs/survival_vs_opacity.npz'
+/survival/n_bins_fitted = 227
+/survival/x_range_mwe list len 2 [58.074999999999996, 105.8]
+/survival/x_median_mwe = 69.57499999999999
+/survival/fit/kind = 'power'
+/survival/fit/params/x0 = 71.85938916114942
+/survival/fit/params/a = -1.0226310403811838
+/survival/fit/params/b = -1.489913964197353
+/survival/fit/params/g = 0.0
+/survival/fit/params/ct0 = 0.9238795325112867
+/survival/fit/params/c = 0.6675936702532564
+/survival/fit/x_range_mwe list len 2 [58.074999999999996, 105.8]
+/survival/fit/n_points = 227
+/survival/fit/log_error_scale = 0.5580625165183567
+/survival/fit/csda_k = 1.0501795560478238
+/survival/fit/cos_theta_ref = 0.95
+/survival/fit/e_min_gev = 7.4499
+/survival/fit/note = 'S includes the constant MIP/digitisation efficiency and a cos-theta efficiency nuisance; both cance
+/survival/fit_degree = 2
+/survival/chi2_per_dof = 1.0
+/survival/error_scale = 2.6175452224444236
+/survival/effective_log_error = 0.5580625165183567
+/survival/csda/k = 1.0501795560478238
+/survival/csda/chi2_per_dof = 6.996494939725881
+/survival/S_at/60.0 = 0.4808586652063894
+/survival/S_at/66.0 = 0.4102148091374715
+/survival/S_at/80.0 = 0.30887046882241326
+/survival/S_at/100.0 = 0.23643473123311196
+/survival/residual_by_theta list len 4 [{'theta_deg': [0, 10], 'n': 41, 'mean_log_resid': -0.20601371721734937}, {'theta_deg': [10, 20], 'n': 65, 'mean_log_res
+/kernel/n_events = 5968
+/kernel/x_range_mwe list len 2 [58.19952392578125, 110.63134765625]
+/kernel/sigma_tan_2d = 0.040982385062071434
+/kernel/dsigma_dx = 5.451603235683456e-06
+/kernel/x0_mwe = 70.02114347350502
+/kernel/tail_fraction = 0.007462674190847512
+/kernel/tail_sigma_tan = 0.9999999999992132
+/kernel/core_sigma_tan = 0.04106634099592668
+/kernel/p68_2d_tan = 0.040981709706650236
+/kernel/sigma_deg_2d = 2.3516066618268914
+/kernel/anisotropy_sigma_x_over_y = 0.9500601413227276
+/kernel/x_bins list len 4 [{'x_mwe': 59.888112582086556, 'n': 1492, 'sigma_tan_x': 0.04870187014148735, 'sigma_tan_y': 0.05126188124646703, 'sigma
+/kernel/source list len 2 ['runs/E02_amendA/fullacc_ref/digi/tracks.npz', 'runs/E02_fullacc_ext/digi/tracks.npz']
+/kernel/note = "truth - reco tan directions of the 4-of-4 MIP null; the applied kernel is the empirical 2-D histogr
+/closure/null/n_bins = 393
+/closure/null/chi2 = 440.8696669795287
+/closure/null/chi2_per_dof = 1.1218057683957472
+/closure/null/p_value = 0.04783460649350123
+/closure/null/norm_profiled = 1.007998027787522
+/closure/null/chi2_profiled = 437.06539550995456
+/closure/null/chi2_per_dof_profiled = 1.1149627436478433
+/closure/null/p_value_profiled = 0.05760215126554362
+/closure/null/total_meas_hz = 0.3421351824439554
+/closure/null/total_pred_hz = 0.3394204879496796
+/closure/null/total_ratio_meas_over_pred = 1.007998027787522
+/closure/null/mean_frac_residual = 0.00799802778752206
+/closure/null/by_theta list len 6 [{'theta_deg': [0, 5], 'n_bins': 9, 'mean_frac_residual': -0.03979943701089096, 'total_ratio': 0.960200562989109}, {'the
+/closure/null/max_smoothed_frac_residual = 0.11459207729629972
+/closure/null/exposure_s = 14213.68
+/closure/null/theta_max_deg = 38.0
+/closure/null/generator_theta_max_deg = 40.0
+/closure/null/k_only/n_bins = 403
+/closure/null/k_only/chi2 = 393.5533560221455
+/closure/null/k_only/chi2_per_dof = 0.9765591960847283
+/closure/null/k_only/p_value = 0.6224222054217128
+/closure/null/k_only/norm_profiled = 1.0074630640553024
+/closure/null/k_only/chi2_profiled = 390.36680639736926
+/closure/null/k_only/chi2_per_dof_profiled = 0.9710617074561424
+/closure/null/k_only/p_value_profiled = 0.6519998470339786
+/closure/null/k_only/total_meas_hz = 0.34769320823319505
+/closure/null/k_only/total_pred_hz = 0.3451175736742536
+/closure/null/k_only/total_ratio_meas_over_pred = 1.0074630640553024
+/closure/null/k_only/mean_frac_residual = 0.007463064055302272
+/closure/null/k_only/by_theta list len 6 [{'theta_deg': [0, 5], 'n_bins': 9, 'mean_frac_residual': 0.0004726907764603091, 'total_ratio': 1.0004726907764603}, {'t
+/closure/null/k_only/max_smoothed_frac_residual = 0.11766895149847344
+/closure/reference/n_bins = 89
+/closure/reference/chi2 = 188.4499426401553
+/closure/reference/chi2_per_dof = 2.1174150858444416
+/closure/reference/p_value = 4.124073006177436e-09
+/closure/reference/norm_profiled = 0.9323817599074836
+/closure/reference/chi2_profiled = 154.31359410969102
+/closure/reference/chi2_per_dof_profiled = 1.7535635694283072
+/closure/reference/p_value_profiled = 1.610609367330634e-05
+/closure/reference/total_meas_hz = 0.12027148087817104
+/closure/reference/total_pred_hz = 0.1289938156770732
+/closure/reference/total_ratio_meas_over_pred = 0.9323817599074836
+/closure/reference/mean_frac_residual = -0.06761824009251648
+/closure/reference/by_theta list len 4 [{'theta_deg': [0, 5], 'n_bins': 9, 'mean_frac_residual': -0.021062705137715722, 'total_ratio': 0.9789372948622843}, {'t
+/closure/reference/max_smoothed_frac_residual = 0.32410349167937574
+/closure/reference/exposure_s = 75570.7
+/closure/reference/theta_max_deg = 15.0
+/closure/reference/generator_theta_max_deg = 17.0
+/closure/reference/k_only/n_bins = 89
+/closure/reference/k_only/chi2 = 127.12669388199141
+/closure/reference/k_only/chi2_per_dof = 1.42838981889878
+/closure/reference/k_only/p_value = 0.004982535258834194
+/closure/reference/k_only/norm_profiled = 1.0155094752600664
+/closure/reference/k_only/chi2_profiled = 123.0651063927305
+/closure/reference/k_only/chi2_per_dof_profiled = 1.3984671180992103
+/closure/reference/k_only/p_value_profiled = 0.008085163936048597
+/closure/reference/k_only/total_meas_hz = 0.12027148087817104
+/closure/reference/k_only/total_pred_hz = 0.11843462203774138
+/closure/reference/k_only/total_ratio_meas_over_pred = 1.0155094752600664
+/closure/reference/k_only/mean_frac_residual = 0.015509475260066331
+/closure/reference/k_only/by_theta list len 4 [{'theta_deg': [0, 5], 'n_bins': 9, 'mean_frac_residual': 0.049995459167655215, 'total_ratio': 1.049995459167655}, {'the
+/closure/reference/k_only/max_smoothed_frac_residual = 0.35974680909274215
+/amplitude/per_L/2.0/map/a = 1.5634815878759374
+/amplitude/per_L/2.0/map/sigma = 0.6204594287376138
+/amplitude/per_L/2.0/map/n_support = 138
+/amplitude/per_L/2.0/map/rank = 93
+/amplitude/per_L/2.0/map/chi2 = 90.57074865885471
+Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+  File "<string>", line 6, in walk
+  File "<string>", line 6, in walk
+  File "<string>", line 6, in walk
+  File "<string>", line 10, in walk
+BrokenPipeError: [Errno 32] Broken pipe
+> build · mimo-v2.6-pro
+[0m$ [0mpython3 -c "
+import json
+d = json.load(open('runs/S01_validation/validation.json'))
+c = d['closure']
+for sample in ['null','reference']:
+    for mode in ['', 'k_only/']:
+        key = mode.rstrip('/')
+        node = c[sample] if key=='' else c[sample]['k_only']
+        print('===', sample, key or 'full')
+        for bt in node['by_theta']:
+            print('  theta', bt['theta_deg'], 'n', bt.get('n_bins'), 'mean_frac', round(bt['mean_frac_residual'],4), 'tot_ratio', round(bt['total_ratio'],4))
+print()
+print('survival residual_by_theta:')
+for r in d['survival']['residual_by_theta']:
+    print(' ', r)
+"
+=== null full
+  theta [0, 5] n 9 mean_frac -0.0398 tot_ratio 0.9602
+  theta [5, 10] n 28 mean_frac -0.0218 tot_ratio 0.9782
+  theta [10, 14] n 32 mean_frac 0.0251 tot_ratio 1.0251
+  theta [14, 17] n 40 mean_frac 0.0434 tot_ratio 1.0434
+  theta [17, 25] n 132 mean_frac 0.0061 tot_ratio 1.0061
+  theta [25, 40] n 152 mean_frac 0.0083 tot_ratio 1.0083
+=== null k_only
+  theta [0, 5] n 9 mean_frac 0.0005 tot_ratio 1.0005
+  theta [5, 10] n 28 mean_frac 0.034 tot_ratio 1.034
+  theta [10, 14] n 32 mean_frac 0.0255 tot_ratio 1.0255
+  theta [14, 17] n 40 mean_frac 0.0128 tot_ratio 1.0128
+  theta [17, 25] n 132 mean_frac -0.0065 tot_ratio 0.9935
+  theta [25, 40] n 162 mean_frac 0.0001 tot_ratio 1.0001
+=== reference full
+  theta [0, 5] n 9 mean_frac -0.0211 tot_ratio 0.9789
+  theta [5, 10] n 28 mean_frac -0.0369 tot_ratio 0.9631
+  theta [10, 14] n 32 mean_frac -0.0742 tot_ratio 0.9258
+  theta [14, 17] n 20 mean_frac -0.1621 tot_ratio 0.8379
+=== reference k_only
+  theta [0, 5] n 9 mean_frac 0.05 tot_ratio 1.05
+  theta [5, 10] n 28 mean_frac 0.022 tot_ratio 1.022
+  theta [10, 14] n 32 mean_frac 0.0095 tot_ratio 1.0095
+  theta [14, 17] n 20 mean_frac -0.0185 tot_ratio 0.9815
+
+survival residual_by_theta:
+  {'theta_deg': [0, 10], 'n': 41, 'mean_log_resid': -0.20601371721734937}
+  {'theta_deg': [10, 20], 'n': 65, 'mean_log_resid': 0.10283065950591211}
+  {'theta_deg': [20, 30], 'n': 65, 'mean_log_resid': 0.05202825395456408}
+  {'theta_deg': [30, 40], 'n': 56, 'mean_log_resid': -0.1821035309511896}
+[0m$ [0mpython3 -c "
+import json
+d = json.load(open('runs/S01_validation/validation.json'))
+a = d['amplitude']
+def walk(o, p=''):
+    if isinstance(o, dict):
+        for k,v in o.items(): walk(v, p+'/'+k)
+    elif isinstance(o, list):
+        print(p, 'list len', len(o), repr(o[:2])[:150])
+    else:
+        print(p, '=', repr(o)[:110])
+walk(a)
+" 2>/dev/null | head -80
+/per_L/2.0/map/a = 1.5634815878759374
+/per_L/2.0/map/sigma = 0.6204594287376138
+/per_L/2.0/map/n_support = 138
+/per_L/2.0/map/rank = 93
+/per_L/2.0/map/chi2 = 90.57074865885471
+/per_L/2.0/map/ndof = 92
+/per_L/2.0/diag/a = 1.378839888880908
+/per_L/2.0/diag/sigma = 0.842643317488859
+/per_L/2.0/diag/n_bins = 102
+/per_L/2.0/window_3x3/d_hz = 0.0017643603582894092
+/per_L/2.0/window_3x3/mu_hz = 0.0012077324375049034
+/per_L/2.0/window_3x3/sigma_hz = 0.0009547090058554419
+/per_L/2.0/window_3x3/z = 0.5830341154954897
+/per_L/2.0/window_3x3/crossers = 183
+/per_L/2.0/window_5x5/d_hz = 0.002046668887247989
+/per_L/2.0/window_5x5/mu_hz = 0.0016041836587233056
+/per_L/2.0/window_5x5/sigma_hz = 0.0010772671952061644
+/per_L/2.0/window_5x5/z = 0.4107478910466605
+/per_L/2.0/window_5x5/crossers = 233
+/per_L/2.0/dx_eff_centre = 4.600246753891295
+/per_L/2.0/template_seconds_cached = 0.14731860160827637
+/per_L/2.0/n_flips = 412
+/per_L/2.0/n_vanish = 106
+/per_L/2.0/n_appear = 139
+/per_L/2.0/n_move = 167
+/per_L/1.5/map/a = 1.1992831327786015
+/per_L/1.5/map/sigma = 0.8364614171946981
+/per_L/1.5/map/n_support = 129
+/per_L/1.5/map/rank = 102
+/per_L/1.5/map/chi2 = 97.93228716131301
+/per_L/1.5/map/ndof = 101
+/per_L/1.5/diag/a = 1.2704338041107348
+/per_L/1.5/diag/sigma = 1.2002448672410422
+/per_L/1.5/diag/n_bins = 111
+/per_L/1.5/window_3x3/d_hz = 0.00047635304012461814
+/per_L/1.5/window_3x3/mu_hz = 0.0005945027426169571
+/per_L/1.5/window_3x3/sigma_hz = 0.0006104242694093908
+/per_L/1.5/window_3x3/z = -0.19355341589981895
+/per_L/1.5/window_3x3/crossers = 133
+/per_L/1.5/window_5x5/d_hz = 0.0010056210281049211
+/per_L/1.5/window_5x5/mu_hz = 0.0007307314812836036
+/per_L/1.5/window_5x5/sigma_hz = 0.0006757713473883407
+/per_L/1.5/window_5x5/z = 0.4067789317846718
+/per_L/1.5/window_5x5/crossers = 163
+/per_L/1.5/dx_eff_centre = 3.450185065418472
+/per_L/1.5/template_seconds_cached = 0.14365935325622559
+/per_L/1.5/n_flips = 340
+/per_L/1.5/n_vanish = 72
+/per_L/1.5/n_appear = 85
+/per_L/1.5/n_move = 183
+/per_L/1.0/map/a = 3.298256518289616
+/per_L/1.0/map/sigma = 2.1419980882264658
+/per_L/1.0/map/n_support = 135
+/per_L/1.0/map/rank = 110
+/per_L/1.0/map/chi2 = 118.72577953825979
+/per_L/1.0/map/ndof = 109
+/per_L/1.0/diag/a = 5.30231482280638
+/per_L/1.0/diag/sigma = 3.2325718875598604
+/per_L/1.0/diag/n_bins = 119
+/per_L/1.0/window_3x3/d_hz = 0.0005927804939857612
+/per_L/1.0/window_3x3/mu_hz = 0.00016330245745512772
+/per_L/1.0/window_3x3/sigma_hz = 0.000419187705597147
+/per_L/1.0/window_3x3/z = 1.0245482651234425
+/per_L/1.0/window_3x3/crossers = 98
+/per_L/1.0/window_5x5/d_hz = 0.0005503683640078099
+/per_L/1.0/window_5x5/mu_hz = 0.00017846373679378426
+/per_L/1.0/window_5x5/sigma_hz = 0.0004501266440294314
+/per_L/1.0/window_5x5/z = 0.8262222024557798
+/per_L/1.0/window_5x5/crossers = 113
+/per_L/1.0/dx_eff_centre = 2.3001233769456473
+/per_L/1.0/template_seconds_cached = 0.14067387580871582
+/per_L/1.0/n_flips = 292
+/per_L/1.0/n_vanish = 41
+/per_L/1.0/n_appear = 51
+/per_L/1.0/n_move = 200
+/per_L/0.7/map/a = -0.18398499287380832
+/per_L/0.7/map/sigma = 2.663441787319523
+/per_L/0.7/map/n_support = 137
+/per_L/0.7/map/rank = 124
+/per_L/0.7/map/chi2 = 127.90360674120068
+> build · mimo-v2.6-pro
+The by-theta residuals are very informative. Now let me inspect what per-bin data is stored and the key code paths (model truncation at the generator cut, flip covariance, aperture).
+[0m$ [0mgrep -n "theta_max\|truncat\|generator\|cut" tools/surrogate/model.py tools/surrogate/validate.py | head -40
+tools/surrogate/validate.py:96:            theta_max=90.0):
+tools/surrogate/validate.py:103:        sel &= (theta >= 0) & (theta < theta_max)
+tools/surrogate/validate.py:371:        # the generator cut is a cut on the TRUE direction; the model must be
+tools/surrogate/validate.py:372:        # truncated there before the kernel, or its migration tail leaks into
+tools/surrogate/validate.py:379:                    theta_max=thmax)
+tools/surrogate/validate.py:381:        c["theta_max_deg"] = thmax
+tools/surrogate/validate.py:382:        c["generator_theta_max_deg"] = thmax_true
+tools/surrogate/validate.py:384:                              theta=np.degrees(theta), theta_max=thmax)
+tools/surrogate/validate.py:388:                            "theta_max": thmax}
+[0m$ [0mpython3 -c "
+import numpy as np
+d = np.load('runs/S01_validation/templates_and_maps.npz', allow_pickle=True)
+for k in d.files:
+    a = d[k]
+    print(k, a.shape, a.dtype, repr(a.flat[0])[:60] if a.size else '')
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'numpy'
+> build · mimo-v2.6-pro
+[0m$ [0msed -n '80,130p' tools/surrogate/validate.py && echo ---- && sed -n '355,420p' tools/surrogate/validate.py
+exp = 0.0
+    for p in paths:
+        tr = vd.load_tracks(os.path.join(ROOT, p))
+        m = vd.sample_mask(tr, "mip")
+        exp += float(tr["_meta"]["exposure_s"])
+        rec += vd.bin_map(tr, m, station.edges)
+        th = np.radians(np.asarray(tr["theta_true_deg"], float)[m])
+        ph = (np.radians(np.asarray(tr["phi_true_deg"], float)[m]) -
+              math.radians(vd.DET_AZIMUTH_DEG))
+        tru += np.histogram2d(np.tan(th) * np.sin(ph),
+                              np.tan(th) * np.cos(ph),
+                              bins=(station.edges, station.edges))[0]
+    return rec / exp, tru / exp, exp
+
+
+def closure(meas, pred, exposure, min_counts=5.0, theta=None,
+            theta_max=90.0):
+    """Poisson chi2, normalisation and structured residuals of a rate map."""
+    from scipy.stats import chi2
+    n_meas = np.asarray(meas, float) * exposure
+    n_exp = np.asarray(pred, float) * exposure
+    sel = (n_exp >= min_counts) & np.isfinite(n_exp)
+    if theta is not None:
+        sel &= (theta >= 0) & (theta < theta_max)
+    chi2v = float(np.sum((n_meas[sel] - n_exp[sel]) ** 2 / n_exp[sel]))
+    dof = int(sel.sum())
+    frac = np.divide(n_meas - n_exp, n_exp, out=np.full_like(n_exp, np.nan),
+                     where=n_exp > 0)
+    # one normalisation nuisance: Poisson ML scale of the prediction
+    k_norm = float(np.sum(n_meas[sel]) / np.sum(n_exp[sel])) if dof else 1.0
+    ne2 = n_exp * k_norm
+    chi2p = float(np.sum((n_meas[sel] - ne2[sel]) ** 2 / ne2[sel]))
+    out = {"n_bins": dof, "chi2": chi2v,
+           "chi2_per_dof": chi2v / max(dof, 1),
+           "p_value": float(chi2.sf(chi2v, max(dof, 1))) if dof else None,
+           "norm_profiled": k_norm,
+           "chi2_profiled": chi2p,
+           "chi2_per_dof_profiled": chi2p / max(dof - 1, 1),
+           "p_value_profiled": float(chi2.sf(chi2p, max(dof - 1, 1)))
+           if dof > 1 else None,
+           "total_meas_hz": float(np.sum(n_meas[sel])) / exposure,
+           "total_pred_hz": float(np.sum(n_exp[sel])) / exposure,
+           "total_ratio_meas_over_pred": (float(np.sum(n_meas[sel]) /
+                                                np.sum(n_exp[sel]))
+                                          if dof else None),
+           "mean_frac_residual": (float(np.average(frac[sel],
+                                                   weights=n_exp[sel]))
+                                  if dof else None)}
+    if theta is not None:
+        strata = []
+        for lo, hi in ((0, 5), (5, 10), (10, 14), (14, 17), (17, 25),
+----
+    else:
+        print("station opacities...", flush=True)
+        t0 = time.time()
+        opac = StationOpacities(station, terr, tun)
+        t_opac = time.time() - t0
+        np.savez_compressed(cache, ox=opac.ox, oy=opac.oy, dirs=opac.dirs,
+                            X_sub=opac.X_sub, X=opac.X)
+        print("opacities done %.1fs" % t_opac, flush=True)
+    X = opac.X
+    r0 = null_rate_map(station, S, X)
+    theta, _ = station.theta_phi(station.cx, station.cy)
+
+    closure_out = {}
+    fig_closure = {}
+    for key, paths in (("null", NULL_FILES), ("reference", (REFERENCE,))):
+        rec, tru, exp = measured_maps(paths, station)
+        # the generator cut is a cut on the TRUE direction; the model must be
+        # truncated there before the kernel, or its migration tail leaks into
+        # the compared reco bins from a true region the run never generated
+        thmax_true = 40.0 if key == "null" else 17.0
+        src_mask = np.degrees(theta) < thmax_true
+        pred = K.apply(r0 * src_mask, station, X)
+        thmax = 38.0 if key == "null" else 15.0
+        c = closure(rec, pred, exp, theta=np.degrees(theta),
+                    theta_max=thmax)
+        c["exposure_s"] = exp
+        c["theta_max_deg"] = thmax
+        c["generator_theta_max_deg"] = thmax_true
+        c["k_only"] = closure(rec, K.apply(tru * src_mask, station, X), exp,
+                              theta=np.degrees(theta), theta_max=thmax)
+        closure_out[key] = c
+        fig_closure[key] = {"meas": rec * exp, "pred": pred * exp,
+                            "theta": np.degrees(theta),
+                            "theta_max": thmax}
+        print(f"closure {key}: chi2/dof {c['chi2_per_dof']:.3f} "
+              f"p={c['p_value']:.4f} ratio {c['total_ratio_meas_over_pred']:.3f}")
+
+    # ---- step 2: combined amplitude -------------------------------------
+    ref = vd.load_tracks(os.path.join(ROOT, REFERENCE))
+    exp_ref = float(ref["_meta"]["exposure_s"])
+    per_L = {}
+    joint_num = joint_den = 0.0
+    for L, p in VOIDS.items():
+        vo = vd.load_tracks(os.path.join(ROOT, p))
+        exp_v = float(vo["_meta"]["exposure_s"])
+        nvoid = int(vo["_meta"]["events_generated"])
+        ex = vd.excess_template(ref, vo, station.edges, "mip", exp_ref, exp_v,
+                                nvoid, pair=True, paired_err=True)
+        t0 = time.time()
+        print("template L", L, flush=True)
+        tpl = void_template(station, BoxVoid((0, 0, VOID_Z), L, yaw_deg=61.0),
+                            S, K, opac, n_ang=4)
+        t_tpl = time.time() - t0
+        mu = tpl["mu_hz"]
+        a, b = ex["flip_a"], ex["flip_b"]
+        print("covariance L", L, flush=True)
+        C, V = flip_covariance(a, b, station.n, exp_v)
+        fit = gls_amplitude(ex["dr"], mu, C, V)
+        diag = diag_amplitude(ex["dr"], mu, C)
+        win = {}
+        for rad, key in ((1, "3x3"), (2, "5x5")):
+            ij = (station.central, station.central)
+            w = vd.window_flip_error(a, b, (station.n, station.n), ij, rad,
+                                     exp_v)
+            sl = (slice(station.central - rad, station.central + rad + 1),) * 2
+            d_hz = float(ex["dr"][sl].sum())
+[0m$ [0muv run python -c "
+import numpy as np
+d = np.load('runs/S01_validation/templates_and_maps.npz', allow_pickle=True)
+for k in d.files:
+    a = d[k]
+    print(k, a.shape, a.dtype, repr(a.flat[0])[:60] if a.size else '')
+"
+dr_2 (37, 37) float64 np.float64(0.0)
+mu_2 (37, 37) float64 np.float64(0.0)
+dr_1.5 (37, 37) float64 np.float64(0.0)
+mu_1.5 (37, 37) float64 np.float64(0.0)
+dr_1 (37, 37) float64 np.float64(0.0)
+mu_1 (37, 37) float64 np.float64(0.0)
+dr_0.7 (37, 37) float64 np.float64(0.0)
+mu_0.7 (37, 37) float64 np.float64(0.0)
+dr_0.5 (37, 37) float64 np.float64(0.0)
+mu_0.5 (37, 37) float64 np.float64(0.0)
+dr_0.3 (37, 37) float64 np.float64(0.0)
+mu_0.3 (37, 37) float64 np.float64(0.0)
+> build · mimo-v2.6-pro
+The truncation at the generator cut exists in code (`src_mask` at bin-centre level before `K.apply`). Let me read the rest of the key code: the covariance construction, the map builders, and model/aperture.
+[0m$ [0msed -n '1,80p' tools/surrogate/validate.py
+#!/usr/bin/env python3
+"""S01 validation steps 1-2: null closure and the combined E02 amplitude.
+
+No Geant4 is run.  Inputs are the E02 null ntuples, the E02 reference and six
+void runs, the ``surrogate_inputs`` delivered with E02, and the LiDAR meshes.
+
+Step 1 (null closure)
+    The surrogate r0 = flux * acceptance * S(X) (X from aperture sub-rays) is
+    migrated with K(X) and compared with the Geant4 reco map bin by bin, on
+    the 3e6 full-acceptance null and on the E02 reference.  Reported: chi2
+    and its p-value over occupied bins, the total normalisation, and the
+    structured residual by theta and by X.
+
+Step 2 (combined amplitude)
+    For each L the paired Delta-r map is compared with the surrogate template
+    mu(L).  One common amplitude is fitted jointly over the six sizes with the
+    exact event-level flip covariance, in which a *move* contributes -1 to its
+    source bin and +1 to its destination (the "move-corrected" variance).
+    Cross-checks: per-L amplitudes, a diagonal (move-blind) variance, and the
+    3x3 / 5x5 window matched filters.
+
+Outputs: ``runs/S01_validation/`` (JSON, npz) and at most four figures
+``reports/figures/S01_*.png``.
+"""
+
+from __future__ import annotations
+
+import os
+# keep BLAS/OpenMP inside the repository's <= 16 thread rule; set before numpy
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+           "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_v, "4")
+
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import socket
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools/surrogate"))
+sys.path.insert(0, os.path.join(ROOT, "tools/analysis"))
+
+import void_detection as vd  # noqa: E402
+from surrogate.geometry import BoxVoid, Station, load_meshes  # noqa: E402
+from surrogate.kernel import build_kernel  # noqa: E402
+from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+                             void_template)
+from surrogate.survival import fit_survival  # noqa: E402
+
+OUT = os.path.join(ROOT, "runs/S01_validation")
+FIG = os.path.join(ROOT, "reports/figures")
+RESULTS = os.path.join(ROOT, "experiments/results.jsonl")
+NULL_FILES = ("runs/E02_amendA/fullacc_ref/digi/tracks.npz",
+              "runs/E02_fullacc_ext/digi/tracks.npz")
+REFERENCE = "runs/E02_full_ref/digi/tracks.npz"
+VOIDS = {2.0: "runs/E02_void_L2.0/digi/tracks.npz",
+         1.5: "runs/E02_void_L1.5/digi/tracks.npz",
+         1.0: "runs/E02_void_L1.0/digi/tracks.npz",
+         0.7: "runs/E02_void_L0.7/digi/tracks.npz",
+         0.5: "runs/E02_void_L0.5/digi/tracks.npz",
+         0.3: "runs/E02_void_L0.3/digi/tracks.npz"}
+VOID_Z = vd.Z_VOID_M
+BIN_DEG = 3.0
+
+
+# --------------------------------------------------------------- utilities
+
+def measured_maps(paths, station):
+    """(reco, truth) rate maps and the summed exposure of MIP tracks."""
+    rec = np.zeros((station.n, station.n))
+    tru = np.zeros((station.n, station.n))
+    exp = 0.0
+[0m$ [0mgrep -n "def flip_covariance\|def gls_amplitude\|def diag_amplitude\|def joint\|joint_num\|joint_den" tools/surrogate/validate.py
+153:def flip_covariance(a, b, nbin, exposure):
+170:def gls_amplitude(dr, mu, C, V):
+191:def diag_amplitude(dr, mu, C):
+396:    joint_num = joint_den = 0.0
+445:        joint_num += float(m @ Ci @ dr[support])
+446:        joint_den += float(m @ Ci @ m)
+450:    joint = {"a": joint_num / joint_den,
+451:             "sigma": 1.0 / math.sqrt(joint_den),
+> build · mimo-v2.6-pro
+[0m$ [0msed -n '130,230p' tools/surrogate/validate.py
+for lo, hi in ((0, 5), (5, 10), (10, 14), (14, 17), (17, 25),
+                       (25, 40)):
+            k = sel & (theta >= lo) & (theta < hi)
+            if k.sum():
+                strata.append({"theta_deg": [lo, hi],
+                               "n_bins": int(k.sum()),
+                               "mean_frac_residual": float(
+                                   np.average(frac[k], weights=n_exp[k])),
+                               "total_ratio": float(np.nansum(n_meas[k]) /
+                                                    max(np.nansum(n_exp[k]),
+                                                        1e-30))})
+        out["by_theta"] = strata
+    # 2-D structured residual: 3x3 uniform smoothing, weighted
+    from scipy.ndimage import uniform_filter
+    num = uniform_filter(np.nan_to_num(frac * n_exp), size=3, mode="nearest")
+    den = uniform_filter(np.nan_to_num(n_exp), size=3, mode="nearest")
+    sm = np.divide(num, den, out=np.full_like(num, np.nan), where=den > 0)
+    mask = uniform_filter(np.nan_to_num(n_exp), size=3) > 25
+    if mask.any():
+        out["max_smoothed_frac_residual"] = float(np.nanmax(np.abs(sm[mask])))
+    return out
+
+
+def flip_covariance(a, b, nbin, exposure):
+    """Exact covariance of the paired count difference from event flips.
+
+    A vanish contributes -1 to a, an appear +1 to b, and a move a->b
+    contributes -1 to a and +1 to b.  Returns ``(C, V)`` with C = V V^T/T^2.
+    """
+    n = nbin * nbin
+    V = np.zeros((n, len(a)))
+    a = np.asarray(a, np.int64)
+    b = np.asarray(b, np.int64)
+    ka = a >= 0
+    kb = b >= 0
+    V[b[kb], np.flatnonzero(kb)] += 1.0
+    V[a[ka], np.flatnonzero(ka)] -= 1.0
+    return V @ V.T / float(exposure) ** 2, V
+
+
+def gls_amplitude(dr, mu, C, V):
+    """GLS amplitude and its error on the bins where the template lives."""
+    dr = np.asarray(dr, float).ravel()
+    mu = np.asarray(mu, float).ravel()
+    support = np.flatnonzero((V != 0).any(axis=1) |
+                             (np.abs(mu) > 1e-4 * np.abs(mu).max()))
+    Cs = C[np.ix_(support, support)]
+    Ci = np.linalg.pinv(Cs, rcond=1e-6, hermitian=True)
+    d = dr[support]
+    m = mu[support]
+    den = float(m @ Ci @ m)
+    num = float(m @ Ci @ d)
+    a = num / den if den > 0 else np.nan
+    sig = 1.0 / math.sqrt(den) if den > 0 else np.nan
+    chi2 = float((d - a * m) @ Ci @ (d - a * m))
+    return {"a": a, "sigma": sig, "n_support": int(len(support)),
+            "rank": int(np.linalg.matrix_rank(Cs)) if len(support) else 0,
+            "chi2": chi2, "ndof": int(max(np.linalg.matrix_rank(Cs) - 1,
+                                         1))}
+
+
+def diag_amplitude(dr, mu, C):
+    dr = np.asarray(dr, float).ravel()
+    mu = np.asarray(mu, float).ravel()
+    dg = np.diag(C)
+    sel = dg > 0
+    w = 1.0 / dg[sel]
+    den = float(np.sum(mu[sel] ** 2 * w))
+    num = float(np.sum(mu[sel] * dr[sel] * w))
+    return {"a": num / den if den else np.nan,
+            "sigma": 1.0 / math.sqrt(den) if den else np.nan,
+            "n_bins": int(sel.sum())}
+
+
+# --------------------------------------------------------------- figures
+
+def _figures(res, S_info, k_info, station, opac, amp, maps, fig_closure):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    os.makedirs(FIG, exist_ok=True)
+
+    # 1. S(X)
+    d = np.load(os.path.join(ROOT, "runs/E02_analysis_final/surrogate_inputs/"
+                                   "survival_vs_opacity.npz"))
+    op = d["opacity_mwe"]
+    srel = d["survival_rel_csda"]
+    serr = d["survival_rel_err"]
+    n = d["n_tracks"]
+    keep = np.isfinite(srel) & (n >= 5) & (op > 0)
+    xs = np.linspace(max(op[keep].min(), 55), min(op[keep].max(), 115), 200)
+    fig, ax = plt.subplots(figsize=(5.2, 3.8))
+    ax.errorbar(op[keep], srel[keep], yerr=serr[keep], fmt=".", ms=3,
+                color="0.55", lw=0.6, label="null bins (rel. CSDA)")
+    S = amp["survival"]
+    from surrogate.survival import csda_survival
+    ax.plot(xs, amp["survival_obj"](xs) / csda_survival(xs), color="C0",
+            lw=1.8, label="S(X) fit / CSDA")
+    ax.axhline(S_info["csda"]["k"], color="C3", ls="--", lw=1.3,
+               label="CSDA x k (constant)")
+[0m$ [0msed -n '420,500p' tools/surrogate/validate.py
+d_hz = float(ex["dr"][sl].sum())
+            m_hz = float(mu[sl].sum())
+            s_hz = float(w["err_hz"])
+            win[key] = {"d_hz": d_hz, "mu_hz": m_hz, "sigma_hz": s_hz,
+                        "z": (d_hz - m_hz) / s_hz if s_hz else None,
+                        "crossers": w["crossers"]}
+        per_L[L] = {"map": fit, "diag": diag, "window_3x3": win["3x3"],
+                    "window_5x5": win["5x5"], "dr": ex["dr"], "mu": mu,
+                    "dx_eff_centre": float(tpl["dx_eff_mwe"][
+                        station.central, station.central]),
+                    "template_seconds_cached": t_tpl,
+                    "n_flips": int(len(a)),
+                    "n_vanish": int(np.sum((np.asarray(a) >= 0) &
+                                           (np.asarray(b) < 0))),
+                    "n_appear": int(np.sum((np.asarray(a) < 0) &
+                                           (np.asarray(b) >= 0))),
+                    "n_move": int(np.sum((np.asarray(a) >= 0) &
+                                         (np.asarray(b) >= 0)))}
+        dr = ex["dr"].ravel()
+        support = np.flatnonzero((V != 0).any(axis=1) |
+                                 (np.abs(mu.ravel()) >
+                                  1e-4 * np.abs(mu).max()))
+        Ci = np.linalg.pinv(C[np.ix_(support, support)], rcond=1e-6,
+                            hermitian=True)
+        m = mu.ravel()[support]
+        joint_num += float(m @ Ci @ dr[support])
+        joint_den += float(m @ Ci @ m)
+        print(f"L={L}: a={fit['a']:.2f}+-{fit['sigma']:.2f} "
+              f"window z={win['3x3']['z']:.2f} flips={len(a)}")
+
+    joint = {"a": joint_num / joint_den,
+             "sigma": 1.0 / math.sqrt(joint_den),
+             "n_sizes": len(per_L),
+             "variance": "exact event-level flip covariance (moves: -1/+1)",
+             "note": "one common amplitude over the six E02 sizes"}
+
+    amp = {"per_L": per_L, "joint": joint,
+           "survival": s_info, "kernel": k_info,
+           "survival_obj": S, "csda_obj": None}
+
+    # CSDA comparison object (constant x CSDA)
+    from surrogate.survival import SurvivalModel
+    amp["csda_obj"] = SurvivalModel("csda", {}, S.x_min, S.x_max, 1, 0.0,
+                                    csda_k=s_info["csda"]["k"])
+
+    # speed: warm template on the cached station map (the E03/E06 dense-grid
+    # case).  The cold cost is derived from the full-map ray count, so this
+    # validation does not re-ray-trace a window on a loaded machine.
+    box = BoxVoid((0, 0, VOID_Z), 4.0, yaw_deg=61.0)
+    sx, sy = station.window(0.0, 0.0, 7)
+    n_window_rays = (sx.stop - sx.start) * (sy.stop - sy.start) * 16
+    t0 = time.time()
+    _ = void_template(station, box, S, K, opac, n_ang=4)
+    t_tpl = time.time() - t0
+    full_nominal = t_opac if t_opac else 10.0
+    t_ray_est = full_nominal * n_window_rays / (station.n * station.n * 16)
+    speed = {"window_bins": int((sx.stop - sx.start) * (sy.stop - sy.start)),
+             "window_ray_trace_seconds_derived": t_ray_est,
+             "cached_station_template_seconds": t_tpl,
+             "cold_total_seconds": t_ray_est + t_tpl,
+             "full_station_map_seconds": (t_opac if t_opac else None),
+             "full_station_map_cached": bool(t_opac == 0.0),
+             "target_seconds": 1.0,
+             "note": "cold = new station window must be ray traced; warm = "
+                     "station map cached (the E03/E06 dense-grid case)"}
+
+    # per-L maps are large; keep them in npz, not JSON
+    npz = {}
+    for L, d in per_L.items():
+        npz[f"dr_{L:g}"] = d["dr"]
+        npz[f"mu_{L:g}"] = d["mu"]
+    np.savez_compressed(os.path.join(OUT, "templates_and_maps.npz"), **npz)
+    maps = {L: (per_L[L]["dr"], per_L[L]["mu"]) for L in per_L}
+    for L, d in per_L.items():
+        for key in ("dr", "mu"):
+            d.pop(key)
+    res = {"created": dt.datetime.now(dt.timezone.utc).isoformat(
+               timespec="seconds"),
+           "station": station.as_dict(),
+           "survival": s_info, "kernel": k_info,
+           "closure": closure_out,
+> build · mimo-v2.6-pro
+Now I understand the model and covariance code. Let me look at the driver's main flow to replicate its data loading for my checks, then run the decisive residual tests.
+[0m$ [0msed -n '295,360p' tools/surrogate/validate.py
+a = [amp["per_L"][L]["map"] for L in Ls]
+    ax2.errorbar(np.arange(len(Ls)), [x["a"] for x in a],
+                 yerr=[x["sigma"] for x in a], fmt="s", color="C2", ms=3,
+                 alpha=0.7)
+    ax2.set_ylabel("per-L amplitude a", color="C2")
+    ax2.set_ylim(0, 6)
+    ax.set_title(f"combined a = {amp['joint']['a']:.2f} "
+                 f"+- {amp['joint']['sigma']:.2f} (move-corrected)")
+    ax.legend(fontsize=7, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "S01_amplitude.png"), dpi=150)
+    plt.close(fig)
+
+    # 4. templates vs data for L = 2 and 1 m
+    fig, axs = plt.subplots(2, 2, figsize=(8.4, 7.0))
+    for row, L in enumerate((2.0, 1.0)):
+        dr, mu = maps[L]
+        vmax = max(np.abs(dr).max(), np.abs(mu).max())
+        for col, (m, title) in enumerate(((dr, "measured"),
+                                          (mu, "surrogate"))):
+            ax = axs[row, col]
+            im = ax.imshow(m, origin="lower", cmap="RdBu_r", vmin=-vmax,
+                           vmax=vmax,
+                           extent=[station.edges[0], station.edges[-1],
+                                   station.edges[0], station.edges[-1]])
+            ax.set_title(f"L = {L:g} m: {title}")
+            ax.set_xlabel("tan x")
+            ax.set_ylabel("tan y")
+            fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "S01_templates.png"), dpi=150)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------- main
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    t_start = time.time()
+    station = Station(name="E02_sw_stairs", bin_deg=BIN_DEG, tan_max=1.0)
+    terr, tun = load_meshes()
+
+    print("fit S...", flush=True)
+    S, s_info = fit_survival()
+    print("build K...", flush=True)
+    K, k_info = build_kernel()
+    print("done fits", flush=True)
+
+    t0 = time.time()
+    cache = os.path.join(OUT, "station_E02.npz")
+    if os.path.exists(cache):
+        z = np.load(cache)
+        opac = StationOpacities.__new__(StationOpacities)
+        opac.station, opac.n_ap, opac.density = station, 4, 2.3
+        opac.ox, opac.oy, opac.dirs = z["ox"], z["oy"], z["dirs"]
+        opac.X_sub, opac.X = z["X_sub"], z["X"]
+        opac.slices = (slice(0, station.n), slice(0, station.n))
+        opac.tx, opac.ty = station.cx, station.cy
+        t_opac = 0.0
+        print("station opacities loaded from cache", flush=True)
+    else:
+        print("station opacities...", flush=True)
+        t0 = time.time()
+        opac = StationOpacities(station, terr, tun)
+        t_opac = time.time() - t0
+        np.savez_compressed(cache, ox=opac.ox, oy=opac.oy, dirs=opac.dirs,
+[0m$ [0mgrep -n "def \|class " tools/surrogate/model.py tools/surrogate/geometry.py tools/surrogate/kernel.py tools/surrogate/survival.py | head -40
+tools/surrogate/model.py:39:def intensity(theta_rad, e_min_gev=E_MIN_GEV, n_e=400):
+tools/surrogate/model.py:52:def flux_per_bin(station, e_min_gev=E_MIN_GEV):
+tools/surrogate/model.py:62:def acceptance_map(station):
+tools/surrogate/model.py:68:def null_rate_map(station, survival, x_map, e_min_gev=E_MIN_GEV):
+tools/surrogate/model.py:76:class StationOpacities:
+tools/surrogate/model.py:79:    def __init__(self, station, terrain, tunnel, density=2.3, n_ap=4,
+tools/surrogate/model.py:94:    def origins(self):
+tools/surrogate/model.py:100:def void_ratio_map(station, box, survival, opac, n_ang=4, rho=2.3):
+tools/surrogate/model.py:132:def void_template(station, box, survival, kernel, opac, n_ang=4, rho=2.3,
+tools/surrogate/model.py:166:def opac_full_x(station, opac):
+tools/surrogate/geometry.py:48:class Station:
+tools/surrogate/geometry.py:55:    def __init__(self, origin=(0.0, 0.0, 0.0), azimuth_deg=DET_AZIMUTH_DEG,
+tools/surrogate/geometry.py:72:    def _bin_edges(bin_deg, tan_max):
+tools/surrogate/geometry.py:83:    def rotation(self):
+tools/surrogate/geometry.py:98:    def world_dirs(self, tx, ty):
+tools/surrogate/geometry.py:108:    def world_points(self, ox, oy):
+tools/surrogate/geometry.py:116:    def theta_phi(self, tx, ty):
+tools/surrogate/geometry.py:123:    def window(self, tx0, ty0, radius_bins):
+tools/surrogate/geometry.py:132:    def as_dict(self):
+tools/surrogate/geometry.py:140:def station_from_candidate(cand, bin_deg=3.0, tan_max=1.0):
+tools/surrogate/geometry.py:165:def load_meshes(geom_dir=None):
+tools/surrogate/geometry.py:174:def rock_opacity_map(station, origins, dirs, terrain, tunnel, density=2.3,
+tools/surrogate/geometry.py:184:def aperture_offsets(tx, ty, n_ap=4):
+tools/surrogate/geometry.py:204:def station_subrays(station, n_ap=4, window=None, density=2.3,
+tools/surrogate/geometry.py:236:class BoxVoid:
+tools/surrogate/geometry.py:239:    def __init__(self, centre, size, yaw_deg=0.0, material="G4_AIR"):
+tools/surrogate/geometry.py:255:    def chord(self, origins, dirs):
+tools/surrogate/geometry.py:277:    def angular_radius(self, distance_m):
+tools/surrogate/geometry.py:282:    def as_dict(self):
+tools/surrogate/geometry.py:288:def box_chord(origins, dirs, centre, size, yaw_deg=0.0):
+tools/surrogate/geometry.py:293:def cover_check(box, terrain=None, tunnel=None, surface_margin=0.0):
+tools/surrogate/kernel.py:37:def null_tracks(paths=NULL_FILES, sample="mip"):
+tools/surrogate/kernel.py:64:class Kernel:
+tools/surrogate/kernel.py:67:    def __init__(self, dtx, dty, sigma0, sigma1, x0, tail_frac, tail_sigma,
+tools/surrogate/kernel.py:82:    def sigma(self, x_mwe):
+tools/surrogate/kernel.py:86:    def histogram(self, step, n_half=None, theta_range=None):
+tools/surrogate/kernel.py:125:    def apply(self, rate, station, x_map=None):
+tools/surrogate/kernel.py:146:    def gaussian_apply(self, rate, station, x_map=None):
+tools/surrogate/kernel.py:161:def _radial_fit(dtx, dty, edges):
+tools/surrogate/kernel.py:169:    def cdf_model(p):
+> build · mimo-v2.6-pro
+Now I'll run the decisive checks. First, the truth-level and same-bins residual tests (the core of the 7% hypothesis), replicating the validate.py pipeline on existing outputs only:
+[0m← [0mWrite /tmp/opencode/s01_r1_checks.py
+Created file successfully: /tmp/opencode/s01_r1_checks.py
+> build · mimo-v2.6-pro
+[0m$ [0mcd /tmp/opencode && uv run --project /home/hadar/projects/megido/megido-muontomography python s01_r1_checks.py 2>&1 | grep -v "^fit S\|^build K\|^done fits\|Warning\|warn"
+===== null (cut_true=40.0, expo=14214s)
+--- null TRUTH level: measured truth / (Phi*A*S*cut)
+  theta [ 0.0, 5.0) n=  9 ratio= 0.947 meanfrac=-0.053
+  theta [ 5.0, 8.0) n= 12 ratio= 0.946 meanfrac=-0.054
+  theta [ 8.0,10.0) n= 16 ratio= 0.944 meanfrac=-0.056
+  theta [10.0,12.0) n= 12 ratio= 0.939 meanfrac=-0.061
+  theta [12.0,14.0) n= 20 ratio= 1.037 meanfrac=+0.037
+  theta [14.0,15.5) n= 20 ratio= 1.074 meanfrac=+0.074
+  theta [15.5,17.0) n= 20 ratio= 0.997 meanfrac=-0.003
+  theta [17.0,20.0) n= 36 ratio= 1.035 meanfrac=+0.035
+  theta [20.0,25.0) n= 96 ratio= 1.002 meanfrac=+0.002
+  theta [25.0,30.0) n=111 ratio= 0.990 meanfrac=-0.010
+  theta [30.0,34.0) n= 39 ratio= 1.088 meanfrac=+0.088
+  theta [34.0,36.0) n=  2 ratio= 0.771 meanfrac=-0.229
+--- null RECO level: measured / (K o Phi*A*S*cut)
+  theta [ 3.0, 6.0) n= 12 ratio= 1.005 meanfrac=+0.005
+  theta [ 6.0, 9.0) n= 16 ratio= 0.981 meanfrac=-0.019
+  theta [ 9.0,11.0) n= 16 ratio= 0.937 meanfrac=-0.063
+  theta [11.0,13.0) n= 16 ratio= 0.947 meanfrac=-0.053
+  theta [13.0,15.0) n= 28 ratio= 1.107 meanfrac=+0.107
+  theta [15.0,17.0) n= 20 ratio= 1.040 meanfrac=+0.040
+  theta [17.0,20.0) n= 36 ratio= 1.035 meanfrac=+0.035
+  theta [20.0,25.0) n= 96 ratio= 0.992 meanfrac=-0.008
+  theta [25.0,30.0) n=110 ratio= 1.012 meanfrac=+0.012
+  theta [30.0,34.0) n= 40 ratio= 0.989 meanfrac=-0.011
+  theta [34.0,36.0) n=  2 ratio= 1.172 meanfrac=+0.172
+--- null RECO residual vs distance-to-cut (cut at 40.0)
+  dist-to-cut [ 4, 6) n=  2 ratio= 1.172
+  dist-to-cut [ 6, 8) n= 12 ratio= 0.923
+  dist-to-cut [ 8,12) n= 59 ratio= 1.034
+  dist-to-cut [12,20) n=175 ratio= 0.994
+  dist-to-cut [20,40) n=144 ratio= 1.014
+
+===== reference (cut_true=17.0, expo=75571s)
+--- reference TRUTH level: measured truth / (Phi*A*S*cut)
+  theta [ 0.0, 5.0) n=  9 ratio= 0.923 meanfrac=-0.077
+  theta [ 5.0, 8.0) n= 12 ratio= 0.961 meanfrac=-0.039
+  theta [ 8.0,10.0) n= 16 ratio= 0.937 meanfrac=-0.063
+  theta [10.0,12.0) n= 12 ratio= 0.941 meanfrac=-0.059
+  theta [12.0,14.0) n= 20 ratio= 0.939 meanfrac=-0.061
+  theta [14.0,15.5) n= 20 ratio= 0.883 meanfrac=-0.117
+  theta [15.5,17.0) n= 20 ratio= 0.613 meanfrac=-0.387
+--- reference RECO level: measured / (K o Phi*A*S*cut)
+  theta [ 3.0, 6.0) n= 12 ratio= 0.973 meanfrac=-0.027
+  theta [ 6.0, 9.0) n= 16 ratio= 0.983 meanfrac=-0.017
+  theta [ 9.0,11.0) n= 16 ratio= 0.920 meanfrac=-0.080
+  theta [11.0,13.0) n= 16 ratio= 0.935 meanfrac=-0.065
+  theta [13.0,15.0) n= 28 ratio= 0.855 meanfrac=-0.145
+  theta [15.0,17.0) n= 20 ratio= 0.779 meanfrac=-0.221
+  theta [17.0,20.0) n= 36 ratio= 1.125 meanfrac=+0.125
+  theta [20.0,25.0) n=  9 ratio= 0.789 meanfrac=-0.211
+--- reference RECO residual vs distance-to-cut (cut at 17.0)
+  dist-to-cut [ 2, 4) n= 28 ratio= 0.855
+  dist-to-cut [ 4, 6) n= 16 ratio= 0.935
+  dist-to-cut [ 6, 8) n= 16 ratio= 0.920
+  dist-to-cut [ 8,12) n= 20 ratio= 0.986
+  dist-to-cut [12,20) n=  9 ratio= 0.979
+
+===== same-bins comparison (theta_reco < 15, both samples)
+  theta [ 0, 3)  null= 0.978  ref= 1.113  ref-null= +13.5%
+  theta [ 3, 6)  null= 1.005  ref= 0.973  ref-null=  -3.2%
+  theta [ 6, 9)  null= 0.981  ref= 0.983  ref-null=  +0.2%
+  theta [ 9,12)  null= 0.940  ref= 0.912  ref-null=  -2.7%
+  theta [12,15)  null= 1.055  ref= 0.889  ref-null= -16.5%
+
+===== same-bins TRUTH-level comparison (theta_true < 15)
+  theta [ 0, 3)  null= 1.413  ref= 0.940  ref-null= -47.4%
+  theta [ 3, 6)  null= 0.882  ref= 0.907  ref-null=  +2.6%
+  theta [ 6, 9)  null= 0.939  ref= 0.976  ref-null=  +3.6%
+  theta [ 9,12)  null= 0.962  ref= 0.936  ref-null=  -2.7%
+  theta [12,15)  null= 1.055  ref= 0.912  ref-null= -14.2%
+> build · mimo-v2.6-pro
+The truth-level decomposition is revealing. The straddling of the cut at bin level matters here — the binary `src_mask` truncation is coarse. Let me test with a fractional (sub-bin) truncation to separate a genuine generator edge deficit from a model truncation artifact:
+[0m← [0mWrite /tmp/opencode/s01_r1_check2.py
+Created file successfully: /tmp/opencode/s01_r1_check2.py
+> build · mimo-v2.6-pro
+[0m$ [0mcd /tmp/opencode && uv run --project /home/hadar/projects/megido/megido-muontomography python s01_r1_check2.py 2>&1 | grep -v "^fit S\|^build K\|^done fits\|Warning\|warn"
+===== null: FRACTIONAL cut at 40.0
+  TRUTH [ 0.0, 5.0) n=  9 ratio= 0.947
+  TRUTH [ 5.0, 8.0) n= 12 ratio= 0.946
+  TRUTH [ 8.0,10.0) n= 16 ratio= 0.944
+  TRUTH [10.0,12.0) n= 12 ratio= 0.939
+  TRUTH [12.0,14.0) n= 20 ratio= 1.037
+  TRUTH [14.0,15.5) n= 20 ratio= 1.074
+  TRUTH [15.5,17.0) n= 20 ratio= 0.997
+  TRUTH [17.0,20.0) n= 36 ratio= 1.035
+  TRUTH [20.0,25.0) n= 96 ratio= 1.002
+  TRUTH [25.0,30.0) n=111 ratio= 0.990
+  TRUTH [30.0,34.0) n= 39 ratio= 1.088
+  TRUTH [34.0,36.0) n=  2 ratio= 0.771
+  RECO  [ 3.0, 6.0) n= 12 ratio= 1.005
+  RECO  [ 6.0, 9.0) n= 16 ratio= 0.981
+  RECO  [ 9.0,11.0) n= 16 ratio= 0.937
+  RECO  [11.0,13.0) n= 16 ratio= 0.947
+  RECO  [13.0,15.0) n= 28 ratio= 1.107
+  RECO  [15.0,17.0) n= 20 ratio= 1.040
+  RECO  [17.0,20.0) n= 36 ratio= 1.035
+  RECO  [20.0,25.0) n= 96 ratio= 0.992
+  RECO  [25.0,30.0) n=110 ratio= 1.012
+  RECO  [30.0,34.0) n= 40 ratio= 0.989
+  RECO  [34.0,36.0) n=  2 ratio= 1.172
+
+===== reference: FRACTIONAL cut at 17.0
+  TRUTH [ 0.0, 5.0) n=  9 ratio= 0.923
+  TRUTH [ 5.0, 8.0) n= 12 ratio= 0.961
+  TRUTH [ 8.0,10.0) n= 16 ratio= 0.937
+  TRUTH [10.0,12.0) n= 12 ratio= 0.941
+  TRUTH [12.0,14.0) n= 20 ratio= 0.939
+  TRUTH [14.0,15.5) n= 20 ratio= 0.883
+  TRUTH [15.5,17.0) n= 20 ratio= 0.857
+  TRUTH [17.0,20.0) n= 12 ratio= 1.205
+  RECO  [ 3.0, 6.0) n= 12 ratio= 0.973
+  RECO  [ 6.0, 9.0) n= 16 ratio= 0.984
+  RECO  [ 9.0,11.0) n= 16 ratio= 0.920
+  RECO  [11.0,13.0) n= 16 ratio= 0.941
+  RECO  [13.0,15.0) n= 28 ratio= 0.869
+  RECO  [15.0,17.0) n= 20 ratio= 0.916
+  RECO  [17.0,20.0) n= 36 ratio= 1.105
+  RECO  [20.0,25.0) n= 10 ratio= 1.102
+
+===== RECO ratio vs distance-to-cut, fractional mask, theta<15
+  null      dist-to-cut [20,40) n= 88 ratio= 1.004
+  reference dist-to-cut [ 2, 4) n= 28 ratio= 0.869
+  reference dist-to-cut [ 4, 6) n= 16 ratio= 0.941
+  reference dist-to-cut [ 6, 8) n= 16 ratio= 0.920
+  reference dist-to-cut [ 8,12) n= 20 ratio= 0.986
+  reference dist-to-cut [12,20) n=  9 ratio= 0.979
+> build · mimo-v2.6-pro
+The fractional-mask result is decisive about where the residual lives, but the reference shows a *truth-level* depletion at 12–17° plus an excess at 17–20°. Let me directly inspect the generated truth distributions of both samples:
+[0m← [0mWrite /tmp/opencode/s01_r1_check3.py
+Created file successfully: /tmp/opencode/s01_r1_check3.py
+> build · mimo-v2.6-pro
+[0m← [0mEdit /tmp/opencode/s01_r1_check3.py
+Index: /tmp/opencode/s01_r1_check3.py
+===================================================================
+--- /tmp/opencode/s01_r1_check3.py
++++ /tmp/opencode/s01_r1_check3.py
+@@ -22,10 +22,9 @@
+ for k, p in paths.items():
+     tr = vd.load_tracks(os.path.join(ROOT, p))
+     m = vd.sample_mask(tr, "mip")
+     tt = np.asarray(tr["theta_true_deg"], float)[m]
+-    rt = np.asarray(tr.get("theta_reco_deg", tr.get("theta_deg")), float)[m]
+-    data[k] = (tt, rt)
++    data[k] = (tt, None)
+     meta = {kk: vv for kk, vv in tr["_meta"].items()
+             if kk in ("exposure_s", "events_generated", "theta_max_deg",
+                       "seed", "seeds", "rate_hz", "generator", "disk_radius_m")}
+     print(k, "n_mip=", len(tt), meta)
+
+> build · mimo-v2.6-pro
+[0m$ [0mcd /tmp/opencode && uv run --project /home/hadar/projects/megido/megido-muontomography python s01_r1_check3.py 2>&1 | grep -v "Warning\|warn"
+null1 n_mip= 2354 {'exposure_s': 5685.47, 'events_generated': 1200000.0, 'seed': 12345}
+   theta_true: max= 43.05165481567383  n(>15)= 1647  n(>16)= 1561  n(>17)= 1488  n(>18)= 1406  n(>20)= 1232
+null2 n_mip= 3614 {'exposure_s': 8528.21, 'events_generated': 1800000.0, 'seed': 12345}
+   theta_true: max= 44.06238555908203  n(>15)= 2541  n(>16)= 2414  n(>17)= 2299  n(>18)= 2171  n(>20)= 1899
+ref n_mip= 11256 {'exposure_s': 75570.7, 'events_generated': 3200000.0, 'seed': 12345}
+   theta_true: max= 32.60856246948242  n(>15)= 2242  n(>16)= 1357  n(>17)= 630  n(>18)= 327  n(>20)= 124
+
+per-stratum counts and shape (normalised to 5-10 deg band):
+  null1  0.230 0.268 0.207 0.173 0.173 0.178 0.182 0.227 0.200 0.213 0.154 0.154 0.151 0.185 0.184 0.162 0.129 0.137 0.153 0.116 0.126
+  null2  0.576 0.288 0.239 0.218 0.211 0.210 0.222 0.182 0.199 0.187 0.203 0.182 0.191 0.205 0.164 0.171 0.145 0.153 0.143 0.157 0.125
+  ref    0.252 0.233 0.221 0.221 0.211 0.203 0.206 0.209 0.193 0.189 0.180 0.166 0.165 0.158 0.151 0.130 0.101 0.040 0.016 0.009 0.005
+  bands:    0    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16   17   18   19   20
+
+ref/null density ratio per 1-deg band (normalised 5-10 deg):
+  theta  0.5: ref=0.2520 null=0.4319 ratio= 0.584  (n_ref=56, n_null=18)
+  theta  1.5: ref=0.2325 null=0.2799 ratio= 0.831  (n_ref=155, n_null=35)
+  theta  2.5: ref=0.2215 null=0.2256 ratio= 0.982  (n_ref=246, n_null=47)
+  theta  3.5: ref=0.2207 null=0.1989 ratio= 1.109  (n_ref=343, n_null=58)
+  theta  4.5: ref=0.2112 null=0.1948 ratio= 1.084  (n_ref=422, n_null=73)
+  theta  5.5: ref=0.2028 null=0.1966 ratio= 1.032  (n_ref=495, n_null=90)
+  theta  6.5: ref=0.2061 null=0.2053 ratio= 1.004  (n_ref=594, n_null=111)
+  theta  7.5: ref=0.2085 null=0.2005 ratio= 1.040  (n_ref=693, n_null=125)
+  theta  8.5: ref=0.1932 null=0.1997 ratio= 0.967  (n_ref=727, n_null=141)
+  theta  9.5: ref=0.1894 null=0.1979 ratio= 0.957  (n_ref=796, n_null=156)
+  theta 10.5: ref=0.1802 null=0.1827 ratio= 0.986  (n_ref=836, n_null=159)
+  theta 11.5: ref=0.1659 null=0.1701 ratio= 0.975  (n_ref=842, n_null=162)
+  theta 12.5: ref=0.1646 null=0.1741 ratio= 0.945  (n_ref=907, n_null=180)
+  theta 13.5: ref=0.1583 null=0.1964 ratio= 0.806  (n_ref=941, n_null=219)
+  theta 14.5: ref=0.1507 null=0.1723 ratio= 0.875  (n_ref=961, n_null=206)
+  theta 15.5: ref=0.1301 null=0.1669 ratio= 0.779  (n_ref=885, n_null=213)
+  theta 16.5: ref=0.1005 null=0.1386 ratio= 0.725  (n_ref=727, n_null=188)
+  theta 17.5: ref=0.0396 null=0.1462 ratio= 0.271  (n_ref=303, n_null=210)
+  theta 18.5: ref=0.0157 null=0.1471 ratio= 0.107  (n_ref=127, n_null=223)
+  theta 19.5: ref=0.0089 null=0.1399 ratio= 0.064  (n_ref=76, n_null=223)
+> build · mimo-v2.6-pro
+The raw truth distributions are the smoking gun — the "θ≤17" sample has no hard cut at all (630 MIP tracks above 17°, rolling off smoothly from ~13°). This connects to the known generator defocus issue. Let me check E01_r2:
+[0m✱ [0mGrep "defocus|Defocus|DEF" [90min experiments/reviews · 10 matches[0m
+[0m✱ [0mGrep "theta_true_deg|theta_true" [90min sim · 1 match[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "theta_max|ThetaMax|thetaCut|cos_theta|zenith" [90min sim · 8 matches[0m
+[0m$ [0mls sim/src/ && grep -n "theta" sim/src/PrimaryGenerator*.cc | head -30
+Actions.cc
+Config.cc
+DetectorConstruction.cc
+MuonFlux.cc
+PrimaryGeneratorAction.cc
+16:      fFlux(cfg.Get("gen_theta_max_deg"), cfg.Get("gen_emin_gev"),
+36:  double theta, eGeV;
+37:  fFlux.Sample(theta, eGeV);
+40:  const G4ThreeVector sky(std::sin(theta) * std::sin(phi),
+41:                          std::sin(theta) * std::cos(phi), std::cos(theta));
+67:  fTheta = theta;
+> build · mimo-v2.6-pro
+[0m$ [0msed -n '1,80p' sim/src/MuonFlux.cc
+#include "MuonFlux.hh"
+#include "Randomize.hh"
+#include <algorithm>
+#include <cmath>
+
+double MuonFlux::Intensity(double E, double c) {
+  // effective cos(theta) accounting for Earth curvature
+  const double P1 = 0.102573, P2 = -0.068287, P3 = 0.958633,
+               P4 = 0.0407253, P5 = 0.817285;
+  c = std::max(c, 1e-6);
+  const double cs = std::sqrt((c * c + P1 * P1 + P2 * std::pow(c, P3) +
+                               P4 * std::pow(c, P5)) /
+                              (1. + P1 * P1 + P2 + P4));
+  const double a = E * (1. + 3.64 / (E * std::pow(cs, 1.29)));
+  return 0.14 * std::pow(a, -2.7) *
+         (1. / (1. + 1.1 * E * cs / 115.) + 0.054 / (1. + 1.1 * E * cs / 850.));
+}
+
+MuonFlux::MuonFlux(double thetaMaxDeg, double eMin, double eMax, int nT,
+                   int nE) {
+  const double tmax = thetaMaxDeg * M_PI / 180.;
+  const double l0 = std::log(eMin), l1 = std::log(eMax);
+  fTheta.resize(nT + 1);
+  fLogE.resize(nE + 1);
+  for (int i = 0; i <= nT; ++i) fTheta[i] = tmax * i / nT;
+  for (int j = 0; j <= nE; ++j) fLogE[j] = l0 + (l1 - l0) * j / nE;
+  fCdf.assign(static_cast<size_t>(nT) * nE, 0.);
+  double sum = 0;
+  for (int i = 0; i < nT; ++i) {
+    const double t = 0.5 * (fTheta[i] + fTheta[i + 1]);
+    const double dOmega = 2. * M_PI * (std::cos(fTheta[i]) - std::cos(fTheta[i + 1]));
+    for (int j = 0; j < nE; ++j) {
+      const double e0 = std::exp(fLogE[j]), e1 = std::exp(fLogE[j + 1]);
+      const double em = std::sqrt(e0 * e1);
+      sum += Intensity(em, std::cos(t)) * (e1 - e0) * dOmega;
+      fCdf[static_cast<size_t>(i) * nE + j] = sum;
+    }
+  }
+  fTotal = sum;
+  for (auto& x : fCdf) x /= sum;
+}
+
+void MuonFlux::Sample(double& theta, double& eGeV) const {
+  const int nE = static_cast<int>(fLogE.size()) - 1;
+  const double r = G4UniformRand();
+  const size_t k = std::lower_bound(fCdf.begin(), fCdf.end(), r) - fCdf.begin();
+  const int i = static_cast<int>(k / nE), j = static_cast<int>(k % nE);
+  // within the cell: uniform in cos(theta) (solid angle), uniform in log E
+  const double c0 = std::cos(fTheta[i]), c1 = std::cos(fTheta[i + 1]);
+  theta = std::acos(c0 + (c1 - c0) * G4UniformRand());
+  eGeV = std::exp(fLogE[j] + (fLogE[j + 1] - fLogE[j]) * G4UniformRand());
+}
+[0m$ [0msed -n '1,80p' sim/src/PrimaryGeneratorAction.cc
+#include "PrimaryGeneratorAction.hh"
+#include "Config.hh"
+
+#include "G4Event.hh"
+#include "G4Exception.hh"
+#include "G4MuonMinus.hh"
+#include "G4MuonPlus.hh"
+#include "G4ParticleGun.hh"
+#include "G4SystemOfUnits.hh"
+#include "Randomize.hh"
+#include <cmath>
+#include <sstream>
+
+PrimaryGeneratorAction::PrimaryGeneratorAction(const Config& cfg)
+    : fGun(new G4ParticleGun(1)),
+      fFlux(cfg.Get("gen_theta_max_deg"), cfg.Get("gen_emin_gev"),
+            cfg.Get("gen_emax_gev")),
+      fRgen(cfg.Get("gen_radius") * m),
+      fRdisk(cfg.Get("gen_disk_radius") * m),
+      fMuPlus(cfg.Get("gen_mu_plus_fraction", 0.555)) {
+  // optional disk centre (E02 Amendment A targeted generator); the default
+  // 0 0 0 reproduces the E00/E01 start point exactly.
+  if (cfg.Has("gen_disk_center_m")) {
+    std::istringstream cs(cfg.GetString("gen_disk_center_m"));
+    double cx = 0, cy = 0, cz = 0;
+    if (!(cs >> cx >> cy >> cz))
+      G4Exception("PrimaryGeneratorAction", "gen001", FatalException,
+                  "gen_disk_center_m must be three numbers 'x y z' [m]");
+    fC = G4ThreeVector(cx * m, cy * m, cz * m);
+  }
+}
+
+PrimaryGeneratorAction::~PrimaryGeneratorAction() { delete fGun; }
+
+void PrimaryGeneratorAction::GeneratePrimaries(G4Event* evt) {
+  double theta, eGeV;
+  fFlux.Sample(theta, eGeV);
+  const double phi = 2. * M_PI * G4UniformRand();
+  // unit vector towards the sky (where the muon comes from)
+  const G4ThreeVector sky(std::sin(theta) * std::sin(phi),
+                          std::sin(theta) * std::cos(phi), std::cos(theta));
+  const G4ThreeVector u = -sky;                       // momentum direction
+  const G4ThreeVector e1 = sky.orthogonal().unit();
+  const G4ThreeVector e2 = sky.cross(e1).unit();
+  const double r = fRdisk * std::sqrt(G4UniformRand());
+  const double a = 2. * M_PI * G4UniformRand();
+  // start point: on the generation sphere of radius gen_radius about the
+  // disk centre, offset r in the plane perpendicular to the direction.  With
+  // the centre at the origin this is the original E00/E01 expression; with a
+  // centre it is the same construction moved there (the line through the
+  // offset point is extended back along the direction to the sphere).
+  const G4ThreeVector start =
+      fC + sky * fRgen + r * (std::cos(a) * e1 + std::sin(a) * e2);
+
+  const bool plus = G4UniformRand() < fMuPlus;
+  auto* def = plus ? static_cast<G4ParticleDefinition*>(G4MuonPlus::Definition())
+                   : static_cast<G4ParticleDefinition*>(G4MuonMinus::Definition());
+  const double mass = def->GetPDGMass();
+  const double eTot = std::max(eGeV * GeV, mass * 1.0001);
+  fGun->SetParticleDefinition(def);
+  fGun->SetParticleEnergy(eTot - mass);               // kinetic
+  fGun->SetParticleMomentumDirection(u);
+  fGun->SetParticlePosition(start);
+  fGun->GeneratePrimaryVertex(evt);
+
+  fE = eTot / GeV;
+  fTheta = theta;
+  fPhi = phi;
+  fPdg = def->GetPDGEncoding();
+  fGenR = r / m;                                      // disk-frame radius [m]
+}
+> build · mimo-v2.6-pro
+The generator samples θ with a hard cut at `theta_max` — yet the reference's recorded truth reaches 32.6°. Let me see how `theta_true_deg` is recorded:
+[0m$ [0msed -n '1,70p' sim/src/Actions.cc
+#include "Actions.hh"
+#include "Config.hh"
+#include "MuonFlux.hh"
+#include "PrimaryGeneratorAction.hh"
+
+#include "G4AnalysisManager.hh"
+#include "G4Event.hh"
+#include "G4Exception.hh"
+#include "G4LogicalVolume.hh"
+#include "G4Material.hh"
+#include "G4Region.hh"
+#include "G4Run.hh"
+#include "G4Step.hh"
+#include "G4SystemOfUnits.hh"
+#include "G4Track.hh"
+#include "G4VPhysicalVolume.hh"
+
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <sstream>
+
+// ---------------------------------------------------------------- run
+RunAction::RunAction(const Config& cfg) : fCfg(cfg) {
+  auto* am = G4AnalysisManager::Instance();
+  am->SetVerboseLevel(1);
+  const std::string out = fCfg.GetString("output");
+  if (out.size() > 5 && out.substr(out.size() - 5) == ".root")
+    am->SetNtupleMerging(true);
+  const std::string mode =
+      fCfg.Has("geometry_mode") ? fCfg.GetString("geometry_mode") : "legacy";
+  if (mode == "full") {
+    // one row per event that deposits energy in >= 1 bar
+    am->CreateNtuple("events", "muons entering the detector envelope");
+    for (const char* c : {"event", "pdg", "E0_GeV", "theta0_deg", "phi0_deg",
+                          "theta_true_deg", "phi_true_deg", "lx_entry_m",
+                          "ly_entry_m", "lz_entry_m", "Ekin_entry_GeV",
+                          "rock_before_m", "tunnel_before_m",
+                          "opacity_before_mwe", "gen_disk_r_m"})
+      am->CreateNtupleDColumn(c);
+    am->FinishNtuple();
+    // one row per bar crossed by the primary muon
+    am->CreateNtuple("bars", "bar energy deposits");
+    for (const char* c : {"event", "layer", "asic", "bar", "edep_MeV",
+                          "pathlen_cm", "lx_m", "ly_m", "lz_m"})
+      am->CreateNtupleDColumn(c);
+    am->FinishNtuple();
+  } else {
+    am->CreateNtuple("hits", "muons crossing all telescope planes");
+    for (const char* c : {"event", "pdg", "E0_GeV", "theta0_deg", "phi0_deg",
+                          "rock_m", "opacity_mwe", "Ekin_plane0_GeV"})
+      am->CreateNtupleDColumn(c);
+    const int n = static_cast<int>(fCfg.Get("n_planes"));
+    for (int i = 0; i < n; ++i)
+      for (const char* a : {"x", "y", "z"})
+        am->CreateNtupleDColumn(std::string(a) + std::to_string(i) + "_m");
+    am->FinishNtuple();
+  }
+}
+
+void RunAction::BeginOfRunAction(const G4Run*) {
+  G4AnalysisManager::Instance()->OpenFile(fCfg.GetString("output"));
+}
+
+void RunAction::EndOfRunAction(const G4Run* run) {
+  auto* am = G4AnalysisManager::Instance();
+  am->Write();
+  am->CloseFile();
+  if (!isMaster) return;
+  const long n = run->GetNumberOfEvent();
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "theta_true|theta0|lx_entry" [90min sim/src · 3 matches[0m
+[0m$ [0mgrep -rn "theta_true\|theta0_deg\|entry_dir\|fThetaTrue" sim/src/Actions.hh sim/include/*.hh 2>/dev/null | head; ls sim/src sim/include
+sim/include:
+Actions.hh
+Config.hh
+DetectorConstruction.hh
+MuonFlux.hh
+PrimaryGeneratorAction.hh
+
+sim/src:
+Actions.cc
+Config.cc
+DetectorConstruction.cc
+MuonFlux.cc
+PrimaryGeneratorAction.cc
+> build · mimo-v2.6-pro
+[0m$ [0mgrep -n "theta_true\|Theta()\|GetTheta\|dir\.\|GetMomentumDirection\|entry" sim/src/Actions.cc | head -25
+36:                          "theta_true_deg", "phi_true_deg", "lx_entry_m",
+37:                          "ly_entry_m", "lz_entry_m", "Ekin_entry_GeV",
+148:  fEntryPos = fDetInv * pos;      // detector-frame entry point
+182:    am->FillNtupleDColumn(0, c++, fGen->Theta() / deg);
+223:  am->FillNtupleDColumn(c++, fGen->Theta() / deg);
+265:        fEv->EnvelopeEntry(post->GetPosition(), post->GetMomentumDirection(),
+> build · mimo-v2.6-pro
+[0m$ [0msed -n '130,270p' sim/src/Actions.cc
+fEntered = false;
+  fRockBefore = fTunnelBefore = fOpacityBefore = 0;
+  fEkinEntry = 0;
+  fEntryPos = fEntryDir = G4ThreeVector();
+  for (auto& b : fBars) b = BarAcc();
+}
+
+void EventAction::PlaneHit(int i, const G4ThreeVector& p, double ekin) {
+  if (i < 0 || i >= fN || fHit[i]) return;
+  fHit[i] = true;
+  fPos[i] = p;
+  if (i == 0) fEkinFirst = ekin;
+}
+
+void EventAction::EnvelopeEntry(const G4ThreeVector& pos,
+                                const G4ThreeVector& dir, double ekin) {
+  if (fEntered) return;
+  fEntered = true;
+  fEntryPos = fDetInv * pos;      // detector-frame entry point
+  fEntryDir = dir;
+  fEkinEntry = ekin;
+}
+
+void EventAction::AddBarStep(int layer, int bar, double edep, double len,
+                             const G4ThreeVector& p) {
+  if (layer < 0 || layer >= fNl || bar < 0 || bar >= fNb) return;
+  BarAcc& a = fBars[static_cast<size_t>(layer) * fNb + bar];
+  a.edep += edep;
+  a.len += len;
+  const double w = edep > 0 ? edep : len;
+  a.wx += w * p.x();
+  a.wy += w * p.y();
+  a.wz += w * p.z();
+  a.w += w;
+}
+
+void EventAction::EndOfEventAction(const G4Event* evt) {
+  auto* am = G4AnalysisManager::Instance();
+
+  if (fFull) {
+    bool any = false;
+    for (const auto& b : fBars)
+      if (b.edep > 0) { any = true; break; }
+    if (!any) return;
+    // arrival direction (the muon travels upwards: the sky direction is -u)
+    const G4ThreeVector arr = -fEntryDir;
+    const double th = std::acos(std::clamp(arr.z(), -1., 1.)) / deg;
+    const double ph = std::atan2(arr.x(), arr.y()) / deg;
+    int c = 0;
+    am->FillNtupleDColumn(0, c++, evt->GetEventID());
+    am->FillNtupleDColumn(0, c++, fGen->Pdg());
+    am->FillNtupleDColumn(0, c++, fGen->Energy());
+    am->FillNtupleDColumn(0, c++, fGen->Theta() / deg);
+    am->FillNtupleDColumn(0, c++, fGen->Phi() / deg);
+    am->FillNtupleDColumn(0, c++, th);
+    am->FillNtupleDColumn(0, c++, ph < 0 ? ph + 360. : ph);
+    am->FillNtupleDColumn(0, c++, fEntryPos.x() / m);
+    am->FillNtupleDColumn(0, c++, fEntryPos.y() / m);
+    am->FillNtupleDColumn(0, c++, fEntryPos.z() / m);
+    am->FillNtupleDColumn(0, c++, fEkinEntry / GeV);
+    am->FillNtupleDColumn(0, c++, fRockBefore / m);
+    am->FillNtupleDColumn(0, c++, fTunnelBefore / m);
+    am->FillNtupleDColumn(0, c++, fOpacityBefore);
+    am->FillNtupleDColumn(0, c++, fGen->DiskRadius());
+    am->AddNtupleRow(0);
+
+    for (int l = 0; l < fNl; ++l) {
+      for (int b = 0; b < fNb; ++b) {
+        const BarAcc& a = fBars[static_cast<size_t>(l) * fNb + b];
+        if (a.w <= 0) continue;
+        const G4ThreeVector loc = fDetInv * (G4ThreeVector(a.wx, a.wy, a.wz) / a.w);
+        c = 0;
+        am->FillNtupleDColumn(1, c++, evt->GetEventID());
+        am->FillNtupleDColumn(1, c++, l);
+        am->FillNtupleDColumn(1, c++, fLayerAsic[l]);
+        am->FillNtupleDColumn(1, c++, b);
+        am->FillNtupleDColumn(1, c++, a.edep / MeV);
+        am->FillNtupleDColumn(1, c++, a.len / cm);
+        am->FillNtupleDColumn(1, c++, loc.x() / m);
+        am->FillNtupleDColumn(1, c++, loc.y() / m);
+        am->FillNtupleDColumn(1, c++, loc.z() / m);
+        am->AddNtupleRow(1);
+      }
+    }
+    return;
+  }
+
+  for (bool h : fHit)
+    if (!h) return;                       // require all planes
+  int c = 0;
+  am->FillNtupleDColumn(c++, evt->GetEventID());
+  am->FillNtupleDColumn(c++, fGen->Pdg());
+  am->FillNtupleDColumn(c++, fGen->Energy());
+  am->FillNtupleDColumn(c++, fGen->Theta() / deg);
+  am->FillNtupleDColumn(c++, fGen->Phi() / deg);
+  am->FillNtupleDColumn(c++, fRock / m);
+  am->FillNtupleDColumn(c++, fOpacity);
+  am->FillNtupleDColumn(c++, fEkinFirst / GeV);
+  for (int i = 0; i < fN; ++i) {
+    am->FillNtupleDColumn(c++, fPos[i].x() / m);
+    am->FillNtupleDColumn(c++, fPos[i].y() / m);
+    am->FillNtupleDColumn(c++, fPos[i].z() / m);
+  }
+  am->AddNtupleRow();
+}
+
+// ---------------------------------------------------------------- step
+void SteppingAction::UserSteppingAction(const G4Step* step) {
+  const G4Track* trk = step->GetTrack();
+  const bool primary = trk->GetParentID() == 0;
+  const G4StepPoint* pre = step->GetPreStepPoint();
+  const G4VPhysicalVolume* vol = pre->GetPhysicalVolume();
+  if (!vol) return;
+  const G4String& name = vol->GetName();
+
+  if (fEv->Full()) {
+    // energy deposited in a bar: primary and (kept) secondaries inside the
+    // detector envelope; only the primary contributes path length/position
+    if (name == "Bar") {
+      const int cn = vol->GetCopyNo();
+      const G4ThreeVector mid = 0.5 * (pre->GetPosition() +
+                                       step->GetPostStepPoint()->GetPosition());
+      fEv->AddBarStep(cn / 100, cn % 100, step->GetTotalEnergyDeposit(),
+                      primary ? step->GetStepLength() : 0.0, mid);
+    }
+    if (!primary) return;
+    if (!fEv->Entered()) {
+      const double len = step->GetStepLength();
+      const double rho = pre->GetMaterial()->GetDensity() / (g / cm3);
+      if (name == "Terrain") fEv->AddBefore(len, rho, false);
+      else if (name == "Tunnel") fEv->AddBefore(len, rho, true);
+      const G4StepPoint* post = step->GetPostStepPoint();
+      const G4VPhysicalVolume* qv = post->GetPhysicalVolume();
+      if (qv && qv->GetName() == "Detector" &&
+          post->GetStepStatus() == fGeomBoundary)
+        fEv->EnvelopeEntry(post->GetPosition(), post->GetMomentumDirection(),
+                           post->GetKineticEnergy());
+    }
+    return;
+  }
+> build · mimo-v2.6-pro
+Now the picture is nearly complete. `theta_true_deg` is the *arrival* direction at the envelope (post-rock multiple scattering), not the generator's sampled angle. Let me confirm which angle pair the kernel K uses:
+[0m$ [0msed -n '30,125p' tools/surrogate/kernel.py
+__all__ = ["build_kernel", "Kernel", "null_tracks"]
+
+NULL_FILES = ("runs/E02_amendA/fullacc_ref/digi/tracks.npz",
+              "runs/E02_fullacc_ext/digi/tracks.npz")
+
+
+def null_tracks(paths=NULL_FILES, sample="mip"):
+    """Truth/reco tan coords and opacity of the merged null sample."""
+    tx_t, ty_t, tx_r, ty_r, X = [], [], [], [], []
+    exposure = 0.0
+    for p in paths:
+        tr = vd.load_tracks(os.path.join(ROOT, p))
+        m = vd.sample_mask(tr, sample)
+        th_t = np.radians(np.asarray(tr["theta_true_deg"], float)[m])
+        ph_t = (np.radians(np.asarray(tr["phi_true_deg"], float)[m]) -
+                math.radians(vd.DET_AZIMUTH_DEG))
+        th_r = np.radians(np.asarray(tr["theta_deg"], float)[m])
+        ph_r = (np.radians(np.asarray(tr["phi_deg"], float)[m]) -
+                math.radians(vd.DET_AZIMUTH_DEG))
+        tx_t.append(np.tan(th_t) * np.sin(ph_t))
+        ty_t.append(np.tan(th_t) * np.cos(ph_t))
+        tx_r.append(np.tan(th_r) * np.sin(ph_r))
+        ty_r.append(np.tan(th_r) * np.cos(ph_r))
+        X.append(np.asarray(tr["opacity_before_mwe"], float)[m])
+        exposure += float(tr["_meta"]["exposure_s"])
+    th_t_all = np.concatenate([np.degrees(np.arctan(np.hypot(a, b)))
+                               for a, b in zip(tx_t, ty_t)])
+    return {"tx_true": np.concatenate(tx_t), "ty_true": np.concatenate(ty_t),
+            "tx_reco": np.concatenate(tx_r), "ty_reco": np.concatenate(ty_r),
+            "x_mwe": np.concatenate(X), "theta_true_deg": th_t_all,
+            "exposure_s": exposure}
+
+
+class Kernel:
+    """Empirical stationary migration kernel on the station's tan grid."""
+
+    def __init__(self, dtx, dty, sigma0, sigma1, x0, tail_frac, tail_sigma,
+                 fit=None, theta_true_deg=None):
+        self.dtx = np.asarray(dtx, float)
+        self.dty = np.asarray(dty, float)
+        self.theta_true_deg = (None if theta_true_deg is None
+                               else np.asarray(theta_true_deg, float))
+        self.sigma0 = float(sigma0)
+        self.sigma1 = float(sigma1)
+        self.x0 = float(x0)
+        self.tail_frac = float(tail_frac)
+        self.tail_sigma = float(tail_sigma)
+        self.fit = fit or {}
+        self._cache = {}
+
+    # -- widths --------------------------------------------------------
+    def sigma(self, x_mwe):
+        x = np.asarray(x_mwe, float)
+        return np.maximum(self.sigma0 + self.sigma1 * (x - self.x0), 1e-4)
+
+    def histogram(self, step, n_half=None, theta_range=None):
+        """Normalised discrete kernel at bin width ``step`` (tan units).
+
+        ``theta_range=(lo, hi)`` selects the null events by truth zenith
+        angle, which captures the (mild) non-stationarity of the detector
+        response.  ``None`` uses all events.
+        """
+        key = (float(step), n_half, theta_range)
+        if key in self._cache:
+            return self._cache[key]
+        dtx, dty = self.dtx, self.dty
+        if theta_range is not None and self.theta_true_deg is not None:
+            m = ((self.theta_true_deg >= theta_range[0]) &
+                 (self.theta_true_deg < theta_range[1]))
+            if m.sum() >= 200:
+                dtx, dty = dtx[m], dty[m]
+        if n_half is None:
+            span = max(float(np.max(np.abs(self.dtx))),
+                       float(np.max(np.abs(self.dty))))
+            r = int(math.ceil(span / step)) + 1
+        else:
+            r = int(n_half)
+        r = min(max(r, 2), 200)
+        ix = np.rint(dtx / step).astype(np.int64) + r
+        iy = np.rint(dty / step).astype(np.int64) + r
+        n = 2 * r + 1
+        ok = (ix >= 0) & (ix < n) & (iy >= 0) & (iy < n)
+        h = np.bincount(ix[ok] * n + iy[ok], minlength=n * n).reshape(n, n)
+        h = h.astype(float)
+        s = h.sum()
+        if s <= 0:
+            h[r, r] = 1.0
+        else:
+            h /= s
+        self._cache[key] = h
+        return h
+
+    THETA_GROUPS = ((0.0, 10.0), (10.0, 20.0), (20.0, 30.0), (30.0, 45.0))
+
+    def apply(self, rate, station, x_map=None):
+> build · mimo-v2.6-pro
+The mechanism is now fully clear. Let me verify the aperture implementation vs METHOD §6, the window-flip error definition (for the N-scaling review), and run the fast tests:
+[0m$ [0msed -n '184,235p' tools/surrogate/geometry.py
+def aperture_offsets(tx, ty, n_ap=4):
+    """Aperture sub-ray offsets (detector frame) for slopes ``(tx, ty)``.
+
+    Returns ``(ox, oy)`` arrays of shape ``(..., n_ap*n_ap)``: midpoints of
+    an ``n_ap x n_ap`` grid over the sheared rectangle
+    ``W' = W - D|t'|`` (clipped at zero).
+    """
+    tx = np.asarray(tx, float)
+    ty = np.asarray(ty, float)
+    wx = np.maximum(ACTIVE_W - LAYER_GAP * np.abs(tx), 0.0)
+    wy = np.maximum(ACTIVE_H - LAYER_GAP * np.abs(ty), 0.0)
+    g = (np.arange(n_ap) + 0.5) / n_ap - 0.5
+    gx, gy = np.meshgrid(g, g, indexing="ij")
+    gx, gy = gx.ravel(), gy.ravel()                 # (n_ap^2,)
+    shape = tx.shape + (len(gx),)
+    ox = wx[..., None] * gx + 0.0 * wy[..., None]
+    oy = wy[..., None] * gy + 0.0 * wx[..., None]
+    return ox.reshape(shape), oy.reshape(shape)
+
+
+def station_subrays(station, n_ap=4, window=None, density=2.3,
+                    terrain=None, tunnel=None):
+    """Aperture sub-rays and their rock opacity for every bin (or a window).
+
+    Returns ``(ix, iy, ox, oy, dirs, X)`` with one entry per bin and
+    sub-ray; ``dirs`` and ``X`` have shape ``(nbin, n_ap*n_ap, ...)``.
+    """
+    if terrain is None or tunnel is None:
+        terrain, tunnel = load_meshes()
+    if window is None:
+        ix = np.arange(station.n)
+        iy = np.arange(station.n)
+        TX, TY = station.cx, station.cy
+    else:
+        sx, sy = window
+        ix = np.arange(sx.start, sx.stop)
+        iy = np.arange(sy.start, sy.stop)
+        TX, TY = station.cx[sx, sy], station.cy[sx, sy]
+    ox, oy = aperture_offsets(TX, TY, n_ap)          # (nx, ny, nap2)
+    shp = TX.shape + (ox.shape[-1],)
+    O = station.world_points(ox.ravel(), oy.ravel()).reshape(shp + (3,))
+    u1 = station.world_dirs(TX.ravel(), TY.ravel())  # (nx*ny, 3)
+    U = np.broadcast_to(u1[:, None, :],
+                        (u1.shape[0], ox.shape[-1], 3)).reshape(shp + (3,))
+    X = rock_opacity_map(station, O.reshape(-1, 3), U.reshape(-1, 3),
+                         terrain, tunnel, density=density)
+    X = X.reshape(shp)
+    return ix, iy, ox, oy, U, X
+
+
+# --------------------------------------------------------------- void box
+[0m$ [0mgrep -n "def window_flip_error\|def excess_template\|def sample_mask" tools/analysis/void_detection.py && sed -n "$(grep -n 'def window_flip_error' tools/analysis/void_detection.py | cut -d: -f1),+30p" tools/analysis/void_detection.py
+106:def sample_mask(tr, sample="mip"):
+829:def window_flip_error(a, b, shape, ij, radius, exposure):
+857:def excess_template(tr_ref, tr_void, edges, sample, exposure_ref,
+def window_flip_error(a, b, shape, ij, radius, exposure):
+    """MC error of the *window sum* of the paired difference.
+
+    The sum over a window of n_void - n_ref changes by +-1 for every event
+    that flips into or out of the window; flips between two bins inside the
+    window cancel exactly.  Var(sum_W) = number of window-crossing flips, so
+    this is smaller (and correct) compared with adding the per-bin flip
+    errors in quadrature.
+    """
+    n = shape[0]
+    i, j = ij
+    W = np.zeros((n, n), dtype=bool)
+    W[max(i - radius, 0):min(i + radius + 1, n),
+      max(j - radius, 0):min(j + radius + 1, n)] = True
+    Wf = W.ravel()
+    a = np.asarray(a, np.int64)
+    b = np.asarray(b, np.int64)
+    ina = Wf[np.clip(a, 0, Wf.size - 1)] & (a >= 0)
+    inb = Wf[np.clip(b, 0, Wf.size - 1)] & (b >= 0)
+    d = inb.astype(np.int64) - ina.astype(np.int64)
+    return {"crossers": int(np.count_nonzero(d)),
+            "signed_flips": int(d.sum()),
+            "err_hz": (math.sqrt(float(np.sum(d ** 2))) / float(exposure)
+                       if exposure else None),
+            "signed_hz": (float(d.sum()) / float(exposure)
+                          if exposure else None)}
+
+
+def excess_template(tr_ref, tr_void, edges, sample, exposure_ref,
+                    exposure_void, n_events_void=None, pair=True,
+                    paired_err=True):
+> build · mimo-v2.6-pro
+Aperture matches METHOD §6 exactly (W′ = W − D|t′|, clipped, n² sub-rays), and the window-flip variance is correctly the count of window-crossing flips. Let me run the fast tests and skim the run script:
+[0m$ [0mgrep -n "N_EVENTS\|n_events\|threads\|wall\|ALLOW_LAUNCH\|void_size\|skip\|refus\|theta\|seed" scripts/run_s01.sh | head -30
+4:# THIS PLAN IS NOT LAUNCHED BY THE DRIVER UNLESS S01_ALLOW_LAUNCH=1.
+8:# yaw 61 deg, vacuum outside, theta <= 17 deg, disk r = 2 m, seeds
+20:# seeds as E02_full_ref, so E02_full_ref is a prefix of S01_ref.)
+31:# Budget: 15.5e6 events x 4.06 ms/event (E02 measured, 32 threads) = 17.5 h
+32:# at 32 threads (35 h at 16); 15.5e6 x 55 B = 0.85 GB.  Spec: <= 20 h at
+33:# 32 threads, <= 10 GB.
+37:#   S01_ALLOW_LAUNCH=1 scripts/run_s01.sh # launch (only after review)
+78:echo "  threads: ${THREADS}; wall ~${WALL32} h at 32 threads (${WALL16} h at 16);" \
+83:     "E02 one with --theta-max ${THETA} --disk-radius ${DISK_R} --outside-air vacuum"
+87:if ! grep -q "void_size_xyz_m" sim/src/DetectorConstruction.cc 2>/dev/null; then
+91:  echo "  chimney: sim reads void_size_xyz_m -> runnable"
+93:  echo "  chimney: BLOCKED — the committed sim builds a cube from void_size_m;" \
+95:       "skipped, the two cubes still run."
+111:if [ "${S01_ALLOW_LAUNCH:-0}" != "1" ]; then
+112:  echo "NOT LAUNCHED (dry run).  Set S01_ALLOW_LAUNCH=1 only after the" >&2
+117:  echo "ABORT: the plan exceeds the 20 h spec budget at 32 threads." >&2
+130:  local tag="$1" n_events="$2" cfg="$3" params="$4"
+135:  local progress=$(( n_events / 20 > 10000 ? n_events / 20 : 10000 ))
+139:      -e "s/^\/run\/beamOn .*/\/run\/beamOn ${n_events}/" \
+145:      -t "${THREADS}" --outside-air vacuum --theta-max "${THETA}" \
+150:      "${SEEDS_JSON}" "${n_events}" "${THREADS}" "${cfg}" "${cmdstr}" \
+153:(path, tag, params, seeds, n, threads, cfg, cmd) = sys.argv[1:]
+155:p.update({"events": int(n), "threads": int(threads), "seeds": json.loads(seeds),
+180:(tag, params, seeds, events, exposure, size, dur, status, rc) = sys.argv[1:]
+184:       "hardware": {"host": socket.gethostname(), "threads_per_run": int(p["threads"])},
+203: "theta_max_deg": 17, "outside_air_material": "vacuum", "void": null,
+206: "theta_max_deg": 17, "outside_air_material": "vacuum",
+211: "theta_max_deg": 17, "outside_air_material": "vacuum",
+216: "theta_max_deg": 17, "outside_air_material": "vacuum",
+221: "requires": "sim void_size_xyz_m support (not committed)"}'
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && timeout 240 uv run python -m pytest tests/test_surrogate.py -q 2>&1 | tail -5
+............                                                             [100%]
+12 passed in 56.40s
+> build · mimo-v2.6-pro
+All checks are complete. Now I'll write the review report:
+[0m← [0mWrite experiments/reviews/S01_r1.md
+Created file successfully: experiments/reviews/S01_r1.md
+> build · mimo-v2.6-pro
+`experiments/reviews/S01_r1.md` written.
+
+**VERDICT: CHANGES_REQUIRED** (one major, analysis-side fix; the two cube anchor runs are data-only and may launch in parallel with it)
+
+**7% hypothesis: CONFIRMED as a cut-edge effect, mechanism corrected.** The reference is depleted only near the cut (same-bins vs the θ≤40 null: 0.889 vs 1.055 at 12–15°; 0.87 at 2–4° from the cut, 0.99 at 8–12°). But it is not lost inward-scatterers — the truth-level residual shows a deficit below the cut *and an excess above it* (0.86 at 15.5–17°, 1.21 at 17–20°, crossover exactly at 17°): the generator cut is hard in the sampled direction, while ntuple `theta_true_deg` is the post-MSc arrival direction (630 tracks above 17°, max 32.6°). The surrogate's analytic r0 is never MSc-convolved while K is arrival→reco only — a source-map defect, not S(X), K or the aperture (K-only closes; the null closes to 1% out to 38°). Fix (convolve r0, or use a sampled→reco K) before anchor analysis and before E03, whose window generator puts such edges everywhere.
+
+**Recommended step-3** (chimney dropped — not decision-relevant, blocked on the non-cubic-void sim change to bundle with E03): `S01_ref` 4.5e6 (5.1 h) + `S01_void_L4.0` 3.5e6 (4.0 h) + `S01_void_L3.0` 4.5e6 (5.1 h) = **12.5e6 events, ~14.2 h at 32 threads**. Optional step-3b: tilted-station θ≤60° long-path null 2.5–3e6 (~3 h), designed with the E03 spec — more valuable than the chimney, not than the cubes; total then ~15e6 / 17.5 h as budgeted.
+Amplitude covariance (−1/+1) and the σ_a-lower-bound claim are correct; 15% target is fine but define it on the template amplitude and decide on the joint a (2.5–3σ separation of 1 vs 1.46); S(X) is insufficient beyond 106 m.w.e. for θ≈60°.

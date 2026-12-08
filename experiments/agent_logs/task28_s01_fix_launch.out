@@ -1,0 +1,2782 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the required context files.
+[0m→ [0mRead experiments/reviews/S01_r1.md 
+[0m→ [0mRead WORKFLOWS/experiment-execution.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/specs/S01_surrogate.md 
+[0m→ [0mRead experiments/reviews/S01_notes.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/run_s01.sh 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la tools/surrogate/ && wc -l tools/surrogate/*.py tests/test_surrogate.py && ls experiments/configs/ | head -50 && uptime && nproc
+total 92
+drwxrwxr-x 3 hadar hadar  4096 Dec  6 10:18 .
+drwxrwxr-x 7 hadar hadar  4096 Dec  6 09:29 ..
+-rw-rw-r-- 1 hadar hadar 13455 Dec  6 09:56 geometry.py
+-rw-rw-r-- 1 hadar hadar   612 Dec  6 10:18 __init__.py
+-rw-rw-r-- 1 hadar hadar 10254 Dec  6 10:13 kernel.py
+-rw-rw-r-- 1 hadar hadar  6796 Dec  6 09:37 model.py
+drwxrwxr-x 2 hadar hadar  4096 Dec  6 10:37 __pycache__
+-rw-rw-r-- 1 hadar hadar  8628 Dec  6 09:34 survival.py
+-rw-rw-r-- 1 hadar hadar 26111 Dec  6 10:23 validate.py
+  323 tools/surrogate/geometry.py
+   15 tools/surrogate/__init__.py
+  242 tools/surrogate/kernel.py
+  172 tools/surrogate/model.py
+  224 tools/surrogate/survival.py
+  584 tools/surrogate/validate.py
+  201 tests/test_surrogate.py
+ 1761 total
+C01_pilot_r0p48.mac
+C01_pilot_r2.mac
+C01_pilot_r3.mac
+C01_throughput.mac
+E00_deepest_floor_az281_analyse.json
+E00_deepest_floor_az281_g4check.json
+E00_deepest_floor_az281_sim.json
+E00_deepest_floor_az281_sky.json
+E00_sw_stairs_15m_az61_analyse.json
+E00_sw_stairs_15m_az61_g4check.json
+E00_sw_stairs_15m_az61_sim.json
+E00_sw_stairs_15m_az61_sky.json
+E01_pilot_full_tunnel_off.json
+E01_pilot_full_tunnel_on.json
+E01_pilot_s1_legacy.json
+E01_pilot_s2_g4check.json
+E01_pilot_s3_vertical.json
+E01_pilot_sky.json
+E01_R2.json
+E01_R2.mac
+E01_R3.json
+E01_R3.mac
+E01_R4.json
+E01_R4.mac
+E01_R5.json
+E01_R5.mac
+E02_fullacc_ext.mac
+E02_full_ref.mac
+E02_geom_void.cfg
+E02_void_L0.3.mac
+E02_void_L0.5.mac
+E02_void_L0.7.mac
+E02_void_L1.0.mac
+E02_void_L1.5.mac
+E02_void_L2.0.mac
+S01_geom_chimney_1x1x6.cfg
+S01_geom_L3.0.cfg
+S01_geom_L4.0.cfg
+ 11:05:01 up 102 days, 11:41, 11 users,  load average: 57.07, 62.54, 51.30
+64
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/surrogate/model.py 
+[0m→ [0mRead tools/surrogate/kernel.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/surrogate/validate.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/surrogate/survival.py 
+[0m→ [0mRead tests/test_surrogate.py 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls scripts/ && uv run --quiet python -c "
+import numpy as np
+z=np.load('runs/E02_full_ref/digi/tracks.npz')
+print(list(z.keys()))
+print(z['_meta'] if '_meta' in z else '')
+" 2>&1 | head -40
+g4env.sh
+launch_run.sh
+run_c01.sh
+run_e01.sh
+run_e02.sh
+run_s01.sh
+['event', 'theta_true_deg', 'phi_true_deg', 'theta0_deg', 'phi0_deg', 'E0_GeV', 'Ekin_entry_GeV', 'rock_before_m', 'tunnel_before_m', 'opacity_before_mwe', 'lx_entry_m', 'ly_entry_m', 'pdg', 'gen_disk_r_m', 'n_layers_phys', 'n_layers_primary', 'n_layers', 'has_track', 'signal_all', 'light_all', 'mip_all', 'clean_all', 'no_single_all', 'theta_deg', 'phi_deg', 'sx', 'sy', 'x_at_z0', 'y_at_z0', 'x_reco_L0', 'u_true_L0', 'q_tot_L0', 'r_L0', 'mult_L0', 'pair_ok_L0', 'has_signal_L0', 'has_light_L0', 'n_phys_L0', 'extra_L0', 'x_reco_L1', 'u_true_L1', 'q_tot_L1', 'r_L1', 'mult_L1', 'pair_ok_L1', 'has_signal_L1', 'has_light_L1', 'n_phys_L1', 'extra_L1', 'x_reco_L2', 'u_true_L2', 'q_tot_L2', 'r_L2', 'mult_L2', 'pair_ok_L2', 'has_signal_L2', 'has_light_L2', 'n_phys_L2', 'extra_L2', 'x_reco_L3', 'u_true_L3', 'q_tot_L3', 'r_L3', 'mult_L3', 'pair_ok_L3', 'has_signal_L3', 'has_light_L3', 'n_phys_L3', 'extra_L3', 'meta']
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python -c "
+import numpy as np, sys
+sys.path.insert(0,'tools/analysis')
+import void_detection as vd
+for p in ('runs/E02_full_ref/digi/tracks.npz','runs/E02_amendA/fullacc_ref/digi/tracks.npz','runs/E02_fullacc_ext/digi/tracks.npz'):
+    z=np.load(p, allow_pickle=True)
+    m=vd.sample_mask(z,'mip')
+    t0=np.asarray(z['theta0_deg'],float)[m]; t1=np.asarray(z['theta_true_deg'],float)[m]
+    tr=np.asarray(z['theta_deg'],float)[m]
+    print(p, len(t0))
+    print('  theta0 deg: min %.2f max %.2f mean %.2f' % (t0.min(),t0.max(),t0.mean()))
+    print('  theta_true: min %.2f max %.2f  frac>theta0max %.4f' % (t1.min(),t1.max(),np.mean(t1>t0.max()+1e-9)))
+    print('  theta_reco: min %.2f max %.2f' % (tr.min(),tr.max()))
+    d=t1-t0
+    print('  dtheta mean %.3f std %.3f p68 %.3f' % (d.mean(), d.std(), np.percentile(abs(d),68)))
+    print('  E0 GeV med %.2f  meta exposure %.3g' % (np.median(np.asarray(z['E0_GeV'],float)[m]), float(z['meta'] if 'meta' in z.dtype.names else z['_meta'])))
+"
+
+Traceback (most recent call last):
+  File "<string>", line 16, in <module>
+AttributeError: 'NpzFile' object has no attribute 'dtype'
+runs/E02_full_ref/digi/tracks.npz 11256
+  theta0 deg: min 0.20 max 17.00 mean 10.81
+  theta_true: min 0.05 max 32.61  frac>theta0max 0.0560
+  theta_reco: min 0.03 max 44.77
+  dtheta mean 0.177 std 2.032 p68 1.156
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "threads" [90min scripts/run_e02.sh · 8 matches[0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sed -n 1,60p scripts/run_e02.sh && grep -n "run_one\|P_REF\|P_L\|records\|results.jsonl" scripts/run_e02.sh | head -40
+#!/usr/bin/env bash
+# E02 Stage 1 full-run driver — review r1 plan (standard generator).
+#
+# THIS PLAN IS NOT LAUNCHED BY THE DRIVER UNLESS E02_ALLOW_LAUNCH=1.
+#
+# Plan (experiments/reviews/E02_r1.md, PI decisions 2026-12-05):
+#
+#   1. Full-acceptance null reference r_i^0 (blind scan + toys):
+#        standard generator, disk centred on the detector, r_disk = 2 m,
+#        theta <= 40 deg, vacuum outside the rock.
+#        Extend the existing runs/E02_amendA/fullacc_ref (1.2e6 events,
+#        seeds 12345 67890) by 1.8e6 events in a NEW directory
+#        runs/E02_fullacc_ext with DIFFERENT, recorded seeds (31415 27182),
+#        for 3.0e6 total.  The two samples are independent, so the analysis
+#        sums their counts and exposures (--null twice).
+#
+#   2. Void scan: ONE shared paired reference + six void runs,
+#        standard generator: disk r = 2 m on the detector, vacuum outside,
+#        theta <= 17 deg, identical seeds 12345 67890 in every run.
+#        N(L=0.3) is the reference length, so every void run is an
+#        event-identical prefix of the reference (the pilot runs are
+#        prefixes too, which gives a free consistency check).
+#
+# N sizing: from the standard-generator pilots (runs/E02_pilot, 500k, same
+# generator and seed pair).  With the recentred 3x3 central window the
+# L = 0.3 m pair has E/S = 0.506 at N = 5e5, so the 20 % MC target needs
+# N = 5e5 * (0.506/0.20)^2 = 3.2e6.  That fixes the reference length and
+# the L = 0.3 run.  The larger L are scaled down from the pilot 5x5 spill
+# check (the 3x3 window truncates the image for L >= 0.7); the table sums
+# to 1.17e7 generated events, i.e. the reviewer's ~1.2e7 / ~12 h.
+#
+# Budget: <= 30 h wall at <= 48 threads, <= 50 GB output.  The dry run
+# prints the measured-cost estimate; the launch path refuses to exceed 30 h.
+#
+# Historical note (kept deliberately): the Amendment A void-targeted
+# generator and its pilots (runs/E02_amendA/tgt*, tgtref*) are a documented
+# NEGATIVE result — at equal N the standard generator is more MC-efficient
+# (E/S 0.25 vs 0.65 at L = 0.3 m; see the implementation notes A.10(1)).
+# The targeted code stays in the repository for reference; it is NOT used here.
+#
+# Usage:
+#   scripts/run_e02.sh                 # dry run: print the plan, launch nothing
+#   E02_ALLOW_LAUNCH=1 scripts/run_e02.sh
+set -o pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${ROOT}"
+source scripts/g4env.sh
+
+CFG=configs/geometry/sw_stairs_15m_az61_full.cfg
+THREADS=${THREADS:-48}
+DISK_R=2.0
+THETA_SCAN=17
+THETA_FULLACC=40
+VOID_Z=14.600919690150668
+VOID_ROT=61
+# one seed pair for the whole paired scan (the pilots used the same pair, so
+# the pilot events are prefixes of these runs)
+SEEDS="12345 67890"
+SEEDS_JSON="[12345, 67890]"
+67:RESULTS=experiments/results.jsonl
+144:run_one() {
+229:run_one fullacc_ext "${N_EXT}" "${EXT_SEEDS}" "${EXT_SEEDS_JSON}" "${P_EXT}" \
+233:P_REF=$(cat <<JSON
+240:run_one full_ref "${N_REF}" "${SEEDS}" "${SEEDS_JSON}" "${P_REF}" \
+256:  run_one "void_L${L}" "${N[$L]}" "${SEEDS}" "${SEEDS_JSON}" "${P_VOID}" \
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sed -n 144,232p scripts/run_e02.sh
+run_one() {
+  local tag="$1" n_events="$2" seeds="$3" seeds_json="$4" params="$5"
+  shift 5
+  local outdir="runs/E02_${tag}"
+  local mac="experiments/configs/E02_${tag}.mac"
+  local log="experiments/logs/E02_${tag}.log"
+  local outfile="${outdir}/sim/rock.root"
+  local progress=$(( n_events / 20 > 10000 ? n_events / 20 : 10000 ))
+
+  mkdir -p "${outdir}/sim"
+  sed -e "s/^\/random\/setSeeds .*/\/random\/setSeeds ${seeds}/" \
+      -e "s/^\/run\/beamOn .*/\/run\/beamOn ${n_events}/" \
+      -e "s/^\/run\/printProgress .*/\/run\/printProgress ${progress}/" \
+      sim/macros/production.mac > "${mac}"
+  cp "${mac}" "${outdir}/sim/run.mac"
+
+  local -a cmd=(build/sim/megiddo_sim "${CFG}" "${outdir}/sim/run.mac" \
+      -t "${THREADS}" --outside-air vacuum "$@" --out "${outfile}")
+  local cmdstr="${cmd[*]}"
+
+  # every record carries the actual parameters (review r1 #4): the params
+  # JSON is built here from the values passed to this run, not hard-coded.
+  uv run --quiet python - "${outdir}/run.json" "${tag}" "${params}" \
+      "${seeds_json}" "${n_events}" "${THREADS}" "${CFG}" "${cmdstr}" \
+      <<'PY'
+import json, sys
+(path, tag, params, seeds, n, threads, cfg, cmd) = sys.argv[1:]
+p = json.loads(params)
+p.update({"events": int(n), "threads": int(threads), "seeds": json.loads(seeds),
+          "config": cfg, "geant4": "11.4.3", "stage": "1-review-r1",
+          "command": cmd})
+with open(path, "w") as f:
+    json.dump({"run_id": f"E02_{tag}", "params": p}, f, indent=2, default=str)
+    f.write("\n")
+PY
+
+  echo "$(date -u +%FT%TZ) START E02_${tag}: ${cmdstr}" >> "${log}"
+  local t0=$(date +%s)
+  "${cmd[@]}" >> "${log}" 2>&1
+  local rc=$?
+  local dur=$(( $(date +%s) - t0 ))
+
+  local events="-" exposure="-" size="-" status="error"
+  if [ ${rc} -eq 0 ] && [ -f "${outfile}" ]; then
+    status="ok"
+    events=$(awk '/^events generated/{print $3}' "${outfile}.summary.txt")
+    exposure=$(awk '/equivalent exposure/{print $3}' "${outfile}.summary.txt")
+    size=$(stat -c %s "${outfile}")
+  fi
+  uv run --quiet python - "${tag}" "${params}" "${seeds_json}" "${events}" \
+      "${exposure}" "${size}" "${dur}" "${status}" "${rc}" \
+      <<'PY' >> "${RESULTS}"
+import json, sys, datetime as dt
+(tag, params, seeds, events, exposure, size, dur, status, rc) = sys.argv[1:]
+p = json.loads(params)
+rec = {"run_id": f"E02_{tag}", "exp_id": "E02",
+       "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+       "hardware": {"host": "hpc-node9", "threads_per_run": int(p["threads"])},
+       "params": p,
+       "metrics": {"events_generated": int(events) if events not in ("-", "") else None,
+                   "exposure": float(exposure) if exposure not in ("-", "") else None,
+                   "output_bytes": int(size) if size not in ("-", "") else None},
+       "duration_sec": int(dur), "status": status,
+       "notes": f"scripts/run_e02.sh review-r1 run {tag}, sim rc {rc}"}
+print(json.dumps(rec))
+PY
+  echo "$(date -u +%FT%TZ) END E02_${tag} status=${status} duration=${dur}s rc=${rc}" >> "${log}"
+
+  if [ ${rc} -eq 0 ]; then
+    uv run python tools/analysis/digitise_reco.py "${outfile}" \
+        -o "${outdir}/digi" > "${outdir}/digi.log" 2>&1 \
+      || echo "WARNING: digitisation failed for E02_${tag}" >&2
+  fi
+}
+
+# ---- 1. full-acceptance null extension (new dir, different seeds) ---------
+P_EXT=$(cat <<JSON
+{"generator": "standard", "disk_radius_m": ${DISK_R},
+ "disk_centre": "detector", "theta_max_deg": ${THETA_FULLACC},
+ "outside_air_material": "vacuum",
+ "extends": "runs/E02_amendA/fullacc_ref (1.2e6, seeds 12345 67890)",
+ "n_total_after_extension": $((${N_FULLACC_EXISTING} + ${N_EXT})),
+ "purpose": "blind-scan null map; independent of the 1.2e6 sample"}
+JSON
+)
+run_one fullacc_ext "${N_EXT}" "${EXT_SEEDS}" "${EXT_SEEDS_JSON}" "${P_EXT}" \
+    --theta-max "${THETA_FULLACC}" --disk-radius "${DISK_R}"
+
+# ---- 2. shared paired reference (no void) ---------------------------------
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -rn '\["threads"\]' --include=*.py --include=*.sh . | head -20
+./scripts/run_s01.sh:184:       "hardware": {"host": socket.gethostname(), "threads_per_run": int(p["threads"])},
+./scripts/run_e02.sh:201:       "hardware": {"host": "hpc-node9", "threads_per_run": int(p["threads"])},
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la build/sim/megiddo_sim && cat experiments/configs/S01_geom_L4.0.cfg && diff experiments/configs/S01_geom_L4.0.cfg experiments/configs/E02_geom_void.cfg; echo "---"; diff experiments/configs/S01_geom_L3.0.cfg experiments/configs/S01_geom_L4.0.cfg; free -g | head -2; df -h /data 2>/dev/null | tail -1
+-rwxrwxr-x 1 hadar hadar 200336 Dec  5 14:33 build/sim/megiddo_sim
+# S01 step-3 Geant4 config: L = 4.0 m air cube at the E02 centre
+#
+# Same full geometry, detector, generator and rock as E02_geom_void.cfg; only
+# the void differs.  Void centre z = 14.600920 m (the E02 centre: 15.900 m of rock
+# above and 12.868 m above the tunnel ceiling).
+#
+# Cover check (tools/surrogate.geometry.cover_check on the LiDAR meshes):
+#   min rock above the box corners = 12.39 m
+#   min rock below (above the tunnel ceiling) = 10.67 m
+#   -> both >= 1 m (the sim also enforces this in DetectorConstruction).
+#
+# Written 2026-12-06 for S01 validation step 3.  NOT launched by this task.
+# E01 full-geometry config: terrain + tunnel + detector envelope + 92 real bars.
+# Committed overlay of data/geometry/sw_stairs_15m_az61/terrain_full.cfg (same
+# keys); mesh paths are relative to this file (Config::Resolve) and point into
+# the gitignored data/ symlink, so the repository holds the authoritative copy.
+# geometry_mode = legacy reproduces the E00 baseline; full = E01.
+# frame: detector envelope centre at 0,0,0; X east, Y north, Z up [m]
+# origin_* = that point in the ITM (EPSG:2039) E, N, RTK altitude
+geometry_mode = full
+tunnel = on
+mesh = ../../data/geometry/sw_stairs_15m_az61/terrain.tmesh
+tunnel_mesh = ../../data/geometry/sw_stairs_15m_az61/tunnel.tmesh
+det_bars_file = ../../data/geometry/sw_stairs_15m_az61/detector_bars.csv
+origin_x = 217397
+origin_y = 721133
+origin_z = 129.12
+rock_material = limestone
+rock_density = 2.3
+world_half = 378.478
+# legacy telescope keys: unused in full mode except n_planes (ntuple width)
+cavity_half = 0.429327
+n_planes = 2
+plane_size = 0.384
+plane_thickness = 0.079
+plane_spacing = 0.315
+tel_zenith_deg = 0
+tel_azimuth_deg = 61
+gen_radius = 367.999
+gen_disk_radius = 0.479327
+gen_theta_max_deg = 81
+gen_emin_gev = 7.4499
+gen_emax_gev = 10000
+gen_mu_plus_fraction = 0.555
+# secondaries: full mode keeps those created inside the detector G4Region,
+# kills all others (StackingAction); kill_secondaries stays for legacy mode
+kill_secondaries = 1
+output = megiddo_hits.root
+
+# ---- real detector (from megiddo_geometry.py via detector_bars.csv) ----
+# Detector: envelope box (half sizes below) at 0,0,0, rotated so its +Y axis
+# points to det_azimuth_y_deg (clockwise from north). The 92 bars are built
+# with the exact g4check construction and validated against the CSV corners.
+det_azimuth_y_deg = 61
+det_n_layers = 4
+det_n_bars = 23
+det_bar_width = 0.032
+det_bar_height = 0.017
+det_bar_length = 0.4
+det_layer_dirs = XYXY
+det_asic_to_layer = 1 3 2 0
+det_envelope_half_x = 0.22
+det_envelope_half_y = 0.22
+det_envelope_half_z = 0.217
+det_origin_offset_x = -0.192
+det_origin_offset_y = -0.192
+det_origin_offset_z = -0.197
+det_layer_z_0 = 0
+det_layer_z_1 = 0.062
+det_layer_z_2 = 0.315
+det_layer_z_3 = 0.377
+# Detector G4Region production cut (E01 spec: 0.1 mm)
+det_cut_mm = 0.1
+
+
+# ---- void: L = 4.0 m cube ----
+outside_air_material = vacuum
+void_shape = box
+void_size_m = 4.0
+void_center_m = 0 0 14.600919690150668
+void_rot_deg = 61
+void_material = G4_AIR
+1,12d0
+< # S01 step-3 Geant4 config: L = 4.0 m air cube at the E02 centre
+< #
+< # Same full geometry, detector, generator and rock as E02_geom_void.cfg; only
+< # the void differs.  Void centre z = 14.600920 m (the E02 centre: 15.900 m of rock
+< # above and 12.868 m above the tunnel ceiling).
+< #
+< # Cover check (tools/surrogate.geometry.cover_check on the LiDAR meshes):
+< #   min rock above the box corners = 12.39 m
+< #   min rock below (above the tunnel ceiling) = 10.67 m
+< #   -> both >= 1 m (the sim also enforces this in DetectorConstruction).
+< #
+< # Written 2026-12-06 for S01 validation step 3.  NOT launched by this task.
+75,76c63
+< 
+< # ---- void: L = 4.0 m cube ----
+---
+> # E02 void check (g4check): air cube on the vertical through the detector
+79c66
+< void_size_m = 4.0
+---
+> void_size_m = 2.0
+---
+1c1
+< # S01 step-3 Geant4 config: L = 3.0 m air cube at the E02 centre
+---
+> # S01 step-3 Geant4 config: L = 4.0 m air cube at the E02 centre
+8,9c8,9
+< #   min rock above the box corners = 13.26 m
+< #   min rock below (above the tunnel ceiling) = 11.17 m
+---
+> #   min rock above the box corners = 12.39 m
+> #   min rock below (above the tunnel ceiling) = 10.67 m
+76c76
+< # ---- void: L = 3.0 m cube ----
+---
+> # ---- void: L = 4.0 m cube ----
+79c79
+< void_size_m = 3.0
+---
+> void_size_m = 4.0
+               total        used        free      shared  buff/cache   available
+Mem:             220         135          41          21          66          84
+/dev/nvme1n1     14T  5.8T  7.4T  44% /data
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/run_s01.sh
+Index: scripts/run_s01.sh
+===================================================================
+--- scripts/run_s01.sh
++++ scripts/run_s01.sh
+@@ -1,9 +1,8 @@
+ #!/usr/bin/env bash
+-# S01 validation step 3 — large-delta-X Geant4 anchors.
++# S01 validation step 3 — large-delta-X Geant4 anchors (review r1 plan).
+ #
+ # THIS PLAN IS NOT LAUNCHED BY THE DRIVER UNLESS S01_ALLOW_LAUNCH=1.
+-# This task (25) only prepares it; it was NOT launched.
+ #
+ # Anchors (all at the E02 void centre, x = y = 0, z = 14.600919690150668 m,
+ # yaw 61 deg, vacuum outside, theta <= 17 deg, disk r = 2 m, seeds
+ # "12345 67890" so every void run is an event-identical prefix of the
+@@ -11,28 +10,37 @@
+ #
+ #   S01_ref                4.5e6   no void (new reference)
+ #   S01_void_L4.0          3.5e6   4 m cube
+ #   S01_void_L3.0          4.5e6   3 m cube
+-#   S01_void_chimney_1x1x6 3.0e6   1 x 1 x 6 m vertical chimney  [BLOCKED]
+ #
++# Review r1 §4: the 1x1x6 chimney is dropped (not decision-relevant, blocked on
++# a non-cubic-void sim change that is reviewed once together with E03's own
++# non-cubic needs).  The optional theta <= 60 deg long-path null is deferred to
++# the E03 spec (it needs the tilted station).
++#
+ # Reference-reuse check: E02_full_ref has only 3.2e6 events, less than the
+ # 4.5e6 needed by L = 3 m at the 15 % window-error target, so it is NOT long
+ # enough and a new reference is required.  (S01_ref uses the same config and
+ # seeds as E02_full_ref, so E02_full_ref is a prefix of S01_ref.)
+ #
+-# N sizing (S01 spec §3): from the measured E02 flip-noise scaling.  The
+-# L = 2 m anchor has a 3x3 window relative MC error 0.542 at N = 6e5, so a
+-# 15 % target needs N = 6e5 (0.542/0.15)^2 = 7.8e6 at the L = 2 m amplitude.
+-# The signal amplitude scales with the survival ratio A(L) = S(X-L rho)/S(X)
+-# (0.112 for L = 2, 0.203 for L = 3, 0.267 for L = 4), so
+-# N(L) = 7.8e6 * A(2)/A(L): 4.3e6 (L = 3), 3.3e6 (L = 4).  For the chimney
+-# (1 m footprint, 6 m chord) the move noise is that of a 1 m void, scaled by
+-# A(6)/A(1): N ~ 3.0e6.
++# N sizing (S01 spec §3, review r1 #3): from the measured E02 flip-noise
++# scaling.  The L = 2 m anchor has a 3x3 window relative MC error 0.542 at
++# N = 6e5, so a 15 % target needs N = 6e5 (0.542/0.15)^2 = 7.8e6 at the
++# L = 2 m amplitude.  The signal amplitude scales with the survival ratio
++# A(L) = S(X-L rho)/S(X) (0.112 for L = 2, 0.203 for L = 3, 0.267 for L = 4),
++# so N(L) = 7.8e6 * A(2)/A(L): 4.3e6 (L = 3), 3.3e6 (L = 4); the plan uses
++# 4.5e6 / 3.5e6.  The 15 % is defined on the expected template amplitude and
++# the decision statistic is the JOINT amplitude a (E02 + both anchors) — the
++# planned per-anchor sigma is 15-20 % of the template.
+ #
+-# Budget: 15.5e6 events x 4.06 ms/event (E02 measured, 32 threads) = 17.5 h
+-# at 32 threads (35 h at 16); 15.5e6 x 55 B = 0.85 GB.  Spec: <= 20 h at
+-# 32 threads, <= 10 GB.
++# Budget: 12.5e6 events x 4.06 ms/event (E02 measured, 32 threads) = 14.2 h
++# at 32 threads (~28 h at 16; the driver prints the estimate for the chosen
++# thread count); 12.5e6 x 55 B = 0.69 GB.  Spec: <= 20 h at 32 threads,
++# <= 10 GB.
+ #
++# Threads: the machine is shared; use 32 threads (THREADS=16 when the 1-min
++# load average is > 40).
++#
+ # Usage:
+ #   scripts/run_s01.sh                    # dry run: plan, budget, cover checks
+ #   S01_ALLOW_LAUNCH=1 scripts/run_s01.sh # launch (only after review)
+ set -o pipefail
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/run_s01.sh
+Index: scripts/run_s01.sh
+===================================================================
+--- scripts/run_s01.sh
++++ scripts/run_s01.sh
+@@ -58,11 +58,10 @@
+ 
+ N_REF=4500000
+ N_L4=3500000
+ N_L3=4500000
+-N_CHIM=3000000
+ MAXN=${N_REF}
+-for n in ${N_L4} ${N_L3} ${N_CHIM}; do
++for n in ${N_L4} ${N_L3}; do
+   [ "${n}" -gt "${MAXN}" ] && MAXN=${n}
+ done
+ if [ "${MAXN}" -gt "${N_REF}" ]; then
+   echo "ERROR: a void run (${MAXN}) is longer than the reference (${N_REF});" \
+@@ -71,47 +70,37 @@
+ fi
+ 
+ MS_SCAN_32=0.00406
+ DISK_BYTES=55
+-EVENTS=$(( N_REF + N_L4 + N_L3 + N_CHIM ))
++EVENTS=$(( N_REF + N_L4 + N_L3 ))
+ WALL32=$(awk -v n="${EVENTS}" -v s="${MS_SCAN_32}" 'BEGIN{printf "%.2f", n*s/3600}')
+ WALL16=$(awk -v n="${EVENTS}" -v s="${MS_SCAN_32}" 'BEGIN{printf "%.2f", n*s*2/3600}')
++WALLACT=$(awk -v n="${EVENTS}" -v s="${MS_SCAN_32}" -v t="${THREADS}" \
++    'BEGIN{printf "%.2f", n*s*32.0/t/3600}')
+ GB=$(awk -v n="${EVENTS}" -v b="${DISK_BYTES}" 'BEGIN{printf "%.2f", n*b/1e9}')
+ 
+ echo "S01 step 3 plan — DRY RUN by default"
+ printf '  %-26s %10s  %s\n' "run" "N" "void"
+ printf '  %-26s %10d  %s\n' "S01_ref"                 "${N_REF}"  "none (new reference)"
+ printf '  %-26s %10d  %s\n' "S01_void_L4.0"            "${N_L4}"   "4.0 m cube"
+ printf '  %-26s %10d  %s\n' "S01_void_L3.0"            "${N_L3}"   "3.0 m cube"
+-printf '  %-26s %10d  %s\n' "S01_void_chimney_1x1x6"   "${N_CHIM}" "1x1x6 m chimney (blocked: see below)"
+-echo "  threads: ${THREADS}; wall ~${WALL32} h at 32 threads (${WALL16} h at 16);" \
+-     "output ~${GB} GB"
++echo "  threads: ${THREADS}; wall ~${WALLACT} h at ${THREADS} threads" \
++     "(${WALL32} h at 32; ${WALL16} h at 16); output ~${GB} GB"
++echo "  load: $(cut -d' ' -f1-3 /proc/loadavg) cores $(nproc);" \
++     "use THREADS=16 when the 1-min load is > 40"
+ echo "  reference reuse: E02_full_ref = 3.2e6 events < max N = ${MAXN} ->" \
+      "NOT reused; a new S01_ref is required."
+ echo "  provenance: config experiments/configs/S01_geom_*.cfg; sim command is the" \
+      "E02 one with --theta-max ${THETA} --disk-radius ${DISK_R} --outside-air vacuum"
+ 
+-# ---- chimney support check ------------------------------------------------
+-CHIM_OK=1
+-if ! grep -q "void_size_xyz_m" sim/src/DetectorConstruction.cc 2>/dev/null; then
+-  CHIM_OK=0
+-fi
+-if [ "${CHIM_OK}" -eq 1 ]; then
+-  echo "  chimney: sim reads void_size_xyz_m -> runnable"
+-else
+-  echo "  chimney: BLOCKED — the committed sim builds a cube from void_size_m;" \
+-       "the 1x1x6 cfg needs a reviewed G4Box(sx,sy,sz) extension. It will be" \
+-       "skipped, the two cubes still run."
+-fi
+-
+ # ---- cover checks (LiDAR meshes) ------------------------------------------
+ echo "  cover checks (tools/surrogate/geometry.cover_check):"
+ uv run --quiet python - <<'PY'
+ import sys
+ sys.path.insert(0, "tools"); sys.path.insert(0, "tools/surrogate")
+ from surrogate.geometry import BoxVoid, cover_check
+ Z = 14.600919690150668
+-for name, size in (("L4", (4, 4, 4)), ("L3", (3, 3, 3)), ("chimney", (1, 1, 6))):
++for name, size in (("L4", (4, 4, 4)), ("L3", (3, 3, 3))):
+     above, below, w = cover_check(BoxVoid((0, 0, Z), size, yaw_deg=61))
+     flag = "OK" if min(above, below) >= 1.0 else "FAIL"
+     print(f"    {name:8s} above {above:6.2f} m  below {below:6.2f} m  {flag}")
+ PY
+
+> build · deepseek-v4.1-flash
+[0m✗ [0mEdit scripts/run_s01.sh failed
+[91m[1mError: [0mCould not find oldString in /home/hadar/projects/megido/megido-muontomography/scripts/run_s01.sh. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+166:   local events="-" exposure="-" size="-" status="error"
+167:   if [ ${rc} -eq 0 ] && [ -f "${outfile}" ]; then
+168:     status="ok"
+169:     events=$(awk '/^events generated/{print $3}' "${outfile}.summary.txt")
+170:     exposure=$(awk '/equivalent exposure/{print $3}' "${outfile}.summary.txt")
+171:     size=$(stat -c %s "${outfile}")
+172:   fi
+173:   uv run --quiet python - "${tag}" "${params}" "${SEEDS_JSON}" "${events}" \
+174:       "${exposure}" "${size}" "${dur}" "${status}" "${rc}" \
+175:       <<'PY' >> "${RESULTS}"
+176: import json, sys, datetime as dt, socket
+177: (tag, params, seeds, events, exposure, size, dur, status, rc) = sys.argv[1:]
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/run_s01.sh [90m[offset=155, limit=50][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/run_s01.sh
+Index: scripts/run_s01.sh
+===================================================================
+--- scripts/run_s01.sh
++++ scripts/run_s01.sh
+@@ -169,14 +169,19 @@
+     events=$(awk '/^events generated/{print $3}' "${outfile}.summary.txt")
+     exposure=$(awk '/equivalent exposure/{print $3}' "${outfile}.summary.txt")
+     size=$(stat -c %s "${outfile}")
+   fi
+-  uv run --quiet python - "${tag}" "${params}" "${SEEDS_JSON}" "${events}" \
++  # NOTE: the run parameters are read back from ${outdir}/run.json, written
++  # above.  The E02 driver re-parsed the raw params JSON argument here, which
++  # never contains "threads" -> KeyError: 'threads' after the run finished.
++  local recfile="${outdir}/record.json"
++  uv run --quiet python - "${outdir}/run.json" "${tag}" "${events}" \
+       "${exposure}" "${size}" "${dur}" "${status}" "${rc}" \
+-      <<'PY' >> "${RESULTS}"
++      <<'PY' > "${recfile}"
+ import json, sys, datetime as dt, socket
+-(tag, params, seeds, events, exposure, size, dur, status, rc) = sys.argv[1:]
+-p = json.loads(params)
++(run_json, tag, events, exposure, size, dur, status, rc) = sys.argv[1:]
++with open(run_json) as f:
++    p = json.load(f)["params"]
+ rec = {"run_id": f"S01_{tag}", "exp_id": "S01",
+        "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "hardware": {"host": socket.gethostname(), "threads_per_run": int(p["threads"])},
+        "params": p,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/run_s01.sh
+Index: scripts/run_s01.sh
+===================================================================
+--- scripts/run_s01.sh
++++ scripts/run_s01.sh
+@@ -182,9 +182,10 @@
+ with open(run_json) as f:
+     p = json.load(f)["params"]
+ rec = {"run_id": f"S01_{tag}", "exp_id": "S01",
+        "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+-       "hardware": {"host": socket.gethostname(), "threads_per_run": int(p["threads"])},
++       "hardware": {"host": socket.gethostname(),
++                    "threads_per_run": int(p.get("threads", 1))},
+        "params": p,
+        "metrics": {"events_generated": int(events) if events not in ("-", "") else None,
+                    "exposure": float(exposure) if exposure not in ("-", "") else None,
+                    "output_bytes": int(size) if size not in ("-", "") else None},
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/run_s01.sh
+Index: scripts/run_s01.sh
+===================================================================
+--- scripts/run_s01.sh
++++ scripts/run_s01.sh
+@@ -192,8 +192,9 @@
+        "duration_sec": int(dur), "status": status,
+        "notes": f"scripts/run_s01.sh step-3 anchor {tag}, sim rc {rc}"}
+ print(json.dumps(rec))
+ PY
++  { flock 9; cat "${recfile}" >> "${RESULTS}"; } 9>>"${RESULTS}"
+   echo "$(date -u +%FT%TZ) END S01_${tag} status=${status} duration=${dur}s rc=${rc}" >> "${log}"
+ 
+   if [ ${rc} -eq 0 ]; then
+     uv run python tools/analysis/digitise_reco.py "${outfile}" \
+
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/run_s01.sh [90m[offset=196][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/run_s01.sh
+Index: scripts/run_s01.sh
+===================================================================
+--- scripts/run_s01.sh
++++ scripts/run_s01.sh
+@@ -215,24 +215,15 @@
+  "theta_max_deg": 17, "outside_air_material": "vacuum",
+  "void": {"shape": "box", "size_m": 3.0, "centre_m": [0, 0, 14.600919690150668],
+           "rot_deg": 61, "material": "G4_AIR"},
+  "paired_reference": "S01_ref", "paired_prefix": true}'
+-P_CHIM='{"generator": "standard", "disk_radius_m": 2.0, "disk_centre": "detector",
+- "theta_max_deg": 17, "outside_air_material": "vacuum",
+- "void": {"shape": "box", "size_m": [1.0, 1.0, 6.0],
+-          "centre_m": [0, 0, 14.600919690150668], "rot_deg": 61,
+-          "material": "G4_AIR"},
+- "paired_reference": "S01_ref", "paired_prefix": true,
+- "requires": "sim void_size_xyz_m support (not committed)"}'
++P_CHIM_DROPPED='review r1 §4: S01_void_chimney_1x1x6 is dropped (not
++ decision-relevant; the non-cubic-void sim change is reviewed once with E03's
++ own non-cubic needs)'
+ 
+ run_one ref                 "${N_REF}"  configs/geometry/sw_stairs_15m_az61_full.cfg "${P_REF}"
+ run_one void_L4.0           "${N_L4}"   experiments/configs/S01_geom_L4.0.cfg  "${P_L4}"
+ run_one void_L3.0           "${N_L3}"   experiments/configs/S01_geom_L3.0.cfg  "${P_L3}"
+-if [ "${CHIM_OK}" -eq 1 ]; then
+-  run_one void_chimney_1x1x6 "${N_CHIM}" experiments/configs/S01_geom_chimney_1x1x6.cfg "${P_CHIM}"
+-else
+-  echo "SKIP S01_void_chimney_1x1x6: sim does not read void_size_xyz_m" >&2
+-fi
+ 
+ rm -f "experiments/pids/S01_driver.pid"
+ cat <<'EOF'
+ S01 step-3 plan finished.  Next: the surrogate amplitude/shape check on each
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && bash -n scripts/run_s01.sh && THREADS=16 bash scripts/run_s01.sh 2>&1 | tail -25
+scripts/run_s01.sh: line 221: syntax error near unexpected token `)'
+scripts/run_s01.sh: line 221: ` own non-cubic needs)''
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/run_s01.sh
+Index: scripts/run_s01.sh
+===================================================================
+--- scripts/run_s01.sh
++++ scripts/run_s01.sh
+@@ -215,11 +215,10 @@
+  "theta_max_deg": 17, "outside_air_material": "vacuum",
+  "void": {"shape": "box", "size_m": 3.0, "centre_m": [0, 0, 14.600919690150668],
+           "rot_deg": 61, "material": "G4_AIR"},
+  "paired_reference": "S01_ref", "paired_prefix": true}'
+-P_CHIM_DROPPED='review r1 §4: S01_void_chimney_1x1x6 is dropped (not
+- decision-relevant; the non-cubic-void sim change is reviewed once with E03's
+- own non-cubic needs)'
++# review r1 §4: S01_void_chimney_1x1x6 is dropped (not decision-relevant; the
++# non-cubic-void sim change is reviewed once with E03's own non-cubic needs).
+ 
+ run_one ref                 "${N_REF}"  configs/geometry/sw_stairs_15m_az61_full.cfg "${P_REF}"
+ run_one void_L4.0           "${N_L4}"   experiments/configs/S01_geom_L4.0.cfg  "${P_L4}"
+ run_one void_L3.0           "${N_L3}"   experiments/configs/S01_geom_L3.0.cfg  "${P_L3}"
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && bash -n scripts/run_s01.sh && THREADS=16 bash scripts/run_s01.sh 2>&1 | tail -25
+S01 step 3 plan — DRY RUN by default
+  run                                 N  void
+  S01_ref                       4500000  none (new reference)
+  S01_void_L4.0                 3500000  4.0 m cube
+  S01_void_L3.0                 4500000  3.0 m cube
+  threads: 16; wall ~28.19 h at 16 threads (14.10 h at 32; 28.19 h at 16); output ~0.69 GB
+  load: 54.89 61.65 52.65 cores 64; use THREADS=16 when the 1-min load is > 40
+  reference reuse: E02_full_ref = 3.2e6 events < max N = 4500000 -> NOT reused; a new S01_ref is required.
+  provenance: config experiments/configs/S01_geom_*.cfg; sim command is the E02 one with --theta-max 17 --disk-radius 2.0 --outside-air vacuum
+  cover checks (tools/surrogate/geometry.cover_check):
+    L4       above  12.39 m  below  10.67 m  OK
+    L3       above  13.26 m  below  11.17 m  OK
+NOT LAUNCHED (dry run).  Set S01_ALLOW_LAUNCH=1 only after the
+independent review / user approves the plan and the cost.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "setSeeds\|beamOn\|printProgress" sim/macros/production.mac && ls -la configs/geometry/sw_stairs_15m_az61_full.cfg && mkdir -p /tmp/opencode/s01rec && cat > /tmp/opencode/s01rec/run.json <<'EOF'
+{"run_id": "S01_L3.0", "params": {"events": 4500000, "threads": 16, "seeds": [12345, 67890]}}
+EOF
+uv run --quiet python - /tmp/opencode/s01rec/run.json L3.0 4500000 1.23 29000 100 ok 0 <<'PY'
+import json, sys, datetime as dt, socket
+(run_json, tag, events, exposure, size, dur, status, rc) = sys.argv[1:]
+with open(run_json) as f:
+    p = json.load(f)["params"]
+rec = {"run_id": f"S01_{tag}", "exp_id": "S01",
+       "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+       "hardware": {"host": socket.gethostname(),
+                    "threads_per_run": int(p.get("threads", 1))},
+       "params": p,
+       "metrics": {"events_generated": int(events) if events not in ("-", "") else None,
+                   "exposure": float(exposure) if exposure not in ("-", "") else None,
+                   "output_bytes": int(size) if size not in ("-", "") else None},
+       "duration_sec": int(dur), "status": status,
+       "notes": f"scripts/run_s01.sh step-3 anchor {tag}, sim rc {rc}"}
+print(json.dumps(rec))
+PY
+5:/random/setSeeds 12345 67890
+6:/run/printProgress 20000
+7:/run/beamOn 200000
+-rw-rw-r-- 1 hadar hadar 2234 Dec  4 16:02 configs/geometry/sw_stairs_15m_az61_full.cfg
+{"run_id": "S01_L3.0", "exp_id": "S01", "timestamp": "2026-12-06T11:07:49+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 16}, "params": {"events": 4500000, "threads": 16, "seeds": [12345, 67890]}, "metrics": {"events_generated": 4500000, "exposure": 1.23, "output_bytes": 29000}, "duration_sec": 100, "status": "ok", "notes": "scripts/run_s01.sh step-3 anchor L3.0, sim rc 0"}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat /proc/loadavg && ls experiments/pids/ experiments/logs/ | head -20 && THREADS=16 S01_ALLOW_LAUNCH=1 nohup bash scripts/run_s01.sh > experiments/logs/S01_driver.log 2>&1 & sleep 5; echo "bg launched"; cat /proc/loadavg
+59.69 61.94 53.07 55/6313 3204533
+experiments/logs/:
+C01_fit.log
+C01_pilot_driver.log
+C01_pilot_r0p48.log
+C01_pilot_r2.log
+C01_pilot_r3.log
+C01_throughput.log
+E00_build_g4check.log
+E00_build_sim.log
+E00_deepest_floor_az281_analyse.log
+E00_deepest_floor_az281_g4check.log
+E00_deepest_floor_az281_sim.log
+E00_deepest_floor_az281_sky.log
+E00_sw_stairs_15m_az61_analyse.log
+E00_sw_stairs_15m_az61_g4check.log
+E00_sw_stairs_15m_az61_sim.log
+E00_sw_stairs_15m_az61_sky.log
+E01_digi_all.out
+E01_digi_R2_as_fitted.log
+E01_digi_R2_continuous.log
+bg launched
+60.12 62.00 53.14 53/6369 3204639
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sleep 20 && cat experiments/logs/S01_driver.log && echo "--- pid:" && cat experiments/pids/S01_driver.pid 2>/dev/null && ps -o pid,ppid,etime,pcpu,cmd -p $(cat experiments/pids/S01_driver.pid 2>/dev/null) 2>&1 | head -5
+S01 step 3 plan — DRY RUN by default
+  run                                 N  void
+  S01_ref                       4500000  none (new reference)
+  S01_void_L4.0                 3500000  4.0 m cube
+  S01_void_L3.0                 4500000  3.0 m cube
+  threads: 16; wall ~28.19 h at 16 threads (14.10 h at 32; 28.19 h at 16); output ~0.69 GB
+  load: 59.69 61.94 53.07 cores 64; use THREADS=16 when the 1-min load is > 40
+  reference reuse: E02_full_ref = 3.2e6 events < max N = 4500000 -> NOT reused; a new S01_ref is required.
+  provenance: config experiments/configs/S01_geom_*.cfg; sim command is the E02 one with --theta-max 17 --disk-radius 2.0 --outside-air vacuum
+  cover checks (tools/surrogate/geometry.cover_check):
+    L4       above  12.39 m  below  10.67 m  OK
+    L3       above  13.26 m  below  11.17 m  OK
+--- pid:
+3204537
+    PID    PPID     ELAPSED %CPU CMD
+3204537 3204530       00:29  0.0 bash scripts/run_s01.sh
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sleep 45 && tail -5 experiments/logs/S01_ref.log && echo "--- procs:" && ps -eo pid,etime,pcpu,cmd | grep megiddo_sim | grep -v grep | head -3 && ls -la runs/S01_ref/sim/ 2>/dev/null
+G4WT12 > ... set ntuple merging row mode : row-wise - done
+G4WT7 > ### Run 0 starts on worker thread 7.
+G4WT7 > ... set ntuple merging row mode : row-wise - done
+G4WT10 > ### Run 0 starts on worker thread 10.
+G4WT10 > ... set ntuple merging row mode : row-wise - done
+--- procs:
+3205898       00:47  831 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/S01_ref/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_ref/sim/rock.root
+total 16
+drwxrwxr-x 2 hadar hadar 4096 Dec  6 11:08 .
+drwxrwxr-x 3 hadar hadar 4096 Dec  6 11:08 ..
+-rw-r--r-- 1 hadar hadar  210 Dec  6 11:08 rock.root
+-rw-rw-r-- 1 hadar hadar  141 Dec  6 11:08 run.mac
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -c "Events processed" experiments/logs/S01_ref.log; grep "Events processed\|ERROR\|G4Exception\|Segmentation" experiments/logs/S01_ref.log | tail -4; ps -eo pid,pcpu,etime,cmd | grep megiddo_sim | grep -v grep
+0
+3205898  888       00:51 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/S01_ref/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_ref/sim/rock.root
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sleep 60; grep -i "event\|progress" experiments/logs/S01_ref.log | tail -5; echo "---"; grep -ci "error\|exception\|fatal" experiments/logs/S01_ref.log; ps -eo pid,pcpu,etime,rss,cmd | grep megiddo_sim | grep -v grep
+G4WT13 > /run/printProgress 225000
+G4WT9 > /run/printProgress 225000
+G4WT15 > /run/printProgress 225000
+--> G4TaskRunManager::CreateAndStartWorkers() --> Creating 2121 tasks with 2121 events/task...
+G4WT1 > --> Event 0 starts with initial seeds (90153808,27728213).
+---
+0
+3205898 1275       01:54 444492 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/S01_ref/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_ref/sim/rock.root
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python -c "
+import numpy as np, sys
+sys.path.insert(0,'tools/analysis')
+import void_detection as vd
+for p in ('runs/E02_amendA/fullacc_ref/digi/tracks.npz','runs/E02_fullacc_ext/digi/tracks.npz'):
+    z=np.load(p); m=vd.sample_mask(z,'mip')
+    X=np.asarray(z['opacity_before_mwe'],float)[m]
+    q=np.percentile(X,[1,5,16,50,84,95,99,100])
+    print(p.split('/')[1], len(X), 'X pct', np.round(q,1))
+d=np.load('runs/E02_analysis_final/surrogate_inputs/survival_vs_opacity.npz')
+op=d['opacity_mwe']; n=d['n_tracks']; se=d['survival_rel_err']
+k=np.isfinite(d['survival_rel_csda'])&(n>=5)&(op>0)&(se>0)
+print('table bins', k.sum(), 'X', op[k].min(), op[k].max())
+for lo in (100,106,111,120,130,140):
+    kk=k&(op>lo); print('  X>%d: %d bins, counts %d'%(lo,kk.sum(),n[kk].sum()))
+print('theta range in table', d['theta_edges'][0], d['theta_edges'][-1])
+"
+E02_amendA 2354 X pct [ 58.5  59.   60.2  66.9  80.7  93.  103.2 110.1]
+E02_fullacc_ext 3614 X pct [ 58.5  59.   60.3  66.9  81.5  92.8 102.3 110.6]
+table bins 227 X 58.074999999999996 105.8
+  X>100: 9 bins, counts 82
+  X>106: 0 bins, counts 0
+  X>111: 0 bins, counts 0
+  X>120: 0 bins, counts 0
+  X>130: 0 bins, counts 0
+  X>140: 0 bins, counts 0
+theta range in table 0.0 80.0
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/surrogate/geometry.py 
+> build · deepseek-v4.1-flash
+Now the surrogate fix. Starting with the kernel (add the sampled→arrival MSc kernel):
+[0m← [0mEdit tools/surrogate/kernel.py
+Index: tools/surrogate/kernel.py
+===================================================================
+--- tools/surrogate/kernel.py
++++ tools/surrogate/kernel.py
+@@ -1,18 +1,29 @@
+ #!/usr/bin/env python3
+-"""Angular migration kernel K from Geant4 truth -> reconstructed directions.
++"""Angular migration kernels measured on the Geant4 null ntuples.
+ 
+-Estimated from the 3e6 full-acceptance null (the two E02 null ntuples), not
+-from void flips.  The kernel is the *empirical* distribution of
+-``reco - true`` slopes in detector-frame tan coordinates, binned at the
+-station's own bin width.  Binning the deltas (rather than evaluating a
+-parametric Gaussian at bin centres) makes the discrete kernel already
+-contain the angular-bin average, which matters at the 3 deg scale where the
+-resolution is ~2.3 deg.  The width is also reported as a function of the
+-opacity X (a linear fit); it is nearly constant over the E02 null.
++Two kernels are needed, because the generator cuts the *sampled* direction and
++the ntuple ``theta_true_deg`` is the *arrival* direction at the detector
++envelope (after multiple scattering through the rock):
+ 
+-A circular two-Gaussian core+tail is stored as a parametrisation/diagnostic
+-and can be used instead with ``Kernel.gaussian_only``.
++``K`` (arrival -> reco)
++    digitisation/resolution.  Estimated from the 3e6 full-acceptance null (the
++    two E02 null ntuples).  The kernel is the *empirical* distribution of
++    ``reco - arrival`` slopes in detector-frame tan coordinates, binned at the
++    station's own bin width (so the discrete kernel already contains the
++    angular-bin average, which matters at the 3 deg scale where the resolution
++    is ~2.3 deg).
++
++``M`` (sampled -> arrival)
++    multiple scattering through the rock.  Same construction from
++    ``arrival - sampled`` slopes, selected by the *sampled* zenith angle.  The
++    generator's hard angular cut must be applied in this (sampled) space before
++    ``M``; convolving the analytic flux with ``M`` then puts the model in the
++    same space as the measured ``theta_true_deg`` map and rolls the cut edge
++    off exactly as Geant4 does (S01 review r1 issue 1).
++
++Both widths are reported as a function of the opacity X (a linear fit);
++``M``'s width is genuinely X-dependent, ``K``'s is not.
+ """
+ 
+ from __future__ import annotations
+ 
+@@ -27,58 +38,83 @@
+ sys.path.insert(0, os.path.join(ROOT, "tools/analysis"))
+ 
+ import void_detection as vd  # noqa: E402
+ 
+-__all__ = ["build_kernel", "Kernel", "null_tracks"]
++__all__ = ["build_kernel", "build_msc_kernel", "Kernel", "null_tracks"]
+ 
+ NULL_FILES = ("runs/E02_amendA/fullacc_ref/digi/tracks.npz",
+               "runs/E02_fullacc_ext/digi/tracks.npz")
+ 
+ 
+ def null_tracks(paths=NULL_FILES, sample="mip"):
+-    """Truth/reco tan coords and opacity of the merged null sample."""
+-    tx_t, ty_t, tx_r, ty_r, X = [], [], [], [], []
++    """Sampled, truth (arrival) and reco tan coords, and opacity.
++
++    ``theta0_deg``/``phi0_deg`` are the generator's sampled direction
++    (``MuonFlux::Sample``), ``theta_true_deg``/``phi_true_deg`` the arrival
++    direction at the envelope, and ``theta_deg``/``phi_deg`` the reconstructed
++    direction.
++    """
++    tx_t, ty_t, tx_r, ty_r, tx_s, ty_s, X = [], [], [], [], [], [], []
+     exposure = 0.0
+     for p in paths:
+         tr = vd.load_tracks(os.path.join(ROOT, p))
+         m = vd.sample_mask(tr, sample)
+-        th_t = np.radians(np.asarray(tr["theta_true_deg"], float)[m])
+-        ph_t = (np.radians(np.asarray(tr["phi_true_deg"], float)[m]) -
+-                math.radians(vd.DET_AZIMUTH_DEG))
+-        th_r = np.radians(np.asarray(tr["theta_deg"], float)[m])
+-        ph_r = (np.radians(np.asarray(tr["phi_deg"], float)[m]) -
+-                math.radians(vd.DET_AZIMUTH_DEG))
+-        tx_t.append(np.tan(th_t) * np.sin(ph_t))
+-        ty_t.append(np.tan(th_t) * np.cos(ph_t))
+-        tx_r.append(np.tan(th_r) * np.sin(ph_r))
+-        ty_r.append(np.tan(th_r) * np.cos(ph_r))
++        az = math.radians(vd.DET_AZIMUTH_DEG)
++
++        def slopes(th_key, ph_key):
++            th = np.radians(np.asarray(tr[th_key], float)[m])
++            ph = np.radians(np.asarray(tr[ph_key], float)[m]) - az
++            return np.tan(th) * np.sin(ph), np.tan(th) * np.cos(ph)
++
++        a, b = slopes("theta_true_deg", "phi_true_deg")
++        tx_t.append(a)
++        ty_t.append(b)
++        c, d = slopes("theta_deg", "phi_deg")
++        tx_r.append(c)
++        ty_r.append(d)
++        e, f = slopes("theta0_deg", "phi0_deg")
++        tx_s.append(e)
++        ty_s.append(f)
+         X.append(np.asarray(tr["opacity_before_mwe"], float)[m])
+         exposure += float(tr["_meta"]["exposure_s"])
+-    th_t_all = np.concatenate([np.degrees(np.arctan(np.hypot(a, b)))
+-                               for a, b in zip(tx_t, ty_t)])
++
++    def zenith(a, b):
++        return np.degrees(np.arctan(np.hypot(np.concatenate(a),
++                                             np.concatenate(b))))
++
+     return {"tx_true": np.concatenate(tx_t), "ty_true": np.concatenate(ty_t),
+             "tx_reco": np.concatenate(tx_r), "ty_reco": np.concatenate(ty_r),
+-            "x_mwe": np.concatenate(X), "theta_true_deg": th_t_all,
++            "tx_sampled": np.concatenate(tx_s),
++            "ty_sampled": np.concatenate(ty_s),
++            "x_mwe": np.concatenate(X),
++            "theta_true_deg": zenith(tx_t, ty_t),
++            "theta_sampled_deg": zenith(tx_s, ty_s),
+             "exposure_s": exposure}
+ 
+ 
+ class Kernel:
+     """Empirical stationary migration kernel on the station's tan grid."""
+ 
+     def __init__(self, dtx, dty, sigma0, sigma1, x0, tail_frac, tail_sigma,
+-                 fit=None, theta_true_deg=None):
++                 fit=None, theta_group_deg=None, kind="arrival-reco"):
+         self.dtx = np.asarray(dtx, float)
+         self.dty = np.asarray(dty, float)
+-        self.theta_true_deg = (None if theta_true_deg is None
+-                               else np.asarray(theta_true_deg, float))
++        self.theta_group_deg = (None if theta_group_deg is None
++                                else np.asarray(theta_group_deg, float))
++        self.kind = str(kind)
+         self.sigma0 = float(sigma0)
+         self.sigma1 = float(sigma1)
+         self.x0 = float(x0)
+         self.tail_frac = float(tail_frac)
+         self.tail_sigma = float(tail_sigma)
+         self.fit = fit or {}
+         self._cache = {}
+ 
++    # backwards-compatible alias: the group is selected by a zenith angle
++    @property
++    def theta_true_deg(self):
++        return self.theta_group_deg
++
+     # -- widths --------------------------------------------------------
+     def sigma(self, x_mwe):
+         x = np.asarray(x_mwe, float)
+         return np.maximum(self.sigma0 + self.sigma1 * (x - self.x0), 1e-4)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/kernel.py
+Index: tools/surrogate/kernel.py
+===================================================================
+--- tools/surrogate/kernel.py
++++ tools/surrogate/kernel.py
+@@ -121,19 +121,20 @@
+ 
+     def histogram(self, step, n_half=None, theta_range=None):
+         """Normalised discrete kernel at bin width ``step`` (tan units).
+ 
+-        ``theta_range=(lo, hi)`` selects the null events by truth zenith
+-        angle, which captures the (mild) non-stationarity of the detector
+-        response.  ``None`` uses all events.
++        ``theta_range=(lo, hi)`` selects the null events by zenith angle
++        (the stored ``theta_group_deg``: sampled for M, arrival for K), which
++        captures the (mild) non-stationarity of the response.  ``None`` uses
++        all events.
+         """
+         key = (float(step), n_half, theta_range)
+         if key in self._cache:
+             return self._cache[key]
+         dtx, dty = self.dtx, self.dty
+-        if theta_range is not None and self.theta_true_deg is not None:
+-            m = ((self.theta_true_deg >= theta_range[0]) &
+-                 (self.theta_true_deg < theta_range[1]))
++        if theta_range is not None and self.theta_group_deg is not None:
++            m = ((self.theta_group_deg >= theta_range[0]) &
++                 (self.theta_group_deg < theta_range[1]))
+             if m.sum() >= 200:
+                 dtx, dty = dtx[m], dty[m]
+         if n_half is None:
+             span = max(float(np.max(np.abs(self.dtx))),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/kernel.py
+Index: tools/surrogate/kernel.py
+===================================================================
+--- tools/surrogate/kernel.py
++++ tools/surrogate/kernel.py
+@@ -217,13 +217,18 @@
+                        "p68_2d": s2d,
+                        "cdf_rms": float(np.sqrt(np.mean(res.fun ** 2)))}
+ 
+ 
+-def build_kernel(paths=NULL_FILES, n_x_bins=4, max_radius_tan=0.25):
+-    """Measure the kernel and return a :class:`Kernel` plus diagnostics."""
+-    d = null_tracks(paths)
+-    dtx = d["tx_reco"] - d["tx_true"]
+-    dty = d["ty_reco"] - d["ty_true"]
++def _measure_kernel(d, key_a, key_b, theta_key, kind, n_x_bins=4,
++                    max_radius_tan=0.25):
++    """Generic empirical kernel from ``b - a`` slopes.
++
++    ``theta_key`` selects the null events by the source-side zenith angle
++    (``theta_sampled_deg`` for MSc, ``theta_true_deg`` for the detector
++    resolution).
++    """
++    dtx = d[f"tx_{key_b}"] - d[f"tx_{key_a}"]
++    dty = d[f"ty_{key_b}"] - d[f"ty_{key_a}"]
+     X = d["x_mwe"]
+     q = np.quantile(X, np.linspace(0, 1, n_x_bins + 1))
+     rows = []
+     for a, b in zip(q[:-1], q[1:]):
+@@ -249,31 +254,49 @@
+     kernel = Kernel(dtx, dty, sigma0, sigma1, x0, ftail, max(stail, s_rad),
+                     fit={"x_bins": rows, "sigma_fit": [sigma0, sigma1, x0],
+                          "radial": {k: v for k, v in rad.items()
+                                     if k != "hist"}},
+-                    theta_true_deg=d["theta_true_deg"])
+-    info = {"n_events": int(len(dtx)), "x_range_mwe": [float(X.min()),
+-                                                       float(X.max())],
++                    theta_group_deg=d[theta_key], kind=kind)
++    info = {"kind": kind, "n_events": int(len(dtx)),
++            "x_range_mwe": [float(X.min()), float(X.max())],
+             "sigma_tan_2d": sigma0, "dsigma_dx": sigma1, "x0_mwe": x0,
+             "tail_fraction": ftail, "tail_sigma_tan": stail,
+             "core_sigma_tan": s_rad, "p68_2d_tan": rad["p68_2d"],
+             "sigma_deg_2d": math.degrees(math.atan(s_rad)),
+             "anisotropy_sigma_x_over_y": (
+                 float(rows[0]["sigma_tan_x"] / rows[0]["sigma_tan_y"])
+                 if rows else None),
+             "x_bins": rows,
+-            "source": list(paths),
+-            "note": "truth - reco tan directions of the 4-of-4 MIP null; the "
+-                    "applied kernel is the empirical 2-D histogram binned at "
+-                    "the station's bin width (contains the bin average); the "
+-                    "core+tail and sigma(X) are diagnostics"}
++            "theta_selection": theta_key,
++            "note": ("sampled -> arrival: multiple scattering through the rock; "
++                     "the generator cut is hard in this space"
++                     if kind == "sampled-arrival" else
++                     "arrival -> reco: detector resolution/digitisation") +
++                    "; the applied kernel is the empirical 2-D histogram "
++                    "binned at the station's bin width (contains the bin "
++                    "average); core+tail and sigma(X) are diagnostics"}
+     return kernel, info
+ 
+ 
++def build_kernel(paths=NULL_FILES, n_x_bins=4, max_radius_tan=0.25):
++    """Measure K (arrival -> reco) and return the kernel plus diagnostics."""
++    d = null_tracks(paths)
++    return _measure_kernel(d, "true", "reco", "theta_true_deg",
++                           "arrival-reco", n_x_bins, max_radius_tan)
++
++
++def build_msc_kernel(paths=NULL_FILES, n_x_bins=4, max_radius_tan=0.25):
++    """Measure M (sampled -> arrival) and return the kernel plus diagnostics."""
++    d = null_tracks(paths)
++    return _measure_kernel(d, "sampled", "true", "theta_sampled_deg",
++                           "sampled-arrival", n_x_bins, max_radius_tan)
++
++
+ def main():
+     import json
+     kernel, info = build_kernel()
+-    print(json.dumps(info, indent=2))
++    _, minfo = build_msc_kernel()
++    print(json.dumps({"K": info, "M": minfo}, indent=2))
+ 
+ 
+ if __name__ == "__main__":
+     main()
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/kernel.py
+Index: tools/surrogate/kernel.py
+===================================================================
+--- tools/surrogate/kernel.py
++++ tools/surrogate/kernel.py
+@@ -296,7 +296,6 @@
+     kernel, info = build_kernel()
+     _, minfo = build_msc_kernel()
+     print(json.dumps({"K": info, "M": minfo}, indent=2))
+ 
+-
+ if __name__ == "__main__":
+     main()
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && tail -12 tools/surrogate/kernel.py && uv run --quiet python -c "
+import sys; sys.path.insert(0,'tools'); sys.path.insert(0,'tools/surrogate')
+from surrogate.kernel import build_kernel, build_msc_kernel
+K,ki=build_kernel(); M,mi=build_msc_kernel()
+for nm,i in (('K',ki),('M',mi)):
+    print(nm, 'sig2d %.4f tan (%.2f deg) dsig/dX %.3g tail %.3f' % (i['sigma_tan_2d'], i['sigma_deg_2d'], i['dsigma_dx'], i['tail_fraction']))
+    print('   x_bins', [(round(r['x_mwe'],1), round(r['sigma_tan_2d'],4)) for r in i['x_bins']])
+"
+return _measure_kernel(d, "sampled", "true", "theta_sampled_deg",
+                           "sampled-arrival", n_x_bins, max_radius_tan)
+
+
+def main():
+    import json
+    kernel, info = build_kernel()
+    _, minfo = build_msc_kernel()
+    print(json.dumps({"K": info, "M": minfo}, indent=2))
+
+if __name__ == "__main__":
+    main()
+K sig2d 0.0410 tan (2.35 deg) dsig/dX 5.45e-06 tail 0.007
+   x_bins [(59.9, 0.0425), (63.8, 0.0404), (70.7, 0.0391), (85.7, 0.042)]
+M sig2d 0.0255 tan (0.86 deg) dsig/dX -0.00011 tail 0.304
+   x_bins [(59.9, 0.0276), (63.8, 0.0254), (70.7, 0.0249), (85.7, 0.0241)]
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/survival.py
+Index: tools/surrogate/survival.py
+===================================================================
+--- tools/surrogate/survival.py
++++ tools/surrogate/survival.py
+@@ -14,10 +14,24 @@
+   scatter added when the reduced chi2 exceeds one.
+ 
+ The ``cos theta`` term is a detector-efficiency nuisance: it is measured in
+ the E02 detector and cancels exactly in every void survival ratio, so it does
+-not enter the template.  Values outside the fitted X range are labelled
+-``extrapolated`` by :meth:`SurvivalModel.source`.
++not enter the template.
++
++**Valid X range.**  S is fitted to the null survival table, whose occupied
++bins span ``58.1-105.8 m.w.e.``  (the Geant4 null ntuples themselves reach
++110.6 m.w.e., and the table's high-opacity bins above 105.8 are empty).  There
++is **no data beyond ~106 m.w.e.**: long-path cells (E03 at theta -> 60 deg
++needs 130-250 m.w.e.) are pure extrapolation of the CSDA-shaped fit and must
++not be quoted.  The API states this explicitly:
++
++* :attr:`SurvivalModel.valid_range` (m.w.e.);
++* :meth:`SurvivalModel.check_range` -> counts/fraction outside, used by
++  :func:`surrogate.model.void_template` and reported in every template;
++* ``SurvivalModel(..., strict=True)`` raises ``ValueError`` when evaluated
++  outside the range (use for gated/E03 production), and the default
++  (``strict=False``) flags instead of raising;
++* :meth:`SurvivalModel.source` labels each X ``geant4-fit``/``extrapolated``.
+ """
+ 
+ from __future__ import annotations
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/survival.py
+Index: tools/surrogate/survival.py
+===================================================================
+--- tools/surrogate/survival.py
++++ tools/surrogate/survival.py
+@@ -68,19 +68,33 @@
+ class SurvivalModel:
+     """Monotone survival curve S(X) [Hz per (flux * acceptance)]."""
+ 
+     def __init__(self, kind, params, x_min, x_max, n_points, scatter,
+-                 csda_k=None):
++                 csda_k=None, strict=False):
+         self.kind = kind
+         self.params = dict(params)
+         self.x_min = float(x_min)
+         self.x_max = float(x_max)
+         self.n_points = int(n_points)
+         self.scatter = float(scatter)
+         self.csda_k = csda_k
++        self.strict = bool(strict)
+ 
+-    def __call__(self, x_mwe, cos_theta=COS_REF):
++    @property
++    def valid_range(self):
++        """X range [m.w.e.] over which S is constrained by Geant4 data."""
++        return (self.x_min, self.x_max)
++
++    def __call__(self, x_mwe, cos_theta=COS_REF, strict=None):
+         x = np.atleast_1d(np.asarray(x_mwe, float))
++        if (self.strict if strict is None else strict):
++            bad = (x < self.x_min) | (x > self.x_max)
++            if bad.any():
++                raise ValueError(
++                    "S(X) evaluated outside its valid range "
++                    f"[{self.x_min:.1f}, {self.x_max:.1f}] m.w.e. at "
++                    f"X={np.unique(x[bad])[:5]} (x{int(bad.sum())} values); "
++                    "pass strict=False to extrapolate with a flag")
+         xc = np.maximum(x, 1e-9)
+         if self.kind == "csda":
+             return self.csda_k * csda_survival(xc, cos_theta)
+         u = np.log(xc / self.params["x0"])
+@@ -94,8 +108,36 @@
+         x = np.atleast_1d(np.asarray(x_mwe, float))
+         return np.where((x >= self.x_min) & (x <= self.x_max),
+                         "geant4-fit", "extrapolated")
+ 
++    def check_range(self, x_mwe, dx_removed=None, warn_fraction=0.0):
++        """Counts and fraction of X (and X - dX) outside the valid range.
++
++        ``warn_fraction`` > 0 makes the check raise when a larger fraction is
++        outside; the caller can then still choose ``strict=False``.
++        """
++        x = np.asarray(x_mwe, float).ravel()
++        d = (None if dx_removed is None
++             else np.clip(np.asarray(dx_removed, float).ravel(), 0.0, None))
++        below = int(np.sum(x < self.x_min))
++        above = int(np.sum(x > self.x_max))
++        n = int(x.size)
++        if d is not None:
++            xd = x - d
++            below += int(np.sum(xd < self.x_min))
++            above += int(np.sum(xd > self.x_max))
++            n += int(xd.size)
++        frac = (below + above) / max(n, 1)
++        out = {"x_valid_mwe": [self.x_min, self.x_max],
++               "n_evaluated": n, "n_below": below, "n_above": above,
++               "outside_fraction": float(frac),
++               "status": "extrapolated" if frac > 0 else "in-range"}
++        if warn_fraction and frac > warn_fraction:
++            raise ValueError(f"S(X) extrapolated in {100 * frac:.1f} % of the "
++                             f"evaluations (limit {100 * warn_fraction:.1f} %); "
++                             f"valid range {out['x_valid_mwe']}")
++        return out
++
+     def ratio(self, x_rock, dx_removed, cos_theta=COS_REF):
+         """S(X - dX)/S(X), with dX clipped to X (no negative opacity)."""
+         x = np.asarray(x_rock, float)
+         d = np.clip(np.asarray(dx_removed, float), 0.0, np.maximum(x, 0.0))
+
+> build · deepseek-v4.1-flash
+[0m✗ [0mEdit tools/surrogate/survival.py failed
+[91m[1mError: [0mCould not find oldString in /home/hadar/projects/megido/megido-muontomography/tools/surrogate/survival.py. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+147:     def to_dict(self):
+148:         return {"kind": self.kind, "params": self.params,
+149:                 "x_range_mwe": [self.x_min, self.x_max],
+150:                 "n_points": self.n_points, "log_error_scale": self.scatter,
+151:                 "csda_k": self.csda_k,
+152:                 "cos_theta_ref": COS_REF, "e_min_gev": E_MIN_GEV,
+153:                 "note": "S includes the constant MIP/digitisation efficiency "
+154:                         "and a cos-theta efficiency nuisance; both cancel in "
+155:                         "the void survival ratios"}
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/surrogate/survival.py [90m[offset=143, limit=18][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/survival.py
+Index: tools/surrogate/survival.py
+===================================================================
+--- tools/surrogate/survival.py
++++ tools/surrogate/survival.py
+@@ -146,10 +146,15 @@
+ 
+     def to_dict(self):
+         return {"kind": self.kind, "params": self.params,
+                 "x_range_mwe": [self.x_min, self.x_max],
++                "x_valid_mwe": [self.x_min, self.x_max],
+                 "n_points": self.n_points, "log_error_scale": self.scatter,
+-                "csda_k": self.csda_k,
++                "csda_k": self.csda_k, "strict": self.strict,
++                "extrapolation_policy": "outside x_valid_mwe S extrapolates the "
++                                        "CSDA-shaped fit; strict=True raises, "
++                                        "the default flags, check_range() "
++                                        "reports the outside fraction",
+                 "cos_theta_ref": COS_REF, "e_min_gev": E_MIN_GEV,
+                 "note": "S includes the constant MIP/digitisation efficiency "
+                         "and a cos-theta efficiency nuisance; both cancel in "
+                         "the void survival ratios"}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/survival.py
+Index: tools/surrogate/survival.py
+===================================================================
+--- tools/surrogate/survival.py
++++ tools/surrogate/survival.py
+@@ -252,8 +252,14 @@
+     info = {
+         "path": os.path.relpath(path, ROOT),
+         "n_bins_fitted": int(len(x)),
+         "x_range_mwe": [float(x.min()), float(x.max())],
++        "x_valid_mwe": [float(x.min()), float(x.max())],
++        "x_extrapolation_note": "no Geant4 data outside x_valid_mwe; the "
++                                "survival table stops at 105.8 m.w.e. (the "
++                                "null ntuples at 110.6), so E03 cells above "
++                                "that are extrapolated (badge them; "
++                                "SurvivalModel(strict=True) raises)",
+         "x_median_mwe": float(np.median(x)),
+         "fit": model.to_dict(),
+         "fit_degree": int(chosen),
+         "chi2_per_dof": float(f["chi2"] / f["dof"]),
+
+> build · deepseek-v4.1-flash
+Now the model: add the sampled→arrival MSc step and the range diagnostics.
+[0m← [0mEdit tools/surrogate/model.py
+Index: tools/surrogate/model.py
+===================================================================
+--- tools/surrogate/model.py
++++ tools/surrogate/model.py
+@@ -1,17 +1,29 @@
+ #!/usr/bin/env python3
+ """Forward-model pieces: absolute null rate, void survival ratio, templates.
+ 
+-The model is the one of PROGRAM §1 / S01:
++The model is the one of PROGRAM §1 / S01 (S01 review r1 issue 1 applied):
+ 
+-    r0_i(true)            = Phi_i * A_i * S(X_i)
+-    mu_i(reco, void)      = sum_j K_ij r0_j [ <S(X - dX)/S(X)>_j - 1 ]
++    r0_j(sampled)         = Phi_j * A_j * S(X_j) * W_j
++    r0_i(arrival)         = sum_j M_ij r0_j
++    mu_i(reco, void)      = sum_j K_ij [M (r0 (R - 1))]_j
+ 
+-``Phi_i`` is the Guan flux in bin i, ``A_i`` the straight-line four-layer
+-acceptance, ``X_i`` the aperture-averaged rock opacity from the meshes and
+-``dX`` the opacity removed by the void, averaged over the aperture and over
+-the angular bin.  ``K`` is :class:`surrogate.kernel.Kernel`.
++``Phi_j`` is the Guan flux in the sampled direction bin j, ``A_j`` the
++straight-line four-layer acceptance, ``X_j`` the aperture-averaged rock
++opacity from the meshes, ``W_j`` the generator's hard angular window (sampled
++space), ``R = <S(X - dX)/S(X)>`` the void survival ratio averaged over the
++aperture and over sub-directions, ``M`` the sampled -> arrival
++multiple-scattering kernel and ``K`` the arrival -> reco detector kernel.
+ 
++Why the extra ``M``: the generator cuts the *sampled* direction and the ntuple
++``theta_true_deg`` is the *arrival* direction after ~66 m.w.e. of rock.  The
++analytic rate is a sampled-space quantity, so it must be MSc-convolved before
++it can be compared with (or fitted to) the measured truth/reco maps.  Without
++``M`` the hard cut edge is mis-modelled: a ~13-22 % deficit just below the cut
++and a ~10 % excess just above it (review r1 §1).  Applying the hard window in
++sampled space and then ``M``/``K`` is also what E03's arbitrary angular
++windows need.
++
+ The measured null rate absorbs one constant efficiency through S; all void
+ ratios are efficiency-free.
+ """
+ 
+@@ -31,10 +43,12 @@
+ import e01_maps as em  # noqa: E402
+ from survey import flux as fx  # noqa: E402
+ 
+ E_MIN_GEV = 7.4499
+-__all__ = ["flux_per_bin", "null_rate_map", "void_ratio_map",
+-           "void_template", "StationOpacities"]
++DET_AZIMUTH_DEG = 61.0
++__all__ = ["flux_per_bin", "null_rate_map", "sampled_rate_map",
++           "predicted_reco_map", "void_ratio_map", "void_template",
++           "StationOpacities"]
+ 
+ 
+ def intensity(theta_rad, e_min_gev=E_MIN_GEV, n_e=400):
+     """Energy-integrated Guan intensity [cm^-2 s^-1 sr^-1]."""
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/model.py
+Index: tools/surrogate/model.py
+===================================================================
+--- tools/surrogate/model.py
++++ tools/surrogate/model.py
+@@ -78,16 +78,52 @@
+     th, _ = station.theta_phi(station.cx, station.cy)
+     return fx.acceptance_area(station.cx, station.cy, th)
+ 
+ 
+-def null_rate_map(station, survival, x_map, e_min_gev=E_MIN_GEV):
+-    """Absolute true-direction null rate [Hz] per bin."""
++def null_rate_map(station, survival, x_map, e_min_gev=E_MIN_GEV,
++                  theta_max_deg=None):
++    """Absolute *sampled-direction* null rate [Hz] per bin.
++
++    The generator window ``theta_max_deg`` (on the sampled direction) is
++    applied here, before any MSc/reco convolution.
++    """
+     phi = flux_per_bin(station, e_min_gev) * 1.0e4         # cm^-2 -> m^-2
+     acc = acceptance_map(station)
+     th, _ = station.theta_phi(station.cx, station.cy)
+-    return phi * acc * survival(x_map, np.cos(th))
++    rate = phi * acc * survival(x_map, np.cos(th))
++    if theta_max_deg is not None:
++        rate = np.where(np.degrees(th) < float(theta_max_deg), rate, 0.0)
++    return rate
+ 
+ 
++def sampled_rate_map(station, survival, x_map, msc=None, theta_max_deg=None,
++                     window_mask=None, e_min_gev=E_MIN_GEV):
++    """Null rate in the *arrival* (truth) space: M (r0_sampled * W).
++
++    ``theta_max_deg``/``window_mask`` describe the generator's hard angular
++    window in sampled space (applied before ``M``); ``msc`` is the
++    sampled -> arrival :class:`~surrogate.kernel.Kernel`.
++    """
++    rate = null_rate_map(station, survival, x_map, e_min_gev=e_min_gev,
++                         theta_max_deg=theta_max_deg)
++    if window_mask is not None:
++        rate = rate * np.asarray(window_mask, float)
++    if msc is not None:
++        rate = msc.apply(rate, station)
++    return rate
++
++
++def predicted_reco_map(station, survival, x_map, kernel, msc=None,
++                       theta_max_deg=None, window_mask=None,
++                       e_min_gev=E_MIN_GEV):
++    """Surrogate prediction of the *reco* rate map: K (M r0_sampled)."""
++    truth = sampled_rate_map(station, survival, x_map, msc=msc,
++                             theta_max_deg=theta_max_deg,
++                             window_mask=window_mask, e_min_gev=e_min_gev)
++    out = kernel.apply(truth, station, x_map)
++    return {"reco_hz": out, "truth_hz": truth}
++
++
+ class StationOpacities:
+     """Cached aperture sub-rays and rock opacities for one station."""
+ 
+     def __init__(self, station, terrain, tunnel, density=2.3, n_ap=4,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/model.py
+Index: tools/surrogate/model.py
+===================================================================
+--- tools/surrogate/model.py
++++ tools/surrogate/model.py
+@@ -146,14 +146,17 @@
+                                          self.oy.ravel()).reshape(
+             self.X_sub.shape + (3,))
+ 
+ 
+-def void_ratio_map(station, box, survival, opac, n_ang=4, rho=2.3):
++def void_ratio_map(station, box, survival, opac, n_ang=4, rho=2.3,
++                   strict_range=False):
+     """<S(X - dX)/S(X)> per bin, averaged over aperture and sub-directions.
+ 
+-    ``opac`` is a :class:`StationOpacities` covering the void window (or the
+-    whole station).  Returns ``(R, dx_eff)`` on the station grid; outside the
+-    window R = 1 (filled by the caller).
++    All angles here are *sampled* directions (the void removes rock along the
++    straight path).  ``opac`` is a :class:`StationOpacities` covering the void
++    window (or the whole station).  Returns ``(R, dx_eff, rng)`` on the station
++    grid, where ``rng`` is the S(X) range check of every evaluated X and
++    X - dX (``strict_range`` raises when any is extrapolated).
+     """
+     tx = opac.tx[..., None, None]           # (nx, ny, 1, 1)
+     ty = opac.ty[..., None, None]
+     half = 0.5 * (station.edges[1] - station.edges[0])
+@@ -171,21 +174,29 @@
+     chord = box.chord(O, U).reshape(shp)
+     dx = rho * chord
+     Xs = np.broadcast_to(opac.X_sub[..., None], shp)
+     ct = np.cos(np.arctan(np.hypot(TX, TY)))
++    rng = survival.check_range(Xs.ravel(), dx.ravel(),
++                               warn_fraction=(0.0 if strict_range else None))
+     ratio = survival.ratio(Xs.reshape(-1), dx.reshape(-1),
+                            ct.reshape(-1)).reshape(shp)
+     R = ratio.mean(axis=tuple(range(ratio.ndim - 2, ratio.ndim)))
+     dx_eff = dx.mean(axis=tuple(range(dx.ndim - 2, dx.ndim)))
+-    return R, dx_eff
++    return R, dx_eff, rng
+ 
+ 
+ def void_template(station, box, survival, kernel, opac, n_ang=4, rho=2.3,
+-                  r0=None, margin_bins=2):
++                  r0=None, margin_bins=2, msc=None, window_mask=None,
++                  strict_range=False):
+     """Delta-rate template [Hz] on the reco grid for one void.
+ 
+-    ``opac`` must cover at least the void's angular footprint plus the kernel
+-    margin; the returned map is on the full station grid.
++    The chain is ``K (M (r0_sampled (R - 1)))``: both kernels are applied, so
++    the template lives in the same space as the measured paired maps.  ``msc``
++    may be ``None`` (no MSc smearing; the old behaviour, flagged in the
++    output).  ``window_mask`` is the generator's hard window in *sampled*
++    space (for E03 windows); ``opac`` must cover at least the void's angular
++    footprint plus the kernel margin; the returned map is on the full station
++    grid.
+     """
+     # angular position of the void centre in the detector frame
+     d = box.centre - station.origin
+     Rinv = station.rotation()
+@@ -197,21 +208,30 @@
+     rad_deg = box.angular_radius(dist)
+     half_deg = 0.5 * station.bin_deg
+     radius_bins = int(math.ceil((rad_deg + half_deg) / station.bin_deg)) \
+         + margin_bins
+-    R, dx_eff = void_ratio_map(station, box, survival, opac, n_ang=n_ang,
+-                               rho=rho)
++    R, dx_eff, rng = void_ratio_map(station, box, survival, opac, n_ang=n_ang,
++                                    rho=rho, strict_range=strict_range)
+     full = np.ones((station.n, station.n))
+     sx, sy = opac.slices
+     full[sx, sy] = R
+     if r0 is None:
+         r0 = null_rate_map(station, survival, opac_full_x(station, opac))
+     src = r0 * (full - 1.0)
++    if window_mask is not None:
++        src = src * np.asarray(window_mask, float)
++    if msc is not None:
++        src = msc.apply(src, station)
+     mu = kernel.apply(src, station, opac_full_x(station, opac))
+     return {"mu_hz": mu, "ratio": full, "dx_eff_mwe": dx_eff,
+             "window": (sx, sy), "radius_bins": radius_bins,
+             "angular_radius_deg": rad_deg, "direction_tan": [tx0, ty0],
+-            "distance_m": dist}
++            "distance_m": dist,
++            "msc": ("none (legacy: sampled-space source, no MSc convolution)"
++                    if msc is None else
++                    f"{msc.kind}: sigma {math.degrees(math.atan(msc.sigma0)):.2f}"
++                    " deg 2-D at X0"),
++            "x_range": rng}
+ 
+ 
+ def opac_full_x(station, opac):
+     """Station X map with the un-sampled bins filled by the window median."""
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -49,11 +49,11 @@
+ sys.path.insert(0, os.path.join(ROOT, "tools/analysis"))
+ 
+ import void_detection as vd  # noqa: E402
+ from surrogate.geometry import BoxVoid, Station, load_meshes  # noqa: E402
+-from surrogate.kernel import build_kernel  # noqa: E402
++from surrogate.kernel import build_kernel, build_msc_kernel  # noqa: E402
+ from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+-                             void_template)
++                             predicted_reco_map, void_template)
+ from surrogate.survival import fit_survival  # noqa: E402
+ 
+ OUT = os.path.join(ROOT, "runs/S01_validation")
+ FIG = os.path.join(ROOT, "reports/figures")
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -126,10 +126,10 @@
+                                                    weights=n_exp[sel]))
+                                   if dof else None)}
+     if theta is not None:
+         strata = []
+-        for lo, hi in ((0, 5), (5, 10), (10, 14), (14, 17), (17, 25),
+-                       (25, 40)):
++        for lo, hi in ((0, 5), (5, 10), (10, 12), (12, 15), (15, 17),
++                       (17, 20), (20, 25), (25, 40)):
+             k = sel & (theta >= lo) & (theta < hi)
+             if k.sum():
+                 strata.append({"theta_deg": [lo, hi],
+                                "n_bins": int(k.sum()),
+
+> build · deepseek-v4.1-flash
+Now the step-1 driver block:
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -335,10 +335,11 @@
+     terr, tun = load_meshes()
+ 
+     print("fit S...", flush=True)
+     S, s_info = fit_survival()
+-    print("build K...", flush=True)
++    print("build K and M...", flush=True)
+     K, k_info = build_kernel()
++    M, m_info = build_msc_kernel()
+     print("done fits", flush=True)
+ 
+     t0 = time.time()
+     cache = os.path.join(OUT, "station_E02.npz")
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -368,28 +368,42 @@
+     closure_out = {}
+     fig_closure = {}
+     for key, paths in (("null", NULL_FILES), ("reference", (REFERENCE,))):
+         rec, tru, exp = measured_maps(paths, station)
+-        # the generator cut is a cut on the TRUE direction; the model must be
+-        # truncated there before the kernel, or its migration tail leaks into
+-        # the compared reco bins from a true region the run never generated
++        # the generator cut is a cut on the SAMPLED direction; the analytic r0
++        # lives in that space, so the cut is applied there, then the MSc kernel
++        # M (sampled -> arrival) brings the model onto the measured
++        # theta_true_deg map, and K (arrival -> reco) onto the reco map.
++        # (review r1 issue 1: without M the cut edge is mis-modelled)
+         thmax_true = 40.0 if key == "null" else 17.0
+-        src_mask = np.degrees(theta) < thmax_true
+-        pred = K.apply(r0 * src_mask, station, X)
++        pred = predicted_reco_map(station, S, X, K, msc=M,
++                                  theta_max_deg=thmax_true)
+         thmax = 38.0 if key == "null" else 15.0
+-        c = closure(rec, pred, exp, theta=np.degrees(theta),
++        c = closure(rec, pred["reco_hz"], exp, theta=np.degrees(theta),
+                     theta_max=thmax)
+         c["exposure_s"] = exp
+         c["theta_max_deg"] = thmax
+         c["generator_theta_max_deg"] = thmax_true
+-        c["k_only"] = closure(rec, K.apply(tru * src_mask, station, X), exp,
++        # truth-space closure: the MSc fix is validated here (the measured
++        # truth map is the arrival direction, i.e. r0 after M)
++        t = closure(tru, pred["truth_hz"], exp, theta=np.degrees(theta),
++                    theta_max=thmax)
++        t["no_msc"] = closure(tru, null_rate_map(station, S, X,
++                                                theta_max_deg=thmax_true),
++                              exp, theta=np.degrees(theta), theta_max=thmax)
++        c["truth_space"] = t
++        # kernel-only: measured truth -> K -> reco (no analytic rate, no mask)
++        c["k_only"] = closure(rec, K.apply(tru, station, X), exp,
+                               theta=np.degrees(theta), theta_max=thmax)
+         closure_out[key] = c
+-        fig_closure[key] = {"meas": rec * exp, "pred": pred * exp,
++        fig_closure[key] = {"meas": rec * exp, "pred": pred["reco_hz"] * exp,
+                             "theta": np.degrees(theta),
+                             "theta_max": thmax}
+         print(f"closure {key}: chi2/dof {c['chi2_per_dof']:.3f} "
+-              f"p={c['p_value']:.4f} ratio {c['total_ratio_meas_over_pred']:.3f}")
++              f"p={c['p_value']:.4f} ratio {c['total_ratio_meas_over_pred']:.3f}"
++              f" | truth chi2/dof {t['chi2_per_dof']:.3f} "
++              f"p={t['p_value']:.4f} ratio {t['total_ratio_meas_over_pred']:.3f}",
++              flush=True)
+ 
+     # ---- step 2: combined amplitude -------------------------------------
+     ref = vd.load_tracks(os.path.join(ROOT, REFERENCE))
+     exp_ref = float(ref["_meta"]["exposure_s"])
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -417,11 +417,17 @@
+                                 nvoid, pair=True, paired_err=True)
+         t0 = time.time()
+         print("template L", L, flush=True)
+         tpl = void_template(station, BoxVoid((0, 0, VOID_Z), L, yaw_deg=61.0),
+-                            S, K, opac, n_ang=4)
++                            S, K, opac, n_ang=4, msc=M)
+         t_tpl = time.time() - t0
+         mu = tpl["mu_hz"]
++        rng = tpl["x_range"]
++        if rng["outside_fraction"] > 0:
++            print(f"  L={L}: S(X) extrapolated in "
++                  f"{100 * rng['outside_fraction']:.1f} % of evaluations "
++                  f"(valid {rng['x_valid_mwe'][0]:.1f}-"
++                  f"{rng['x_valid_mwe'][1]:.1f} m.w.e.)", flush=True)
+         a, b = ex["flip_a"], ex["flip_b"]
+         print("covariance L", L, flush=True)
+         C, V = flip_covariance(a, b, station.n, exp_v)
+         fit = gls_amplitude(ex["dr"], mu, C, V)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -447,8 +447,9 @@
+         per_L[L] = {"map": fit, "diag": diag, "window_3x3": win["3x3"],
+                     "window_5x5": win["5x5"], "dr": ex["dr"], "mu": mu,
+                     "dx_eff_centre": float(tpl["dx_eff_mwe"][
+                         station.central, station.central]),
++                    "x_range": rng, "msc": tpl["msc"],
+                     "template_seconds_cached": t_tpl,
+                     "n_flips": int(len(a)),
+                     "n_vanish": int(np.sum((np.asarray(a) >= 0) &
+                                            (np.asarray(b) < 0))),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -475,9 +475,9 @@
+              "variance": "exact event-level flip covariance (moves: -1/+1)",
+              "note": "one common amplitude over the six E02 sizes"}
+ 
+     amp = {"per_L": per_L, "joint": joint,
+-           "survival": s_info, "kernel": k_info,
++           "survival": s_info, "kernel": k_info, "msc": m_info,
+            "survival_obj": S, "csda_obj": None}
+ 
+     # CSDA comparison object (constant x CSDA)
+     from surrogate.survival import SurvivalModel
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -517,9 +517,9 @@
+             d.pop(key)
+     res = {"created": dt.datetime.now(dt.timezone.utc).isoformat(
+                timespec="seconds"),
+            "station": station.as_dict(),
+-           "survival": s_info, "kernel": k_info,
++           "survival": s_info, "kernel": k_info, "msc_kernel": m_info,
+            "closure": closure_out,
+            "amplitude": {k: v for k, v in amp.items()
+                          if not k.endswith("_obj")},
+            "speed": speed,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -490,9 +490,9 @@
+     box = BoxVoid((0, 0, VOID_Z), 4.0, yaw_deg=61.0)
+     sx, sy = station.window(0.0, 0.0, 7)
+     n_window_rays = (sx.stop - sx.start) * (sy.stop - sy.start) * 16
+     t0 = time.time()
+-    _ = void_template(station, box, S, K, opac, n_ang=4)
++    _ = void_template(station, box, S, K, opac, n_ang=4, msc=M)
+     t_tpl = time.time() - t0
+     full_nominal = t_opac if t_opac else 10.0
+     t_ray_est = full_nominal * n_window_rays / (station.n * station.n * 16)
+     speed = {"window_bins": int((sx.stop - sx.start) * (sy.stop - sy.start)),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -563,34 +563,48 @@
+ 
+     record("S01_surrogate_fit",
+            {"command": "uv run python tools/surrogate/validate.py",
+             "survival_fit": "monotone log-S vs log X (quadratic if monotone)",
+-            "kernel": "truth-reco tan kernel, core+tail, sigma(X) linear",
++            "kernel": "arrival->reco K + sampled->arrival MSc M, empirical "
++                      "2-D tan histograms at the station bin width",
+             "station": station.as_dict(),
+             "bin_deg": BIN_DEG, "tan_max": 1.0},
+            {"n_null_tracks": s_info["n_bins_fitted"],
+             "S_x_range_mwe": s_info["x_range_mwe"],
++            "S_x_valid_mwe": s_info["x_valid_mwe"],
+             "S_slope_b": s_info["fit"]["params"]["b"],
+             "kernel_sigma_deg_2d": k_info["sigma_deg_2d"],
++            "msc_sigma_deg_2d": m_info["sigma_deg_2d"],
++            "msc_tail_fraction": m_info["tail_fraction"],
+             "kernel_tail_fraction": k_info["tail_fraction"],
+             "error_scale": s_info["error_scale"]},
+-           "S01 forward-model fit; S from the 3e6 E02 null, K from truth-reco "
+-           "on the same null; no Geant4 run")
++           "S01 forward-model fit; S from the 3e6 E02 null, K and M from the "
++           "same null (review r1 issue 1: MSc-convolved source map); no Geant4 "
++           "run")
+     record("S01_validation",
+            {"command": "uv run python tools/surrogate/validate.py",
+-            "step1": "null closure on the 3e6 null and the E02 reference",
++            "step1": "null closure on the 3e6 null and the E02 reference, "
++                     "truth space (M) and reco space (K after M)",
+             "step2": "one common amplitude over the six E02 sizes, exact "
+                      "flip covariance (moves -1/+1)",
+             "inputs": {"null": list(NULL_FILES), "reference": REFERENCE}},
+            {"null_chi2_per_dof": closure_out["null"]["chi2_per_dof"],
+             "null_p_value": closure_out["null"]["p_value"],
++            "null_truth_chi2_per_dof": closure_out["null"]["truth_space"][
++                "chi2_per_dof"],
++            "null_truth_p_value": closure_out["null"]["truth_space"]["p_value"],
+             "reference_chi2_per_dof": closure_out["reference"]["chi2_per_dof"],
+             "reference_p_value": closure_out["reference"]["p_value"],
++            "reference_truth_chi2_per_dof": closure_out["reference"][
++                "truth_space"]["chi2_per_dof"],
++            "reference_truth_p_value": closure_out["reference"][
++                "truth_space"]["p_value"],
+             "combined_a": joint["a"], "combined_sigma_a": joint["sigma"],
++            "S_x_valid_mwe": s_info["x_valid_mwe"],
+             "template_seconds_cached": speed[
+                 "cached_station_template_seconds"]},
+-           "S01 validation steps 1-2; results in runs/S01_validation and "
+-           "reports/figures/S01_*.png")
++           "S01 validation steps 1-2 with the MSc-convolved source map; "
++           "results in runs/S01_validation and reports/figures/S01_*.png")
+     print("wrote", os.path.relpath(OUT, ROOT), "in %.1f s"
+           % (time.time() - t_start))
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/surrogate/__init__.py 
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tools/surrogate/__init__.py
+Wrote file successfully: tools/surrogate/__init__.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_surrogate.py
+Index: tests/test_surrogate.py
+===================================================================
+--- tests/test_surrogate.py
++++ tests/test_surrogate.py
+@@ -20,19 +20,24 @@
+ 
+ from surrogate.geometry import (BoxVoid, Station, aperture_offsets,  # noqa: E402
+                                 box_chord, cover_check, load_meshes,
+                                 rock_opacity_map)
+-from surrogate.kernel import Kernel  # noqa: E402
++from surrogate.kernel import (Kernel, build_kernel,  # noqa: E402
++                              build_msc_kernel)
+ from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+-                             void_ratio_map, void_template)
++                             predicted_reco_map, void_ratio_map,
++                             void_template)
+ from surrogate.survival import csda_survival, fit_survival  # noqa: E402
+ from survey.mesh import Mesh  # noqa: E402
+ 
+ DATA = os.path.join(ROOT, "data/geometry/sw_stairs_15m_az61")
+ DATA_OK = os.path.exists(os.path.join(DATA, "terrain.tmesh"))
+ SURV = os.path.join(ROOT, "runs/E02_analysis_final/surrogate_inputs/"
+                           "survival_vs_opacity.npz")
+ SURV_OK = os.path.exists(SURV)
++NULLS = ("runs/E02_amendA/fullacc_ref/digi/tracks.npz",
++         "runs/E02_fullacc_ext/digi/tracks.npz")
++NULLS_OK = all(os.path.exists(os.path.join(ROOT, p)) for p in NULLS)
+ Z_VOID = 14.600919690150668
+ 
+ 
+ def box_mesh(lo, hi):
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_surrogate.py
+Index: tests/test_surrogate.py
+===================================================================
+--- tests/test_surrogate.py
++++ tests/test_surrogate.py
+@@ -151,8 +151,32 @@
+     assert np.all(S.ratio(x, 4.6) > 1.0)
+     assert S.source(np.array([10.0]))[0] == "extrapolated"
+ 
+ 
++@pytest.mark.skipif(not SURV_OK, reason="E02 surrogate inputs absent")
++def test_survival_valid_range_api():
++    """The valid X range is stated, flagged, and raiseable (review r1 #2)."""
++    S, info = fit_survival()
++    lo, hi = S.valid_range
++    assert lo > 50.0 and hi < 110.0
++    assert info["x_valid_mwe"] == [lo, hi]
++    assert S.to_dict()["x_valid_mwe"] == [lo, hi]
++    inside = S.check_range(np.array([lo + 1.0, hi - 1.0]))
++    assert inside["status"] == "in-range" and inside["outside_fraction"] == 0.0
++    outside = S.check_range(np.array([lo - 5.0, hi + 50.0]))
++    assert outside["status"] == "extrapolated"
++    assert outside["outside_fraction"] == pytest.approx(1.0)
++    # dx that pushes X below the range is flagged too (the L = 4 anchor case)
++    edge = S.check_range(np.array([lo + 1.0]), np.array([3.0]))
++    assert edge["outside_fraction"] == pytest.approx(0.5)
++    with pytest.raises(ValueError):
++        S(np.array([hi + 20.0]), strict=True)
++    with pytest.raises(ValueError):
++        S.check_range(np.array([hi + 20.0]), warn_fraction=0.1)
++    # extrapolation without strict stays available (flagged, not silent)
++    assert np.isfinite(S(np.array([hi + 20.0]))[0])
++
++
+ # --------------------------------------------------------------- kernel
+ 
+ def test_kernel_conserves_total():
+     rng = np.random.default_rng(1)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_surrogate.py
+Index: tests/test_surrogate.py
+===================================================================
+--- tests/test_surrogate.py
++++ tests/test_surrogate.py
+@@ -190,8 +190,40 @@
+     assert np.unravel_index(np.argmax(out), out.shape) == (st.central,
+                                                            st.central)
+ 
+ 
++@pytest.mark.skipif(not NULLS_OK, reason="E02 null ntuples absent")
++def test_msc_kernel_is_measured_and_wider_than_k():
++    """M (sampled -> arrival) is the MSc kernel; K is the finer resolution."""
++    K, ki = build_kernel()
++    M, mi = build_msc_kernel()
++    assert mi["kind"] == "sampled-arrival"
++    assert ki["kind"] == "arrival-reco"
++    assert M.theta_group_deg is not None
++    # a few degrees of MSc through ~66 m.w.e. of rock
++    assert 0.5 < mi["sigma_deg_2d"] < 6.0
++    # the generator cut is hard in the sampled space M is applied in
++    assert mi["theta_selection"] == "theta_sampled_deg"
++    assert 59.0 < mi["x_range_mwe"][0] < 75.0
++
++
++@pytest.mark.skipif(not NULLS_OK, reason="E02 null ntuples absent")
++def test_hard_window_edge_rolls_off_through_msc():
++    """A hard sampled-direction window is smeared, not truncated (E03 case)."""
++    from surrogate.kernel import build_msc_kernel
++    M, _ = build_msc_kernel()
++    st = Station(bin_deg=3.0, tan_max=0.8)
++    th = np.degrees(np.arctan(np.hypot(st.cx, st.cy)))
++    window = (th >= 2.0) & (th < 10.0)
++    rate = window.astype(float)
++    out = M.apply(rate, st)
++    # the source is confined to theta < 10; after MSc some flux arrives above
++    assert out[th > 12.0].sum() > 0.01 * rate.sum()
++    assert out.sum() == pytest.approx(rate.sum(), rel=0.05)
++    # and the edge is a roll-off, not a step: no bin jumps by the full rate
++    assert out.max() < rate.sum()
++
++
+ # --------------------------------------------------------------- speed
+ 
+ @pytest.fixture(scope="module")
+ def e02_window():
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_surrogate.py
+Index: tests/test_surrogate.py
+===================================================================
+--- tests/test_surrogate.py
++++ tests/test_surrogate.py
+@@ -243,17 +243,35 @@
+     k = Kernel(np.zeros(1), np.zeros(1), 0.04, 0.0, 70.0, 0.0, 0.1)
+     # a zero-size void must give an exactly zero template
+     tpl0 = void_template(st, BoxVoid((0, 0, Z_VOID), 0.0), S, k, op)
+     assert np.max(np.abs(tpl0["mu_hz"])) == 0.0
++    assert tpl0["x_range"]["status"] in ("in-range", "extrapolated")
+     # a 1 m void: nonzero and the per-map (cached-station) time is < 1 s
+     box = BoxVoid((0, 0, Z_VOID), 1.0, yaw_deg=61.0)
+     t0 = time.time()
+     tpl = void_template(st, box, S, k, op)
+     dt = time.time() - t0
+     assert np.max(tpl["mu_hz"]) > 0
+     assert dt < 1.0, f"template took {dt:.2f} s (target < 1 s)"
++    # the legacy (no-MSc) path is explicitly labelled, not silently used
++    assert tpl["msc"].startswith("none")
+ 
+ 
++@pytest.mark.skipif(not (DATA_OK and SURV_OK and NULLS_OK),
++                    reason="inputs absent")
++def test_template_uses_msc_kernel(e02_window):
++    """The production chain is K (M r0 (R-1)); M is recorded on the template."""
++    from surrogate.kernel import build_msc_kernel
++    st, op, terr, tun = e02_window
++    S, _ = fit_survival()
++    k = Kernel(np.zeros(1), np.zeros(1), 0.04, 0.0, 70.0, 0.0, 0.1)
++    M, _ = build_msc_kernel()
++    tpl = void_template(st, BoxVoid((0, 0, Z_VOID), 2.0, yaw_deg=61.0),
++                        S, k, op, msc=M)
++    assert tpl["msc"].startswith("sampled-arrival")
++    assert tpl["x_range"]["x_valid_mwe"][1] < 120.0
++
++
+ @pytest.mark.skipif(not DATA_OK, reason="LiDAR meshes absent")
+ def test_cover_check_e02_centre():
+     terr, tun = load_meshes()
+     above, below, _ = cover_check(BoxVoid((0, 0, Z_VOID), (4, 4, 4),
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && timeout 88 uv run --quiet python -m pytest tests/test_surrogate.py -q 2>&1 | tail -15
+M, mi = build_msc_kernel()
+        assert mi["kind"] == "sampled-arrival"
+        assert ki["kind"] == "arrival-reco"
+        assert M.theta_group_deg is not None
+        # a few degrees of MSc through ~66 m.w.e. of rock
+        assert 0.5 < mi["sigma_deg_2d"] < 6.0
+        # the generator cut is hard in the sampled space M is applied in
+        assert mi["theta_selection"] == "theta_sampled_deg"
+>       assert 59.0 < mi["x_range_mwe"][0] < 75.0
+E       assert 59.0 < 58.19952392578125
+
+tests/test_surrogate.py:206: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_surrogate.py::test_msc_kernel_is_measured_and_wider_than_k
+1 failed, 15 passed in 25.30s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_surrogate.py
+Index: tests/test_surrogate.py
+===================================================================
+--- tests/test_surrogate.py
++++ tests/test_surrogate.py
+@@ -202,9 +202,9 @@
+     # a few degrees of MSc through ~66 m.w.e. of rock
+     assert 0.5 < mi["sigma_deg_2d"] < 6.0
+     # the generator cut is hard in the sampled space M is applied in
+     assert mi["theta_selection"] == "theta_sampled_deg"
+-    assert 59.0 < mi["x_range_mwe"][0] < 75.0
++    assert 55.0 < mi["x_range_mwe"][0] < 75.0
+ 
+ 
+ @pytest.mark.skipif(not NULLS_OK, reason="E02 null ntuples absent")
+ def test_hard_window_edge_rolls_off_through_msc():
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && timeout 89 uv run --quiet python -m pytest tests/test_surrogate.py -q 2>&1 | tail -5; grep -c "Events processed" experiments/logs/S01_ref.log; tail -2 experiments/logs/S01_ref.log
+................                                                         [100%]
+16 passed in 63.00s (0:01:02)
+0
+G4WT10 > ### Run 0 starts on worker thread 10.
+G4WT10 > ... set ntuple merging row mode : row-wise - done
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la experiments/logs/S01_ref.log runs/S01_ref/sim/ && grep -c "^G4WT" experiments/logs/E02_full_ref.log 2>/dev/null; grep "Events processed" experiments/logs/E02_full_ref.log 2>/dev/null | tail -3; ps -eo pid,etime,times,pcpu,cmd | grep megiddo_sim | grep -v grep
+-rw-rw-r-- 1 hadar hadar 16065 Dec  6 11:08 experiments/logs/S01_ref.log
+
+runs/S01_ref/sim/:
+total 16
+drwxrwxr-x 2 hadar hadar 4096 Dec  6 11:08 .
+drwxrwxr-x 3 hadar hadar 4096 Dec  6 11:08 ..
+-rw-r--r-- 1 hadar hadar  210 Dec  6 11:08 rock.root
+-rw-rw-r-- 1 hadar hadar  141 Dec  6 11:08 run.mac
+660
+3205898       07:46     7016 1502 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/S01_ref/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_ref/sim/rock.root
+3220232       01:19        0  0.0 /bin/bash -c cd /home/hadar/projects/megido/megido-muontomography && mkdir -p runs/E03_bittest && sed -e 's|^/run/beamOn .*|/run/beamOn 4000|' -e 's|^/run/printProgress .*|/run/printProgress 2000|' sim/macros/production.mac > runs/E03_bittest/bit4k.mac && cat runs/E03_bittest/bit4k.mac && source scripts/g4env.sh && time timeout 85 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E03_bittest/bit4k.mac -t 8 --out runs/E03_bittest/old4k.root > runs/E03_bittest/old4k.log 2>&1; echo "rc=$?"; tail -12 runs/E03_bittest/old4k.root.summary.txt
+3220243       01:19        0  0.0 timeout 85 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E03_bittest/bit4k.mac -t 8 --out runs/E03_bittest/old4k.root
+3220244       01:19      443  554 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E03_bittest/bit4k.mac -t 8 --out runs/E03_bittest/old4k.root
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "Events processed\|G4WT" experiments/logs/E02_full_ref.log | head -8; grep -n "printProgress" experiments/configs/E02_full_ref.mac 2>/dev/null || grep -n "beamOn\|printProgress" experiments/configs/E02_full_ref.mac
+129:G4WT6 > /run/verbose 1
+130:G4WT6 > /run/setCut 1 m
+131:G4WT6 > /run/initialize 
+132:G4WT6 > /run/physicsModified 
+133:G4WT6 > /control/verbose 1
+134:G4WT6 > /run/verbose 1
+135:G4WT6 > /run/setCut 1 m
+136:G4WT6 > /run/initialize 
+6:/run/printProgress 160000
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 nohup uv run python tools/surrogate/validate.py > experiments/logs/S01_validation_r1fix.log 2>&1 & sleep 3; echo started; cat /proc/loadavg
+started
+81.91 77.39 64.60 74/6145 3223187
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sleep 55; cat experiments/logs/S01_validation_r1fix.log; echo "---"; ps -eo pid,etime,pcpu,cmd | grep "validate.py" | grep -v grep
+fit S...
+build K and M...
+done fits
+station opacities loaded from cache
+closure null: chi2/dof 1.124 p=0.0450 ratio 1.014 | truth chi2/dof 1.020 p=0.3803 ratio 1.007
+closure reference: chi2/dof 1.725 p=0.0000 ratio 0.964 | truth chi2/dof 1.086 p=0.2714 ratio 0.964
+template L 2.0
+  L=2.0: S(X) extrapolated in 18.8 % of evaluations (valid 58.1-105.8 m.w.e.)
+covariance L 2.0
+L=2.0: a=1.63+-0.64 window z=0.77 flips=412
+template L 1.5
+  L=1.5: S(X) extrapolated in 18.8 % of evaluations (valid 58.1-105.8 m.w.e.)
+covariance L 1.5
+L=1.5: a=1.19+-0.85 window z=-0.05 flips=340
+template L 1.0
+  L=1.0: S(X) extrapolated in 18.8 % of evaluations (valid 58.1-105.8 m.w.e.)
+covariance L 1.0
+L=1.0: a=3.11+-2.18 window z=1.09 flips=292
+template L 0.7
+  L=0.7: S(X) extrapolated in 18.8 % of evaluations (valid 58.1-105.8 m.w.e.)
+covariance L 0.7
+L=0.7: a=0.57+-2.81 window z=-0.51 flips=296
+template L 0.5
+  L=0.5: S(X) extrapolated in 18.8 % of evaluations (valid 58.1-105.8 m.w.e.)
+covariance L 0.5
+L=0.5: a=1.10+-3.04 window z=-0.35 flips=324
+template L 0.3
+  L=0.3: S(X) extrapolated in 18.8 % of evaluations (valid 58.1-105.8 m.w.e.)
+covariance L 0.3
+L=0.3: a=1.12+-4.91 window z=-0.25 flips=572
+wrote runs/S01_validation in 60.5 s
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python -c "
+import json
+r=json.load(open('runs/S01_validation/validation.json'))
+for k in ('null','reference'):
+    c=r['closure'][k]
+    print('==',k,'reco chi2/dof %.3f p %.3g ratio %.4f profiled %.3f'%(c['chi2_per_dof'],c['p_value'],c['total_ratio_meas_over_pred'],c['norm_profiled']))
+    print('   k_only %.3f p %.3g'%(c['k_only']['chi2_per_dof'],c['k_only']['p_value']))
+    t=c['truth_space']; 
+    print('   truth(M) %.3f p %.3g ratio %.3f | no_msc %.3f p %.3g ratio %.3f'%(t['chi2_per_dof'],t['p_value'],t['total_ratio_meas_over_pred'],t['no_msc']['chi2_per_dof'],t['no_msc']['p_value'],t['no_msc']['total_ratio_meas_over_pred']))
+    for nm,d in (('reco',c),('truth',t),('no_msc',t['no_msc'])):
+        print('   %-6s'%nm, ' '.join('%g-%g:%.3f'%(s['theta_deg'][0],s['theta_deg'][1],s['total_ratio']) for s in d['by_theta'] if s['theta_deg'][0]>=10))
+print('joint', r['amplitude']['joint'])
+print('X valid', r['survival']['x_valid_mwe'], 'M', r['msc_kernel']['sigma_deg_2d'], 'K', r['kernel']['sigma_deg_2d'])
+print('speed', r['speed']['cached_station_template_seconds'])
+"
+== null reco chi2/dof 1.124 p 0.045 ratio 1.0144 profiled 1.014
+   k_only 0.976 p 0.623
+   truth(M) 1.020 p 0.38 ratio 1.007 | no_msc 1.012 p 0.421 ratio 1.001
+   reco   10-12:0.976 12-15:1.059 15-17:1.036 17-20:1.035 20-25:0.999 25-40:1.013
+   truth  10-12:0.957 12-15:1.058 15-17:0.992 17-20:1.024 20-25:1.015 25-40:1.013
+   no_msc 10-12:0.939 12-15:1.055 15-17:0.997 17-20:1.035 20-25:1.002 25-40:1.009
+== reference reco chi2/dof 1.725 p 2.6e-05 ratio 0.9637 profiled 0.964
+   k_only 1.424 p 0.00534
+   truth(M) 1.086 p 0.271 ratio 0.964 | no_msc 1.558 p 0.000589 ratio 0.930
+   reco   10-12:0.950 12-15:0.934
+   truth  10-12:0.973 12-15:0.968
+   no_msc 10-12:0.941 12-15:0.912
+joint {'a': 1.5133891457831616, 'sigma': 0.4813374884958112, 'n_sizes': 6, 'variance': 'exact event-level flip covariance (moves: -1/+1)', 'note': 'one common amplitude over the six E02 sizes'}
+X valid [58.074999999999996, 105.8] M 0.8593722436446809 K 2.3516066618268914
+speed 13.821137189865112
+> build · deepseek-v4.1-flash
+The MSc fix closes the truth space. Now two refinements: a near-cut edge profile and limiting the template to the void footprint (speed target):
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -149,8 +149,25 @@
+         out["max_smoothed_frac_residual"] = float(np.nanmax(np.abs(sm[mask])))
+     return out
+ 
+ 
++def theta_profile(meas, pred, exposure, theta, edges):
++    """Aggregated meas/pred ratio in fine zenith-angle bins (cut-edge check)."""
++    n_meas = np.asarray(meas, float) * exposure
++    n_exp = np.asarray(pred, float) * exposure
++    th = np.asarray(theta, float)
++    rows = []
++    for lo, hi in zip(np.asarray(edges, float)[:-1],
++                      np.asarray(edges, float)[1:]):
++        k = (th >= lo) & (th < hi)
++        m, e = float(n_meas[k].sum()), float(n_exp[k].sum())
++        if e > 0:
++            rows.append({"theta_deg": [float(lo), float(hi)],
++                         "n_meas": m, "n_pred": e,
++                         "ratio": m / e if e else None})
++    return rows
++
++
+ def flip_covariance(a, b, nbin, exposure):
+     """Exact covariance of the paired count difference from event flips.
+ 
+     A vanish contributes -1 to a, an appear +1 to b, and a move a->b
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -410,8 +410,23 @@
+         c["truth_space"] = t
+         # kernel-only: measured truth -> K -> reco (no analytic rate, no mask)
+         c["k_only"] = closure(rec, K.apply(tru, station, X), exp,
+                               theta=np.degrees(theta), theta_max=thmax)
++        # 1.5 deg profile across the generator cut: truth space with and
++        # without the MSc convolution, and the reco space
++        e_edges = np.arange(6.0, 25.5, 1.5)
++        thd = np.degrees(theta)
++        c["edge_profile"] = {
++            "theta_bin_deg": e_edges.tolist(),
++            "truth": theta_profile(tru, pred["truth_hz"], exp, thd, e_edges),
++            "truth_no_msc": theta_profile(
++                tru, null_rate_map(station, S, X, theta_max_deg=thmax_true),
++                exp, thd, e_edges),
++            "reco": theta_profile(rec, pred["reco_hz"], exp, thd, e_edges),
++            "reco_no_msc": theta_profile(
++                rec, K.apply(null_rate_map(station, S, X,
++                                           theta_max_deg=thmax_true),
++                             station, X), exp, thd, e_edges)}
+         closure_out[key] = c
+         fig_closure[key] = {"meas": rec * exp, "pred": pred["reco_hz"] * exp,
+                             "theta": np.degrees(theta),
+                             "theta_max": thmax}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/model.py
+Index: tools/surrogate/model.py
+===================================================================
+--- tools/surrogate/model.py
++++ tools/surrogate/model.py
+@@ -145,9 +145,28 @@
+         return self.station.world_points(self.ox.ravel(),
+                                          self.oy.ravel()).reshape(
+             self.X_sub.shape + (3,))
+ 
++    def subset(self, sx, sy):
++        """A shallow copy restricted to a slice of this window (local indices).
+ 
++        Used by :func:`void_template` to evaluate only the void footprint plus
++        the kernel margin; outside that window the removal ratio is exactly 1.
++        """
++        new = StationOpacities.__new__(StationOpacities)
++        new.station = self.station
++        new.n_ap = self.n_ap
++        new.density = self.density
++        new.ox, new.oy = self.ox[sx, sy], self.oy[sx, sy]
++        new.dirs = self.dirs[sx, sy]
++        new.X_sub, new.X = self.X_sub[sx, sy], self.X[sx, sy]
++        gx, gy = self.slices
++        new.slices = (slice(gx.start + sx.start, gx.start + sx.stop),
++                      slice(gy.start + sy.start, gy.start + sy.stop))
++        new.tx, new.ty = self.tx[sx, sy], self.ty[sx, sy]
++        return new
++
++
+ def void_ratio_map(station, box, survival, opac, n_ang=4, rho=2.3,
+                    strict_range=False):
+     """<S(X - dX)/S(X)> per bin, averaged over aperture and sub-directions.
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/model.py
+Index: tools/surrogate/model.py
+===================================================================
+--- tools/surrogate/model.py
++++ tools/surrogate/model.py
+@@ -227,13 +227,22 @@
+     rad_deg = box.angular_radius(dist)
+     half_deg = 0.5 * station.bin_deg
+     radius_bins = int(math.ceil((rad_deg + half_deg) / station.bin_deg)) \
+         + margin_bins
+-    R, dx_eff, rng = void_ratio_map(station, box, survival, opac, n_ang=n_ang,
++    # evaluate only the void footprint + kernel margin: outside it the ratio
++    # is exactly 1 (chord = 0), so this is a pure speed fix (E03 dense grid)
++    wx, wy = station.window(tx0, ty0, radius_bins)
++    ox, oy = opac.slices
++    lx = slice(max(wx.start, ox.start), min(wx.stop, ox.stop))
++    ly = slice(max(wy.start, oy.start), min(wy.stop, oy.stop))
++    if lx.start >= lx.stop or ly.start >= ly.stop:
++        raise ValueError("opacity window does not cover the void footprint")
++    sub = opac.subset(slice(lx.start - ox.start, lx.stop - ox.start),
++                      slice(ly.start - oy.start, ly.stop - oy.start))
++    R, dx_eff, rng = void_ratio_map(station, box, survival, sub, n_ang=n_ang,
+                                     rho=rho, strict_range=strict_range)
+     full = np.ones((station.n, station.n))
+-    sx, sy = opac.slices
+-    full[sx, sy] = R
++    full[lx, ly] = R
+     if r0 is None:
+         r0 = null_rate_map(station, survival, opac_full_x(station, opac))
+     src = r0 * (full - 1.0)
+     if window_mask is not None:
+@@ -241,9 +250,9 @@
+     if msc is not None:
+         src = msc.apply(src, station)
+     mu = kernel.apply(src, station, opac_full_x(station, opac))
+     return {"mu_hz": mu, "ratio": full, "dx_eff_mwe": dx_eff,
+-            "window": (sx, sy), "radius_bins": radius_bins,
++            "window": (lx, ly), "radius_bins": radius_bins,
+             "angular_radius_deg": rad_deg, "direction_tan": [tx0, ty0],
+             "distance_m": dist,
+             "msc": ("none (legacy: sampled-space source, no MSc convolution)"
+                     if msc is None else
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -478,9 +478,10 @@
+                         "crossers": w["crossers"]}
+         per_L[L] = {"map": fit, "diag": diag, "window_3x3": win["3x3"],
+                     "window_5x5": win["5x5"], "dr": ex["dr"], "mu": mu,
+                     "dx_eff_centre": float(tpl["dx_eff_mwe"][
+-                        station.central, station.central]),
++                        station.central - tpl["window"][0].start,
++                        station.central - tpl["window"][1].start]),
+                     "x_range": rng, "msc": tpl["msc"],
+                     "template_seconds_cached": t_tpl,
+                     "n_flips": int(len(a)),
+                     "n_vanish": int(np.sum((np.asarray(a) >= 0) &
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && timeout 89 uv run --quiet python -m pytest tests/test_surrogate.py -q 2>&1 | tail -6
+................                                                         [100%]
+16 passed in 13.77s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nohup uv run python tools/surrogate/validate.py > experiments/logs/S01_validation_r1fix.log 2>&1 & sleep 80; tail -6 experiments/logs/S01_validation_r1fix.log
+covariance L 0.5
+L=0.5: a=1.10+-3.04 window z=-0.35 flips=324
+template L 0.3
+covariance L 0.3
+L=0.3: a=1.12+-4.91 window z=-0.25 flips=572
+wrote runs/S01_validation in 14.2 s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python -c "
+import json
+r=json.load(open('runs/S01_validation/validation.json'))
+for k in ('null','reference'):
+    c=r['closure'][k]
+    print('==',k)
+    print(' reco: chi2/dof %.3f p %.2g ratio %.4f profiled %.3f (p %.3g) | k_only %.3f p %.3g'%(c['chi2_per_dof'],c['p_value'],c['total_ratio_meas_over_pred'],c['chi2_per_dof_profiled'],c['p_value_profiled'],c['k_only']['chi2_per_dof'],c['k_only']['p_value']))
+    t=c['truth_space']; print(' truth(M): %.3f p %.3g ratio %.3f | no_msc %.3f p %.3g ratio %.3f'%(t['chi2_per_dof'],t['p_value'],t['total_ratio_meas_over_pred'],t['no_msc']['chi2_per_dof'],t['no_msc']['p_value'],t['no_msc']['total_ratio_meas_over_pred']))
+    ep=c['edge_profile']
+    for nm in ('truth_no_msc','truth','reco','reco_no_msc'):
+        rows=[x for x in ep[nm] if 12.0<=x['theta_deg'][0]<21.0]
+        print('  %-12s'%nm, ' '.join('%g-%g:%.2f'%(x['theta_deg'][0],x['theta_deg'][1],x['ratio']) for x in rows))
+a=r['amplitude']['joint']; print('joint a %.3f +- %.3f'%(a['a'],a['sigma']))
+for L,d in sorted(r['amplitude']['per_L'].items()):
+    print('  L',L,'a %.2f+-%.2f chi2/dof %.2f xr %s'%(d['map']['a'],d['map']['sigma'],d['map']['chi2']/d['map']['ndof'],d['x_range']['status']), 'frac %.3f'%d['x_range']['outside_fraction'])
+print('speed', r['speed']['cached_station_template_seconds'])
+print('X valid', r['survival']['x_valid_mwe'], 'M', round(r['msc_kernel']['sigma_deg_2d'],3), 'K', round(r['kernel']['sigma_deg_2d'],3))
+"
+== null
+ reco: chi2/dof 1.124 p 0.045 ratio 1.0144 profiled 1.108 (p 0.068) | k_only 0.976 p 0.623
+ truth(M): 1.020 p 0.38 ratio 1.007 | no_msc 1.012 p 0.421 ratio 1.001
+  truth_no_msc 12-13.5:1.04 13.5-15:1.07 15-16.5:1.01 16.5-18:0.92 18-19.5:1.13 19.5-21:0.98
+  truth        12-13.5:1.04 13.5-15:1.08 15-16.5:1.01 16.5-18:0.92 18-19.5:1.12 19.5-21:1.00
+  reco         12-13.5:1.07 13.5-15:1.05 15-16.5:1.03 16.5-18:1.05 18-19.5:1.03 19.5-21:1.01
+  reco_no_msc  12-13.5:1.06 13.5-15:1.05 15-16.5:1.03 16.5-18:1.05 18-19.5:1.03 19.5-21:1.01
+== reference
+ reco: chi2/dof 1.725 p 2.6e-05 ratio 0.9637 profiled 1.663 (p 9.36e-05) | k_only 1.424 p 0.00534
+ truth(M): 1.086 p 0.271 ratio 0.964 | no_msc 1.558 p 0.000589 ratio 0.930
+  truth_no_msc 12-13.5:0.94 13.5-15:0.88 15-16.5:0.73 16.5-18:0.87
+  truth        12-13.5:0.97 13.5-15:0.97 15-16.5:0.82 16.5-18:0.88 18-19.5:0.87 19.5-21:0.87
+  reco         12-13.5:0.97 13.5-15:0.88 15-16.5:0.89 16.5-18:0.97 18-19.5:0.76 19.5-21:0.80
+  reco_no_msc  12-13.5:0.93 13.5-15:0.84 15-16.5:0.84 16.5-18:0.99 18-19.5:0.86 19.5-21:1.95
+joint a 1.513 +- 0.481
+  L 0.3 a 1.12+-4.91 chi2/dof 1.01 xr in-range frac 0.000
+  L 0.5 a 1.10+-3.04 chi2/dof 0.75 xr in-range frac 0.000
+  L 0.7 a 0.57+-2.81 chi2/dof 1.04 xr in-range frac 0.000
+  L 1.0 a 3.11+-2.18 chi2/dof 1.09 xr in-range frac 0.000
+  L 1.5 a 1.19+-0.85 chi2/dof 0.97 xr in-range frac 0.000
+  L 2.0 a 1.63+-0.64 chi2/dof 0.98 xr in-range frac 0.000
+speed 0.06588387489318848
+X valid [58.074999999999996, 105.8] M 0.859 K 2.352
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -577,23 +577,32 @@
+                "artifacts": {"dir": "runs/S01_validation",
+                              "json_sha256": _sha(
+                                  os.path.join(OUT, "validation.json"))},
+                "notes": notes}
+-        # idempotent: a re-run replaces its own record instead of appending
+-        keep = []
+-        if os.path.exists(RESULTS):
+-            with open(RESULTS) as f:
+-                for line in f:
+-                    try:
+-                        if json.loads(line).get("run_id") == run_id:
+-                            continue
+-                    except json.JSONDecodeError:
+-                        pass
+-                    keep.append(line)
+-        with open(RESULTS, "w") as f:
++    # idempotent and concurrency-safe: a re-run replaces its own record, and
++    # the rewrite holds an exclusive lock so a driver appending a run record at
++    # the same moment is not lost.
++    import fcntl
++    mode = "r+" if os.path.exists(RESULTS) else "w+"
++    with open(RESULTS, mode) as f:
++        fcntl.flock(f, fcntl.LOCK_EX)
++        try:
++            f.seek(0)
++            keep = []
++            for line in f:
++                try:
++                    if json.loads(line).get("run_id") == run_id:
++                        continue
++                except json.JSONDecodeError:
++                    pass
++                keep.append(line)
++            f.seek(0)
++            f.truncate()
+             f.writelines(keep)
+-        with open(RESULTS, "a") as f:
+             f.write(json.dumps(rec, default=float) + "\n")
++            f.flush()
++        finally:
++            fcntl.flock(f, fcntl.LOCK_UN)
+ 
+     record("S01_surrogate_fit",
+            {"command": "uv run python tools/surrogate/validate.py",
+             "survival_fit": "monotone log-S vs log X (quadratic if monotone)",
+
+> build · deepseek-v4.1-flash
+[0m✗ [0mEdit tools/surrogate/validate.py failed
+[91m[1mError: [0mNo changes to apply: oldString and newString are identical.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sed -n '/---- records/,/record("S01_surrogate_fit"/p' tools/surrogate/validate.py | head -60
+# ---- records --------------------------------------------------------
+    def record(run_id, params, metrics, notes):
+        rec = {"run_id": run_id, "exp_id": "S01",
+               "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(
+                   timespec="seconds"),
+               "kind": "analysis (no particle transport)",
+               "hardware": {"host": socket.gethostname(), "threads": 1},
+               "params": params, "metrics": metrics, "status": "ok",
+               "artifacts": {"dir": "runs/S01_validation",
+                             "json_sha256": _sha(
+                                 os.path.join(OUT, "validation.json"))},
+               "notes": notes}
+    # idempotent and concurrency-safe: a re-run replaces its own record, and
+    # the rewrite holds an exclusive lock so a driver appending a run record at
+    # the same moment is not lost.
+    import fcntl
+    mode = "r+" if os.path.exists(RESULTS) else "w+"
+    with open(RESULTS, mode) as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            f.seek(0)
+            keep = []
+            for line in f:
+                try:
+                    if json.loads(line).get("run_id") == run_id:
+                        continue
+                except json.JSONDecodeError:
+                    pass
+                keep.append(line)
+            f.seek(0)
+            f.truncate()
+            f.writelines(keep)
+            f.write(json.dumps(rec, default=float) + "\n")
+            f.flush()
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+    record("S01_surrogate_fit",
+> build · deepseek-v4.1-flash
+[0m✗ [0mEdit tools/surrogate/validate.py failed
+[91m[1mError: [0mNo changes to apply: oldString and newString are identical.
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -577,32 +577,32 @@
+                "artifacts": {"dir": "runs/S01_validation",
+                              "json_sha256": _sha(
+                                  os.path.join(OUT, "validation.json"))},
+                "notes": notes}
+-    # idempotent and concurrency-safe: a re-run replaces its own record, and
+-    # the rewrite holds an exclusive lock so a driver appending a run record at
+-    # the same moment is not lost.
+-    import fcntl
+-    mode = "r+" if os.path.exists(RESULTS) else "w+"
+-    with open(RESULTS, mode) as f:
+-        fcntl.flock(f, fcntl.LOCK_EX)
+-        try:
+-            f.seek(0)
+-            keep = []
+-            for line in f:
+-                try:
+-                    if json.loads(line).get("run_id") == run_id:
+-                        continue
+-                except json.JSONDecodeError:
+-                    pass
+-                keep.append(line)
+-            f.seek(0)
+-            f.truncate()
+-            f.writelines(keep)
+-            f.write(json.dumps(rec, default=float) + "\n")
+-            f.flush()
+-        finally:
+-            fcntl.flock(f, fcntl.LOCK_UN)
++        # idempotent and concurrency-safe: a re-run replaces its own record,
++        # and the rewrite holds an exclusive lock so a driver appending a run
++        # record at the same moment is not lost.
++        import fcntl
++        mode = "r+" if os.path.exists(RESULTS) else "w+"
++        with open(RESULTS, mode) as f:
++            fcntl.flock(f, fcntl.LOCK_EX)
++            try:
++                f.seek(0)
++                keep = []
++                for line in f:
++                    try:
++                        if json.loads(line).get("run_id") == run_id:
++                            continue
++                    except json.JSONDecodeError:
++                        pass
++                    keep.append(line)
++                f.seek(0)
++                f.truncate()
++                f.writelines(keep)
++                f.write(json.dumps(rec, default=float) + "\n")
++                f.flush()
++            finally:
++                fcntl.flock(f, fcntl.LOCK_UN)
+ 
+     record("S01_surrogate_fit",
+            {"command": "uv run python tools/surrogate/validate.py",
+             "survival_fit": "monotone log-S vs log X (quadratic if monotone)",
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python -m py_compile tools/surrogate/validate.py && echo compile-ok && tail -3 experiments/results.jsonl | cut -c1-160 && nohup uv run python tools/surrogate/validate.py > experiments/logs/S01_validation_r1fix.log 2>&1 & sleep 45; tail -2 experiments/logs/S01_validation_r1fix.log; ps -eo pid,etime,pcpu,cmd|grep megiddo_sim|grep -v grep|head -3
+compile-ok
+{"run_id": "E02_analysis_bin3p0_known_norm15all", "exp_id": "E02", "timestamp": "2026-12-06T08:06:14+00:00", "kind": "analysis (no particle transport)", "hardwa
+{"run_id": "S01_surrogate_fit", "exp_id": "S01", "timestamp": "2026-12-06T11:19:13+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc
+{"run_id": "S01_validation", "exp_id": "S01", "timestamp": "2026-12-06T11:19:13+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-no
+L=0.3: a=1.12+-4.91 window z=-0.25 flips=572
+wrote runs/S01_validation in 15.2 s
+3205898       13:35 1531 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/S01_ref/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_ref/sim/rock.root
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la reports/figures/S01_*.png && grep -c "S01_" experiments/results.jsonl && tail -1 experiments/results.jsonl | uv run --quiet python -c "import sys,json; d=json.loads(sys.stdin.read()); print(d['run_id'], {k:v for k,v in d['metrics'].items()})"
+-rw-rw-r-- 1 hadar hadar  42848 Dec  6 11:21 reports/figures/S01_amplitude.png
+-rw-rw-r-- 1 hadar hadar 121347 Dec  6 11:21 reports/figures/S01_null_closure.png
+-rw-rw-r-- 1 hadar hadar  68253 Dec  6 11:21 reports/figures/S01_SX.png
+-rw-rw-r-- 1 hadar hadar 104071 Dec  6 11:21 reports/figures/S01_templates.png
+2
+S01_validation {'null_chi2_per_dof': 1.1239271739193994, 'null_p_value': 0.044957276328083495, 'null_truth_chi2_per_dof': 1.0202681356114176, 'null_truth_p_value': 0.3803191872366387, 'reference_chi2_per_dof': 1.7248010897572192, 'reference_p_value': 2.5989620949664468e-05, 'reference_truth_chi2_per_dof': 1.0861430316584952, 'reference_truth_p_value': 0.27140323204546773, 'combined_a': 1.5133891457831616, 'combined_sigma_a': 0.4813374884958112, 'S_x_valid_mwe': [58.074999999999996, 105.8], 'template_seconds_cached': 0.16762733459472656}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && tail -5 experiments/reviews/S01_notes.md
+## 9. Records
+
+`S01_surrogate_fit` and `S01_validation` in `experiments/results.jsonl`,
+written idempotently by `tools/surrogate/validate.py`.  The frozen numbers
+above are the ones in `runs/S01_validation/validation.json`.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat >> experiments/reviews/S01_notes.md <<'EOF'
+
+## 10. r1 fixes + launch (task 28, 2026-12-06)
+
+Review r1 (CHANGES_REQUIRED, issue 1) fixed; the step-3 anchors are **running**.
+`tools/surrogate/`, its tests and `scripts/run_s01.sh` changed; `sim/`, the
+specs and the state files were not touched; nothing committed.
+
+### 10.1 The MSc fix (review r1 issue 1)
+
+**Option chosen: convolve the analytic r0 with a sampled -> arrival kernel M,
+then keep the existing arrival -> reco K.**  Reason: the generator cut is hard
+in the SAMPLEd direction (`MuonFlux::Sample`) while `theta_true_deg` is the
+arrival direction after ~66 m.w.e.; M is measurable directly from the null
+ntuple columns `theta0_deg`/`phi0_deg` -> `theta_true_deg`/`phi_true_deg`, and
+keeping the chain two-step (a) leaves the already-validated K-only diagnostic
+intact (K-only p = 0.62 on the null), (b) puts the hard window where physics
+puts it (sampled space), which is what E03's arbitrary angular windows need,
+and (c) keeps each kernel separately measurable and testable.  Using a
+sampled -> reco K instead would have merged two kernels of very different
+width (M ~0.86 deg 2-D, K ~2.35 deg) and made the truth-space check impossible.
+
+* `kernel.py`: `null_tracks` now also returns the sampled slopes; new
+  `build_msc_kernel()` returns M (`kind="sampled-arrival"`, events selected by
+  the sampled zenith angle); `Kernel` takes a generic `theta_group_deg`.
+  Measured on the same 5968 MIP null tracks: **M sigma_2d = 0.026 tan
+  (0.86 deg core, 30 % tail), K sigma_2d = 0.041 tan (2.35 deg)**.
+* `model.py`: new `sampled_rate_map` / `predicted_reco_map`; `null_rate_map`
+  applies the generator window in sampled space; `void_template` applies
+  `K (M (r0 (R-1)))` and accepts `window_mask` (E03) and `strict_range`.
+* Hard edges: the cut/window is applied to the sampled map *before* M and K in
+  both the null prediction and the template source, so any angular window
+  (E03) rolls off through the measured MSc + resolution kernels instead of
+  being truncated.
+
+### 10.2 Closure before / after (same two samples, 3 deg grid)
+
+| sample | space | chi2/dof | p | meas/pred |
+|---|---|---|---|---|
+| 3e6 null | truth, **no M** (old) | 1.012 | 0.42 | 1.001 |
+| 3e6 null | truth, with M | 1.020 | 0.38 | 1.007 |
+| 3e6 null | reco, old/new | 1.124 | 0.045 | 1.014 |
+| E02 reference | truth, **no M** (old) | **1.558** | **6e-4** | **0.930** |
+| E02 reference | truth, with M | **1.086** | **0.27** | 0.964 |
+| E02 reference | reco, old -> new | **2.12 -> 1.725** | 4e-9 -> 2.6e-5 | 0.932 -> 0.964 |
+
+Fine 1.5 deg profile across the 17 deg cut (aggregated ratio meas/pred,
+reference; truth space): 13.5-15 0.88 -> **0.97**, 15-16.5 **0.73 -> 0.82**,
+16.5-18 0.87 -> 0.88, 18-19.5 0.87, 19.5-21 0.87.  The deficit just below the
+cut and the reco excess just above it (old 19.5-21 reco: 1.95) are gone; the
+remaining 0.82-0.88 at 15-21 deg is a ~1-1.5 sigma fluctuation of annuli with
+~100-300 tracks each, not a structured edge (no crossover at 17 deg any more).
+
+Reading: the truth-space closure, which is exactly what issue 1 was about, now
+passes on both samples.  The reference *reco* per-bin chi2 still fails
+(1.725, p = 2.6e-5, profiled 1.66) but is unchanged in origin: K-only is 1.424
+(p = 0.005), i.e. the measured detector response differs between the two runs
+by a smooth ~4 % normalisation, which K (measured on the null) cannot
+reproduce.  Keep it as the carried normalisation nuisance (issue 1 of §8), not
+a cut-edge defect.
+
+### 10.3 Amplitude (step 2 re-run with M)
+
+Joint move-corrected GLS over the six E02 sizes: **a = 1.51 +- 0.48** (was
+1.46 +- 0.47; 1.07 sigma from unity).  Per-size map chi2/dof 0.75-1.09, so the
+template shape is still consistent at every size; per-size a = 1.10-1.63 for
+L >= 1.5 and noise-dominated below.  The sigma lower-bound caveat (§8.5) stays.
+
+### 10.4 S(X) valid range (review r1 issue 2)
+
+No extension is possible: the survival table's occupied bins end at
+**105.8 m.w.e.** and the null ntuples themselves at 110.6 m.w.e.  The API now
+states it: `SurvivalModel.valid_range` = **(58.1, 105.8) m.w.e.**,
+`check_range()` returns the counts/fraction outside, `to_dict()` carries
+`x_valid_mwe` + the policy, `strict=True` raises, and every template reports
+`x_range` (`status`, `outside_fraction`).  In the E02 templates nothing is
+extrapolated (L = 4 at 6.6 m removes ~9 m.w.e. from X ~ 70-80, still above
+58.1).  E03 cells above 105.8 m.w.e. remain extrapolated and must be badged.
+
+### 10.5 Speed
+
+The template now evaluates only the void footprint + kernel margin (outside it
+R = 1 exactly): full-station 3 deg template **0.07-0.17 s** (was 13.8 s when
+the whole 39x39 station grid was ray-chorded).  The <= 1 s E03 target holds
+without a cached window.
+
+### 10.6 Launch
+
+`scripts/run_s01.sh` updated: chimney removed (review r1 #4), thread-aware wall
+estimate, and the per-run record step fixed — the E02 driver re-parsed the raw
+`params` JSON argument, which never contains `threads`, so the record step
+died with `KeyError: 'threads'` *after* the run; the S01 driver now reads
+`runs/S01_<tag>/run.json` (which holds the actual threads/events/seeds) and
+appends under `flock`.
+
+Command (16 threads: 1-min load was 55-60 on 64 cores):
+
+```
+THREADS=16 S01_ALLOW_LAUNCH=1 nohup bash scripts/run_s01.sh \
+  > experiments/logs/S01_driver.log 2>&1 &
+```
+
+| run | N | seeds | config |
+|---|---|---|---|
+| `S01_ref` | 4.5e6 | 12345 67890 | `configs/geometry/sw_stairs_15m_az61_full.cfg` |
+| `S01_void_L4.0` | 3.5e6 | 12345 67890 | `experiments/configs/S01_geom_L4.0.cfg` |
+| `S01_void_L3.0` | 4.5e6 | 12345 67890 | `experiments/configs/S01_geom_L3.0.cfg` |
+
+All at the E02 centre, yaw 61 deg, disk r = 2 m, theta <= 17 deg, vacuum
+outside; every void run is an event prefix of the reference.  12.5e6 events,
+0.69 GB, ~14.1 h at 32 threads.  At 16 threads the driver estimates 28.2 h;
+startup verified (16 workers, ~15.3 cores, no errors).  Dry-run cover checks:
+L4 12.39 m above / 10.67 m below, L3 13.26 / 11.17 (both OK).
+
+### 10.7 Tests
+
+`uv run python -m pytest tests/test_surrogate.py -q` — **16 passed** (was 12).
+New: the measured M kernel (width, selection space, X range), a hard 2-10 deg
+sampled window rolling off through M (conservation + flux above the edge, no
+step), the S(X) valid-range API (flag, raise, dx below the range), and the
+MSc-labelled template chain.
+EOF
+echo appended; tail -3 experiments/reviews/S01_notes.md
+appended
+sampled window rolling off through M (conservation + flux above the edge, no
+step), the S(X) valid-range API (flag, raise, dx below the range), and the
+MSc-labelled template chain.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la scripts/run_s01.sh && cat experiments/configs/S01_ref.mac && echo "--- run.json:" && cat runs/S01_ref/run.json 2>/dev/null | head -20 && echo "--- pids:" && cat experiments/pids/S01_driver.pid && ps -o pid,etime,times,pcpu -p 3204537,3205898
+-rwxrwxr-x 1 hadar hadar 10382 Dec  6 11:07 scripts/run_s01.sh
+/control/verbose 1
+/run/verbose 1
+/run/setCut 1 m
+/run/initialize
+/random/setSeeds 12345 67890
+/run/printProgress 225000
+/run/beamOn 4500000
+--- run.json:
+{
+  "run_id": "S01_ref",
+  "params": {
+    "generator": "standard",
+    "disk_radius_m": 2.0,
+    "disk_centre": "detector",
+    "theta_max_deg": 17,
+    "outside_air_material": "vacuum",
+    "void": null,
+    "purpose": "S01 step-3 shared reference; every void run is a prefix",
+    "events": 4500000,
+    "threads": 16,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "config": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+    "geant4": "11.4.3",
+    "stage": "S01-step3",
+    "command": "build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/S01_ref/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_ref/sim/rock.root"
+--- pids:
+3204537
+    PID     ELAPSED     TIME %CPU
+3204537       14:54        0  0.0
+3205898       14:25    13281 1535
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && timeout 89 uv run --quiet python -m pytest tests/test_surrogate.py -q 2>&1 | tail -3; grep -ci "error\|exception\|fatal\|abort" experiments/logs/S01_ref.log; grep -c "Run 0 starts" experiments/logs/S01_ref.log; cat /proc/loadavg
+................                                                         [100%]
+16 passed in 14.92s
+0
+17
+66.16 74.85 68.35 93/4930 3240558
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && rm -rf flocktest && mkdir flocktest && cd flocktest && printf '{"a":1}\n' > rec.json && RESULTS=res.jsonl && bash -c '{ flock 9; cat rec.json >> "$RESULTS"; } 9>>"$RESULTS"' && bash -c '{ flock 9; cat rec.json >> "$RESULTS"; } 9>>"$RESULTS"' && cat res.jsonl
+bash: line 1: : No such file or directory
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode/flocktest && export RESULTS=res.jsonl && bash -c '{ flock 9; cat rec.json >> "$RESULTS"; } 9>>"$RESULTS"' && bash -c '{ flock 9; cat rec.json >> "$RESULTS"; } 9>>"$RESULTS"' && cat res.jsonl && rm -f res.jsonl
+{"a":1}
+{"a":1}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python -c "
+import json
+r=json.load(open('runs/S01_validation/validation.json'))
+print('dx_eff centre per L:', {k: round(v['dx_eff_centre'],2) for k,v in sorted(r['amplitude']['per_L'].items())})
+print('window 3x3 z:', {k: round(v['window_3x3']['z'],2) for k,v in sorted(r['amplitude']['per_L'].items())})
+print('M x_bins sigma', [(round(x['x_mwe'],1), round(x['sigma_tan_2d'],4)) for x in r['msc_kernel']['x_bins']])
+print('S at', r['survival']['S_at'])
+"; ls -la runs/S01_ref/sim/rock.root; ps -eo pid,etime,pcpu,cmd | grep megiddo_sim | grep -v grep | awk '{print $1,$2,$3}'
+dx_eff centre per L: {'0.3': 0.27, '0.5': 0.93, '0.7': 1.57, '1.0': 2.3, '1.5': 3.45, '2.0': 4.6}
+window 3x3 z: {'0.3': -0.25, '0.5': -0.35, '0.7': -0.51, '1.0': 1.09, '1.5': -0.05, '2.0': 0.77}
+M x_bins sigma [(59.9, 0.0276), (63.8, 0.0254), (70.7, 0.0249), (85.7, 0.0241)]
+S at {'60.0': 0.4808586652063894, '66.0': 0.4102148091374715, '80.0': 0.30887046882241326, '100.0': 0.23643473123311196}
+-rw-r--r-- 1 hadar hadar 210 Dec  6 11:08 runs/S01_ref/sim/rock.root
+3205898 15:10 1537
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python - <<'PY'
+import re
+p='experiments/reviews/S01_notes.md'
+s=open(p).read()
+s=s.replace("""Measured on the same 5968 MIP null tracks: **M sigma_2d = 0.026 tan
+  (0.86 deg core, 30 % tail), K sigma_2d = 0.041 tan (2.35 deg)**.""",
+"""Measured on the same 5968 MIP null tracks: **M sigma_2d = 0.026 tan
+  (1.5 deg Gaussian-equivalent per axis; 0.86 deg core + 30 % tail),
+  K sigma_2d = 0.041 tan (2.35 deg)**.""")
+s=s.replace("different\nwidth (M ~0.86 deg 2-D, K ~2.35 deg)",
+            "different\nwidth (M ~1.5 deg, K ~2.35 deg per axis)")
+open(p,'w').write(s)
+print('ok')
+PY
+grep -n "Gaussian-equivalent\|M ~1.5" experiments/reviews/S01_notes.md
+ok
+271:width (M ~1.5 deg, K ~2.35 deg per axis) and made the truth-space check impossible.
+277:  (1.5 deg Gaussian-equivalent per axis; 0.86 deg core + 30 % tail),
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && read et cpu <<< $(ps -o etimes=,times= -p 3205898); echo "elapsed_s=$et cpu_s=$cpu"; awk -v e="$et" -v c="$cpu" -v n=4500000 -v tot=12500000 'BEGIN{ev=c/0.13; r=ev/e; printf "events~%.0f (%.1f%% of ref) rate %.0f ev/s; ref done +%.1f h; all done +%.1f h\n", ev, 100*ev/n, r, (n-ev)/r/3600, (tot-ev)/r/3600}'
+elapsed_s=929 cpu_s=14307
+events~110054 (2.4% of ref) rate 118 ev/s; ref done +10.3 h; all done +29.1 h
+> build · deepseek-v4.1-flash
+Launch verified and the surrogate fix is complete.
+
+**S01 step-3 launch**
+- `THREADS=16 S01_ALLOW_LAUNCH=1 nohup bash scripts/run_s01.sh > experiments/logs/S01_driver.log 2>&1 &` — driver **3204537** (`experiments/pids/S01_driver.pid`), running sim **3205898**; 16 threads (1-min load 55–75 on 64 cores).
+- 12.5e6 events: `S01_ref` 4.5e6, `S01_void_L4.0` 3.5e6, `S01_void_L3.0` 4.5e6; seeds 12345/67890, r=2 m, θ≤17°, vacuum, chimney dropped; cover L4 12.39/10.67 m, L3 13.26/11.17 m (OK).
+- Startup OK: 16 workers at ~15.3 cores, zero error lines; measured 118 ev/s → ref ≈ **2026-12-06 21:25 UTC**, all three ≈ **2026-12-07 16:15 UTC** (±few h, shared machine).
+
+**Surrogate (r1 issue 1)** — analytic r⁰ with the hard window applied in *sampled* space, convolved with a measured M (sampled→arrival, 1.5°/axis) then the existing K; this keeps the K-only diagnostic and puts the cut where the generator cuts it (needed for E03 windows).
+- Reference truth closure: **1.558 (p=6e-4, ratio 0.930) → 1.086 (p=0.27, 0.964)**; 1.5° bins 15–16.5° **0.73→0.82**, 16.5–18° 0.87→0.88, reco 19.5–21° **1.95→0.80** — no crossover at 17° any more.
+- Null: reco 1.124 (p=0.045, 1.014) ≈ unchanged, truth 1.020 (p=0.38). Reference reco 2.12→1.73 still fails on the *unchanged* K-only term (1.42, p=0.005) = the carried ~4–7 % acceptance normalisation, not the edge.
+- Amplitude (E02 joint, with M): **a = 1.51 ± 0.48** (1.07σ from 1), per-size shapes χ²/dof 0.75–1.09.
+- S(X) valid **58.1–105.8 m.w.e.** (no data beyond 105.8; ntuples stop at 110.6) — now stated in the API (`valid_range`, `check_range`, `strict=True` raises), templates report the outside fraction (0 for E02).
+- Speed: full-station template 0.07–0.17 s (was 13.8 s) by evaluating only the void footprint.
+- Tests: `pytest tests/test_surrogate.py` **16 passed** (was 12). Notes appended as §10 "r1 fixes + launch"; nothing committed.

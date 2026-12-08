@@ -1,0 +1,29 @@
+{
+  "run_id": "E00_sw_stairs_15m_az61_sim",
+  "exp_id": "E00",
+  "kind": "production",
+  "command": "build/sim/megiddo_sim data/geometry/sw_stairs_15m_az61/terrain.cfg runs/E00_sw_stairs_15m_az61/sim/run.mac -t 8 --out runs/E00_sw_stairs_15m_az61/sim/megiddo_rock.root",
+  "cwd": "<repo root>",
+  "inputs": {
+    "terrain_cfg": "data/geometry/sw_stairs_15m_az61/terrain.cfg",
+    "macro": "runs/E00_sw_stairs_15m_az61/sim/run.mac (copy of sim/macros/production.mac)"
+  },
+  "params": {
+    "events": 200000,
+    "threads": 8,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "cut": "1 m",
+    "physics_list": "FTFP_BERT(0)",
+    "kill_secondaries": 1,
+    "geant4": "11.4.3"
+  },
+  "outputs": [
+    "runs/E00_sw_stairs_15m_az61/sim/megiddo_rock.root",
+    "runs/E00_sw_stairs_15m_az61/sim/megiddo_rock.root.summary.txt"
+  ],
+  "log": "experiments/logs/E00_sw_stairs_15m_az61_sim.log",
+  "pid": "experiments/pids/E00_sw_stairs_15m_az61_sim.pid"
+}

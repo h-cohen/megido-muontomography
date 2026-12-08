@@ -1,0 +1,384 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the required context files.
+[0m→ [0mRead CLAUDE.md 
+[0m→ [0mRead HANDOFF.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead scripts/run_e07.sh 
+[0m→ [0mRead WORKFLOWS/experiment-execution.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/specs/E07_multistation.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "^#\|^##" experiments/reviews/E07_plan.md | head -40
+1:# E07 Phase B — station layouts and the per-station null-run plan
+21:## 1. Layouts (`runs/E07_layouts/layouts.json`)
+23:### 1.1 Metric (one number + its parts)
+52:### 1.2 The three layouts
+81:### 1.3 How they were chosen, and why they are near the best found
+115:## 2. Per-station Geant4 null plan (`runs/E07_layouts/null_plan.json`)
+121:### 2.1 Generator window
+146:### 2.2 N per station ("≥ 50 tracks per 3° bin wherever reachable")
+208:### 2.3 Station configs
+228:### 2.4 Driver
+244:## 3. Pilot cost
+268:## 4. Issues and next actions
+289:## 5. Reproduction
+304:## 6. r1 fixes (Task 41) — E07_r1 issues 1–7 implemented; launch prepared, not launched
+316:### 6.1 Mesh rebase (issue 1) — **PASS, max |ΔL| = 0.0 m**
+343:### 6.2 Per-station g4check — **3 of 8 stations pass; 5 do not fit the tunnel**
+383:### 6.3 Seeds (issue 2) — fixed, unique, paired
+408:### 6.4 Overburden badges (issue 3) — computed; every station has extrapolated bins
+435:### 6.5 E08 multi-station void anchor — chosen, configs written, launch gated
+459:### 6.6 Driver and launch order (issue 7 + Amendment A)
+477:### 6.7 Remaining issues
+501:## 7. Task 42 — the station nudges / re-sites applied, and the re-gate (nothing launched)
+508:### 7.1 Positions (original -> new; local frame = committed frame, ITM-axes x/y)
+548:### 7.2 Gates — all pass
+566:### 7.3 Layout metrics with the new positions — negligible
+585:### 7.4 E08 void anchor — moved with T00, world position unchanged
+595:### 7.5 Dry run — all stages pass
+603:### 7.6 Stage-1 launch (Task 45) — LAUNCHED
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/E07_plan.md [90m[offset=501, limit=140][0m
+> build · deepseek-v4.1-flash
+[0m$ [0muptime; echo "---"; ls -la experiments/pids/ | grep -i e07; echo "---"; ls -la experiments/logs/ | grep -i e07
+21:37:30 up 103 days, 22:14, 13 users,  load average: 47.50, 56.54, 68.28
+---
+-rw-rw-r-- 1 hadar hadar    8 Dec  7 18:10 E07_null_sw_stairs_15m_az61.pid
+-rw-rw-r-- 1 hadar hadar    8 Dec  6 19:26 E07_pilot_null_t45.pid
+-rw-rw-r-- 1 hadar hadar    8 Dec  6 18:37 E07_pilot_t45.pid
+---
+-rw-rw-r-- 1 hadar hadar   173 Dec  6 19:33 E07_layouts_figs.log
+-rw-rw-r-- 1 hadar hadar   374 Dec  6 19:00 E07_layouts_prep.log
+-rw-rw-r-- 1 hadar hadar  1119 Dec  6 19:20 E07_layouts_search.log
+-rw-rw-r-- 1 hadar hadar   125 Dec  6 19:27 E07_null_pilot_driver.log
+-rw-rw-r-- 1 hadar hadar 17026 Dec  7 21:33 E07_null_sw_stairs_15m_az61.log
+-rw-rw-r-- 1 hadar hadar  1204 Dec  6 18:41 E07_pilot_driver.log
+-rw-rw-r-- 1 hadar hadar 18051 Dec  6 19:27 E07_pilot_null_t45.log
+-rw-rw-r-- 1 hadar hadar 32349 Dec  6 18:41 E07_pilot_t45.log
+-rw-rw-r-- 1 hadar hadar   833 Dec  6 18:48 E07_pytest_final.log
+-rw-rw-r-- 1 hadar hadar   833 Dec  6 18:41 E07_pytest.log
+-rw-rw-r-- 1 hadar hadar  1213 Dec  7 18:10 E07_stage1_launch.log
+[0m$ [0mdf -h /data /home 2>/dev/null; echo "---"; du -sh runs/E07_* 2>/dev/null | tail -20
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme1n1     14T  8.7T  4.5T  66% /data
+/dev/nvme2n1p2  879G  816G   18G  98% /
+---
+28K	runs/E07_anchor
+516K	runs/E07_bittest
+4.3M	runs/E07_g4check
+23M	runs/E07_layouts
+33M	runs/E07_null_sw_stairs_15m_az61
+152K	runs/E07_pilot_null_t45
+19M	runs/E07_pilot_t45
+32K	runs/E07_rebase
+120K	runs/E07_smoke
+134M	runs/E07_stations
+> build · deepseek-v4.1-flash
+[0m$ [0mps -p 1471753,1471819 -o pid,etime,pcpu,stat,comm --no-headers; echo "--- driver log:"; cat experiments/logs/E07_stage1_launch.log; echo "--- run log tail:"; tail -6 experiments/logs/E07_null_sw_stairs_15m_az61.log
+1471753    03:27:12  0.0 S    bash
+1471819    03:27:11 1583 Sl   megiddo_sim
+--- driver log:
+=== Phase B stage 1 (Amendment A) ===
+E07 Phase B (Amendment A) — 10 Geant4 runs, 17e6 events
+  cost 5.42 ms/event at 32 threads (pilot runs/E07_pilot_null_t45/timing.json)
+   # stage tag                                kind                N            seeds     h    GB  gates
+   1     1 E07_null_sw_stairs_15m_az61        null             2.0e6 20261206/31011   3.01  0.11  rebase committed, g4check pass, badge S-EXTRAPOLATED
+   2     1 E07_void_anchor_sw_stairs_15m_az61 void_anchor      2.0e6 20261206/31011   3.01  0.11  rebase committed, g4check pass, badge S-EXTRAPOLATED
+  stage 1: 2 runs, 4e6 events, 6.0 h, 0.22 GB
+  total: 17e6 events, 25.6 h, 0.94 GB (cap 40 h / 20 GB) -> fits
+  anchor: L = 3 m at [18.12, 8.12, 19.5] m (local), stereo 96.9 deg, cover 16.1/16.9 m
+  seeds: seed1 = 20261206 + i, seed2 = 31011 + 1009*i, i = index in STATION_ORDER; anchor runs reuse their null's master seeds exactly (paired prefix, E02 §A.5)
+[E07 plan] wrote runs/E07_layouts/run_plan.json (seeds also recorded in experiments/configs/E07_*.json)
+  gates OK for stage 1
+=== Phase B stage 1: LAUNCH (16 threads) ===
+--- E07_null_sw_stairs_15m_az61 (null, station sw_stairs_15m_az61, N=2000000, seeds 20261206/31011)
+--- run log tail:
+G4WT7 > --> Event 1000000 starts with initial seeds (33167612,80640612).
+G4WT4 > --> Event 1100000 starts with initial seeds (86172900,58467922).
+G4WT2 > --> Event 1200000 starts with initial seeds (89025120,76740302).
+G4WT10 > --> Event 1300000 starts with initial seeds (41975286,79232343).
+G4WT0 > --> Event 1400000 starts with initial seeds (46458536,20774878).
+G4WT12 > --> Event 1500000 starts with initial seeds (70230312,35175306).
+> build · deepseek-v4.1-flash
+[0m$ [0mnproc; echo "---"; ps -eo pcpu,pid,comm --sort=-pcpu --no-headers | head -12 | awk '{printf "%s%% pid=%s %s\n",$1,$2,$3}'
+64
+---
+1583% pid=1471819 megiddo_sim
+382% pid=1746729 python
+300% pid=1748711 ps
+263% pid=1745936 python
+184% pid=1742300 python
+183% pid=1740229 python
+158% pid=1736978 python
+154% pid=1734851 python
+150% pid=1711523 python
+150% pid=1713383 python
+146% pid=1697397 python
+144% pid=1716333 python
+> build · deepseek-v4.1-flash
+[0m$ [0mtime E07_NULL_LAUNCH=1 E07_STAGE=2 NULL_THREADS=16 bash scripts/run_e07.sh 2>&1 | tail -40
+=== Phase B stage 2 (Amendment A) ===
+E07 Phase B (Amendment A) — 10 Geant4 runs, 17e6 events
+  cost 5.42 ms/event at 32 threads (pilot runs/E07_pilot_null_t45/timing.json)
+   # stage tag                                kind                N            seeds     h    GB  gates
+   3     2 E07_null_T00_along_t45p            null             2.0e6 20261207/32020   3.01  0.11  rebase pass, g4check pass, badge S-EXTRAPOLATED
+   4     2 E07_void_anchor_T00_along_t45p     void_anchor      2.0e6 20261207/32020   3.01  0.11  rebase pass, g4check pass, badge S-EXTRAPOLATED
+   5     2 E07_null_T13_along_t45m            null             2.0e6 20261210/35047   3.01  0.11  rebase pass, g4check pass, badge S-EXTRAPOLATED
+   6     2 E07_null_T10_along_t45m            null             2.0e6 20261208/33029   3.01  0.11  rebase pass, g4check pass, badge S-EXTRAPOLATED
+   7     2 E07_null_T01_across_t45m           null             2.0e6 20261209/34038   3.01  0.11  rebase pass, g4check pass, badge S-EXTRAPOLATED
+   8     2 E07_null_T03_along_t0              null             1.0e6 20261212/37065   1.50  0.06  rebase pass, g4check pass, badge S-EXTRAPOLATED
+   9     2 E07_null_T06_along_t0              null             1.0e6 20261213/38074   1.50  0.06  rebase pass, g4check pass, badge S-EXTRAPOLATED
+  10     2 E07_null_T00_along_t0              null             1.0e6 20261211/36056   1.50  0.06  rebase pass, g4check pass, badge S-EXTRAPOLATED
+  stage 2: 8 runs, 13e6 events, 19.6 h, 0.71 GB
+  total: 17e6 events, 25.6 h, 0.94 GB (cap 40 h / 20 GB) -> fits
+  anchor: L = 3 m at [18.12, 8.12, 19.5] m (local), stereo 96.9 deg, cover 16.1/16.9 m
+  seeds: seed1 = 20261206 + i, seed2 = 31011 + 1009*i, i = index in STATION_ORDER; anchor runs reuse their null's master seeds exactly (paired prefix, E02 §A.5)
+[E07 plan] wrote runs/E07_layouts/run_plan.json (seeds also recorded in experiments/configs/E07_*.json)
+  gates OK for stage 2
+=== Phase B stage 2: DRY RUN (nothing launched; set E07_ALLOW_LAUNCH=1) ===
+
+real	0m0.126s
+user	0m0.074s
+sys	0m0.049s
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E07_g4check/stations.json'))
+st=d.get('stations', d) if isinstance(d,dict) else d
+print(type(st))
+print(json.dumps(st)[:1200])
+"
+<class 'dict'>
+{"sw_stairs_15m_az61": {"cfg": "configs/geometry/sw_stairs_15m_az61_full.cfg", "g4check_rc": 0, "tilt": null, "overlaps": {"n_checks": 95, "n_bad": 0, "n_overlap_detected": 0, "bad_lines": [], "pass": true}, "corner_max_um": 0.615366, "corner_tol_um": 10.0, "corner_pass": true, "corner_fan": {"n_in": 552, "n_probe": 552, "n_out_bad": 0}, "corner_fan_pass": true, "survey_fit": {"n_corners": 552, "n_outside": 0, "max_penetration_m": 0.0, "pass": true}, "chord_fan": {"pass": true, "n_fan_rays": 25, "max_abs_reduction_minus_analytic_m": 7.000000000090267e-05, "vertical_chord_m": 2.0}, "pass": true}, "T00_along_t45p": {"cfg": "runs/E07_stations/T00_along_t45p/terrain.cfg", "g4check_rc": 0, "tilt": {"deg": 45.0, "dir": "+Y"}, "overlaps": {"n_checks": 95, "n_bad": 0, "n_overlap_detected": 0, "bad_lines": [], "pass": true}, "corner_max_um": 2.59456, "corner_tol_um": 10.0, "corner_pass": true, "corner_fan": {"n_in": 552, "n_probe": 552, "n_out_bad": 0}, "corner_fan_pass": true, "survey_fit": {"n_corners": 552, "n_outside": 0, "max_penetration_m": 0.0, "pass": true}, "chord_fan": {"pass": true, "n_fan_rays": 25, "max_abs_reduction_minus_analytic_m": 8.000000000230045e-05, "vertical_chord_m":
+[0m$ [0mls -ld runs data 2>/dev/null; echo "--- rebase:"; for f in runs/E07_rebase/*.json; do python3 -c "import json,sys;d=json.load(open('$f'));print('$f'.split('/')[-1], d.get('pass'), d.get('max_dL_m', d.get('max_abs_dL_m','?')))"; done 2>/dev/null
+lrwxrwxrwx 1 hadar hadar 38 Dec  4 02:58 data -> /data/hadar/megido-muontomography/data
+lrwxrwxrwx 1 hadar hadar 38 Dec  4 02:58 runs -> /data/hadar/megido-muontomography/runs
+--- rebase:
+T00_along_t0.json True ?
+T00_along_t45p.json True ?
+T01_across_t45m.json True ?
+T03_along_t0.json True ?
+T06_along_t0.json True ?
+T10_along_t45m.json True ?
+T13_along_t45m.json True ?
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E07_g4check/stations.json'))
+for k,v in d.items(): print(k, 'pass=',v.get('pass'))
+"
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+AttributeError: 'str' object has no attribute 'get'
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E07_g4check/stations.json'))
+for k,v in d.items():
+    if isinstance(v,dict): print(k,'pass=',v.get('pass'))
+    else: print(k,'=',str(v)[:80])
+"
+g4check = tools/geometry/g4check/build_e07/g4check
+stations pass= None
+pass = True
+task42_recheck pass= None
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E07_g4check/stations.json'))['stations']
+for k,v in d.items(): print(k,'pass=',v.get('pass'),'overlaps',v['overlaps']['pass'],'corner',v['corner_pass'],'chord',v['chord_fan']['pass'])
+"
+sw_stairs_15m_az61 pass= True overlaps True corner True chord True
+T00_along_t45p pass= True overlaps True corner True chord True
+T00_along_t0 pass= True overlaps True corner True chord True
+T03_along_t0 pass= True overlaps True corner True chord True
+T06_along_t0 pass= True overlaps True corner True chord True
+T10_along_t45m pass= True overlaps True corner True chord True
+T01_across_t45m pass= True overlaps True corner True chord True
+T13_along_t45m pass= True overlaps True corner True chord True
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn "starts with initial seeds" sim/src/ sim/include/ 2>/dev/null | head -5; echo "---"; grep -c "Event " experiments/logs/E07_null_sw_stairs_15m_az61.log; echo "--- distinct worker threads:"; grep -o "G4WT[0-9]*" experiments/logs/E07_null_sw_stairs_15m_az61.log | sort -u | tr '\n' ' '
+---
+16
+--- distinct worker threads:
+G4WT0 G4WT1 G4WT10 G4WT11 G4WT12 G4WT13 G4WT14 G4WT15 G4WT2 G4WT3 G4WT4 G4WT5 G4WT6 G4WT7 G4WT8 G4WT9
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "Event " experiments/logs/E07_null_sw_stairs_15m_az61.log; echo "--- head:"; head -20 experiments/logs/E07_null_sw_stairs_15m_az61.log; echo "--- lines:"; wc -l experiments/logs/E07_null_sw_stairs_15m_az61.log
+337:G4WT4 > --> Event 0 starts with initial seeds (89364651,73250422).
+368:G4WT13 > --> Event 100000 starts with initial seeds (82705271,61835406).
+369:G4WT0 > --> Event 200000 starts with initial seeds (68227593,10363514).
+370:G4WT15 > --> Event 300000 starts with initial seeds (73970565,89291792).
+371:G4WT5 > --> Event 400000 starts with initial seeds (15636479,83394557).
+372:G4WT8 > --> Event 500000 starts with initial seeds (11343202,44512005).
+373:G4WT12 > --> Event 600000 starts with initial seeds (15026004,50489243).
+374:G4WT11 > --> Event 700000 starts with initial seeds (50095059,40931477).
+375:G4WT5 > --> Event 800000 starts with initial seeds (63864367,20821886).
+376:G4WT6 > --> Event 900000 starts with initial seeds (16189954,19110342).
+377:G4WT7 > --> Event 1000000 starts with initial seeds (33167612,80640612).
+378:G4WT4 > --> Event 1100000 starts with initial seeds (86172900,58467922).
+379:G4WT2 > --> Event 1200000 starts with initial seeds (89025120,76740302).
+380:G4WT10 > --> Event 1300000 starts with initial seeds (41975286,79232343).
+381:G4WT0 > --> Event 1400000 starts with initial seeds (46458536,20774878).
+382:G4WT12 > --> Event 1500000 starts with initial seeds (70230312,35175306).
+--- head:
+2026-12-07T18:10:23Z START E07_null_sw_stairs_15m_az61 N=2000000 threads=16 seeds=20261206/31011 sim/build_e07/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg experiments/configs/E07_null_sw_stairs_15m_az61.mac -t 16 --window-theta 0 57  --window-phi 0 360 --out runs/E07_null_sw_stairs_15m_az61/sim/rock.root
+
+**************************************************************
+ Geant4 version Name: geant4-11-04-patch-03 [MT]   (01-October-2026)
+  << in Multi-threaded mode >> 
+                       Copyright : Geant4 Collaboration
+                      References : NIM A 506 (2003), 250-303
+                                 : IEEE-TNS 53 (2006), 270-278
+                                 : NIM A 835 (2016), 186-225
+                             WWW : http://geant4.org/
+**************************************************************
+
+/run/verbose 1
+/run/setCut 1 m
+/run/initialize
+
+==========================================================================================
+G4TaskRunManager :: Using G4ThreadPool...
+==========================================================================================
+
+--- lines:
+382 experiments/logs/E07_null_sw_stairs_15m_az61.log
+> build · deepseek-v4.1-flash
+All gates verified. Re-sampling load before choosing threads:
+[0m$ [0muptime; date -u +%FT%TZ
+21:38:31 up 103 days, 22:15, 13 users,  load average: 50.32, 55.38, 67.12
+2026-12-07T21:38:31Z
+> build · deepseek-v4.1-flash
+1-min load 50.3 ≥ 40 → 16 threads for stage 2. Launching:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && E07_NULL_LAUNCH=1 E07_STAGE=2 E07_ALLOW_LAUNCH=1 NULL_THREADS=16 nohup bash scripts/run_e07.sh > experiments/logs/E07_stage2_launch.log 2>&1 &
+echo "driver_pid=$!"; sleep 8; cat experiments/logs/E07_stage2_launch.log | tail -8
+driver_pid=1751155
+  stage 2: 8 runs, 13e6 events, 19.6 h, 0.71 GB
+  total: 17e6 events, 25.6 h, 0.94 GB (cap 40 h / 20 GB) -> fits
+  anchor: L = 3 m at [18.12, 8.12, 19.5] m (local), stereo 96.9 deg, cover 16.1/16.9 m
+  seeds: seed1 = 20261206 + i, seed2 = 31011 + 1009*i, i = index in STATION_ORDER; anchor runs reuse their null's master seeds exactly (paired prefix, E02 §A.5)
+[E07 plan] wrote runs/E07_layouts/run_plan.json (seeds also recorded in experiments/configs/E07_*.json)
+  gates OK for stage 2
+=== Phase B stage 2: LAUNCH (16 threads) ===
+--- E07_null_T00_along_t45p (null, station T00_along_t45p, N=2000000, seeds 20261207/32020)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sleep 20; cat experiments/pids/E07_null_T00_along_t45p.pid 2>/dev/null; ps -o pid,etime,pcpu,stat,comm --no-headers -p "$(cat experiments/pids/E07_null_T00_along_t45p.pid 2>/dev/null)" 2>/dev/null; echo "--- stage1 still alive:"; ps -o pid,etime,pcpu,comm --no-headers -p 1471753,1471819
+1751187
+1751187       00:31  627 Sl   megiddo_sim
+--- stage1 still alive:
+1471753    03:28:43  0.0 bash
+1471819    03:28:43 1583 megiddo_sim
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sleep 75; P=$(cat experiments/pids/E07_null_T00_along_t45p.pid); echo "pid=$P"; ps -o pid,etime,pcpu,nlwp,rss,stat --no-headers -p $P; echo "--- log errors:"; grep -icE "G4Exception|errors? in|fatal" experiments/logs/E07_null_T00_along_t45p.log; echo "--- progress lines:"; grep -c "Event " experiments/logs/E07_null_T00_along_t45p.log; ps -L -p $P --no-headers -o comm | wc -l
+pid=1751187
+1751187       01:50 1309   17 445724 Sl
+--- log errors:
+0
+--- progress lines:
+1
+17
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; tail -3 experiments/logs/E07_null_T00_along_t45p.log; ls -l runs/E07_null_T00_along_t45p/sim/ 2>/dev/null; echo "--- driver:"; tail -2 experiments/logs/E07_stage2_launch.log
+G4WT9 > ### Run 0 starts on worker thread 9.
+G4WT12 > ... set ntuple merging row mode : row-wise - done
+G4WT9 > ... set ntuple merging row mode : row-wise - done
+total 8
+-rw-r--r-- 1 hadar hadar 242 Dec  7 21:38 rock.root
+-rw-rw-r-- 1 hadar hadar 144 Dec  7 21:38 run.mac
+--- driver:
+=== Phase B stage 2: LAUNCH (16 threads) ===
+--- E07_null_T00_along_t45p (null, station T00_along_t45p, N=2000000, seeds 20261207/32020)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; P=$(cat experiments/pids/E07_null_T00_along_t45p.pid); a=$(awk '{print $14+$15}' /proc/$P/stat); sleep 45; b=$(awk '{print $14+$15}' /proc/$P/stat); echo "cpu_ticks_delta=$((b-a)) (45s, 100/s per core)"; grep -c "Event " experiments/logs/E07_null_T00_along_t45p.log; grep -c "G4WT" experiments/logs/E07_null_T00_along_t45p.log
+cpu_ticks_delta=71391 (45s, 100/s per core)
+1
+193
+> build · deepseek-v4.1-flash
+Stage 2 startup verified (16 workers saturating ~15.9 cores). Recording the launch:
+[0m← [0mEdit experiments/reviews/E07_plan.md
+Index: experiments/reviews/E07_plan.md
+===================================================================
+--- experiments/reviews/E07_plan.md
++++ experiments/reviews/E07_plan.md
+@@ -618,8 +618,56 @@
+ workers running, no fatal exceptions. At 5.42 ms/event (32-thr pilot cost,
+ ×2 at 16 threads) each run ≈ 6.0 h; stage 1 sequential ETA ≈ **2026-12-08
+ 06:15 UTC**. Stage 2 NOT launched.
+ 
++### 7.7 Stage-2 launch (Task 48) — LAUNCHED
++
++Stage 1 was still healthy at launch time (driver 1471753, null
++`E07_null_sw_stairs_15m_az61` at ~1.5e6/2e6 events after 3 h 23 m, ~4.6 h per
++2e6 events at 16 threads; anchor still to run). Stage 1 was **not touched**.
++
++Dry run (`E07_NULL_LAUNCH=1 E07_STAGE=2 NULL_THREADS=16 bash scripts/run_e07.sh`,
++no `E07_ALLOW_LAUNCH`) → *gates OK for stage 2*: 8 runs, 13e6 events, 19.6 h at
++32 threads, 0.71 GB. Per-station gates re-checked independently:
++`runs/E07_rebase/*.json` pass for all 7 rebased stations; all 8 stations in
++`runs/E07_g4check/stations.json` pass (overlaps 95/95, corner fan 552/552,
++chord fan); seeds fixed in `run_plan.json`; every station badge
++S-EXTRAPOLATED (a badge, not a blocker — spec Amendment A). **No station held
++back.**
++
++Threads: `uptime` 1-min load 50.3 (≥ 40; S01 has finished) → **16 threads**
++(`NULL_THREADS` clamp 32). Stage 1 keeps its 16. Command:
++
++```bash
++E07_NULL_LAUNCH=1 E07_STAGE=2 E07_ALLOW_LAUNCH=1 NULL_THREADS=16 \
++  nohup bash scripts/run_e07.sh > experiments/logs/E07_stage2_launch.log 2>&1 &
++```
++
++Driver PID **1751155** (2026-12-07 21:38 UTC). Runs launch sequentially from
++the run plan (→ `runs/E07_<tag>/sim/rock.root`, `experiments/{configs,logs,pids}/E07_*`):
++
++| tag | kind | N | seeds | station |
++|---|---|---|---|---|
++| `E07_null_T00_along_t45p` | null | 2.0e6 | 20261207/32020 | T00_along_t45p |
++| `E07_void_anchor_T00_along_t45p` | void_anchor | 2.0e6 | 20261207/32020 (paired) | T00_along_t45p |
++| `E07_null_T13_along_t45m` | null | 2.0e6 | 20261210/35047 | T13_along_t45m |
++| `E07_null_T10_along_t45m` | null | 2.0e6 | 20261208/33029 | T10_along_t45m |
++| `E07_null_T01_across_t45m` | null | 2.0e6 | 20261209/34038 | T01_across_t45m |
++| `E07_null_T03_along_t0` | null | 1.0e6 | 20261212/37065 | T03_along_t0 |
++| `E07_null_T06_along_t0` | null | 1.0e6 | 20261213/38074 | T06_along_t0 |
++| `E07_null_T00_along_t0` | null | 1.0e6 | 20261211/36056 | T00_along_t0 |
++
++First run PID **1751187**. Startup verified at +110 s: sim alive, 17 threads
++(16 workers + master), ~13 cores, geometry + ntuples initialised, "Run 0 starts
++on worker thread 9", 0 `G4Exception`/fatal lines; 45 s CPU-time delta 71 391
++ticks ≈ 15.9 cores busy (all workers simulating).
++
++ETA (UTC): 13e6 events; the plan's 19.6 h at 32 threads doubles to 39 h at 16,
++while the measured stage-1 rate (~4.6 h per 2e6 events at 16 threads) gives
++~30 h → **2026-12-09 ~04:00–13:00 UTC**, later if stage 1 + the other machine
++load (~15 cores of python) persist. Output 0.71 GB under `runs/` (symlink to
++`/data`), ≪ 50 GB.
++
+ Notes: (a) the overburden badges were not recomputed; T06/T13 moved ±0.40 m in
+ z (≈ ∓0.9 m.w.e.) and both remain S-EXTRAPOLATED, so no badge changes class;
+ (b) `T01`/`T00_t0` now stand 0.20 m above the local floor at their new x (the
+ floor steps down there) — a simulation-only lateral nudge; the on-site position
+
+> build · deepseek-v4.1-flash
+Now the closeout: HANDOFF update for the running state.
+[0m← [0mEdit HANDOFF.md
+Index: HANDOFF.md
+===================================================================
+--- HANDOFF.md
++++ HANDOFF.md
+@@ -1,5 +1,6 @@
+ # HANDOFF
++- 2026-12-07 21:40 UTC: E07 stage 2 LAUNCHED (driver 1751155, 16 threads, 8 runs, 13e6 events, ETA Dec 9 ~04:00–13:00 UTC; E07_plan §7.7). Stage 1 still running (driver 1471753, null ~75%, anchor after; ETA ~Dec 8 04:00). Both total 32 threads. Next: monitor both to completion → digitise/closure per station + results.jsonl → E07 Phase C.
+ - 2026-12-07 18:15 UTC: E03 G4 DONE; task46 anchor analysis running. E07 stage 1 RUNNING (driver 1471753, ETA Dec 8 06:15). S01 L3.0 running (ETA ~Dec 8 02:00) → then S01 anchor analysis + surrogate decision + E07 stage 2 launch.
+ - 2026-12-07 02:20 UTC: machine oversubscribed (load 95–160) → G4 at ~half speed. Revised ETAs: S01 ~Dec 8 06:00; E03 ~Dec 9 02:00. E03 null60 DONE → task43 closure + S(X) extension. E07 launch waits for S01.
+ - 2026-12-06 21:30 UTC: E07 ready (scripts/run_e07.sh stages 1+2 gated OK). WHEN S01 driver exits (~Dec 7 16:15): (1) launch E07 stage 1 (sw null + anchor) then stage 2, 16–32 thr per load; (2) S01 anchor analysis → surrogate decision. E03 ETA Dec 8 ~23:00 → closure/atlas/V6.
+ - 2026-12-06 18:05 UTC: E04 APPROVED r2 (provisional; wording fix task36). E07 spec written; task37 tilt support (Phase A, build dir sim/build_e07) running. G4: S01 (ETA Dec 7 ~16:15), E03 (ETA Dec 8 ~23:00). Next: S01 anchor analysis → surrogate decision; E07 Phase B layouts/null plan + review; V6 after E03.
+
+> build · deepseek-v4.1-flash
+**Task 48 done.**
+
+- Cmd: `E07_NULL_LAUNCH=1 E07_STAGE=2 E07_ALLOW_LAUNCH=1 NULL_THREADS=16 nohup bash scripts/run_e07.sh > experiments/logs/E07_stage2_launch.log 2>&1 &` — driver **1751155**, first run **1751187**, **16 threads** (1-min load 50.3 ≥ 40).
+- Launched 8 runs / 13e6 events: T00_t45p null+paired anchor, T13_t45m, T10_t45m, T01_t45m (2e6 each); T03_t0, T06_t0, T00_t0 (1e6 each). **None held back** — dry run "gates OK", 7/7 rebase pass, 8/8 g4check pass, seeds fixed, all badges S-EXTRAPOLATED (badge, not blocker).
+- Stage 1 untouched/healthy: 1471753/1471819, sw_stairs null ~75% (≈4.6 h per 2e6 events), anchor next.
+- Output 0.71 GB under `runs/` (≪ 50 GB). ETA **2026-12-09 ~04:00–13:00 UTC** (30–39 h depending on contention).
+- Startup at +110 s: alive, 17 threads, ~15.9 cores busy, "Run 0 starts", no G4Exception. Logged in `E07_plan.md` §7.7 + HANDOFF.

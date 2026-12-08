@@ -1,0 +1,25 @@
+{
+  "run_id": "E01_pilot_full_tunnel_off",
+  "exp_id": "E01",
+  "cwd": "<repo root>",
+  "kind": "full geometry, tunnel off (R2 proxy), 20k pilot",
+  "command": "build/sim/megiddo_sim data/geometry/sw_stairs_15m_az61/terrain_full.cfg runs/E01_pilot_full_tunnel_off/sim/run.mac -t 32 --tunnel off --out runs/E01_pilot_full_tunnel_off/sim/megiddo_rock.root",
+  "params": {
+    "events": 20000,
+    "threads": 32,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "geometry_mode": "full",
+    "tunnel": "off",
+    "det_cut_mm": 0.1,
+    "geant4": "11.4.3"
+  },
+  "outputs": [
+    "runs/E01_pilot_full_tunnel_off/sim/megiddo_rock.root",
+    "runs/E01_pilot_full_tunnel_off/digi/digitisation_summary.json"
+  ],
+  "log": "experiments/logs/E01_pilot_full_tunnel_off.log",
+  "pid": null
+}

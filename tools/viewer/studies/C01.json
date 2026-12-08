@@ -1,0 +1,23 @@
+{
+  "id": "C01",
+  "panel": "experiments",
+  "order": 70,
+  "title": "Flux calibration",
+  "badge": "OPEN QUESTION",
+  "badge_note": "awaiting plane-spacing info",
+  "badge_class": "open",
+  "purpose": "Simulated vs measured open-sky flux: the tangent-scale finding and the absolute rate.",
+  "status": "s = 0.86 ± 0.02 explained, mechanism unresolved · full sky run planned, not launched",
+  "doc": "experiments/reviews/C01_notes.md",
+  "run": "runs/C01_slope",
+  "sources": [
+    "experiments/reviews/C01_notes.md",
+    "runs/C01_slope/slope_checks.json"
+  ],
+  "scene": {"builder": null},
+  "results": [
+    {"type": "gen", "name": "c01_findings"},
+    {"type": "note", "text": "The measured sky map is the simulated one compressed in tangent by s = 0.86 at every quantile (0.857–0.896 over two decades of rate, no residual trend). Two explanations fit: a DAQ convention or a wrong simulation plane spacing (31.5 cm vs 36.6 cm implied)."},
+    {"type": "note", "text": "The normalisation is NOT explained by s: k = 1.45 ± 0.02 (matched selection) remains. No scene visual; the calibration acts as a scale factor on the E02/E04 rates."}
+  ]
+}

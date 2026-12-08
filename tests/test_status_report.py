@@ -1,0 +1,160 @@
+"""Tests for the regenerable short status report (task 54, feedback round 2).
+
+End-to-end builds:
+  1. the current artifacts   -> complete report, no PENDING, only validated
+     experiments in the table and the figures;
+  2. an empty data root      -> every item PENDING, build still succeeds;
+  3. a flipped status filter -> the table follows the config rule.
+Plus unit checks for the E03 selection (viewer-safe, alpha <= 30) and for the
+stale-artifact rule.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools" / "report" / "build_status_report.py"
+CONFIG = ROOT / "tools" / "report" / "report_config.yaml"
+
+
+def _run(
+    out_dir: Path, data_root: Path | None = None, config: Path | None = None
+) -> subprocess.CompletedProcess:
+    command = [
+        sys.executable,
+        str(SCRIPT),
+        "--config",
+        str(config or CONFIG),
+        "--out-dir",
+        str(out_dir),
+        "--no-pdf",
+        "--quiet",
+    ]
+    if data_root is not None:
+        command += ["--data-root", str(data_root)]
+    return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=180)
+
+
+def _table_ids(html: str) -> set[str]:
+    return set(re.findall(r'<td class="id">([^<]+)</td>', html))
+
+
+def _captions(html: str) -> str:
+    return " ".join(
+        re.sub("<[^>]+>", "", item)
+        for item in re.findall(r"<figcaption>(.*?)</figcaption>", html, re.S)
+    )
+
+
+def test_build_from_current_artifacts(tmp_path: Path) -> None:
+    result = _run(tmp_path / "out")
+    assert result.returncode == 0, result.stderr
+    out = tmp_path / "out"
+
+    html = (out / "status_report.html").read_text()
+    assert "PENDING" not in html
+    assert html.count("<figure>") == 4
+
+    # Only ACCEPTED / VALID experiments, per the config filter.
+    assert _table_ids(html) == {"E02", "S01", "E03", "E06"}
+
+    # Definitions box starts page 2, plain words only.
+    assert "Definitions" in html
+    assert "L_min" in html and "D / D_rock" in html
+    assert "zenith angle" in html
+
+    # Artifact values, not defaults.
+    assert "0.864" in html  # C01 slope scale (calibration line / open item)
+    assert "1.107" in html  # S01 joint amplitude
+    assert "1.19" in html  # E03 L_min at 90 d, alpha = 0
+    assert "α ≤ 30°" in html  # E03 scope is stated
+
+    # No provisional content in the figure captions.
+    captions = _captions(html).lower()
+    assert "blind" not in captions
+    assert "40°" not in captions
+
+    figures = sorted((out / "figures").glob("*.png"))
+    assert len(figures) == 4
+    for figure in figures:
+        assert figure.stat().st_size > 10_000
+
+    # Self-contained: no external references, no scripts.
+    assert "src=\"data:image/png;base64," in html
+    assert "<script" not in html.lower()
+    assert "http://" not in html and "https://" not in html
+
+    archive = list((out / "archive").glob("status_*.html"))
+    assert len(archive) == 1
+
+
+def test_missing_artifacts_render_pending(tmp_path: Path) -> None:
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    result = _run(tmp_path / "out", data_root=empty)
+    assert result.returncode == 0, result.stderr
+    out = tmp_path / "out"
+
+    html = (out / "status_report.html").read_text()
+    assert "PENDING" in html
+    assert html.count("<figure>") == 4
+    # With nothing usable every badge is PENDING; the table stays (not empty)
+    # so the degradation is visible rather than silently dropping everything.
+    assert _table_ids(html) == {"C01", "E02", "S01", "E03", "E04", "E06", "E07"}
+
+    figures = sorted((out / "figures").glob("*.png"))
+    assert len(figures) == 4
+    for figure in figures:
+        assert figure.stat().st_size > 1_000
+
+
+def test_table_filter_is_config_driven(tmp_path: Path) -> None:
+    config = yaml.safe_load(CONFIG.read_text())
+    config["table_filter"]["statuses"] = ["PROVISIONAL", "OPEN"]
+    flipped = tmp_path / "config.yaml"
+    flipped.write_text(yaml.safe_dump(config, sort_keys=False))
+
+    result = _run(tmp_path / "out", config=flipped)
+    assert result.returncode == 0, result.stderr
+    html = (tmp_path / "out" / "status_report.html").read_text()
+    ids = _table_ids(html)
+    assert {"C01", "E04", "E07"} <= ids
+    assert not ({"E02", "S01", "E03", "E06"} & ids)
+
+
+def test_e03_figure_rows_are_viewer_safe_and_validated() -> None:
+    spec = importlib.util.spec_from_file_location("build_status_report", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    config = yaml.safe_load(CONFIG.read_text())
+    resolver = module.Resolver(ROOT, config)
+    for name in ("direction", "depth"):
+        rows = module._e03_rows(resolver, config["figures"][name])
+        assert rows, name
+        assert all(row["viewer_safe"] == "True" for row in rows)
+        assert max(float(row["alpha_deg"]) for row in rows) <= 30.0
+
+
+def test_stale_artifact_is_pending() -> None:
+    spec = importlib.util.spec_from_file_location("build_status_report", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    config = yaml.safe_load(CONFIG.read_text())
+    config["meta"]["default_max_age_days"] = 30
+    now = time.time() + 400 * 86400  # everything is > 30 d old
+    resolver = module.Resolver(ROOT, config, now=now)
+    with pytest.raises(module.Pending):
+        resolver.resolve(config["sources"]["c01_s"])

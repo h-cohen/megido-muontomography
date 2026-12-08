@@ -1,0 +1,26 @@
+{
+  "id": "E04",
+  "panel": "experiments",
+  "order": 20,
+  "title": "Realistic rock-model errors",
+  "badge": "PROVISIONAL",
+  "badge_note": "systematics model · approved r2",
+  "badge_class": "provisional",
+  "purpose": "Blind detection with correlated rock inhomogeneity (GRF): what survives, and where it stops.",
+  "status": "11-scenario grid on the E02 station · 10⁴ null + 10³ signal toys · no Geant4",
+  "doc": "experiments/reviews/E04_results.md",
+  "run": "runs/E04_main_r1/summary/E04_summary.json",
+  "sources": [
+    "experiments/reviews/E04_results.md",
+    "runs/E04_main_r1/summary/E04_summary.json",
+    "runs/E04_registered_r1_20261206T1643Z.json"
+  ],
+  "scene": {"builder": null},
+  "results": [
+    {"type": "note", "text": "Method: per-bin 1σ model amplitudes (norm 15 %, spectral 17 %, density 12 %, #4 inhomogeneity 0.39–1.11 % per 1 % δ, #5 LiDAR, pose, dipole, template MC), 6 sizes × 11 exposures, four estimators. Adopted estimator: (b′), GP-profile with #4 at 99.9 % rank."},
+    {"type": "gen", "name": "e04_lmin"},
+    {"type": "note", "text": "δ ≥ 3 % with ℓ ≤ 3 m: blind detection is NOT achievable from one station at any exposure (power at L = 2 m ≤ 0.37). The r1 claim 'inhomogeneity ≤ 0.11 m, not limiting' does not survive."},
+    {"type": "note", "text": "Targeted channel survives: 3σ T_det 2 m in 2–3 d, 1.5 m in 11–20 d (Asimov extrapolation, optimistic beyond 1 yr). Null threshold keeps rising after 1 yr, so no blind reach beyond 1 yr is quoted."},
+    {"type": "note", "text": "No scene visual: a GRF realisation is not embedded (the density fields are ~200³ voxel cubes; see runs/E04_systematics_r1/grf_ell*.npz)."}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "run_id": "E00_deepest_floor_az281_sim",
+  "exp_id": "E00",
+  "kind": "production",
+  "command": "build/sim/megiddo_sim data/geometry/deepest_floor_az281/terrain.cfg runs/E00_deepest_floor_az281/sim/run.mac -t 8 --out runs/E00_deepest_floor_az281/sim/megiddo_rock.root",
+  "cwd": "<repo root>",
+  "inputs": {
+    "terrain_cfg": "data/geometry/deepest_floor_az281/terrain.cfg",
+    "macro": "runs/E00_deepest_floor_az281/sim/run.mac (copy of sim/macros/production.mac)"
+  },
+  "params": {
+    "events": 200000,
+    "threads": 8,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "cut": "1 m",
+    "physics_list": "FTFP_BERT(0)",
+    "kill_secondaries": 1,
+    "geant4": "11.4.3"
+  },
+  "outputs": [
+    "runs/E00_deepest_floor_az281/sim/megiddo_rock.root",
+    "runs/E00_deepest_floor_az281/sim/megiddo_rock.root.summary.txt"
+  ],
+  "log": "experiments/logs/E00_deepest_floor_az281_sim.log",
+  "pid": "experiments/pids/E00_deepest_floor_az281_sim.pid"
+}

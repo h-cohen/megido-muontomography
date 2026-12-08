@@ -1,0 +1,7 @@
+/control/verbose 1
+/run/verbose 1
+/run/setCut 1 m
+/run/initialize
+/random/setSeeds 20261206 4242
+/run/printProgress 500
+/run/beamOn 3000

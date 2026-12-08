@@ -1,0 +1,61 @@
+{
+  "id": "E06",
+  "panel": "experiments",
+  "order": 30,
+  "title": "Tunnel station survey",
+  "badge": "VALID",
+  "badge_note": "geometry only",
+  "badge_class": "valid",
+  "purpose": "142 candidate stations on the accessible tunnel floor and their ray-traced coverage.",
+  "status": "16 floor positions \u00d7 5 m spacing over 64.5 m \u00b7 3\u00b0\u00d73\u00b0 opacity maps \u00b7 both validations PASS",
+  "doc": "experiments/reviews/E06_notes.md",
+  "run": "runs/E06_survey",
+  "sources": [
+    "experiments/reviews/E06_notes.md",
+    "runs/E06_survey/candidates.json",
+    "runs/E06_survey/validation.json",
+    "runs/E06_survey/coverage/layout_4_stations_with_tilt.npz"
+  ],
+  "scene": {
+    "builder": "e06"
+  },
+  "camera": {
+    "pos": [
+      38,
+      -54,
+      136
+    ],
+    "target": [
+      -10,
+      4,
+      0
+    ]
+  },
+  "results": [
+    {
+      "type": "note",
+      "text": "142 candidates = 2 stored positions + 140 centreline orientations (14 positions \u00d7 2 azimuths \u00d7 tilts 0\u00b0/\u00b130\u00b0/\u00b145\u00b0). The envelope + 5 cm fits on 53 % of the tunnel floor footprint."
+    },
+    {
+      "type": "gen",
+      "name": "e06_coverage"
+    },
+    {
+      "type": "gen",
+      "name": "e06_validation"
+    },
+    {
+      "type": "note",
+      "text": "Slice colours at z = 15.5 m: grey = no station sees the voxel, green 1, amber 2, orange 3, red 4 (four-station layout, 1e-5 Hz cut)."
+    },
+    {
+      "type": "note",
+      "text": "Coverage is geometric/rate-based: the void template (\u0394lnS\u00b7\u0394X\u00b7\u221a(rT)) replaces it in E07/E09. No muon transport, no detection claim."
+    }
+  ],
+  "reveal": {
+    "terrainOpacity": 0.12,
+    "tunnelMode": "xray",
+    "tunnelOpacity": 0.25
+  }
+}

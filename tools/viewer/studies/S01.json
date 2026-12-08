@@ -1,0 +1,37 @@
+{
+  "id": "S01",
+  "panel": "experiments",
+  "order": 50,
+  "title": "Fast model validation",
+  "badge": "ACCEPTED",
+  "badge_note": "surrogate accepted · joint a = 1.107 ± 0.062",
+  "badge_class": "valid",
+  "purpose": "The Geant4-calibrated analytic surrogate: closure, amplitude and the survival curve.",
+  "status": "closure steps 1–2 validated · L4/L3 large-void anchors DONE · joint nine-term amplitude ACCEPTED (1.74σ from unity)",
+  "doc": "experiments/reviews/S01_anchors.md",
+  "run": "runs/S01_anchors",
+  "sources": [
+    "experiments/reviews/S01_anchors.md",
+    "runs/S01_anchors/anchors.json",
+    "runs/S01_validation/validation.json",
+    "runs/E03_null60/analysis/s01_recheck_v2.json",
+    "reports/figures/S01_anchors_amplitude.png"
+  ],
+  "scene": {"builder": null},
+  "results": [
+    {"type": "gen", "name": "s01_anchors"},
+    {"type": "gen", "name": "s01_checks"},
+    {
+      "type": "gen",
+      "name": "s01_figure"
+    },
+    {
+      "type": "note",
+      "text": "Outcome ACCEPTED: |a−1|/σ = 1.74 (criterion ≤ 2), σ_a = 0.062 ≤ 0.25, shape p = 0.78 (L4) and 0.44 (L3) > 0.01. No resolved ΔX or size dependence (k = −0.049 ± 0.053 per m.w.e., 0.93σ). The central value is 11 % high; the data do not resolve it, so no scale calibration is applied. The old E02-only six-size joint 1.67 ± 0.53 (11 % of the weight) is superseded by this nine-term fit."
+    },
+    {
+      "type": "note",
+      "text": "Residual caveats: L4 extrapolates S(X) v2 below 58.07 m.w.e. in 3.3 % of evaluations (~1 % on a, below σ_a); σ_joint is mildly optimistic (L4/L3 share S01_ref, ρ ≈ 0.3 → σ ≈ 0.065, 1.68σ). Neither is decision-changing."
+    }
+  ]
+}

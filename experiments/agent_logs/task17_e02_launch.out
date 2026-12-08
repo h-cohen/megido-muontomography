@@ -1,0 +1,141 @@
+[0m
+> build · glm-5.3-flash
+[0m→ [0mRead WORKFLOWS/experiment-execution.md 
+[0m→ [0mRead scripts/run_e02.sh 
+[0m→ [0mRead experiments/reviews/E02_r2.md 
+[0m→ [0mRead runs/E02_plan_dryrun.txt 
+> build · glm-5.3-flash
+Pre-launch checks: load, cores, and disk on the `runs/` target.
+[0m$ [0muptime; nproc; free -m | head -2; readlink -f runs; df -h "$(readlink -f runs)" | tail -1; ls experiments/pids/ 2>/dev/null; pgrep -af megiddo_sim | head
+15:04:05 up 101 days, 15:41, 11 users,  load average: 22.98, 18.11, 19.34
+64
+               total        used        free      shared  buff/cache   available
+Mem:          225447      108540       71139       19352       67684      116907
+/data/hadar/megido-muontomography/runs
+/dev/nvme1n1     14T  5.7T  7.5T  44% /data
+E00_deepest_floor_az281_analyse.pid
+E00_deepest_floor_az281_g4check.pid
+E00_deepest_floor_az281_sim.pid
+E00_deepest_floor_az281_sky.pid
+E00_sw_stairs_15m_az61_analyse.pid
+E00_sw_stairs_15m_az61_g4check.pid
+E00_sw_stairs_15m_az61_sim.pid
+E00_sw_stairs_15m_az61_sky.pid
+E01_pilot_full_tunnel_on.pid
+E01_pilot_s1_legacy.pid
+setup_g4env.pid
+330341 /bin/bash -c uptime; nproc; free -m | head -2; readlink -f runs; df -h "$(readlink -f runs)" | tail -1; ls experiments/pids/ 2>/dev/null; pgrep -af megiddo_sim | head
+> build · glm-5.3-flash
+Load is ~19–23 (above 16 on a 64-core machine) → use **32 threads**. 7.5 TB free on the runs target, no `megiddo_sim` processes currently running. Launching now:
+[0m$ [0mnohup env E02_ALLOW_LAUNCH=1 THREADS=32 scripts/run_e02.sh > experiments/logs/E02_driver.log 2>&1 & echo "DRIVER_PID=$!"; sleep 5; tail -20 experiments/logs/E02_driver.log
+DRIVER_PID=330485
+E02 Stage 1 plan (standard generator; review r1) — DRY RUN by default
+  run                                 N  generator
+  E02_full_ref                  3200000  standard disk r=2 m on detector, theta<=17, vacuum
+  E02_void_L2.0                  600000  same generator/seeds; void 2.0 m; prefix of the reference
+  E02_void_L1.5                  800000  same generator/seeds; void 1.5 m; prefix of the reference
+  E02_void_L1.0                 1000000  same generator/seeds; void 1.0 m; prefix of the reference
+  E02_void_L0.7                 1300000  same generator/seeds; void 0.7 m; prefix of the reference
+  E02_void_L0.5                 1600000  same generator/seeds; void 0.5 m; prefix of the reference
+  E02_void_L0.3                 3200000  same generator/seeds; void 0.3 m; prefix of the reference
+  E02_fullacc_ext               1800000  standard disk r=2 m, theta<=40, vacuum, seeds 31415 27182
+  full-acceptance null: 1200000 (existing, seeds 12345 67890) + 1800000 (new, seeds 31415 27182) = 3000000 events
+  total generated events (new): 13500000 (scan 11700000 + fullacc extension 1800000)
+  threads: 32; wall estimate: ~16.50 h (scan 47502 s + extension 11880 s); ~16.50 h at 32 threads
+  output estimate: ~0.74 GB sim+digi (spec: <= 30 h at <= 48 threads, <= 50 GB)
+  seeds: scan 12345 67890 (all paired runs); extension 31415 27182
+> build · glm-5.3-flash
+Plan accepted and driver running (PID 330485). Waiting ~90 s to verify startup:
+[0m$ [0msleep 90; pgrep -af megiddo_sim; echo ---; cat experiments/pids/E02_driver.pid; echo ---; tail -5 experiments/logs/E02_fullacc_ext.log; echo ---; grep -iE 'error|abort|exception|fatal' experiments/logs/E02_fullacc_ext.log experiments/logs/E02_driver.log | head
+330511 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E02_fullacc_ext/sim/run.mac -t 32 --outside-air vacuum --theta-max 40 --disk-radius 2.0 --out runs/E02_fullacc_ext/sim/rock.root
+330683 /bin/bash -c sleep 90; pgrep -af megiddo_sim; echo ---; cat experiments/pids/E02_driver.pid; echo ---; tail -5 experiments/logs/E02_fullacc_ext.log; echo ---; grep -iE 'error|abort|exception|fatal' experiments/logs/E02_fullacc_ext.log experiments/logs/E02_driver.log | head
+---
+330485
+---
+G4WT17 > ... set ntuple merging row mode : row-wise - done
+G4WT5 > ### Run 0 starts on worker thread 5.
+G4WT5 > ... set ntuple merging row mode : row-wise - done
+G4WT11 > ### Run 0 starts on worker thread 11.
+G4WT11 > ... set ntuple merging row mode : row-wise - done
+---
+> build · glm-5.3-flash
+Startup verified: process alive (PID 330511), Run 0 started on 32 worker threads, no errors in driver or run logs. Now recording the pre-defined top-up rule under "launch" in the implementation notes:
+[0m✱ [0mGrep "launch|Launch" [90min experiments/reviews/E02_implementation_notes.md · 5 matches[0m
+> build · glm-5.3-flash
+[0m✱ [0mGrep "^#+ " [90min experiments/reviews/E02_implementation_notes.md · 20 matches[0m
+> build · glm-5.3-flash
+[0m→ [0mRead experiments/reviews/E02_implementation_notes.md [90m[offset=223, limit=30][0m
+> build · glm-5.3-flash
+[0m✱ [0mGrep "r1 fixes|^## A\.1[0-9]|^# R[0-9]|2026-12-05" [90min experiments/reviews/E02_implementation_notes.md · 3 matches[0m
+> build · glm-5.3-flash
+[0m→ [0mRead experiments/reviews/E02_implementation_notes.md [90m[limit=60, offset=559][0m
+> build · glm-5.3-flash
+[0m$ [0mtail -20 experiments/reviews/E02_implementation_notes.md; wc -l experiments/reviews/E02_implementation_notes.md
+below 5 % at 10 yr for L = 2.0, versus the previous (targeted-template,
+  non-propagated) "0.37 d". This is the correct, calibration-limited answer
+  and is the quantitative reason the 3.0e6 null is mandatory before a blind
+  claim.
+* 1.5 deg secondary (75 bins): same 75/75 gate. The L = 0.3 image is smaller
+  than one 1.5 deg bin, so its 1.5 deg 3x3 central window is empty (rel MC
+  formally huge); the 5x5 spill has rel MC 1.0 -- the expected resolution
+  effect, not a bug.
+
+## R.4 Tests
+
+`uv run pytest -q` -> **43 passed** (39 before). New/updated:
+`test_bin_edges_and_detector_frame` (odd recentred grid, 0 at a bin centre),
+`test_central_window_is_symmetric_and_3x3`,
+`test_null_map_smoothing_variance_and_pulls` (rate bias, propagated variance,
+pull rms vs the raw map),
+`test_ks_gate_and_gated_t_det` (two-sample gate, anti-conservative one-sample
+KS, randomised ties, "not calibrated"/"not reached"),
+`test_targeted_score_includes_template_error`; the centroid/flip tests are
+updated for the new grid.
+660 experiments/reviews/E02_implementation_notes.md
+> build · glm-5.3-flash
+[0m← [0mEdit experiments/reviews/E02_implementation_notes.md
+Index: experiments/reviews/E02_implementation_notes.md
+===================================================================
+--- experiments/reviews/E02_implementation_notes.md
++++ experiments/reviews/E02_implementation_notes.md
+@@ -657,4 +657,26 @@
+ `test_ks_gate_and_gated_t_det` (two-sample gate, anti-conservative one-sample
+ KS, randomised ties, "not calibrated"/"not reached"),
+ `test_targeted_score_includes_template_error`; the centroid/flip tests are
+ updated for the new grid.
++
++## R.5 launch (2026-12-05, task 17)
++
++Launched the reviewed r2 plan exactly (no code/`run_e02.sh` changes):
++
++```
++nohup env E02_ALLOW_LAUNCH=1 THREADS=32 scripts/run_e02.sh \
++    > experiments/logs/E02_driver.log 2>&1 &
++```
++
++32 threads chosen per the shared-machine rule (load 19–23 > 16; 64 cores).
++Startup verified ~90 s: driver PID 330485 (`experiments/pids/E02_driver.pid`),
++first run `E02_fullacc_ext` alive (sim PID 330511), Run 0 started on 32 worker
++threads, no errors. Expected wall ~16.5 h (13.5e6 events, ~0.74 GB).
++
++**Pre-defined top-up rule (decided before the scan, per review r2 #5).** After
++the scan, if the L = 0.3 central-window (3×3, 3 deg) template MC error exceeds
++20 %, ONE top-up of the paired runs (reference `E02_full_ref` + `E02_void_L0.3`
++and only those needed to keep the prefix property, same seeds 12345 67890) is
++allowed, sized to reach 20 %; the top-up is capped at +50 % of the original
++event count of each extended run (i.e. ≤ 1.6e6 additional events per 3.2e6
++run). If 20 % is not reached within the cap, report the result as MC-limited.
+
+> build · glm-5.3-flash
+[0m$ [0mdate -u; pgrep -af megiddo_sim | head -1
+Sat Dec  5 03:06:20 PM UTC 2026
+330511 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E02_fullacc_ext/sim/run.mac -t 32 --outside-air vacuum --theta-max 40 --disk-radius 2.0 --out runs/E02_fullacc_ext/sim/rock.root
+> build · glm-5.3-flash
+E02 launched and verified; returning as instructed.
+
+- **Command:** `nohup env E02_ALLOW_LAUNCH=1 THREADS=32 scripts/run_e02.sh > experiments/logs/E02_driver.log 2>&1 &` (unmodified script)
+- **PIDs:** driver 330485 (`experiments/pids/E02_driver.pid`); current sim `E02_fullacc_ext` PID 330511
+- **Threads:** 32 (load 19–23 > 16 threshold on 64 cores; 7.5 TB free on the runs target)
+- **Startup status:** OK — Run 0 started on 32 worker threads, log shows run start, no errors in driver/run logs
+- **Expected finish:** ~16.5 h from 15:04 UTC → **~07:40 UTC Dec 6** (13.5e6 events, ~0.74 GB; runs sequentially: fullacc_ext → full_ref → six void runs)
+- **Top-up rule recorded** in `experiments/reviews/E02_implementation_notes.md` §R.5: one top-up of paired runs if L=0.3 central-window MC error > 20%, sized to 20%, capped at +50% of original events; otherwise report as MC-limited.

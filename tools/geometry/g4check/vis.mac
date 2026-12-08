@@ -1,0 +1,9 @@
+/vis/open
+/vis/viewer/set/autoRefresh false
+/vis/drawVolume
+/vis/geometry/set/visibility World 0 false
+/vis/viewer/set/style surface
+/vis/viewer/set/upVector 0 0 1
+/vis/viewer/set/viewpointThetaPhi 60 200 deg
+/vis/viewer/zoomTo 20
+/vis/viewer/set/autoRefresh true

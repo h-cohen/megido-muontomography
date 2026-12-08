@@ -1,0 +1,68 @@
+{
+  "id": "E02",
+  "panel": "experiments",
+  "order": 10,
+  "title": "Zenith void scan",
+  "badge": "VALID",
+  "badge_note": "model template",
+  "badge_class": "valid",
+  "purpose": "Six paired Geant4 runs (L = 0.3\u20132.0 m) above the detector: T_det, blind reach, deficit map.",
+  "status": "6 paired runs \u00b7 final analysis frozen 2026-12-06 \u00b7 measured templates MC-limited",
+  "doc": "experiments/reviews/E02_results.md",
+  "run": "runs/E02_analysis_final/bin3p0_known",
+  "sources": [
+    "experiments/reviews/E02_results.md",
+    "runs/E02_analysis_final/bin3p0_known/void_detection.json",
+    "runs/E02_analysis_final/summary/T_det_table.json",
+    "runs/E02_analysis_final/summary/min_detectable_L.json",
+    "runs/E02_void_centre.json"
+  ],
+  "scene": {
+    "builder": "e02"
+  },
+  "camera": {
+    "pos": [
+      17,
+      -26,
+      26
+    ],
+    "target": [
+      0,
+      0,
+      13
+    ]
+  },
+  "results": [
+    {
+      "type": "note",
+      "text": "Void centre 14.60 m above sw_stairs, yaw 61\u00b0, 3\u00b0 bins; null = smoothed 3\u00d710\u2076 full-acceptance map (known)."
+    },
+    {
+      "type": "gen",
+      "name": "e02_tdet"
+    },
+    {
+      "type": "gen",
+      "name": "e02_minl"
+    },
+    {
+      "type": "gen",
+      "name": "e02_minl_chart"
+    },
+    {
+      "type": "gen",
+      "name": "e02_dome_note"
+    },
+    {
+      "type": "note",
+      "text": "Measured templates are MONTE-CARLO LIMITED at all six sizes (3\u00d73-window rel. MC 0.54\u20137.4): they are shown in the E02 study but are not a detection claim."
+    },
+    {
+      "type": "note",
+      "text": "Absolute T_det is conditional on the flux normalisation: nominal 0.1327 Hz (Guan as generated) vs 0.2172 Hz sky-scaled (\u00d71.637, C01). Relative signals do not depend on it."
+    }
+  ],
+  "reveal": {
+    "terrainOpacity": 0.18
+  }
+}

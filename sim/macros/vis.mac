@@ -1,0 +1,13 @@
+# interactive: build/sim/megiddo_sim data/geometry/<pos>/terrain.cfg
+# The terrain can have ~10^5-10^6 facets; drawing it is slow. Coarsen the
+# grid (build_terrain.py --cell) for visual checks.
+/run/setCut 1 m
+/run/initialize
+/vis/open OGL
+/vis/viewer/set/style surface
+/vis/viewer/set/upVector 0 0 1
+/vis/viewer/set/viewpointThetaPhi 60 30 deg
+/vis/drawVolume
+/vis/scene/add/trajectories smooth
+/vis/scene/endOfEventAction accumulate 50
+/vis/scene/add/axes 0 0 0 10 m

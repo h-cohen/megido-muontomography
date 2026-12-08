@@ -1,0 +1,26 @@
+{
+  "run_id": "E01_pilot_s1_legacy",
+  "exp_id": "E01",
+  "cwd": "<repo root>",
+  "kind": "S1 E00 regression rerun (geometry_mode legacy)",
+  "command": "build/sim/megiddo_sim data/geometry/sw_stairs_15m_az61/terrain.cfg runs/E01_pilot_s1_legacy/sim/run.mac -t 8 --out runs/E01_pilot_s1_legacy/sim/megiddo_rock.root",
+  "params": {
+    "events": 200000,
+    "threads": 8,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "cut": "1 m",
+    "physics_list": "FTFP_BERT(0)",
+    "kill_secondaries": 1,
+    "geometry_mode": "legacy",
+    "geant4": "11.4.3"
+  },
+  "outputs": [
+    "runs/E01_pilot_s1_legacy/sim/megiddo_rock.root",
+    "runs/E01_pilot_s1_legacy/comparison.json"
+  ],
+  "log": "experiments/logs/E01_pilot_s1_legacy.log",
+  "pid": "experiments/pids/E01_pilot_s1_legacy.pid"
+}

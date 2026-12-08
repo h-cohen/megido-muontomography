@@ -1,0 +1,706 @@
+[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGlob "runs/E02*" [90m0 matches[0m
+[0m$ [0mls HANDOFF.md RESEARCH_STATE.md WORKFLOWS/experiment-review.md experiments/reviews/ 2>&1
+HANDOFF.md
+RESEARCH_STATE.md
+WORKFLOWS/experiment-review.md
+
+experiments/reviews/:
+E00_baseline_comparison.md
+E01_digitiser_fix_notes.md
+E01_implementation_notes.md
+E01_r1.md
+E01_r2.md
+E01_results.md
+E02_implementation_notes.md
+E02_r1.md
+> build · mimo-v2.6-pro
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m$ [0mls -la runs/ data/ 2>&1 | head -30; ls runs/ 2>&1 | head -40
+data/:
+total 28
+drwxrwxr-x 7 hadar hadar 4096 Dec  4 03:15 .
+drwxrwxr-x 6 hadar hadar 4096 Dec  4 02:58 ..
+drwxrwxr-x 2 hadar hadar 4096 Dec  4 03:15 docs
+drwxrwxr-x 4 hadar hadar 4096 Dec  4 03:15 geometry
+drwxrwxr-x 3 hadar hadar 4096 Dec  4 03:15 measured
+drwxrwxr-x 4 hadar hadar 4096 Dec  4 03:15 reference
+drwxrwxr-x 2 hadar hadar 4096 Dec  4 03:15 survey
+
+runs/:
+total 168
+drwxrwxr-x 35 hadar hadar 4096 Dec  5 14:47 .
+drwxrwxr-x  6 hadar hadar 4096 Dec  4 02:58 ..
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 03:51 E00_deepest_floor_az281
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 03:51 E00_sw_stairs_15m_az61
+drwxrwxr-x  4 hadar hadar 4096 Dec  4 19:39 E01_analysis
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 17:13 E01_pilot_full_tunnel_off
+drwxrwxr-x  9 hadar hadar 4096 Dec  4 17:13 E01_pilot_full_tunnel_on
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:05 E01_pilot_maps
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_all
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_clean
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_signal
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 15:58 E01_pilot_s1_legacy
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 15:32 E01_pilot_s2_g4check
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 15:43 E01_pilot_s3_vertical
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 17:13 E01_pilot_sky
+-rw-rw-r--  1 hadar hadar 9546 Dec  4 16:05 E01_pilots_summary.json
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 19:32 E01_R2
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 19:32 E01_R3
+E00_deepest_floor_az281
+E00_sw_stairs_15m_az61
+E01_analysis
+E01_pilot_full_tunnel_off
+E01_pilot_full_tunnel_on
+E01_pilot_maps
+E01_pilot_maps_all
+E01_pilot_maps_clean
+E01_pilot_maps_signal
+E01_pilot_s1_legacy
+E01_pilot_s2_g4check
+E01_pilot_s3_vertical
+E01_pilot_sky
+E01_pilots_summary.json
+E01_R2
+E01_R3
+E01_R4
+E01_R5
+E02_amendA
+E02_analysis
+E02_analysis_r1
+E02_analysis_r1_bin1p5.log
+E02_analysis_r1.log
+E02_analysis_test
+E02_g4check
+E02_pairtest
+E02_pilot
+E02_pilot_sky_vac
+E02_pilot_timing_vac
+E02_plan_dryrun.txt
+E02_smoke
+E02_smoke_cover
+E02_stage0
+E02_stage0_sky
+E02_stage0_test
+E02_stage0_test2
+E02_void_centre.json
+T03_measured
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/E02_r1.md 
+[0m$ [0mwc -l experiments/reviews/E02_implementation_notes.md runs/E02_plan_dryrun.txt HANDOFF.md RESEARCH_STATE.md tools/analysis/void_detection.py tests/test_void_detection.py scripts/run_e02.sh 2>&1
+660 experiments/reviews/E02_implementation_notes.md
+    17 runs/E02_plan_dryrun.txt
+     5 HANDOFF.md
+    32 RESEARCH_STATE.md
+  1656 tools/analysis/void_detection.py
+   409 tests/test_void_detection.py
+   281 scripts/run_e02.sh
+  3060 total
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "r1 fixes|r1 fix|R1 fix|round 1" [90min experiments/reviews/E02_implementation_notes.md · 1 match[0m
+[0m$ [0mcat HANDOFF.md; head -50 RESEARCH_STATE.md
+# HANDOFF (2026-12-05)
+- Running: task16 (E02 r1 fixes, no launch) + task15 (viewer Studies). Next: r2 review (mimo) of fixes → launch run_e02.sh (ops agent) → analysis → viewer refresh via manifest.
+- Next: read task10 report + `experiments/reviews/E02_implementation_notes.md`; independent review (mimo-v2.6-pro, task10r) of stage-0 validation + pairing + void_detection.py; then launch `scripts/run_e02.sh` (ops agent); then analysis + viewer void layers + send report/viewer to user.
+- Escalate to user if stage 0 fails (disk r > 3 m needed) or pairing breaks.
+- Viewer v4 note: detection panel Z_A(T) curves are drawn from the raw MC-limited pilot templates (misleading: L=0.3 rises to Z~100). At the post-run refresh, plot curves from the final templates and show expected vs measured distinctly; the toy map should use the final template.
+# Research state (compact)
+
+## Goal / phase
+- Goal: Geant4 muon-transmission simulation of Tel Megiddo from the LiDAR-derived terrain+tunnel meshes; quantify angular/opacity resolution and detection capability (voids / density anomalies) vs exposure and detector position.
+- Phase: E01 done; setup report + scene viewer v2 delivered to user. Blocked on user decisions: generator fix design, detector trigger/noise info.
+
+## Current question / hypothesis
+- Question: what does the real detector (92 triangular bars, 4 layers) see through the real geometry (tunnel included), and what is the smallest void/density anomaly detectable at Nσ in T days?
+- Hypothesis: not yet stated — awaiting E01/E02 design.
+
+## Key evidence
+- `docs/legacy_code_review.md` — full legacy map; physics gaps §6.3 (no tunnel in sim, no detector response, no resolution, sea-level flux, E_min truncation, homogeneous CaCO3 2.3 g/cm3).
+- `experiments/reviews/E00_baseline_comparison.md`, `runs/E00_<pos>/comparison.json` — port reproduces legacy: exposure exact, hit rows 3158/3158 (sw_stairs), 3300/3305 (deepest_floor), KS D≈0.001 (event-level near-identical), g4check 0 overlaps, 2880 rays Δ=0.
+- Base feel (sw_stairs, 200k gen = 0.080 d): transmission ~0.1–0.4 for θ 10–45°, ~40 % rel. stat. error per 5°×10° bin; thinnest side az 200–320°.
+
+## Decisions / unresolved
+- See `DECISIONS.md`. Unresolved: fast hybrid (G4-calibrated analytic transmission over mesh path lengths) vs full MC per anomaly hypothesis; detector response parameters (need measured `data/measured/position3`); which position is the actual installed one.
+
+## Experiments
+- See `EXPERIMENT_MAP.md`.
+
+## Blockers
+- Generator defocusing (all absolute rate/acceptance/transmission biased 1.5–3.4×); see `experiments/reviews/E01_r2.md`, `runs/E01_analysis/e01_defocus.json`.
+- Detector trigger/noise model unknown (fake 4-fold tracks).
+
+## Next action
+- Task: write spec E01 (tunnel-aware geometry + real bar detector + digitisation → angular resolution & acceptance).
+- Decision it informs: whether the legacy 2-plane ideal model is adequate for resolution/sensitivity estimates.
+- Minimum evidence: same-seed comparison legacy vs tunnel-aware vs bar-detector at one position.
+
+## Relevant artifacts
+- Specs: `experiments/specs/`; run ledger `experiments/results.jsonl`; data provenance `DATA.md`.
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/E02_implementation_notes.md [90m[offset=540][0m
+> build · mimo-v2.6-pro
+I'm the independent r2 reviewer (MiMo, per HANDOFF). Let me gather the evidence — the fix claims, the code, and the analysis outputs.
+[0m✱ [0mGrep "margin|gen-disk-center|gen_radius|seed|threads|events" [90min scripts/run_e02.sh · 41 matches[0m
+[0m$ [0mcat runs/E02_plan_dryrun.txt; cat runs/E02_g4check/void_chord.json
+E02 Stage 1 plan (standard generator; review r1) — DRY RUN by default
+  run                                 N  generator
+  E02_full_ref                  3200000  standard disk r=2 m on detector, theta<=17, vacuum
+  E02_void_L2.0                  600000  same generator/seeds; void 2.0 m; prefix of the reference
+  E02_void_L1.5                  800000  same generator/seeds; void 1.5 m; prefix of the reference
+  E02_void_L1.0                 1000000  same generator/seeds; void 1.0 m; prefix of the reference
+  E02_void_L0.7                 1300000  same generator/seeds; void 0.7 m; prefix of the reference
+  E02_void_L0.5                 1600000  same generator/seeds; void 0.5 m; prefix of the reference
+  E02_void_L0.3                 3200000  same generator/seeds; void 0.3 m; prefix of the reference
+  E02_fullacc_ext               1800000  standard disk r=2 m, theta<=40, vacuum, seeds 31415 27182
+  full-acceptance null: 1200000 (existing, seeds 12345 67890) + 1800000 (new, seeds 31415 27182) = 3000000 events
+  total generated events (new): 13500000 (scan 11700000 + fullacc extension 1800000)
+  threads: 48; wall estimate: ~11.00 h (scan 31668 s + extension 7920 s); ~16.50 h at 32 threads
+  output estimate: ~0.74 GB sim+digi (spec: <= 30 h at <= 48 threads, <= 50 GB)
+  seeds: scan 12345 67890 (all paired runs); extension 31415 27182
+NOT LAUNCHED (dry run).  Set E02_ALLOW_LAUNCH=1 only after the
+independent review / user approves the plan and the cost.
+{
+  "cfg": "experiments/configs/E02_geom_void.cfg",
+  "L_m": 2.0,
+  "n_fan_rays": 17,
+  "max_abs_reduction_minus_analytic_m": 6.999999999912632e-05,
+  "tol_m": 0.001,
+  "pass": true,
+  "vertical": {
+    "theta_deg": 8.54e-07,
+    "reduction_m": 2.0,
+    "void_m": 2.0,
+    "analytic_m": 2.0,
+    "L_m": 2.0
+  },
+  "reduction_range_m": [
+    2.0,
+    2.0025000000000013
+  ],
+  "criterion": "rock(no void) - rock(void) == analytic box chord for every fan ray; vertical chord == L",
+  "rows": [
+    {
+      "theta_deg": 2.77261,
+      "phi_deg": 286.0,
+      "rock_no_void_m": 28.1594,
+      "rock_void_m": 26.1571,
+      "reduction_m": 2.0023000000000017,
+      "navigator_void_m": 2.00234,
+      "analytic_chord_m": 2.00234
+    },
+    {
+      "theta_deg": 1.96129,
+      "phi_deg": 331.0,
+      "rock_no_void_m": 28.7383,
+      "rock_void_m": 26.7371,
+      "reduction_m": 2.001199999999997,
+      "navigator_void_m": 2.00117,
+      "analytic_chord_m": 2.00117
+    },
+    {
+      "theta_deg": 2.77261,
+      "phi_deg": 16.0,
+      "rock_no_void_m": 29.3404,
+      "rock_void_m": 27.3381,
+      "reduction_m": 2.002299999999998,
+      "navigator_void_m": 2.00234,
+      "analytic_chord_m": 2.00234
+    },
+    {
+      "theta_deg": 1.96129,
+      "phi_deg": 241.0,
+      "rock_no_void_m": 28.2345,
+      "rock_void_m": 26.2334,
+      "reduction_m": 2.001100000000001,
+      "navigator_void_m": 2.00117,
+      "analytic_chord_m": 2.00117
+    },
+    {
+      "theta_deg": 8.54e-07,
+      "phi_deg": 0.0,
+      "rock_no_void_m": 28.7678,
+      "rock_void_m": 26.7678,
+      "reduction_m": 2.0,
+      "navigator_void_m": 2.0,
+      "analytic_chord_m": 2.0
+    },
+    {
+      "theta_deg": 1.96129,
+      "phi_deg": 61.0,
+      "rock_no_void_m": 29.3965,
+      "rock_void_m": 27.3953,
+      "reduction_m": 2.0012000000000008,
+      "navigator_void_m": 2.00117,
+      "analytic_chord_m": 2.00117
+    },
+    {
+      "theta_deg": 2.77261,
+      "phi_deg": 196.0,
+      "rock_no_void_m": 28.3975,
+      "rock_void_m": 26.3952,
+      "reduction_m": 2.0023000000000017,
+      "navigator_void_m": 2.00234,
+      "analytic_chord_m": 2.00234
+    },
+    {
+      "theta_deg": 1.96129,
+      "phi_deg": 151.0,
+      "rock_no_void_m": 29.0165,
+      "rock_void_m": 27.0153,
+      "reduction_m": 2.0012000000000008,
+      "navigator_void_m": 2.00117,
+      "analytic_chord_m": 2.00117
+    },
+    {
+      "theta_deg": 2.77261,
+      "phi_deg": 106.0,
+      "rock_no_void_m": 29.5792,
+      "rock_void_m": 27.5769,
+      "reduction_m": 2.0023000000000017,
+      "navigator_void_m": 2.00234,
+      "analytic_chord_m": 2.00234
+    },
+    {
+      "theta_deg": 2.87076,
+      "phi_deg": 286.0,
+      "rock_no_void_m": 28.1489,
+      "rock_void_m": 26.1464,
+      "reduction_m": 2.0025000000000013,
+      "navigator_void_m": 2.00251,
+      "analytic_chord_m": 2.00251
+    },
+    {
+      "theta_deg": 2.68094,
+      "phi_deg": 286.0,
+      "rock_no_void_m": 28.1753,
+      "rock_void_m": 26.1731,
+      "reduction_m": 2.0021999999999984,
+      "navigator_void_m": 2.00219,
+      "analytic_chord_m": 2.00219
+    },
+    {
+      "theta_deg": 2.87076,
+      "phi_deg": 16.0,
+      "rock_no_void_m": 29.358,
+      "rock_void_m": 27.3555,
+      "reduction_m": 2.0025000000000013,
+      "navigator_void_m": 2.00251,
+      "analytic_chord_m": 2.00251
+    },
+    {
+      "theta_deg": 2.68094,
+      "phi_deg": 16.0,
+      "rock_no_void_m": 29.3241,
+      "rock_void_m": 27.3219,
+      "reduction_m": 2.002200000000002,
+      "navigator_void_m": 2.00219,
+      "analytic_chord_m": 2.00219
+    },
+    {
+      "theta_deg": 2.87076,
+      "phi_deg": 196.0,
+      "rock_no_void_m": 28.3903,
+      "rock_void_m": 26.3878,
+      "reduction_m": 2.0025000000000013,
+      "navigator_void_m": 2.00251,
+      "analytic_chord_m": 2.00251
+    },
+    {
+      "theta_deg": 2.68094,
+      "phi_deg": 196.0,
+      "rock_no_void_m": 28.4047,
+      "rock_void_m": 26.4025,
+      "reduction_m": 2.0021999999999984,
+      "navigator_void_m": 2.00219,
+      "analytic_chord_m": 2.00219
+    },
+    {
+      "theta_deg": 2.87076,
+      "phi_deg": 106.0,
+      "rock_no_void_m": 29.603,
+      "rock_void_m": 27.6005,
+      "reduction_m": 2.0025000000000013,
+      "navigator_void_m": 2.00251,
+      "analytic_chord_m": 2.00251
+    },
+    {
+      "theta_deg": 2.68094,
+      "phi_deg": 106.0,
+      "rock_no_void_m": 29.5571,
+      "rock_void_m": 27.5549,
+      "reduction_m": 2.0021999999999984,
+      "navigator_void_m": 2.00219,
+      "analytic_chord_m": 2.00219
+    }
+  ]
+}
+> build · mimo-v2.6-pro
+Grep confirms no `margin` key remains. Now the analysis code — I need the statistical core for items 2–4 plus the fix locations.
+[0m→ [0mRead tools/analysis/void_detection.py [90m[offset=60, limit=390][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/void_detection.py [90m[limit=230, offset=450][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/void_detection.py [90m[limit=120, offset=790][0m
+[0m→ [0mRead tools/analysis/void_detection.py [90m[limit=230, offset=1100][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/void_detection.py [90m[limit=330, offset=1330][0m
+> build · mimo-v2.6-pro
+The code structure matches the fix claims. Now verify the analysis outputs and run the item-2/3 quantitative checks.
+[0m✱ [0mGrep "outside_air_material|G4_AIR|G4_Galactic|vacuum|nDirs|26|directions" [90min tools/geometry/g4check/g4check.cc · 10 matches[0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls runs/E02_analysis_r1/ && uv run --quiet python - <<'EOF'
+import json, numpy as np
+d = json.load(open("runs/E02_analysis_r1/void_detection.json"))
+nm = d["meta"]["null_map"]
+print("pulls:", nm["residual_pulls"])
+print("counts_total:", nm["counts_total"], "exposure_null_s:", d["meta"]["exposure_null_s"], "null files:", nm["n_null_files"], "sigma bins:", nm["smooth_sigma_bins"])
+print("gating:", d["null"]["gating"])
+# T_det blind statuses
+for tag, rows in d["T_det"].items():
+    for sig, r in rows.items():
+        print(tag, sig, "b50:", r["blind_50_status"], "b90:", r["blind_90_status"], "tZ3:", r["targeted_Z3"], "mc_limited:", r["template_mc_limited"])
+print("mono ok:", d["monotonicity"].get("ok"))
+for k, v in d["monotonicity"]["by_sigma"].items():
+    print("mono", k, v["violations"], v["all_violating_mc_limited"])
+EOF
+bin1p5
+blind_power.png
+localisation.png
+null_maxz.png
+T_det.csv
+template_L0.3.png
+template_L2.0.png
+templates.npz
+void_detection.json
+z_targeted.png
+pulls: {'n': 1369, 'mean': -0.09377957942142201, 'rms': 0.7880295027681093, 'std': 0.7824294777911265, 'chi2': 850.1359907119135, 'chi2_per_dof': 0.6209904972329536, 'p95_abs': 1.521082479179314}
+counts_total: 2354.0 exposure_null_s: 5685.47 null files: 1 sigma bins: 2.0
+gating: {'alpha': 0.01, 'n_T_points': 75, 'n_calibrated': 75, 'fraction_calibrated': 1.0}
+L2.0 0 b50: not reached b90: not reached tZ3: {'s': 3600.0, 'days': 0.041666666666666664, 'years': 0.00011407711613050422} mc_limited: True
+L2.0 0.02 b50: not reached b90: not reached tZ3: {'s': 3600.0, 'days': 0.041666666666666664, 'years': 0.00011407711613050422} mc_limited: True
+L2.0 floor b50: not reached b90: not reached tZ3: {'s': 3600.0, 'days': 0.041666666666666664, 'years': 0.00011407711613050422} mc_limited: True
+L0.3 0 b50: not reached b90: not reached tZ3: {'s': 4621.961879791545, 'days': 0.05349492916425399, 'years': 0.0001464611339199288} mc_limited: True
+L0.3 0.02 b50: not reached b90: not reached tZ3: {'s': 4628.164993786245, 'days': 0.05356672446511857, 'years': 0.0001466576987409133} mc_limited: True
+L0.3 floor b50: not reached b90: not reached tZ3: {'s': 4680.583098511464, 'days': 0.054173415492030835, 'years': 0.000148318728246491} mc_limited: True
+mono ok: True
+mono 0 [] False
+mono 0.02 [] False
+> build · mimo-v2.6-pro
+Now the quantitative checks for items 2–3 (smoothing bias and null-MC scaling), on the existing outputs:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python - <<'EOF'
+import numpy as np, math
+d = np.load("runs/E02_analysis_r1/templates.npz", allow_pickle=False)
+r0 = d["r0_null"]; n = d["n_null"]; nr = d["null_rel_err"]; dr03 = d["dr_L0.3"]; dr20 = d["dr_L2.0"]
+N1 = 1.2e6; N3 = 3.0e6
+print("map:", r0.shape, "counts:", n.sum(), "raw bins<=1:", (n<=1).mean().round(3))
+
+# --- A/B: smoothing bias near steep gradients (NW bias ~ (s^2/2)*laplacian) ---
+s = 2.0
+lap = np.zeros_like(r0)
+lap[1:-1,1:-1] = (r0[2:,1:-1]+r0[:-2,1:-1]+r0[1:-1,2:]+r0[1:-1,:-2]-4*r0[1:-1,1:-1])
+bias = 0.5*s*s*lap
+sd = np.sqrt(np.maximum(r0*N1 + (r0*N1*nr)**2, 1e-12))  # count-space sd of data
+gx = np.abs(np.gradient(np.log(np.maximum(r0,1e-12)),axis=0))
+gy = np.abs(np.gradient(np.log(np.maximum(r0,1e-12)),axis=1))
+grad = np.maximum(gx,gy)
+nb = np.ones_like(r0, bool); nb[:2]=False; nb[-2:]=False; nb[:,:2]=False; nb[:,-2:]=False
+q = np.percentile(grad[nb],[50,75,90,99])
+print("log-grad pct 50/75/90/99:", q.round(3))
+for lo,hi,name in [(0,q[0],"smooth"),(q[2],q[3],"steep"),(q[3],1e9,"steepest")]:
+    m = nb & (grad>=lo) & (grad<hi)
+    print(f"  {name:8s} n={m.sum():4d} |bias|/sd mean={np.mean(np.abs(bias[m])/sd[m]):.3f} max={np.max(np.abs(bias[m])/sd[m]):.3f} frac>|1|={np.mean(np.abs(bias[m])/sd[m]>1):.3f}")
+
+# --- pull vs gradient (edge subset), from raw pulls recomputed ---
+pull = (n - r0*N1)/sd
+for lo,hi,name in [(0,q[1],"grad<=p75"),(q[1],1e9,"grad>p75")]:
+    m = nb&(grad>=lo)&(grad<hi)
+    print(f"  pulls {name}: n={m.sum()} mean={pull[m].mean():.3f} rms={np.sqrt((pull[m]**2).mean()):.3f}")
+
+# --- C/E: null MC error in the central windows, 1.2e6 vs 3e6, vs floors ---
+nr3 = nr*math.sqrt(N1/N3)
+c = (r0.shape[0]-1)//2
+def win(r): return (slice(c-r,c+r+1), slice(c-r,c+r+1))
+for r,name in [(1,"3x3"),(2,"5x5")]:
+    w = win(r)
+    for lbl,nrr in [("1.2e6",nr),("3e6",nr3)]:
+        V = np.sum((r0[w]*nrr[w])**2)  # in rate^2
+        B = r0[w].sum()
+        print(f"  window {name} {lbl}: sum r0={B:.4g} nr_eff(window)={math.sqrt(V)/B:.4f}")
+sfrac03 = dr03[win(1)].sum()/r0[win(1)].sum()
+sfrac20 = dr20[win(1)].sum()/r0[win(1)].sum()
+print("  signal fraction central 3x3: L0.3=%.4f L2.0=%.4f"%(sfrac03,sfrac20))
+
+# --- D: blind saturation Z (T->inf) = sum dr / sqrt(sys^2 sum r0^2 + norm^2 (sum r0)^2 + sum (r0 nr)^2) ---
+def zsat(dr, sig, nrr):
+    out={}
+    for r in [1,2,4,8]:
+        w = win(r)
+        num = dr[w].sum()
+        den = math.sqrt(sig**2*np.sum(r0[w]**2) + sig**2*r0[w].sum()**2 + (np.sum((r0[w]*nrr[w])**2) if nrr is not None else 0))
+        out[r] = num/den if den>0 else float('nan')
+    return out
+for tag,dr in [("L0.3",dr03),("L2.0",dr20)]:
+    for sig in (0.02, 0.06):
+        z_nr12 = zsat(dr,sig,nr); z_nr3 = zsat(dr,sig,nr3); z_no = zsat(dr,sig,None)
+        print(f"  Z_sat {tag} sys={sig}: nr=0 {np.round([z_no[r] for r in [1,2,4,8]],2)} | nr3e6 {np.round([z_nr3[r] for r in [1,2,4,8]],2)} | nr1.2e6 {np.round([z_nr12[r] for r in [1,2,4,8]],2)}")
+EOF
+map: (37, 37) counts: 2354.0 raw bins<=1: 0.67
+log-grad pct 50/75/90/99: [0.273 0.438 0.608 1.073]
+  smooth   n= 544 |bias|/sd mean=0.000 max=0.000 frac>|1|=0.000
+  steep    n=  98 |bias|/sd mean=0.000 max=0.000 frac>|1|=0.000
+  steepest n=  11 |bias|/sd mean=0.000 max=0.000 frac>|1|=0.000
+  pulls grad<=p75: n=816 mean=-9.629 rms=10.554
+  pulls grad>p75: n=273 mean=-3.010 rms=3.325
+  window 3x3 1.2e6: sum r0=0.01463 nr_eff(window)=0.0159
+  window 3x3 3e6: sum r0=0.01463 nr_eff(window)=0.0101
+  window 5x5 1.2e6: sum r0=0.03915 nr_eff(window)=0.0097
+  window 5x5 3e6: sum r0=0.03915 nr_eff(window)=0.0061
+  signal fraction central 3x3: L0.3=0.0058 L2.0=0.2084
+  Z_sat L0.3 sys=0.02: nr=0 [ 0.27 -0.32  0.04  0.03] | nr3e6 [ 0.25 -0.3   0.04  0.03] | nr1.2e6 [ 0.22 -0.29  0.04  0.03]
+  Z_sat L0.3 sys=0.06: nr=0 [ 0.09 -0.11  0.01  0.01] | nr3e6 [ 0.09 -0.11  0.01  0.01] | nr1.2e6 [ 0.09 -0.1   0.01  0.01]
+  Z_sat L2.0 sys=0.02: nr=0 [9.89 4.67 2.25 0.93] | nr3e6 [8.92 4.47 2.22 0.93] | nr1.2e6 [7.89 4.21 2.17 0.92]
+  Z_sat L2.0 sys=0.06: nr=0 [3.3  1.56 0.75 0.31] | nr3e6 [3.25 1.55 0.75 0.31] | nr1.2e6 [3.2  1.54 0.75 0.31]
+> build · mimo-v2.6-pro
+The bias check used a wrong exposure scale — let me redo it correctly and also read the actual blind power curves:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python - <<'EOF'
+import numpy as np, math, json
+d = np.load("runs/E02_analysis_r1/templates.npz", allow_pickle=False)
+r0 = d["r0_null"]; n = d["n_null"]; nr = d["null_rel_err"]
+t_null = 5685.47  # s, from JSON
+b = r0 * t_null   # expected counts
+print("counts obs/observed:", n.sum(), "expected:", b.sum().round(1))
+sd = np.sqrt(np.maximum(b + (b*nr)**2, 1e-12))
+pull = (n - b)/sd
+nb = np.zeros_like(r0, bool); nb[2:-2,2:-2] = True
+print("recomputed pulls (inner): mean=%.3f rms=%.3f" % (pull[nb].mean(), np.sqrt((pull[nb]**2).mean())))
+# NW smoothing bias ~ (s^2/2)*laplacian(counts), s=2 bins
+lap = (b[2:,1:-1]+b[:-2,1:-1]+b[1:-1,2:]+b[1:-1,:-2]-4*b[1:-1,1:-1])
+bias = 0.5*4.0*lap          # count-space expected bias at inner bins
+sd_i = sd[1:-1,1:-1]
+g = np.maximum(np.abs(np.gradient(np.log(np.maximum(r0,1e-12)),axis=0)),
+               np.abs(np.gradient(np.log(np.maximum(r0,1e-12)),axis=1)))[1:-1,1:-1]
+qi = np.percentile(g,[75,90,99])
+print("bias/sd: overall mean=%.3f  max=%.3f" % (np.mean(np.abs(bias)/sd_i), np.max(np.abs(bias)/sd_i)))
+for lo,hi,name in [(0,qi[0],"smooth<=p75"),(qi[1],qi[2],"p90-99"),(qi[2],1e9,">p99")]:
+    m = (g>=lo)&(g<hi)
+    print("  %-11s n=%3d |bias|/sd mean=%.3f max=%.3f | pull mean=%.3f rms=%.3f" %
+          (name, m.sum(), np.mean(np.abs(bias[m])/sd_i[m]), np.max(np.abs(bias[m])/sd_i[m]),
+           pull[1:-1,1:-1][m].mean(), np.sqrt((pull[1:-1,1:-1][m]**2).mean())))
+print("max |pull| at gradient>p99:", np.abs(pull[1:-1,1:-1][(g>=qi[2])]).max().round(2))
+
+# actual blind power curves
+j = json.load(open("runs/E02_analysis_r1/void_detection.json"))
+for sk in j["blind"]:
+    bsv = j["blind"][sk]
+    for tag, r in bsv["by_void"].items():
+        pw = np.array(r["power"]); lz = np.array(r["local_z_median"]); Ts = np.array(bsv["T_s"])
+        thr = np.array(bsv["threshold_local_z"])
+        print(f"blind sys={sk} {tag}: thr={thr[-1]:.2f} medianZ@10yr={lz[-1]:.2f} maxpower={pw.max():.2f} power[-3:]={np.round(pw[-3:],3)}")
+EOF
+counts obs/observed: 2354.0 expected: 2354.0
+recomputed pulls (inner): mean=-0.068 rms=0.868
+bias/sd: overall mean=0.154  max=0.541
+  smooth<=p75 n=918 |bias|/sd mean=0.122 max=0.496 | pull mean=-0.036 rms=0.923
+  p90-99      n=110 |bias|/sd mean=0.252 max=0.456 | pull mean=-0.131 rms=0.156
+  >p99        n= 13 |bias|/sd mean=0.104 max=0.195 | pull mean=-0.016 rms=0.018
+max |pull| at gradient>p99: 0.03
+blind sys=0 L2.0: thr=4.83 medianZ@10yr=3.66 maxpower=0.05 power[-3:]=[0.04  0.024 0.048]
+blind sys=0 L0.3: thr=4.83 medianZ@10yr=3.41 maxpower=0.02 power[-3:]=[0.01  0.002 0.002]
+blind sys=0.02 L2.0: thr=4.93 medianZ@10yr=3.42 maxpower=0.02 power[-3:]=[0.006 0.004 0.018]
+blind sys=0.02 L0.3: thr=4.93 medianZ@10yr=3.10 maxpower=0.01 power[-3:]=[0.    0.002 0.002]
+blind sys=floor L2.0: thr=5.08 medianZ@10yr=2.99 maxpower=0.02 power[-3:]=[0.004 0.008 0.002]
+blind sys=floor L0.3: thr=5.08 medianZ@10yr=2.62 maxpower=0.02 power[-3:]=[0.002 0.004 0.   ]
+> build · mimo-v2.6-pro
+Now the decisive decomposition for the PI concern — what actually limits the blind Z at large T (null MC vs template MC vs σ_sys):
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python - <<'EOF'
+import numpy as np, math
+d = np.load("runs/E02_analysis_r1/templates.npz", allow_pickle=False)
+r0 = d["r0_null"]; nr = d["null_rel_err"]
+c = (r0.shape[0]-1)//2
+def win(r): return (slice(c-r,c+r+1), slice(c-r,c+r+1))
+N1, N3 = 1.2e6, 3.0e6
+nr3 = nr*math.sqrt(N1/N3)
+
+for tag in ("L2.0","L0.3"):
+    dr = d[f"dr_{tag}"]; err = d[f"err_{tag}"]
+    st = np.zeros_like(dr); ok = np.abs(dr)>0
+    st[ok] = err[ok]/np.abs(dr[ok]); st = np.nan_to_num(st, nan=0.0, posinf=0.0)
+    for r,name in [(1,"3x3"),(2,"5x5")]:
+        w = win(r)
+        s_w = dr[w].sum(); b_w = r0[w].sum()
+        terms = {
+          "stat":  b_w,
+          "sys2%": 0.02*math.sqrt(np.sum((r0[w])**2) + b_w**2),
+          "floor6%": 0.06*math.sqrt(np.sum((r0[w])**2) + b_w**2),
+          "nullMC1.2e6": math.sqrt(np.sum((r0[w]*nr[w])**2)),
+          "nullMC3e6": math.sqrt(np.sum((r0[w]*nr3[w])**2)),
+          "tplMC_pilot": math.sqrt(np.sum((st[w]*dr[w])**2)),
+        }
+        print(f"{tag} {name}: s_w={s_w:.4g} b_w={b_w:.4g}  Z_sat denominators (rate units):")
+        for k,v in terms.items(): print(f"    {k:13s} {v:.3g}")
+        for nrlbl in ("nullMC1.2e6","nullMC3e6"):
+            for syslbl in ("sys2%","floor6%"):
+                den = math.sqrt(terms[syslbl]**2 + terms[nrlbl]**2 + terms["tplMC_pilot"]**2)
+                den_nt = math.sqrt(terms[syslbl]**2 + terms[nrlbl]**2)
+                print(f"    Z_sat(pilot tpl) {syslbl}+{nrlbl}: with tpl err {s_w/den:.2f} | template-exact {s_w/den_nt:.2f}")
+        # projected full-run template: paired rel window err -> shrink pilot per-bin st by sqrt(Nratio)
+        for Nnew, nlbl in ((3.2e6/5e5,"full-run"),):
+            stn = st/math.sqrt(Nnew)
+            tpln = math.sqrt(np.sum((stn[w]*dr[w])**2))
+            den = math.sqrt(terms["floor6%"]**2 + terms["nullMC3e6"]**2 + tpln**2)
+            den0 = math.sqrt(terms["floor6%"]**2 + terms["nullMC3e6"]**2)
+            print(f"    Z_sat(full-run tpl, floor+nullMC3e6): {s_w/den:.2f} (template-exact {s_w/den0:.2f})")
+EOF
+L2.0 3x3: s_w=0.003049 b_w=0.01463  Z_sat denominators (rate units):
+    stat          0.0146
+    sys2%         0.000308
+    floor6%       0.000925
+    nullMC1.2e6   0.000232
+    nullMC3e6     0.000147
+    tplMC_pilot   0.00316
+    Z_sat(pilot tpl) sys2%+nullMC1.2e6: with tpl err 0.96 | template-exact 7.89
+    Z_sat(pilot tpl) floor6%+nullMC1.2e6: with tpl err 0.92 | template-exact 3.20
+    Z_sat(pilot tpl) sys2%+nullMC3e6: with tpl err 0.96 | template-exact 8.92
+    Z_sat(pilot tpl) floor6%+nullMC3e6: with tpl err 0.93 | template-exact 3.25
+    Z_sat(full-run tpl, floor+nullMC3e6): 1.95 (template-exact 3.25)
+L2.0 5x5: s_w=0.003726 b_w=0.03915  Z_sat denominators (rate units):
+    stat          0.0392
+    sys2%         0.000799
+    floor6%       0.0024
+    nullMC1.2e6   0.00038
+    nullMC3e6     0.000241
+    tplMC_pilot   0.00519
+    Z_sat(pilot tpl) sys2%+nullMC1.2e6: with tpl err 0.71 | template-exact 4.21
+    Z_sat(pilot tpl) floor6%+nullMC1.2e6: with tpl err 0.65 | template-exact 1.54
+    Z_sat(pilot tpl) sys2%+nullMC3e6: with tpl err 0.71 | template-exact 4.47
+    Z_sat(pilot tpl) floor6%+nullMC3e6: with tpl err 0.65 | template-exact 1.55
+    Z_sat(full-run tpl, floor+nullMC3e6): 1.18 (template-exact 1.55)
+L0.3 3x3: s_w=8.469e-05 b_w=0.01463  Z_sat denominators (rate units):
+    stat          0.0146
+    sys2%         0.000308
+    floor6%       0.000925
+    nullMC1.2e6   0.000232
+    nullMC3e6     0.000147
+    tplMC_pilot   0.0014
+    Z_sat(pilot tpl) sys2%+nullMC1.2e6: with tpl err 0.06 | template-exact 0.22
+    Z_sat(pilot tpl) floor6%+nullMC1.2e6: with tpl err 0.05 | template-exact 0.09
+    Z_sat(pilot tpl) sys2%+nullMC3e6: with tpl err 0.06 | template-exact 0.25
+    Z_sat(pilot tpl) floor6%+nullMC3e6: with tpl err 0.05 | template-exact 0.09
+    Z_sat(full-run tpl, floor+nullMC3e6): 0.08 (template-exact 0.09)
+L0.3 5x5: s_w=-0.0002541 b_w=0.03915  Z_sat denominators (rate units):
+    stat          0.0392
+    sys2%         0.000799
+    floor6%       0.0024
+    nullMC1.2e6   0.00038
+    nullMC3e6     0.000241
+    tplMC_pilot   0.00231
+    Z_sat(pilot tpl) sys2%+nullMC1.2e6: with tpl err -0.10 | template-exact -0.29
+    Z_sat(pilot tpl) floor6%+nullMC1.2e6: with tpl err -0.08 | template-exact -0.10
+    Z_sat(pilot tpl) sys2%+nullMC3e6: with tpl err -0.10 | template-exact -0.30
+    Z_sat(pilot tpl) floor6%+nullMC3e6: with tpl err -0.08 | template-exact -0.11
+    Z_sat(full-run tpl, floor+nullMC3e6): -0.10 (template-exact -0.11)
+> build · mimo-v2.6-pro
+The decomposition is decisive. Now the run-plan mechanics: pairing/seed determinism, the pair test evidence, and the test suite.
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls runs/E02_pairtest/ 2>/dev/null | head; find runs/E02_pairtest -name '*.json' -o -name '*.txt' -o -name '*.md' 2>/dev/null | head; grep -rn "setSeeds\|SetSeed\|seeds" sim/src/*.cc sim/src/*.hh 2>/dev/null | head -20
+analysis
+L2
+pairing.json
+ref
+run.mac
+run.out
+run.sh
+runs/E02_pairtest/ref/rock.root.summary.txt
+runs/E02_pairtest/ref/digi/digitisation_summary.json
+runs/E02_pairtest/analysis/void_detection.json
+runs/E02_pairtest/pairing.json
+runs/E02_pairtest/L2/rock.root.summary.txt
+runs/E02_pairtest/L2/digi/digitisation_summary.json
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet pytest -q 2>&1 | tail -5
+...........................................                              [100%]
+43 passed in 2.32s
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat runs/E02_pairtest/pairing.json && grep -rln "RNG\|random\|seed" sim/src/ | head
+{
+  "ref": "runs/E02_pairtest/ref/rock.root",
+  "void": "runs/E02_pairtest/L2/rock.root",
+  "max_event": 20000,
+  "threshold_deg": 8.0,
+  "n_ref_rows": 105,
+  "n_void_rows": 108,
+  "n_common_rows": 102,
+  "n_only_ref_below_cut": 3,
+  "n_identical_all": 99,
+  "fraction_identical_all": 0.9705882352941176,
+  "n_away": 86,
+  "n_identical_away": 86,
+  "fraction_identical_away": 1.0,
+  "n_away_not_identical": 0,
+  "per_column_differences": {
+    "pdg": 0,
+    "E0_GeV": 0,
+    "theta0_deg": 0,
+    "phi0_deg": 0,
+    "theta_true_deg": 3,
+    "phi_true_deg": 3,
+    "lx_entry_m": 3,
+    "ly_entry_m": 3,
+    "lz_entry_m": 3,
+    "Ekin_entry_GeV": 3,
+    "rock_before_m": 3,
+    "tunnel_before_m": 3,
+    "opacity_before_mwe": 3
+  },
+  "definition": "identical = every 'events' column (E0, theta0/phi0, arrival theta/phi, entry position/energy, rock/tunnel/opacity before entry) is bit-identical for the same event ID; 'away' = theta_true > threshold",
+  "pass": true
+}
+> build · mimo-v2.6-pro
+Pairing is validated event-level (97% bit-identical, the 3 differing rows are exactly void-transported events). Now the run-record writer and cover check:
+[0m✱ [0mGrep "corner|edge|directions|26|cover" [90min sim/src/DetectorConstruction.cc · 15 matches[0m
+[0m→ [0mRead scripts/run_e02.sh [90m[offset=130, limit=152][0m
+> build · mimo-v2.6-pro
+Almost complete. Two final checks — the existing full-acceptance reference's generator settings (it gets summed with the extension) and the CSV floor rows:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat runs/E02_amendA/fullacc_ref/run.json 2>/dev/null; head -3 runs/E02_amendA/fullacc_ref/sim/rock.root.summary.txt 2>/dev/null; grep -l "theta" runs/E02_amendA/fullacc_ref/sim/run.mac 2>/dev/null && grep "theta\|disk\|setSeeds\|beamOn\|air" runs/E02_amendA/fullacc_ref/sim/run.mac 2>/dev/null | head
+(no output)
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep "floor" runs/E02_analysis_r1/T_det.csv | head -4; uv run --quiet python -c "
+import json
+d=json.load(open('runs/E02_analysis_r1/bin1p5/void_detection.json'))
+print('bin1p5 gating:', d['null']['gating'])"
+L2.0,2.0,floor,True,0.65734702286454,3600.0,3600.0,9082.471396714962,3600.0,10010.56599881421,True,not reached,not reached,not reached,not reached
+L0.3,0.3,floor,True,2.6457513110645867,4680.583098511464,3600.0,3600.0,3908.1133278873485,18718.700462667017,True,not reached,not reached,not reached,not reached
+bin1p5 gating: {'alpha': 0.01, 'n_T_points': 75, 'n_calibrated': 75, 'fraction_calibrated': 1.0}
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls runs/E02_amendA/fullacc_ref/ runs/E02_amendA/fullacc_ref/sim/ 2>/dev/null; grep -rn "fullacc_ref" experiments/reviews/E02_implementation_notes.md | head -8
+runs/E02_amendA/fullacc_ref/:
+digi
+digi.log
+rock.root
+rock.root.summary.txt
+run.log
+run.mac
+337:runs/E02_amendA/run_one.sh fullacc_ref 32 3000000 --outside-air vacuum \
+343:    --void-ref ... --null runs/E02_amendA/fullacc_ref/digi/tracks.npz \
+451:`runs/E02_amendA/fullacc_ref`: standard generator, disk on the detector,
+457:`runs/E02_amendA/fullacc_ref_3e6_partial`) and rerun at 1.2e6, which fits the
+491:The blind columns use `runs/E02_amendA/analysis` (null = `fullacc_ref`,
+622:  --null runs/E02_amendA/fullacc_ref/digi/tracks.npz \
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -i "theta\|disk\|radius\|setSeeds\|beamOn" runs/E02_amendA/fullacc_ref/run.mac | head; grep -A2 "events generated\|equivalent exposure" runs/E02_amendA/fullacc_ref/rock.root.summary.txt | head -6
+/random/setSeeds 12345 67890
+/run/beamOn 1200000
+events generated          1200000
+flux integral (gen range) 0.0016796 cm^-2 s^-1
+generation disk area      125664 cm2
+--
+equivalent exposure       5685.47 s = 0.0658041 days
+  (rate of hits per second = rows in ntuple / exposure)
+> build · mimo-v2.6-pro
+All evidence is in. Writing the review:
+[0m← [0mWrite experiments/reviews/E02_r2.md
+Created file successfully: experiments/reviews/E02_r2.md
+> build · mimo-v2.6-pro
+Review written to `experiments/reviews/E02_r2.md`.
+
+- **VERDICT: APPROVE** — all 7 r1 issues resolved with file:line evidence; tests 43/43; g4check void-chord (7e-5 m), 26-direction cover, provenance, dry run all check out. Four remaining issues, all fixable post-run (analysis/commentary/records only): (1) major — the notes mis-attribute the blind limit to the null MC error; (2–4) minor — tail-fitted blind threshold, bias re-check on the 3e6 null, host-string/retro-record/top-up-rule nits. None affects the runs.
+- **PI concern (item 2):** Blind sensitivity is **not** primarily null-MC-limited. Variance decomposition in the central window: template MC error dominates (6–14× the null term); at 3e6 the null-MC term (0.6–1.0% per window) sits below even the 2% σ_sys row. Correct treatment: use the smoothed null as the known expectation with σ_sys as model uncertainty, report the null MC error separately as an MC-sufficiency check; propagation stays in the calibration toys (validity of the false-positive rate against the current finite map) but must not enter the physics projection. 3e6 + σ=2 smoothing **is sufficient** for claims at σ_sys ≥ 2%, **not** for σ_sys ≤ 1%.
+- Key physics finding: blind saturation Z = 0.27 (σ_sys=2%) / 0.09 (6% floor) for L=0.3 vs a ≈4.9σ global threshold — blind detection of L=0.3 is impossible at *any* exposure; at the 6% floor even L=2.0 (Z_sat 3.25) is unreachable. The pilot's "not reached" is template-error-limited; the blind reach at realistic systematics is physics-limited.
+- Supporting checks: smoothing bias |bias|/sd ≤ 0.54 with no edge pathology (pull rms 0.92 smooth vs 0.16 steep bins; rms<1 = conservative variance + same-data kernel shrinkage) — acceptable, re-check at 3e6; two-sample KS gate sound and "not calibrated" masking correct; paired prefix design validated event-level by `E02_pairtest` (generator columns bit-identical); 13.5e6 events/11 h within budget, though the L=0.3 20% sizing rests on a 7-flip pilot estimate (±40%) — top-up rule should be pre-defined.

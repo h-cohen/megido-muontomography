@@ -1,0 +1,12 @@
+{
+  "run_id": "E00_sw_stairs_15m_az61_analyse",
+  "exp_id": "E00",
+  "kind": "analysis",
+  "command": "uv run python tools/analysis/analyse_hits.py runs/E00_sw_stairs_15m_az61/sim/megiddo_rock.root --sky runs/E00_sw_stairs_15m_az61/sim/sky.root --paths data/geometry/sw_stairs_15m_az61/pathlength.npz -o runs/E00_sw_stairs_15m_az61/muography_maps.png",
+  "cwd": "<repo root>",
+  "outputs": [
+    "runs/E00_sw_stairs_15m_az61/muography_maps.png",
+    "runs/E00_sw_stairs_15m_az61/muography_maps.npz"
+  ],
+  "log": "experiments/logs/E00_sw_stairs_15m_az61_analyse.log"
+}

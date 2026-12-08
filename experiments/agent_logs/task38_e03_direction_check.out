@@ -1,0 +1,147 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead experiments/reviews/E07_implementation_notes.md 
+[0m✱ [0mGlob "experiments/configs/E03_*.cfg" [90m8 matches[0m
+[0m✱ [0mGlob "tools/surrogate/**" [90m14 matches[0m
+> build · glm-5.3
+[0m→ [0mRead experiments/configs/E03_geom_a30cross.cfg 
+[0m→ [0mRead tools/analysis/e03_plan.py 
+> build · glm-5.3
+The bug was in `tools/surrogate/model.py::void_template` (analysis-side bin placement). Config generation in `e03_plan.py` is pure world-frame math (`centre = d * direction(alpha, phi)`) with no rotation involved. Now I need to verify the generator window and check the run scripts.
+[0m→ [0mRead tools/surrogate/window.py 
+[0m→ [0mRead scripts/run_e03.sh 
+> build · glm-5.3
+The run list confirms: null60 (θ≤60, no void) then ref/void pairs for `a30cross` and `a30cross_w25`, with the void centre and windows taken from `runs/E03_plan/plan.json` (all world-frame quantities from `e03_plan.py`). The buggy `void_template` (surrogate analysis) is not in this path. Now let me verify the actual numbers: read the plan, check what's actually running, and recompute the geometry.
+[0m$ [0muv run --quiet python - <<'PY'
+import json, math
+plan = json.load(open("runs/E03_plan/plan.json"))
+print("up", plan["up_slope_deg"], "cross", plan["cross_slope_deg"])
+for a in plan["anchors"]:
+    print(a["tag"], "alpha", a["alpha_deg"], "phi", a["phi_deg"],
+          "D", round(a["D_m"],3), "centre", [round(c,6) for c in a["centre_m"]],
+          "window", a["window"])
+n = plan["nested"]
+print("nested", n["tag"], "window", n["window"])
+for r in plan["recommended"]["runs"]:
+    print(r["tag"], r["kind"], "N", r["N"], "window", r["window"], "void centre",
+          None if not r["void"] else [round(c,6) for c in r["void"]["centre_m"]])
+PY
+up 104.0 cross 194.0
+a30up alpha 30.0 phi 104.0 D 20.382 centre [9.888146, -2.465392, 17.651084] window {'theta_min_deg': 10.0, 'theta_max_deg': 50.0, 'phi_min_deg': 84.0, 'phi_max_deg': 124.0}
+a30cross alpha 30.0 phi 194.0 D 14.161 centre [-1.712935, -6.870205, 12.263833] window {'theta_min_deg': 10.0, 'theta_max_deg': 50.0, 'phi_min_deg': 174.0, 'phi_max_deg': 214.0}
+a50up alpha 50.0 phi 104.0 D 28.951 centre [21.519197, -5.365338, 18.609533] window {'theta_min_deg': 30.0, 'theta_max_deg': 70.0, 'phi_min_deg': 84.0, 'phi_max_deg': 124.0}
+a50cross alpha 50.0 phi 194.0 D 16.627 centre [-3.081418, -12.358894, 10.687817] window {'theta_min_deg': 30.0, 'theta_max_deg': 70.0, 'phi_min_deg': 174.0, 'phi_max_deg': 214.0}
+nested a30cross_w25 window {'theta_min_deg': 5.0, 'theta_max_deg': 55.0, 'phi_min_deg': 169.0, 'phi_max_deg': 219.0}
+E03_null60 null N 3000000.0 window {'theta_min_deg': 0.0, 'theta_max_deg': 60.0, 'phi_min_deg': 0.0, 'phi_max_deg': 360.0} void centre None
+E03_ref_a30cross ref N 2300000.0 window {'theta_min_deg': 10.0, 'theta_max_deg': 50.0, 'phi_min_deg': 174.0, 'phi_max_deg': 214.0} void centre None
+E03_void_a30cross void N 2300000.0 window {'theta_min_deg': 10.0, 'theta_max_deg': 50.0, 'phi_min_deg': 174.0, 'phi_max_deg': 214.0} void centre [-1.712935, -6.870205, 12.263833]
+E03_ref_a30cross_w25 ref N 200000.0 window {'theta_min_deg': 5.0, 'theta_max_deg': 55.0, 'phi_min_deg': 169.0, 'phi_max_deg': 219.0} void centre None
+E03_void_a30cross_w25 void N 200000.0 window {'theta_min_deg': 5.0, 'theta_max_deg': 55.0, 'phi_min_deg': 169.0, 'phi_max_deg': 219.0} void centre [-1.712935, -6.870205, 12.263833]
+[0m$ [0mps -o pid,etime,args -p "$(cat experiments/pids/E03_driver.pid 2>/dev/null)" 2>/dev/null; pgrep -f 'megiddo_sim.*E03' | head -5 | xargs -r ps -o pid,etime,args -p 2>/dev/null | cut -c1-400
+PID     ELAPSED COMMAND
+3381688    05:51:53 bash scripts/run_e03.sh
+    PID     ELAPSED COMMAND
+3381911    05:51:47 sim/build_e03/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg experiments/configs/E03_null60.mac -t 16 --out runs/E03_null60/sim/rock.root --theta-max 60 --disk-radius 2.0 --outside-air vacuum
+3809694       00:00 /bin/bash -c ps -o pid,etime,args -p "$(cat experiments/pids/E03_driver.pid 2>/dev/null)" 2>/dev/null; pgrep -f 'megiddo_sim.*E03' | head -5 | xargs -r ps -o pid,etime,args -p 2>/dev/null | cut -c1-400
+> build · glm-5.3
+null60 is what's running right now (θ≤60°, full φ, no void — direction-independent). Now the independent geometric recomputation:
+[0m$ [0muv run --quiet python - <<'PY'
+import itertools, math
+import numpy as np
+
+# cfg values (experiments/configs/E03_geom_a30cross.cfg)
+C = np.array([-1.712935, -6.870205, 12.263833])   # void centre, site frame X=E,Y=N,Z=up
+DET_AZ = 61.0                                       # det_azimuth_y_deg, tilt = 0 (E03 station)
+
+# --- world/site frame direction ---
+r = np.linalg.norm(C)
+alpha = math.degrees(math.acos(C[2]/r))
+az = math.degrees(math.atan2(C[0], C[1])) % 360.0
+print(f"r={r:.4f} m  alpha={alpha:.4f} deg  azimuth={az:.4f} deg (cross-slope target 194.0, up 104.0)")
+
+# --- detector frame (R = Rz(-61), tilt 0; world->det = R^T = Rz(+61)) ---
+# R columns are detector axes in world frame; to_detector = R.T
+a = math.radians(DET_AZ)
+R = np.array([[math.cos(a), -math.sin(a), 0],
+              [math.sin(a),  math.cos(a), 0],
+              [0, 0, 1]])          # this is Rz(-61)? check: Rz(t)=[[c,-s],[s,c]]; Rz(-61)=[[c,s],[-s,c]]
+# Use the repo convention: R = Rz(az).Rx(-t) with az=61 -> for tilt 0, columns = det X,Y,Z in world
+R = np.array([[ math.cos(a), math.sin(a)*math.cos(0), math.sin(a)*math.sin(0)],
+              [-math.sin(a), math.cos(a)*math.cos(0), math.cos(a)*math.sin(0)],
+              [ 0,           -math.sin(0),             math.cos(0)]])
+u = C/r
+udet = R.T @ u                      # correct mapping; buggy code used R @ u
+theta_det = math.degrees(math.arccos(udet[2]))
+az_det = math.degrees(math.atan2(udet[0], udet[1])) % 360
+print(f"detector frame (R^T u): slopes=({udet[0]/udet[2]:.4f},{udet[1]/udet[2]:.4f}) "
+      f"theta_det={theta_det:.3f} deg  az_det={az_det:.3f} deg")
+ubad = R @ u
+print(f"buggy mapping (R u) would give: slopes=({ubad[0]/ubad[2]:.4f},{ubad[1]/ubad[2]:.4f}) "
+      f"theta={math.degrees(math.arccos(ubad[2])):.3f} deg")
+
+# --- angular footprint of the 3 m cube (yaw 61 deg) vs window/margin ---
+yaw = math.radians(61.0)
+e1 = np.array([ math.cos(yaw), math.sin(yaw), 0.0])
+e2 = np.array([-math.sin(yaw), math.cos(yaw), 0.0])
+e3 = np.array([0.0, 0.0, 1.0])
+worst = 0.0
+for sx, sy, sz in itertools.product([-1,1],[-1,1],[-1,1]):
+    P = C + 1.5*(sx*e1 + sy*e2 + sz*e3)
+    ang = math.degrees(math.acos(np.dot(P, u)/np.linalg.norm(P)))
+    worst = max(worst, ang)
+print(f"max angular deviation of cube corners from anchor direction: {worst:.3f} deg")
+print(f"window half-width 20 deg, MARGIN 8 deg -> analysed half-width 12 deg; "
+      f"footprint inside analysed: {worst <= 12.0}")
+print(f"window covers footprint + 8 deg margin: {20.0 >= worst + 8.0}")
+PY
+r=14.1611 m  alpha=30.0000 deg  azimuth=194.0000 deg (cross-slope target 194.0, up 104.0)
+Traceback (most recent call last):
+  File "<stdin>", line 26, in <module>
+AttributeError: module 'math' has no attribute 'arccos'. Did you mean: 'acos'?
+> build · glm-5.3
+[0m$ [0muv run --quiet python - <<'PY'
+import itertools, math
+import numpy as np
+C = np.array([-1.712935, -6.870205, 12.263833]); DET_AZ = 61.0
+r = np.linalg.norm(C); u = C/r
+a = math.radians(DET_AZ)
+R = np.array([[ math.cos(a), math.sin(a), 0.0],
+              [-math.sin(a), math.cos(a), 0.0],
+              [ 0.0, 0.0, 1.0]])   # columns = det X,Y,Z in world frame (tilt 0)
+udet = R.T @ u
+print(f"detector frame (R^T u): slopes=({udet[0]/udet[2]:.4f},{udet[1]/udet[2]:.4f}) "
+      f"theta_det={math.degrees(math.acos(udet[2])):.3f} deg "
+      f"az_det={math.degrees(math.atan2(udet[0],udet[1]))%360:.3f} deg")
+ubad = R @ u
+print(f"buggy mapping (R u): slopes=({ubad[0]/ubad[2]:.4f},{ubad[1]/ubad[2]:.4f}) "
+      f"theta={math.degrees(math.acos(ubad[2])):.3f} deg")
+yaw = math.radians(61.0)
+e1 = np.array([ math.cos(yaw), math.sin(yaw), 0.0])
+e2 = np.array([-math.sin(yaw), math.cos(yaw), 0.0])
+e3 = np.array([0.0, 0.0, 1.0])
+worst = max(math.degrees(math.acos(np.dot(C + 1.5*(sx*e1+sy*e2+sz*e3), u)
+             / np.linalg.norm(C + 1.5*(sx*e1+sy*e2+sz*e3))))
+            for sx,sy,sz in itertools.product([-1,1],[-1,1],[-1,1]))
+print(f"max cube-corner angular deviation from anchor: {worst:.3f} deg; "
+      f"analysed half-width = 20-8 = 12 deg -> fits: {worst <= 12.0}; "
+      f"window >= footprint+8: {20.0 >= worst+8.0}")
+PY
+detector frame (R^T u): slopes=(0.4222,-0.3938) theta_det=30.000 deg az_det=133.000 deg
+buggy mapping (R u): slopes=(-0.5577,-0.1494) theta=30.000 deg
+max cube-corner angular deviation from anchor: 10.564 deg; analysed half-width = 20-8 = 12 deg -> fits: True; window >= footprint+8: True
+> build · glm-5.3
+θ_det = 30° under both the correct and buggy mapping (an azimuth-only rotation preserves the zenith); only the detector-frame azimuth/slopes differ — consistent with "invisible for on-axis voids". Now confirm nothing already reported used the buggy path:
+[0m✱ [0mGrep "void_template|void_ratio_map" [90min tools/analysis/e03_pilot_check.py · 0 matches[0m
+[0m✱ [0mGrep "void_template" [90min tools · 7 matches[0m
+> build · glm-5.3
+[0m→ [0mRead tools/surrogate/validate.py [90m[offset=450, limit=90][0m
+> build · glm-5.3
+## Verdict: the E03 anchor configs are **CORRECT** — all running E03 runs are valid; do not stop them.
+
+**Trace:** The bug lives in `tools/surrogate/model.py::void_template` (analysis-stage template placement) only. The run configs never touch it: `e03_plan.py` computes the void centre in the site frame as `centre = D·u(α,φ)` (`direction()`, pure world-frame trig, no rotation matrix), and the window comes from `anchor_window(α, φ, ±20°)` in `tools/surrogate/window.py` — a site-frame (θ, φ) cut passed to the generator via `--window-theta/--window-phi`.
+
+**Independent recomputation** from `E03_geom_a30cross.cfg` (`void_center_m = -1.712935 -6.870205 12.263833`): r = 14.161 m, **α = 30.0000°**, **azimuth = 194.000° = cross-slope** (summit bearing 104.0° + 90°) — exactly as intended. Detector frame (tilt 0, az_y = 61°): slopes (0.4222, −0.3938), θ_det = 30.000°; the buggy mapping would give (−0.5577, −0.1494) — same zenith (azimuth rotation preserves θ), wrong detector azimuth, i.e. analysis-only, not geometry. Cube-corner angular footprint: max **10.56°** from the anchor → fits inside the analysed region (±20° window − 8° margin = ±12°), and window ≥ footprint + 8° (20 ≥ 18.56); the `_w25` window (±25°) has even more room.
+
+**Already-reported results unaffected:** E03 pilot checks (bit identity, window normalisation, nested window) ran void-free configs and never call `void_template`; S01 and E04 use on-axis voids (x = y = 0), invariant under R vs Rᵀ; the only `void_template` call sites (`tools/surrogate/validate.py:457,528`) both use on-axis `BoxVoid((0,0,VOID_Z))`. The bug bites only the **pending** E03 anchor analysis, which must run with the fixed code (E07 notes §4.1 already says so).
+
+**Currently running:** null60 (θ ≤ 60°, full φ, no void) — direction-independent by construction.

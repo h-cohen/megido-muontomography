@@ -1,0 +1,20 @@
+{
+  "run_id": "E01_R2",
+  "exp_id": "E01",
+  "cwd": "<repo root>",
+  "kind": "E01 full run R2",
+  "command": "build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E01_R2/sim/run.mac -t 32 --tunnel off --out runs/E01_R2/sim/megiddo_rock.root",
+  "params": {
+    "events": 2000000,
+    "threads": 32,
+    "seeds": [12345, 67890],
+    "geometry_mode": "full",
+    "config": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+    "extra_flags": "--tunnel off",
+    "geant4": "11.4.3"
+  },
+  "outputs": ["runs/E01_R2/sim/megiddo_rock.root"],
+  "log": "experiments/logs/E01_R2.log",
+  "pid": "experiments/pids/E01_laneB.pid",
+  "lane": "laneB"
+}

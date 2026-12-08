@@ -1,0 +1,829 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead docs/reference/detector/parameters.data 
+[0m→ [0mRead experiments/reviews/C01_notes.md 
+> build · glm-5.3
+[0m→ [0mRead docs/reference/detector/benhammou2022_arXiv2205.03722.txt 
+[0m→ [0mRead experiments/reviews/C01_r1.md 
+> build · glm-5.3
+[0m✱ [0mGlob "configs/positions/*.json" [90m2 matches[0m
+[0m✱ [0mGlob "sim/src/*" [90m5 matches[0m
+> build · glm-5.3
+[0m→ [0mRead configs/positions/deepest_floor_az281.json 
+[0m→ [0mRead configs/positions/sw_stairs_15m_az61.json 
+[0m→ [0mRead sim/src/DetectorConstruction.cc 
+> build · glm-5.3
+[0m✱ [0mGlob "configs/geometry/*.cfg" [90m1 match[0m
+[0m✱ [0mGrep "det_layer_z_|det_bar_width|det_layer_dirs|det_n_bars|det_origin" [90m35 matches[0m
+> build · glm-5.3
+[0m→ [0mRead configs/geometry/sw_stairs_15m_az61_full.cfg 
+> build · glm-5.3
+[0m→ [0mRead docs/sim_chain_evidence.md 
+[0m✱ [0mGlob "tools/analysis/digitisation*.py" [90m1 match[0m
+> build · glm-5.3
+[0m✱ [0mGrep "lever|31\.5|z_pair|pair_z|sep|tan|slope|intercept" [90min tools/analysis/digitisation.py · 28 matches[0m
+> build · glm-5.3
+[0m→ [0mRead tools/analysis/digitisation.py [90m[offset=130, limit=130][0m
+> build · glm-5.3
+[0m→ [0mRead tools/analysis/digitisation.py [90m[limit=80, offset=860][0m
+[0m→ [0mRead configs/digitisation/position3_v1.yaml 
+> build · glm-5.3
+[0m✱ [0mGrep "281|azimuth|61 deg|az61" [90min . · 60 matches[0m
+> build · glm-5.3
+[0m→ [0mRead HANDOFF.md 
+[0m→ [0mRead docs/measured_data_characterization.md [90m[offset=370, limit=25][0m
+> build · glm-5.3
+Now let me look at how `build_geometry.py` maps the parameter file into the sim config, and the bars CSV header:
+[0m→ [0mRead tools/geometry/build_geometry.py [90m[limit=75, offset=1125][0m
+[0m$ [0mhead -c 600 data/geometry/sw_stairs_15m_az61/detector_bars.csv; echo; ls runs/C01_pilot_r0p48/ runs/C01_slope/ 2>/dev/null | head -40
+# bar corners in the simulation frame [m] (detector centre = 0,0,0; X east, Y north, Z up)
+# corners 0-2: triangle at one end, 3-5: other end
+layer,asic,dir,bar,apex_up,cx,cy,cz,x0,y0,z0,x1,y1,z1,x2,y2,z2,x3,y3,z3,x4,y4,z4,x5,y5,z5
+0,3,X,0,1,-0.085326,0.153933,-0.191333,-0.268007,0.070965,-0.197000,-0.252493,0.042977,-0.197000,-0.260250,0.056971,-0.180000,0.081840,0.264889,-0.197000,0.097354,0.236901,-0.197000,0.089597,0.250895,-0.180000
+0,3,X,1,0,-0.077570,0.139939,-0.185667,-0.260250,0.056971,-0.180000,-0.252493,0.042977,-0.197000,-0.244737,0.028983,-0.180000,0.089597,0.250895,-0.180000,0.09
+runs/C01_pilot_r0p48/:
+digi
+digi_r1edge
+digi_r1flag
+digi_r1full
+run.json
+sim
+
+runs/C01_slope/:
+fit_clean50_matched
+fit_clean50_unmatched
+fit_full50_matched
+make_profiles.py
+profiles.json
+slope_checks.json
+slope_checks.py
+> build · glm-5.3
+[0m✱ [0mGrep "parameters|par =|DEFAULTS|zlayer0|alpha" [90min tools/geometry/build_geometry.py · 13 matches[0m
+> build · glm-5.3
+[0m→ [0mRead tools/geometry/build_geometry.py [90m[limit=45, offset=773][0m
+[0m$ [0mls -la data/raw/ 2>/dev/null; diff <(grep -v '^\s*$' data/raw/parameters.data 2>/dev/null) <(grep -v '^\s*$' docs/reference/detector/parameters.data) && echo IDENTICAL
+0a1,48
+> number_of_layers = 4
+> width_of_bar   = 3.2
+> side_of_bar = 2.3345
+> height_of_bar = 1.7
+> length_of_bar = 40
+> number_of_bars = 23
+> offset0 = 0.
+> offset1 = 0.
+> offset2 = 0.
+> offset3 = 0.
+> alpha = 43.08*3.1415926/180
+> # Detector 3
+> zlayer0= 0
+> zlayer1= 6.2
+> zlayer2= 31.5
+> zlayer3= 37.7
+> #lookup table asic channels -> bars Yan version
+> asic0ch = [28, 30, 3, 31, 29, 0, 24, 26, 7, 27, 25, 4, 20, 22, 11, 23, 21, 8, 16, 18, 15, 19, 17]
+> asic1ch = [3, 31, 2, 0, 28, 1, 7, 27, 6, 4, 24, 5, 11, 23, 10, 8, 20, 9, 15, 19, 14, 12, 16]
+> asic2ch = [19, 15, 18, 16, 12, 17, 23, 11, 22, 20, 8, 21, 27, 7, 26, 24, 4, 25, 31, 3, 30, 28, 0]
+> asic3ch = [12, 14, 19, 15, 13, 16, 8, 10, 23, 11, 9, 20, 4, 6, 27, 7, 5, 24, 0, 2, 31, 3, 1]
+> #lookup table asic -> layer (layer order is bottom up)
+> asic_to_layer = [1,3,2,0]   
+> #[asic0=layerXXX, asic1=layerXXX, asic2=layerXXX, asic3=layerXXX]
+> #=================================  Y_up, ASIC_B (1)
+> #+++++++++++++++++++++++++++++++++  X_up, ASIC_C (2)
+> #=================================  Y_bot, ASIC_A (0)
+> #+++++++++++++++++++++++++++++++++  X_bot, ASIC_D (3)
+> """
+>  XYXY means bottommost layer =X1, then Y1, X2,Y2
+>      bar count is from left to right along Y/X and in  standard RH coordinates.
+>      orgin 0,0,0 is bottom left
+>      Rotation about Z is phi azimuthal angle: Y axis is pointed 281 degrees WRT true north
+>      Rotation about X is theta polar angle.
+>                      Z
+>                       |
+> 			          |
+> 			          |
+> 			          |
+> 			          |
+> 		    (0,0,0)   |_________________________Y
+>                       .
+>                     .
+>                   .
+>                 .
+>               .
+>             X
+> """
+> build · glm-5.3
+[0m$ [0mls -la data/ | head; ls -la data/raw/ 2>/dev/null | head -5; readlink data 2>/dev/null
+total 15040
+drwxrwxr-x 7 hadar hadar     4096 Dec  8 14:22 .
+drwxrwxr-x 6 hadar hadar     4096 Dec  6 09:01 ..
+-rw------- 1 hadar hadar 15369286 Dec  8 14:22 13bb2a10-2205.03722v1.pdf
+drwxrwxr-x 2 hadar hadar     4096 Dec  4 03:15 docs
+drwxrwxr-x 4 hadar hadar     4096 Dec  4 03:15 geometry
+drwxrwxr-x 3 hadar hadar     4096 Dec  4 03:15 measured
+drwxrwxr-x 4 hadar hadar     4096 Dec  4 03:15 reference
+drwxrwxr-x 2 hadar hadar     4096 Dec  4 03:15 survey
+/data/hadar/megido-muontomography/data
+> build · glm-5.3
+[0m$ [0mpython3 -c "
+import json
+d = json.load(open('runs/C01_slope/slope_checks.json'))
+def walk(o, p=''):
+    if isinstance(o, dict):
+        for k,v in o.items(): walk(v, p+'/'+k)
+    elif isinstance(o, list):
+        print(p, 'list len', len(o))
+    else:
+        print(p, '=', o)
+walk(d)" 2>&1 | head -60
+/inputs/measured = data/measured/HistsOutSkyRoofPos0_runs37-57.root
+/inputs/sim = runs/C01_pilot_r0p48/digi_r1full/tracks.npz
+/inputs/z_pair_cm = 31.5
+/inputs/z_outer_cm = 37.7
+/inputs/w_span_cm = 35.25
+/inputs/quantum_cm = 0.4
+/marginals/data/tx/edge_deg2/edge = 0.9630450268430939
+/marginals/data/tx/edge_deg2/edge_err = 0.020340488716848105
+/marginals/data/tx/edge_deg2/sigma = 0.004000000000000001
+/marginals/data/tx/edge_deg2/sigma_err = 0.023476334661815246
+/marginals/data/tx/edge_deg2/chi2 = 9463.869703853226
+/marginals/data/tx/edge_deg2/dof = 68
+/marginals/data/tx/edge_deg2/window list len 2
+/marginals/data/tx/edge_deg2/poly_deg = 2
+/marginals/data/tx/edge_deg2/counts_in_window = 64783.0
+/marginals/data/tx/edge_deg1/edge = 0.9648336319889812
+/marginals/data/tx/edge_deg1/edge_err = 0.01627203118340482
+/marginals/data/tx/edge_deg1/sigma = 0.004000000000000001
+/marginals/data/tx/edge_deg1/sigma_err = 0.0226007708364771
+/marginals/data/tx/edge_deg1/chi2 = 9624.002743388824
+/marginals/data/tx/edge_deg1/dof = 69
+/marginals/data/tx/edge_deg1/window list len 2
+/marginals/data/tx/edge_deg1/poly_deg = 1
+/marginals/data/tx/edge_deg1/counts_in_window = 64783.0
+/marginals/data/tx/support = 0.9575
+/marginals/data/tx/last_bins list len 6
+/marginals/data/tx/total = 7443413.0
+/marginals/data/tx/sd = 0.28473924265311584
+/marginals/data/ty/edge_deg2/edge = 0.9586588562038648
+/marginals/data/ty/edge_deg2/edge_err = 0.022793614655755686
+/marginals/data/ty/edge_deg2/sigma = 0.004000000000000001
+/marginals/data/ty/edge_deg2/sigma_err = 0.02822246199533998
+/marginals/data/ty/edge_deg2/chi2 = 11371.301531445508
+/marginals/data/ty/edge_deg2/dof = 68
+/marginals/data/ty/edge_deg2/window list len 2
+/marginals/data/ty/edge_deg2/poly_deg = 2
+/marginals/data/ty/edge_deg2/counts_in_window = 60419.0
+/marginals/data/ty/edge_deg1/edge = 0.9603442410422139
+/marginals/data/ty/edge_deg1/edge_err = 0.01958818906014768
+/marginals/data/ty/edge_deg1/sigma = 0.004000000000000001
+/marginals/data/ty/edge_deg1/sigma_err = 0.0309942347114973
+/marginals/data/ty/edge_deg1/chi2 = 11637.016727485077
+/marginals/data/ty/edge_deg1/dof = 69
+/marginals/data/ty/edge_deg1/window list len 2
+/marginals/data/ty/edge_deg1/poly_deg = 1
+/marginals/data/ty/edge_deg1/counts_in_window = 60419.0
+/marginals/data/ty/support = 0.9525000000000001
+/marginals/data/ty/last_bins list len 6
+/marginals/data/ty/total = 7262344.0
+/marginals/data/ty/sd = 0.2864441041676215
+/marginals/sim/tx/edge_deg2/edge = 0.9707648185327652
+/marginals/sim/tx/edge_deg2/edge_err = 0.03286383802766664
+/marginals/sim/tx/edge_deg2/sigma = 0.004000000000000001
+/marginals/sim/tx/edge_deg2/sigma_err = 0.09080594991508639
+/marginals/sim/tx/edge_deg2/chi2 = 32.6652562985543
+/marginals/sim/tx/edge_deg2/dof = 68
+/marginals/sim/tx/edge_deg2/window list len 2
+/marginals/sim/tx/edge_deg2/poly_deg = 2
+/marginals/sim/tx/edge_deg2/counts_in_window = 77.0
+/marginals/sim/tx/edge_deg1/edge = 0.969723135725474
+> build · glm-5.3
+[0m$ [0mpython3 -c "
+import json
+d = json.load(open('runs/C01_slope/slope_checks.json'))
+print(list(d.keys()))
+for k in d:
+    if k=='marginals': continue
+    print('---', k)
+    print(json.dumps(d[k], indent=1)[:1500])" 2>&1 | head -80
+['inputs', 'marginals', 'comb', 'radial_quantiles', 'corner_counts', 'position_maps', 'position_comb']
+--- inputs
+{
+ "measured": "data/measured/HistsOutSkyRoofPos0_runs37-57.root",
+ "sim": "runs/C01_pilot_r0p48/digi_r1full/tracks.npz",
+ "z_pair_cm": 31.5,
+ "z_outer_cm": 37.7,
+ "w_span_cm": 35.25,
+ "quantum_cm": 0.4
+}
+--- comb
+{
+ "data_tx": {
+  "period": 0.00925956515074898,
+  "period_err": 6.976022437458137e-07,
+  "chi2_min": 313138.8807617426,
+  "dof": 152,
+  "window": [
+   0.15,
+   0.95
+  ],
+  "n_bins": 160,
+  "other_minima": [
+   {
+    "period": 0.01086890271736993,
+    "period_err": 9.54007919231966e-07,
+    "chi2": 313231.5198795865
+   },
+   {
+    "period": 0.008701892528381175,
+    "period_err": 6.502907801715826e-07,
+    "chi2": 313482.9887633002
+   },
+   {
+    "period": 0.011751466835284193,
+    "period_err": 1.1855038902149694e-06,
+    "chi2": 313520.0529778921
+   }
+  ],
+  "lever_arm_cm": 43.1985728798123,
+  "lever_arm_err_cm": 0.0032545179905275087
+ },
+ "sim_tx": {
+  "period": 0.018743097407031662,
+  "period_err": 0.00010204658480918749,
+  "chi2_min": 165.57084804124293,
+  "dof": 152,
+  "window": [
+   0.15,
+   0.95
+  ],
+  "n_bins": 160,
+  "other_minima": [
+   {
+    "period": 0.009453587604437432,
+    "period_err": 3.0062727421421144e-05,
+    "chi2": 165.71309280234686
+   },
+   {
+    "period": 0.010613101559217462,
+    "period_err": 4.1965494366724046e-05,
+    "chi2": 165.71536676707342
+   },
+   {
+    "period": 0.015463132859633277,
+    "period_err": 6.308944052152927e-05,
+    "chi2": 169.19711879810643
+   }
+  ],
+  "lever_arm_cm": 21.341189842503617,
+  "lever_arm_err_cm": 0.11619187010013587
+ },
+ "data_ty": {
+  "period": 0.010806068057254366,
+  "period_err": 8.196735046333201e-07,
+  "chi2_min": 302436.0494546691,
+  "dof": 152,
+  "window": [
+   0.15,
+   0.95
+> build · glm-5.3
+Now let me run the quantitative toy: tunnel-axis bearing from the mesh (orientation question), plus the hypothesis table against the existing sim tracks:
+[0m← [0mWrite runs/C01_detector_params/toy_checks.py
+Created file successfully: runs/C01_detector_params/toy_checks.py
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python runs/C01_detector_params/toy_checks.py
+Traceback (most recent call last):
+  File "/home/hadar/projects/megido/megido-muontomography/runs/C01_detector_params/toy_checks.py", line 83, in <module>
+    sx, sy = tr["sx_a"][sel], tr["sy_a"][sel]
+             ~~^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 243, in __getitem__
+    raise KeyError(f"{key} is not a file in the archive") from None
+KeyError: 'sx_a is not a file in the archive'
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r0p48/digi_r1full/tracks.npz')
+print(tr.files)"
+['event', 'theta_true_deg', 'phi_true_deg', 'theta0_deg', 'phi0_deg', 'E0_GeV', 'Ekin_entry_GeV', 'rock_before_m', 'tunnel_before_m', 'opacity_before_mwe', 'lx_entry_m', 'ly_entry_m', 'pdg', 'gen_disk_r_m', 'n_layers_phys', 'n_layers_primary', 'n_layers', 'has_track', 'signal_all', 'light_all', 'mip_all', 'clean_all', 'no_single_all', 'theta_deg', 'phi_deg', 'sx', 'sy', 'x_at_z0', 'y_at_z0', 'x_reco_L0', 'u_true_L0', 'q_tot_L0', 'r_L0', 'mult_L0', 'pair_ok_L0', 'has_signal_L0', 'has_light_L0', 'n_phys_L0', 'extra_L0', 'x_reco_L1', 'u_true_L1', 'q_tot_L1', 'r_L1', 'mult_L1', 'pair_ok_L1', 'has_signal_L1', 'has_light_L1', 'n_phys_L1', 'extra_L1', 'x_reco_L2', 'u_true_L2', 'q_tot_L2', 'r_L2', 'mult_L2', 'pair_ok_L2', 'has_signal_L2', 'has_light_L2', 'n_phys_L2', 'extra_L2', 'x_reco_L3', 'u_true_L3', 'q_tot_L3', 'r_L3', 'mult_L3', 'pair_ok_L3', 'has_signal_L3', 'has_light_L3', 'n_phys_L3', 'extra_L3', 'meta']
+> build · glm-5.3
+[0m← [0mEdit runs/C01_detector_params/toy_checks.py
+Index: runs/C01_detector_params/toy_checks.py
+===================================================================
+--- runs/C01_detector_params/toy_checks.py
++++ runs/C01_detector_params/toy_checks.py
+@@ -78,10 +78,10 @@
+ }
+ 
+ # ---------- 3. sim r1full handles -------------------------------------------
+ tr = np.load("runs/C01_pilot_r0p48/digi_r1full/tracks.npz")
+-sel = tr["mip_all"] if "mip_all" in tr else np.ones(len(tr["sx_a"]), bool)
+-sx, sy = tr["sx_a"][sel], tr["sy_a"][sel]
++sel = tr["mip_all"]
++sx, sy = tr["sx"][sel], tr["sy"][sel]
+ out["sim_r1full"] = {
+     "n": int(sel.sum()),
+     "sd_tx": round(float(np.std(sx)), 4),
+     "sd_ty": round(float(np.std(sy)), 4),
+
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python runs/C01_detector_params/toy_checks.py
+{
+ "tunnel_bbox_m": [
+  [
+   -22.1,
+   -10.9,
+   -1.47
+  ],
+  [
+   45.3,
+   26.9,
+   15.33
+  ]
+ ],
+ "tunnel_axis": {
+  "R15": {
+   "n_vertices": 11883,
+   "bearing_deg": 243.7,
+   "bearing_opposite_deg": 63.7,
+   "axis_ratio": 6.3
+  },
+  "R30": {
+   "n_vertices": 30075,
+   "bearing_deg": 251.25,
+   "bearing_opposite_deg": 71.25,
+   "axis_ratio": 3.5
+  },
+  "R60": {
+   "n_vertices": 38926,
+   "bearing_deg": 246.5,
+   "bearing_opposite_deg": 66.5,
+   "axis_ratio": 6.1
+  }
+ },
+ "lever_arm_candidates": {
+  "pair separation (file, both axes)": {
+   "L_cm": 31.5,
+   "s_pred": 1.0,
+   "edge_pred_outer": 1.1683,
+   "edge_pred_centre": 1.1175
+  },
+  "outer gap z3-z0": {
+   "L_cm": 37.7,
+   "s_pred": 0.8355,
+   "edge_pred_outer": 0.9761,
+   "edge_pred_centre": 0.9337
+  },
+  "pair centres (z=34.6 - z=3.1)": {
+   "L_cm": 31.5,
+   "s_pred": 1.0,
+   "edge_pred_outer": 1.1683,
+   "edge_pred_centre": 1.1175
+  },
+  "z2-z1 (25.3)": {
+   "L_cm": 25.3,
+   "s_pred": 1.2451,
+   "edge_pred_outer": 1.4545,
+   "edge_pred_centre": 1.3913
+  },
+  "cafeteria D": {
+   "L_cm": 38.9,
+   "s_pred": 0.8098,
+   "edge_pred_outer": 0.946,
+   "edge_pred_centre": 0.9049
+  },
+  "H* effective (31.5/0.864)": {
+   "L_cm": 36.46,
+   "s_pred": 0.864,
+   "edge_pred_outer": 1.0094,
+   "edge_pred_centre": 0.9655
+  }
+ },
+ "hypothesis_B_inverse": {
+  "L_x_cm": 36.93,
+  "L_y_cm": 35.67,
+  "L_bulk_cm": 36.46,
+  "edge_ratio_vs_geometric_x": 0.82,
+  "edge_ratio_vs_geometric_y": 0.8157,
+  "edge_ratio_vs_centre_x": 0.8573
+ },
+ "sim_r1full": {
+  "n": 6625,
+  "sd_tx": NaN,
+  "sd_ty": NaN,
+  "max_abs_tx": NaN,
+  "max_abs_ty": NaN,
+  "q999_abs_tx": NaN,
+  "q999_abs_ty": NaN
+ },
+ "alpha_check": {
+  "atan_halfwidth_over_height_deg": 43.264,
+  "asin_halfwidth_over_side_deg": 43.265,
+  "file_alpha_deg": 43.08,
+  "side_from_w_h": 2.3345
+ }
+}
+> build · glm-5.3
+Toy results are in; fixing the NaN (some selected tracks have NaN slopes) and re-running the sim handles:
+[0m← [0mEdit runs/C01_detector_params/toy_checks.py
+Index: runs/C01_detector_params/toy_checks.py
+===================================================================
+--- runs/C01_detector_params/toy_checks.py
++++ runs/C01_detector_params/toy_checks.py
+@@ -78,9 +78,9 @@
+ }
+ 
+ # ---------- 3. sim r1full handles -------------------------------------------
+ tr = np.load("runs/C01_pilot_r0p48/digi_r1full/tracks.npz")
+-sel = tr["mip_all"]
++sel = tr["mip_all"] & np.isfinite(tr["sx"]) & np.isfinite(tr["sy"])
+ sx, sy = tr["sx"][sel], tr["sy"][sel]
+ out["sim_r1full"] = {
+     "n": int(sel.sum()),
+     "sd_tx": round(float(np.std(sx)), 4),
+
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python runs/C01_detector_params/toy_checks.py 2>&1 | sed -n '/sim_r1full/,/alpha_check/p'; rm -f runs/C01_detector_params/toy_checks.json.bak
+"sim_r1full": {
+  "n": 6625,
+  "sd_tx": NaN,
+  "sd_ty": NaN,
+  "max_abs_tx": NaN,
+  "max_abs_ty": NaN,
+  "q999_abs_tx": NaN,
+  "q999_abs_ty": NaN
+ },
+ "alpha_check": {
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r0p48/digi_r1full/tracks.npz')
+print('mip_all sum', int(tr['mip_all'].sum()))
+sx = tr['sx']; print('dtype', sx.dtype)
+m = tr['mip_all']
+print('finite among mip', int(np.isfinite(sx[m]).sum()))
+print(sx[m][:10])
+print('has_track sum', int(tr['has_track'].sum()))"
+mip_all sum 6625
+dtype float32
+finite among mip 0
+[nan nan nan nan nan nan nan nan nan nan]
+has_track sum 6644
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r0p48/digi_r1full/tracks.npz')
+m = tr['mip_all']
+tx = (tr['x_reco_L2'][m] - tr['x_reco_L0'][m]) / 31.5
+ty = (tr['x_reco_L3'][m] - tr['x_reco_L1'][m]) / 31.5
+ok = np.isfinite(tx) & np.isfinite(ty)
+tx, ty = tx[ok], ty[ok]
+print('n', len(tx))
+print('sd_tx %.4f sd_ty %.4f' % (tx.std(), ty.std()))
+print('max |tx| %.4f max |ty| %.4f' % (abs(tx).max(), abs(ty).max()))
+print('q999 |tx| %.4f q999 |ty| %.4f' % (np.quantile(abs(tx),.999), np.quantile(abs(ty),.999)))"
+/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:219: RuntimeWarning: Degrees of freedom <= 0 for slice
+  ret = _var(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:178: RuntimeWarning: invalid value encountered in divide
+  arrmean = um.true_divide(arrmean, div, out=arrmean,
+/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:211: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+  File "/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py", line 41, in _amax
+    return umr_maximum(a, axis, None, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zero-size array to reduction operation maximum which has no identity
+n 0
+sd_tx nan sd_ty nan
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r0p48/digi_r1full/tracks.npz')
+for k in ['x_reco_L0','x_reco_L2','q_tot_L0','mip_all','has_track','clean_all']:
+    a = tr[k]; print(k, a.dtype, 'finite:', int(np.isfinite(a).sum()) if a.dtype.kind=='f' else 'bool sum %d'%int(a.sum()))
+m = tr['mip_all']
+print('mip & finite L0:', int((m & np.isfinite(tr['x_reco_L0'])).sum()))
+print(tr['x_reco_L0'][:8])"
+x_reco_L0 float32 finite: 21565
+x_reco_L2 float32 finite: 21353
+q_tot_L0 float32 finite: 42100
+mip_all uint8 finite: bool sum 6625
+has_track uint8 finite: bool sum 6644
+clean_all uint8 finite: bool sum 5433
+mip & finite L0: 6625
+[       nan 35.02822   34.90075          nan  7.6197877        nan
+        nan 18.809786 ]
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r0p48/digi_r1full/tracks.npz')
+m = tr['mip_all'].astype(bool)
+for L in range(4):
+    x = tr[f'x_reco_L{L}']
+    print(L, 'mip&finite', int((m & np.isfinite(x)).sum()), 'dtype', x.dtype)
+tx = (tr['x_reco_L2'][m] - tr['x_reco_L0'][m])/31.5
+print('tx finite', int(np.isfinite(tx).sum()))
+print(np.where(m & np.isfinite(tr['x_reco_L0']))[0][:5])
+i = np.where(m)[0][:5]; print('mip idx', i)
+print('L2 at those', tr['x_reco_L2'][i])"
+0 mip&finite 6625 dtype float32
+1 mip&finite 6625 dtype float32
+2 mip&finite 6625 dtype float32
+3 mip&finite 6625 dtype float32
+tx finite 6625
+[10 18 22 28 29]
+mip idx [10 18 22 28 29]
+L2 at those [19.605585 19.920898 28.67101  20.80451  19.502254]
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r0p48/digi_r1full/tracks.npz')
+m = tr['mip_all']
+tx = (tr['x_reco_L2'][m] - tr['x_reco_L0'][m]) / 31.5
+ty = (tr['x_reco_L3'][m] - tr['x_reco_L1'][m]) / 31.5
+print('finite tx', int(np.isfinite(tx).sum()), 'finite ty', int(np.isfinite(ty).sum()))
+ok = np.isfinite(tx) & np.isfinite(ty)
+print('ok', int(ok.sum()))
+tx, ty = tx[ok], ty[ok]
+print('sd_tx %.4f sd_ty %.4f' % (tx.std(), ty.std()))
+print('max |tx| %.4f max |ty| %.4f' % (abs(tx).max(), abs(ty).max()))"
+/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:219: RuntimeWarning: Degrees of freedom <= 0 for slice
+  ret = _var(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:178: RuntimeWarning: invalid value encountered in divide
+  arrmean = um.true_divide(arrmean, div, out=arrmean,
+/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:211: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+Traceback (most recent call last):
+  File "<string>", line 12, in <module>
+  File "/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py", line 41, in _amax
+    return umr_maximum(a, axis, None, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zero-size array to reduction operation maximum which has no identity
+finite tx 0 finite ty 0
+ok 0
+sd_tx nan sd_ty nan
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r0p48/digi_r1full/tracks.npz')
+m = tr['mip_all']
+x2 = tr['x_reco_L2'][m]; x0 = tr['x_reco_L0'][m]
+print('shapes', x2.shape, x0.shape)
+d = x2 - x0
+print('d finite', int(np.isfinite(d).sum()), 'of', d.size)
+tx = d / 31.5
+print('tx finite', int(np.isfinite(tx).sum()))"
+shapes (42100,) (42100,)
+d finite 0 of 42100
+tx finite 0
+> build · glm-5.3
+Found it — `mip_all` is uint8, so it acts as an *index* array, not a mask. Fixing:
+[0m← [0mEdit runs/C01_detector_params/toy_checks.py
+Index: runs/C01_detector_params/toy_checks.py
+===================================================================
+--- runs/C01_detector_params/toy_checks.py
++++ runs/C01_detector_params/toy_checks.py
+@@ -78,10 +78,13 @@
+ }
+ 
+ # ---------- 3. sim r1full handles -------------------------------------------
+ tr = np.load("runs/C01_pilot_r0p48/digi_r1full/tracks.npz")
+-sel = tr["mip_all"] & np.isfinite(tr["sx"]) & np.isfinite(tr["sy"])
+-sx, sy = tr["sx"][sel], tr["sy"][sel]
++sel = tr["mip_all"].astype(bool) & np.isfinite(tr["sx"]) & np.isfinite(tr["sy"])
++m = sel
++tx = (tr["x_reco_L2"][m] - tr["x_reco_L0"][m]) / 31.5
++ty = (tr["x_reco_L3"][m] - tr["x_reco_L1"][m]) / 31.5
++sx, sy = tx, ty
+ out["sim_r1full"] = {
+     "n": int(sel.sum()),
+     "sd_tx": round(float(np.std(sx)), 4),
+     "sd_ty": round(float(np.std(sy)), 4),
+
+> build · glm-5.3
+[0m$ [0mnice -n 10 uv run python runs/C01_detector_params/toy_checks.py 2>&1 | sed -n '/sim_r1full/,$p'
+"sim_r1full": {
+  "n": 6625,
+  "sd_tx": 0.3339,
+  "sd_ty": 0.3242,
+  "max_abs_tx": 1.043,
+  "max_abs_ty": 1.041,
+  "q999_abs_tx": 0.9496,
+  "q999_abs_ty": 0.9218
+ },
+ "alpha_check": {
+  "atan_halfwidth_over_height_deg": 43.264,
+  "asin_halfwidth_over_side_deg": 43.265,
+  "file_alpha_deg": 43.08,
+  "side_from_w_h": 2.3345
+ }
+}
+> build · glm-5.3
+All the pieces are in place. The edge/bulk co-scaling gives a sharp new result (it pins the mechanism to the reconstruction's divisor and refutes the "adjustable stand" hypothesis). Writing the review:
+[0m← [0mWrite experiments/reviews/C01_detector_params.md
+Created file successfully: experiments/reviews/C01_detector_params.md
+> build · glm-5.3
+[0m$ [0mwc -l experiments/reviews/C01_detector_params.md; ls runs/C01_detector_params/
+90 experiments/reviews/C01_detector_params.md
+toy_checks.json
+toy_checks.py
+> build · glm-5.3
+90 lines — trimming to fit the ≤80 limit:
+[0m← [0mWrite experiments/reviews/C01_detector_params.md
+Wrote file successfully: experiments/reviews/C01_detector_params.md
+> build · glm-5.3
+[0m$ [0mwc -l experiments/reviews/C01_detector_params.md
+83 experiments/reviews/C01_detector_params.md
+> build · glm-5.3
+[0m← [0mEdit experiments/reviews/C01_detector_params.md
+Index: experiments/reviews/C01_detector_params.md
+===================================================================
+--- experiments/reviews/C01_detector_params.md
++++ experiments/reviews/C01_detector_params.md
+@@ -1,11 +1,10 @@
+ # C01 — detector parameters vs simulation; slope-scale hypotheses (task 53, 2026-12-08)
+ 
+ Inputs: `docs/reference/detector/parameters.data` (new, user-supplied; replaces the missing
+ `data/raw/parameters.data` — the regenerated cfg matches it on every value), the detector paper
+-text (`benhammou2022_arXiv2205.03722.txt`), C01_notes §6–7, sim cfg/code, `configs/positions/*.json`.
+-Toy evidence: `runs/C01_detector_params/toy_checks.{py,json}` (tunnel-axis PCA; handles recomputed
+-from `runs/C01_pilot_r0p48/digi_r1full/tracks.npz`; no Geant4, 25 s). No sim/config changes.
++text, C01_notes §6–7, sim cfg/code, `configs/positions/*.json`. Toy: `runs/C01_detector_params/
++toy_checks.{py,json}` (tunnel-axis PCA; handles from `digi_r1full/tracks.npz`; no Geant4, 25 s).
+ 
+ ## 1. Geometry diff
+ 
+ | quantity | sim (cfg/bars.csv) | parameters.data | paper | verdict |
+
+> build · glm-5.3
+[0m← [0mEdit experiments/reviews/C01_detector_params.md
+Index: experiments/reviews/C01_detector_params.md
+===================================================================
+--- experiments/reviews/C01_detector_params.md
++++ experiments/reviews/C01_detector_params.md
+@@ -67,10 +67,10 @@
+ describe an along-tunnel sw_stairs deployment. Either Detector 3's 281° belongs to another
+ deployment (roof/other site — the roof C01 file is azimuth-insensitive, so C01's k and s stand
+ either way), or the tunnel detector was really skewed 37° in the gallery — then E02–E07 must
+ re-run with `det_azimuth_y_deg = 281` (the atlas is azimuth-dependent: gallery structure at site
+-φ ≈ 60/240, so every bin's transmission changes; E02's cube rotates with the detector; E03/E07
+-directions relabel; `deepest_floor_az281.json` inherits the same 37° doubt).
++φ ≈ 60/240; E02's cube rotates with the detector; E03/E07 directions relabel;
++`deepest_floor_az281.json` inherits the same doubt).
+ 
+ ## 5. Decisive input
+ 
+ **One line of the HistsOut producer code**: which z pair / lever-arm constant (and pitch
+
+> build · glm-5.3
+[0m$ [0mwc -l experiments/reviews/C01_detector_params.md && tail -3 experiments/reviews/C01_detector_params.md
+82 experiments/reviews/C01_detector_params.md
+what does the logbook say the +Y bearing was in the tunnel?
+
+Provenance: `runs/C01_detector_params/toy_checks.{py,json}`; read-only elsewhere; no Geant4, no git.
+> build · glm-5.3
+[0m← [0mEdit experiments/reviews/C01_detector_params.md
+Index: experiments/reviews/C01_detector_params.md
+===================================================================
+--- experiments/reviews/C01_detector_params.md
++++ experiments/reviews/C01_detector_params.md
+@@ -25,10 +25,9 @@
+   `digitisation.py:879-899`); every pair/centre combination in the file gives 31.5 (symmetric
+   stack; legacy `plane_spacing = 0.315` = pair-centre distance).
+ * Position = the measured two-branch fit (pitch 1.6, slopes ±1.594508, residual 8e-15 cm,
+   `position3_v1.yaml:90-133`); the `continuous` branch ≡ the paper's n/N = x/(a−x) mapped to the
+-  horizontal (slope 1.6 to 0.35 %); `as_fitted` (baseline) adds a 1.6 cm branch step at r = 0.5;
+-  the producer's 0.4 cm centroid grid sits between.
++  horizontal (slope 1.6 to 0.35 %); `as_fitted` (baseline) adds a 1.6 cm branch step at r = 0.5.
+ * Hit resolution: paper 3.5–4.5 mm → ours ≈ 2 mm in continuous mode (sim ~×2 optimistic); baseline
+   3.05° = 53 mrad is the branch-step artefact (paper 15–40 mrad; their 15 mrad best case implies
+   D = √2·4 mm/0.015 ≈ 37.7 cm — they quote the outer gap as the lever arm).
+ 
+
+> build · glm-5.3
+[0m← [0mEdit experiments/reviews/C01_detector_params.md
+Index: experiments/reviews/C01_detector_params.md
+===================================================================
+--- experiments/reviews/C01_detector_params.md
++++ experiments/reviews/C01_detector_params.md
+@@ -52,12 +52,8 @@
+ Edge-inverted divisors D_x = 35.2/0.9575 = 36.8, D_y = 35.2/0.9525 = 37.0 — **per-axis equal**, so
+ the sd split s_y − s_x = +0.031 (2–3σ) is *not* a per-axis lever arm: it is a ty-marginal shape
+ effect (ty bulk wider than the dilation, its edge not); re-check with the full-stat C01 run.
+ 
+-**Surviving: A — the producer divides by ≈36.8 cm (active-width or outer-gap constant), not the
+-31.5 pair separation. Predicted s_x = s_y ≈ 0.857 (D = 36.8) or 0.8355 (D = 37.7); the notes'
+-L_eff = 36.6 ± 0.9 is confirmed and sharpened to 36.6–37.0.**
+-
+ ## 4. Orientation: 281° (file) vs 61° (sim)
+ 
+ Same convention (bearing of +Y, clockwise from true north, RH frame, origin bottom-left);
+ values differ by 220° — not the same, not a 180° flip. LiDAR tunnel axis at the sw_stairs
+
+> build · glm-5.3
+[0m← [0mEdit experiments/reviews/C01_detector_params.md
+Index: experiments/reviews/C01_detector_params.md
+===================================================================
+--- experiments/reviews/C01_detector_params.md
++++ experiments/reviews/C01_detector_params.md
+@@ -52,8 +52,12 @@
+ Edge-inverted divisors D_x = 35.2/0.9575 = 36.8, D_y = 35.2/0.9525 = 37.0 — **per-axis equal**, so
+ the sd split s_y − s_x = +0.031 (2–3σ) is *not* a per-axis lever arm: it is a ty-marginal shape
+ effect (ty bulk wider than the dilation, its edge not); re-check with the full-stat C01 run.
+ 
++**Surviving: A — the producer divides by ≈36.8 cm (active-width or outer-gap constant), not the
++31.5 pair separation; predicted s_x = s_y ≈ 0.857 (D = 36.8) or 0.8355 (D = 37.7). The notes'
++L_eff = 36.6 ± 0.9 is confirmed and sharpened to 36.6–37.0.**
++
+ ## 4. Orientation: 281° (file) vs 61° (sim)
+ 
+ Same convention (bearing of +Y, clockwise from true north, RH frame, origin bottom-left);
+ values differ by 220° — not the same, not a 180° flip. LiDAR tunnel axis at the sw_stairs
+
+> build · glm-5.3
+[0m$ [0mwc -l experiments/reviews/C01_detector_params.md
+81 experiments/reviews/C01_detector_params.md
+> build · glm-5.3
+[0m← [0mEdit experiments/reviews/C01_detector_params.md
+Index: experiments/reviews/C01_detector_params.md
+===================================================================
+--- experiments/reviews/C01_detector_params.md
++++ experiments/reviews/C01_detector_params.md
+@@ -77,5 +77,5 @@
+ A-37.7 vs A+C outright and closes the s = 0.86 question — no new measurement needed. Second ask
+ (orientation): does the 281° docstring describe the Megiddo tunnel deployment or another one —
+ what does the logbook say the +Y bearing was in the tunnel?
+ 
+-Provenance: `runs/C01_detector_params/toy_checks.{py,json}`; read-only elsewhere; no Geant4, no git.
++Provenance: `runs/C01_detector_params/toy_checks.{py,json}`; read-only elsewhere; no Geant4/git.
+
+> build · glm-5.3
+[0m← [0mEdit experiments/reviews/C01_detector_params.md
+Index: experiments/reviews/C01_detector_params.md
+===================================================================
+--- experiments/reviews/C01_detector_params.md
++++ experiments/reviews/C01_detector_params.md
+@@ -1,10 +1,10 @@
+ # C01 — detector parameters vs simulation; slope-scale hypotheses (task 53, 2026-12-08)
+ 
+ Inputs: `docs/reference/detector/parameters.data` (new, user-supplied; replaces the missing
+-`data/raw/parameters.data` — the regenerated cfg matches it on every value), the detector paper
+-text, C01_notes §6–7, sim cfg/code, `configs/positions/*.json`. Toy: `runs/C01_detector_params/
+-toy_checks.{py,json}` (tunnel-axis PCA; handles from `digi_r1full/tracks.npz`; no Geant4, 25 s).
++`data/raw/parameters.data` — the regenerated cfg matches it on every value), the detector paper,
++C01_notes §6–7, sim cfg/code, positions jsons. Toy: `runs/C01_detector_params/toy_checks.{py,json}`
++(tunnel PCA; handles from `digi_r1full/tracks.npz`; no Geant4, 25 s). No sim/config changes.
+ 
+ ## 1. Geometry diff
+ 
+ | quantity | sim (cfg/bars.csv) | parameters.data | paper | verdict |
+
+> build · glm-5.3
+[0m$ [0mwc -l experiments/reviews/C01_detector_params.md && grep -c "Surviving" experiments/reviews/C01_detector_params.md
+81 experiments/reviews/C01_detector_params.md
+1
+> build · glm-5.3
+[0m$ [0mgrep -n "" experiments/reviews/C01_detector_params.md | sed -n '1,12p'
+1:# C01 — detector parameters vs simulation; slope-scale hypotheses (task 53, 2026-12-08)
+2:
+3:Inputs: `docs/reference/detector/parameters.data` (new, user-supplied; replaces the missing
+4:`data/raw/parameters.data` — the regenerated cfg matches it on every value), the detector paper,
+5:C01_notes §6–7, sim cfg/code, positions jsons. Toy: `runs/C01_detector_params/toy_checks.{py,json}`
+6:(tunnel PCA; handles from `digi_r1full/tracks.npz`; no Geant4, 25 s). No sim/config changes.
+7:
+8:## 1. Geometry diff
+9:
+10:| quantity | sim (cfg/bars.csv) | parameters.data | paper | verdict |
+11:|---|---|---|---|---|
+12:| layer z [cm] | 0/6.2/31.5/37.7 | 0/6.2/31.5/37.7 | — | match (sim built from this file) |
+> build · glm-5.3
+[0m← [0mEdit experiments/reviews/C01_detector_params.md
+Index: experiments/reviews/C01_detector_params.md
+===================================================================
+--- experiments/reviews/C01_detector_params.md
++++ experiments/reviews/C01_detector_params.md
+@@ -1,10 +1,9 @@
+ # C01 — detector parameters vs simulation; slope-scale hypotheses (task 53, 2026-12-08)
+ 
+ Inputs: `docs/reference/detector/parameters.data` (new, user-supplied; replaces the missing
+ `data/raw/parameters.data` — the regenerated cfg matches it on every value), the detector paper,
+-C01_notes §6–7, sim cfg/code, positions jsons. Toy: `runs/C01_detector_params/toy_checks.{py,json}`
+-(tunnel PCA; handles from `digi_r1full/tracks.npz`; no Geant4, 25 s). No sim/config changes.
++C01_notes §6–7, sim cfg/code, positions jsons. Toy: `runs/C01_detector_params/toy_checks.{py,json}`.
+ 
+ ## 1. Geometry diff
+ 
+ | quantity | sim (cfg/bars.csv) | parameters.data | paper | verdict |
+
+> build · glm-5.3
+[0m→ [0mRead experiments/reviews/C01_detector_params.md [90m[limit=40, offset=40][0m
+> build · glm-5.3
+Review written: `experiments/reviews/C01_detector_params.md` (80 lines). Report:
+
+**Geometry diff** — the sim *is* parameters.data (built from it via `build_geometry.py`): z 0/6.2/31.5/37.7, XYXY, 23 bars, width 3.2, side 2.3345 (=√(1.6²+1.7²) exact), h 1.7, L 40, offsets 0, bottom-left origin, asic_to_layer [1,3,2,0] — all match. Mismatches are only vs the **paper**: bar width 3.3 vs 3.2 (3.1%), and the file's own alpha 43.08° vs geometric 43.26° (0.4% internal); paper's 80 cm box vs 39.4 cm stack = stand headroom.
+
+**Our reco convention** — lever arm = the file's pair separations, **31.5 cm on both axes** (`digitisation.py:879-899`); position formula = the measured two-branch fit whose `continuous` branch ≡ the paper's n/N = x/(a−x) (slope 1.6 to 0.35%); our hit resolution ≈2 mm vs paper's 3.5–4.5 mm (sim ~2× optimistic); the baseline 3.05° is the 1.6 cm as_fitted branch step, not hardware.
+
+**Hypotheses** — the edge/bulk co-scaling (measured edge 0.958 = s·1.117) proves a *reco-divisor* mechanism: **A survives** with D ≈ 36.8 cm (active width; s_x = s_y = 0.857, edge exact — best fit) or D = 37.7 (outer gap; s = 0.8355, ~2σ); A+C (3.3-family pitch constants) gives s = 0.861. **B refuted** — a physical-separation change leaves the measured edge at 1.117, not 0.958 (so no, B is not compatible with the edge); **C** ≤3%, wrong size; **D** excluded (no z permutation reaches 0.85; multiplicities validate the mapping). The s_y−s_x split is a ty shape effect, not a per-axis lever arm (edges are per-axis equal).
+
+**Orientation** — same convention (bearing of +Y, clockwise from N); 281 vs 61 = 220° apart; LiDAR tunnel axis at sw_stairs bears 63.7/243.7 → sim's 61° is the along-tunnel bearing; 281° is 37° off the tunnel → another deployment unless the detector was really skewed (then E02–E07 need `det_azimuth_y_deg = 281` re-runs; atlas is azimuth-dependent).
+
+**Decisive question**: which z pair / lever-arm constant does the HistsOut producer divide Δx, Δy by (one line of code settles A-36.8 vs A-37.7 and closes s = 0.86) — plus: was 281° the tunnel deployment's bearing?

@@ -1,0 +1,1273 @@
+[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m✱ [0mGlob "runs/E04_*" [90m0 matches[0m
+[0m✱ [0mGlob "experiments/reviews/*" [90m18 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/E04_robust_detection.md 
+[0m$ [0mls -la runs/ 2>/dev/null | head -30; ls runs/E04_* 2>/dev/null | head -40
+total 336
+drwxrwxr-x 76 hadar hadar 4096 Dec  6 14:34 .
+drwxrwxr-x  6 hadar hadar 4096 Dec  6 09:01 ..
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 00:34 C01_audit
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 02:25 C01_cal_sw_stairs
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 02:31 C01_edge_r1
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 00:54 C01_fit_pilot
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 01:00 C01_fit_pilot_tight
+drwxrwxr-x 14 hadar hadar 4096 Dec  6 02:26 C01_fit_r1
+drwxrwxr-x  7 hadar hadar 4096 Dec  6 02:18 C01_pilot_r0p48
+drwxrwxr-x  7 hadar hadar 4096 Dec  6 02:18 C01_pilot_r2
+drwxrwxr-x  3 hadar hadar 4096 Dec  6 00:59 C01_pilot_r2_cont
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 00:51 C01_pilot_r3
+drwxrwxr-x  5 hadar hadar 4096 Dec  6 03:15 C01_slope
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 00:38 C01_throughput
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 03:51 E00_deepest_floor_az281
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 03:51 E00_sw_stairs_15m_az61
+drwxrwxr-x  4 hadar hadar 4096 Dec  4 19:39 E01_analysis
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 17:13 E01_pilot_full_tunnel_off
+drwxrwxr-x  9 hadar hadar 4096 Dec  4 17:13 E01_pilot_full_tunnel_on
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:05 E01_pilot_maps
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_all
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_clean
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_signal
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 15:58 E01_pilot_s1_legacy
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 15:32 E01_pilot_s2_g4check
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 15:43 E01_pilot_s3_vertical
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 17:13 E01_pilot_sky
+-rw-rw-r--  1 hadar hadar 9546 Dec  4 16:05 E01_pilots_summary.json
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 19:32 E01_R2
+runs/E04_registered.json
+
+runs/E04_k2:
+E04_d1l10.json
+E04_d1l10_nullz.npz
+E04_d1l1.json
+E04_d1l1_nullz.npz
+E04_d1l3.json
+E04_d1l3_nullz.npz
+E04_d3l10.json
+E04_d3l10_nullz.npz
+E04_d3l1.json
+E04_d3l1_nullz.npz
+E04_d3l3.json
+E04_d3l3_nullz.npz
+E04_d5l10.json
+E04_d5l10_nullz.npz
+E04_d5l1.json
+E04_d5l1_nullz.npz
+E04_d5l3.json
+E04_d5l3_nullz.npz
+E04_none.json
+E04_none_nullz.npz
+E04_smooth.json
+E04_smooth_nullz.npz
+
+runs/E04_main:
+E04_d1l10.json
+E04_d1l10_nullz.npz
+E04_d1l1.json
+E04_d1l1_nullz.npz
+E04_d1l3.json
+E04_d1l3_nullz.npz
+E04_d3l10.json
+E04_d3l10_nullz.npz
+E04_d3l1.json
+E04_d3l1_nullz.npz
+E04_d3l3.json
+E04_d3l3_nullz.npz
+E04_d5l10.json
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/E04_results.md 
+[0m$ [0mls -la runs/ | grep E04; ls runs/E04_main/ ; stat -c '%y %n' runs/E04_registered.json; ls -la runs/E04_signal* 2>/dev/null | head
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 14:42 E04_k2
+drwxrwxr-x  3 hadar hadar 4096 Dec  6 14:32 E04_main
+-rw-rw-r--  1 hadar hadar 2599 Dec  6 13:55 E04_registered.json
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 13:59 E04_systematics
+E04_d1l10.json
+E04_d1l10_nullz.npz
+E04_d1l1.json
+E04_d1l1_nullz.npz
+E04_d1l3.json
+E04_d1l3_nullz.npz
+E04_d3l10.json
+E04_d3l10_nullz.npz
+E04_d3l1.json
+E04_d3l1_nullz.npz
+E04_d3l3.json
+E04_d3l3_nullz.npz
+E04_d5l10.json
+E04_d5l10_nullz.npz
+E04_d5l1.json
+E04_d5l1_nullz.npz
+E04_d5l3.json
+E04_d5l3_nullz.npz
+E04_none.json
+E04_none_nullz.npz
+E04_smooth.json
+E04_smooth_nullz.npz
+summary
+2026-12-06 13:55:24.517352114 +0000 runs/E04_registered.json
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "e04|E04" [90min tools/analysis · 40 matches[0m
+[0m$ [0mls -la tools/analysis/ | grep -iE 'e04|robust|systematic|void'; ls runs/E04_main/summary 2>/dev/null | head; find runs/E04_main runs/E04_k2 runs/E04_systematics -type f -newermt '2026-12-06 13:00' -printf '%T+ %p\n' | sort | head -60
+-rw-rw-r-- 1 hadar hadar  4810 Dec  6 13:28 e04_precompute.py
+-rw-rw-r-- 1 hadar hadar 24356 Dec  6 14:47 e04_report.py
+-rw-rw-r-- 1 hadar hadar  8666 Dec  6 14:33 e04_review_tables.py
+-rw-rw-r-- 1 hadar hadar 22449 Dec  6 14:35 e04_run.py
+-rw-rw-r-- 1 hadar hadar 20080 Dec  6 13:54 robust_detection.py
+-rw-rw-r-- 1 hadar hadar 44826 Dec  6 14:05 systematics_model.py
+-rw-rw-r-- 1 hadar hadar 99062 Dec  6 12:58 void_detection.py
+E04_review_tables.md
+E04_summary.json
+E04_tables.md
+2026-12-06+13:36:17.1379536350 runs/E04_systematics/station_E02_A.npz
+2026-12-06+13:36:17.1499537040 runs/E04_systematics/station_E02.npz
+2026-12-06+13:43:44.5416974750 runs/E04_systematics/grf_ell1.npz
+2026-12-06+13:44:01.9148092640 runs/E04_systematics/common.npz
+2026-12-06+13:45:16.3062909960 runs/E04_systematics/grf_ell3.npz
+2026-12-06+13:48:02.7313839050 runs/E04_systematics/grf_ell10.npz
+2026-12-06+13:48:02.7373839440 runs/E04_systematics/precompute.json
+2026-12-06+14:09:09.9682379370 runs/E04_systematics/nuisance_budget.json
+2026-12-06+14:21:47.0406118420 runs/E04_main/E04_none_nullz.npz
+2026-12-06+14:24:17.8926721150 runs/E04_main/E04_d3l10_nullz.npz
+2026-12-06+14:24:40.1388283240 runs/E04_main/E04_d1l3_nullz.npz
+2026-12-06+14:24:47.8698826020 runs/E04_main/E04_smooth_nullz.npz
+2026-12-06+14:24:48.8468894610 runs/E04_main/E04_d1l1_nullz.npz
+2026-12-06+14:27:23.2309725890 runs/E04_main/E04_d5l10_nullz.npz
+2026-12-06+14:27:28.0380062930 runs/E04_main/E04_d1l10_nullz.npz
+2026-12-06+14:28:24.7184036200 runs/E04_main/E04_d3l1_nullz.npz
+2026-12-06+14:29:05.9536925890 runs/E04_main/E04_d5l3_nullz.npz
+2026-12-06+14:29:17.1337709240 runs/E04_main/E04_d3l3_nullz.npz
+2026-12-06+14:29:44.4559623420 runs/E04_main/E04_d5l1_nullz.npz
+2026-12-06+14:31:31.3497109790 runs/E04_main/E04_none.json
+2026-12-06+14:31:34.4377326000 runs/E04_main/E04_d1l10.json
+2026-12-06+14:31:35.2397382160 runs/E04_main/E04_d1l3.json
+2026-12-06+14:31:35.2847385310 runs/E04_main/E04_d3l10.json
+2026-12-06+14:31:35.3087386990 runs/E04_main/E04_d5l10.json
+2026-12-06+14:31:35.8947428020 runs/E04_main/E04_d3l3.json
+2026-12-06+14:31:35.9527432080 runs/E04_main/E04_d3l1.json
+2026-12-06+14:31:36.1247444120 runs/E04_main/E04_smooth.json
+2026-12-06+14:31:36.2567453360 runs/E04_main/E04_d1l1.json
+2026-12-06+14:31:36.4387466100 runs/E04_main/E04_d5l3.json
+2026-12-06+14:31:36.7927490890 runs/E04_main/E04_d5l1.json
+2026-12-06+14:34:03.8597785010 runs/E04_main/summary/E04_review_tables.md
+2026-12-06+14:41:41.8096235100 runs/E04_k2/E04_none.json
+2026-12-06+14:41:41.8566239810 runs/E04_k2/E04_none_nullz.npz
+2026-12-06+14:42:15.4019576330 runs/E04_k2/E04_smooth.json
+2026-12-06+14:42:15.4439580470 runs/E04_k2/E04_smooth_nullz.npz
+2026-12-06+14:42:17.4919782540 runs/E04_k2/E04_d3l1.json
+2026-12-06+14:42:17.5319786480 runs/E04_k2/E04_d3l1_nullz.npz
+2026-12-06+14:42:19.5589986290 runs/E04_k2/E04_d3l10.json
+2026-12-06+14:42:19.5949989840 runs/E04_k2/E04_d5l10.json
+2026-12-06+14:42:19.6069991020 runs/E04_k2/E04_d3l10_nullz.npz
+2026-12-06+14:42:19.6369993980 runs/E04_k2/E04_d5l10_nullz.npz
+2026-12-06+14:42:19.7300003140 runs/E04_k2/E04_d1l1.json
+2026-12-06+14:42:19.7630006390 runs/E04_k2/E04_d1l1_nullz.npz
+2026-12-06+14:42:19.8280012800 runs/E04_k2/E04_d1l10.json
+2026-12-06+14:42:19.8650016440 runs/E04_k2/E04_d1l10_nullz.npz
+2026-12-06+14:42:20.6850097210 runs/E04_k2/E04_d3l3.json
+2026-12-06+14:42:20.7150100160 runs/E04_k2/E04_d3l3_nullz.npz
+2026-12-06+14:42:25.1320534730 runs/E04_k2/E04_d1l3.json
+2026-12-06+14:42:25.1780539250 runs/E04_k2/E04_d1l3_nullz.npz
+2026-12-06+14:42:28.6520880430 runs/E04_k2/E04_d5l1.json
+2026-12-06+14:42:28.6820883380 runs/E04_k2/E04_d5l1_nullz.npz
+2026-12-06+14:42:47.9122762740 runs/E04_k2/E04_d5l3.json
+2026-12-06+14:42:47.9562767020 runs/E04_k2/E04_d5l3_nullz.npz
+2026-12-06+14:47:53.5610919470 runs/E04_main/summary/E04_summary.json
+2026-12-06+14:47:53.5610919470 runs/E04_main/summary/E04_tables.md
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/robust_detection.py 
+> build · mimo-v2.6-pro
+Now the toy driver and the systematics model:
+[0m→ [0mRead tools/analysis/e04_run.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/systematics_model.py 
+> build · mimo-v2.6-pro
+Now the related reviews and the key `void_detection` calibration functions:
+[0m→ [0mRead experiments/reviews/E06_notes.md 
+[0m✱ [0mGrep "def (randomized_pvalues|tail_threshold|calibration_gate|threshold_for_power|targeted_z|fisher_z|template_rel_error|window_terms)" [90min tools/analysis/void_detection.py · 8 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "opacity|66\.3|66\.6|tan_theta|tanθ|0\.7" [90min tools/analysis · 4 matches[0m
+[0m→ [0mRead tools/analysis/void_detection.py [90m[offset=300, limit=260][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/void_detection.py [90m[limit=150, offset=690][0m
+> build · mimo-v2.6-pro
+Now let me look at E02 results (for the window question), the registration file, and the tests:
+[0m✱ [0mGrep "θ|theta|window|17|40|acceptance|tan" [90min experiments/reviews/E02_results.md · 15 matches[0m
+[0m$ [0mcat runs/E04_registered.json; ls tests/ | grep -iE 'systematic|robust|e04'
+{
+  "created": "2026-12-06T13:55:11+00:00",
+  "experiment": "E04",
+  "stage": "registration",
+  "method": "c_smooth background order k",
+  "candidates": [
+    2,
+    4,
+    6
+  ],
+  "registered_order": 6,
+  "rule": "smallest k in {2,4,6} with |rho1| <= 0.05 (lag-1 residual autocorrelation, averaged over the null ensembles) and v_window/poisson >= 0.90 (no Poisson-noise absorption in the 3x3/5x5 windows); if none, the k with the smallest |rho1| among those with v >= 0.90; if none has v >= 0.90, the k with the largest v",
+  "metrics": {
+    "2": {
+      "rho1_mean": 0.24409015996547234,
+      "rho1_se": 0.00396948214115799,
+      "v_window_over_poisson": 8.730718308203391,
+      "pearson_over_dof": 1.6348099096880278,
+      "n": 2400
+    },
+    "4": {
+      "rho1_mean": 0.1684289302986314,
+      "rho1_se": 0.00308941252997224,
+      "v_window_over_poisson": 4.60191779812418,
+      "pearson_over_dof": 1.4106498297027212,
+      "n": 2400
+    },
+    "6": {
+      "rho1_mean": 0.1059227251180502,
+      "rho1_se": 0.002320812249371496,
+      "v_window_over_poisson": 2.4792354792742026,
+      "pearson_over_dof": 1.2801368229326353,
+      "n": 2400
+    }
+  },
+  "configs": [
+    "d1l10@30d",
+    "d5l1@30d",
+    "d1l10@1yr",
+    "d5l1@1yr",
+    "smooth@30d",
+    "smooth@1yr"
+  ],
+  "n_toys_per_config": 400,
+  "seed": 20261206,
+  "null_only": true,
+  "note": "no signal toy is generated before this file exists; the main stage aborts without it",
+  "host": "hpc-node9",
+  "superseded_attempts": [
+    {
+      "created": "2026-12-06T13:49:11+00:00",
+      "reason": "the method-(c) Poisson IRLS clipped the linear predictor at exp(8) counts, so the fit diverged for the E02 count scale (>4000 counts/bin); the registration metrics (pearson/dof ~1e16, v_window ~4e5) were invalid. Found during the null-only registration stage; no signal toy had been generated.",
+      "fix": "clip raised to [-45, 40]; smooth background fitted as a low-order Legendre *correction* to the model baseline (log n = log b0 + P_k), and the profile weight 1/b restricted to bins with b >= 1 count"
+    },
+    {
+      "created": "2026-12-06T13:50:49+00:00",
+      "reason": "registration run before the b >= 1-count analysis mask was introduced; the profile-likelihood score 1/b produced a heavy null tail from near-empty bins (single count in a b~1e-3 bin gives |z| ~ 30). No signal toy had been generated.",
+      "fix": "analysis mask b >= 1 expected count, shared by all four methods"
+    }
+  ],
+  "registered_after": "both superseded null-only attempts; no signal toy was ",
+  "signal_toys_generated": false
+}test_robust_detection.py
+test_systematics_model.py
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/E02_results.md [90m[limit=110][0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && git status --short -- tools/analysis experiments runs 2>/dev/null | head -20; git log --oneline -5 2>/dev/null
+?? experiments/
+?? tools/analysis/
+5b54b5f Initial commit
+> build · mimo-v2.6-pro
+Git has no history for these files (untracked), so timestamps are the only provenance. Now let me run the numeric checks. First, inspect the inputs:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, json
+d = np.load("runs/E02_analysis_final/bin3p0_known/templates.npz", allow_pickle=True)
+print("keys:", sorted(d.keys()))
+meta = json.loads(str(d["meta"][0]))
+print("meta:", json.dumps(meta, indent=1)[:1200])
+for k in ("edges","r0","r0_null","null_rel_err"):
+    a = np.asarray(d[k], float)
+    print(k, a.shape, "min %.4g max %.4g sum %.4g" % (a.min(), a.max(), a.sum()))
+print("edges[-1]:", d["edges"][-1])
+e = np.asarray(d["edges"], float)
+print("tan extent:", e[0], e[-1], "theta_max deg:", np.degrees(np.arctan(e[-1])))
+import sys
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+EOF
+keys: ['dr_L0.3', 'dr_L0.3_exp', 'dr_L0.5', 'dr_L0.5_exp', 'dr_L0.7', 'dr_L0.7_exp', 'dr_L1.0', 'dr_L1.0_exp', 'dr_L1.5', 'dr_L1.5_exp', 'dr_L2.0', 'dr_L2.0_exp', 'edges', 'err_L0.3', 'err_L0.3_exp', 'err_L0.5', 'err_L0.5_exp', 'err_L0.7', 'err_L0.7_exp', 'err_L1.0', 'err_L1.0_exp', 'err_L1.5', 'err_L1.5_exp', 'err_L2.0', 'err_L2.0_exp', 'meta', 'n0', 'n_null', 'null_rel_err', 'nv_L0.3', 'nv_L0.3_exp', 'nv_L0.5', 'nv_L0.5_exp', 'nv_L0.7', 'nv_L0.7_exp', 'nv_L1.0', 'nv_L1.0_exp', 'nv_L1.5', 'nv_L1.5_exp', 'nv_L2.0', 'nv_L2.0_exp', 'r0', 'r0_null']
+meta: {
+ "created": "2026-12-06T08:02:24+00:00",
+ "spec": "experiments/specs/E02_void_resolution.md",
+ "observable": "reco direction histogram over tan-angle bins (tx,ty) in the detector frame; tx=tan(theta)*sin(phi-61), ty=tan(theta)*cos(phi-61)",
+ "bin_width_deg": 3.0,
+ "bin_width_tan": 0.05240777928304121,
+ "tan_max": 0.9695439167362624,
+ "n_bins_per_axis": 37,
+ "binning": "odd bin count; the edges are at (j - n/2)*tan(bin_deg), so tan(theta)=0 is a bin centre and the central window is symmetric (review r1 #5); 3 deg primary, 1.5 deg secondary",
+ "central_bin_index": 18,
+ "sample": "mip",
+ "sample_definition": "4-of-4 track, all clusters in the MIP charge band and sharing r<=0.5 (reco-implementable)",
+ "reference": "runs/E02_full_ref/digi/tracks.npz",
+ "null": [
+  "runs/E02_amendA/fullacc_ref/digi/tracks.npz",
+  "runs/E02_fullacc_ext/digi/tracks.npz"
+ ],
+ "exposure_reference_s": 75570.7,
+ "exposure_null_s": 14213.68,
+ "null_map": {
+  "method": "normalised Gaussian kernel smooth of the summed full-acceptance rate map (Nadaraya-Watson); a 2D fit in opacity is not possible at this sparsity",
+  "smooth_sigma_bins": 2.0,
+  "smooth_sigma_deg": 6.0,
+  "n_null_files": 2,
+  "counts_total": 596
+edges (38,) min -0.9695 max 0.9695 sum 3.331e-16
+r0 (37, 37) min 0 max 0.002236 sum 0.1489
+r0_null (37, 37) min 4.444e-10 max 0.001734 sum 0.4198
+null_rel_err (37, 37) min 0.02957 max 0.8495 sum 196
+edges[-1]: 0.9695439167362624
+tan extent: -0.9695439167362624 0.9695439167362624 theta_max deg: 44.114076133146526
+> build · mimo-v2.6-pro
+The map spans θ ≤ 44° — that already bears on the PI hypothesis. Now the surrogate geometry (for the opacity question):
+[0m✱ [0mGrep "def (world_dirs|world_points|rock_opacity_map|first_hit|aperture_offsets)|class (Station|Mesh)" [90min tools/surrogate · 6 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/surrogate/geometry.py 
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "mesh|mwe|X_map|ntuple|opacity" [90min tools/analysis · 0 matches[0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -rn "66\.3\|66\.6\|83 vs\|opacity" runs/E04_main/summary/*.md runs/E04_main/summary/*.json 2>/dev/null | head; grep -rn "opacity\|mesh" runs/E04_systematics/precompute.json runs/E04_systematics/nuisance_budget.json 2>/dev/null | head
+(no output)
+> build · mimo-v2.6-pro
+Now the numeric checks. First: GRF amplitude/units and the mesh-vs-ntuple opacity question:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, json, sys, math
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+
+# ---------- Check A: GRF projected amplitude, units ----------
+st = np.load("runs/E04_systematics/station_E02.npz")
+X = st["X"]; print("X shape", X.shape, "centre %.2f, min %.2f max %.2f" % (X[18,18], X.min(), X.max()))
+import systematics_model as sm
+mod = sm.load_survival()
+g = sm.dlnS_dlnX(X, mod)
+print("dlnS/dlnX centre %.3f, range %.3f..%.3f" % (g[18,18], np.nanmin(g), np.nanmax(g)))
+for ell in (1,3,10):
+    d = np.load(f"runs/E04_systematics/grf_ell{ell}.npz")
+    het = d["het"]  # unit-delta relative rate maps
+    rel = het.reshape(het.shape[0], -1)
+    rms_bin = np.sqrt(np.mean(rel**2))          # rms over maps and bins
+    rms_map = np.std(rel, axis=0)               # per-bin rms over realisations
+    # implied dX rms in m.w.e. at the centre bin, per unit delta
+    dX = het * X[None] / g[None]
+    print(f"ell={ell:g}: n={het.shape[0]} rel rms (unit-delta) {100*rms_bin:.4f}%  "
+          f"at d=3% -> {100*3*0.01*rms_bin:.3f}%  | per-bin rms min/med/max {100*rms_map.min():.3f}/{100*np.median(rms_map):.3f}/{100*rms_map.max():.3f}%")
+    # analytic: line integral of unit GRF over path L=X/rho, var = 2 L ell sqrt(pi/2)
+    L = X/2.3
+    dX_analytic = 2.3*math.sqrt(2.5066*L*ell)  # m.w.e. per unit delta
+    dX_num = np.sqrt(np.mean(dX.reshape(dX.shape[0],-1)**2, axis=0))
+    ratio = dX_num/ dX_analytic
+    print(f"        dX rms numeric/analytic: med {np.median(ratio):.2f} range {ratio.min():.2f}-{ratio.max():.2f}  (numeric med {np.median(dX_num):.2f} m.w.e./delta)")
+EOF
+X shape (37, 37) centre 66.30, min 53.68 max 142.09
+dlnS/dlnX centre -1.597, range -1.879..-0.580
+ell=1: n=200 rel rms (unit-delta) 17.0599%  at d=3% -> 0.512%  | per-bin rms min/med/max 5.522/15.968/33.660%
+Traceback (most recent call last):
+  File "<stdin>", line 23, in <module>
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+> build · mimo-v2.6-pro
+The unit-δ projected rms (17% at ℓ=1) matches the results table, but the density nuisance (#3) amplitude looks inconsistent. Let me check the nuisance budget directly:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat runs/E04_systematics/nuisance_budget.json
+{
+ "norm": {
+  "sigma": 0.15,
+  "rel_rms_masked": 0.0,
+  "rel_max_masked": 0.15
+ },
+ "dgamma": {
+  "sigma": 0.19659486621801275,
+  "rel_rms_masked": 0.010404427638186942,
+  "rel_max_masked": 0.19298847592921664
+ },
+ "drho": {
+  "sigma": 0.16341657543551635,
+  "rel_rms_masked": 0.026554646596915026,
+  "rel_max_masked": 0.1568748766420037
+ },
+ "lidar0": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.004124043099953937,
+  "rel_max_masked": 0.018304923573622785
+ },
+ "lidar1": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0036469404047933004,
+  "rel_max_masked": 0.013070286398085098
+ },
+ "lidar2": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.003157442235456315,
+  "rel_max_masked": 0.009300601147697167
+ },
+ "lidar3": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0028287690619031077,
+  "rel_max_masked": 0.008752198365520665
+ },
+ "lidar4": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0026853535898188315,
+  "rel_max_masked": 0.007843632286189745
+ },
+ "lidar5": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.002427267199897561,
+  "rel_max_masked": 0.007661032241169171
+ },
+ "lidar6": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0022062982896794703,
+  "rel_max_masked": 0.0064083173697566725
+ },
+ "lidar7": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0019362644040396243,
+  "rel_max_masked": 0.005916522143659025
+ },
+ "lidar8": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0019110530539496679,
+  "rel_max_masked": 0.00536280740521072
+ },
+ "lidar9": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0019115021902548319,
+  "rel_max_masked": 0.006619710660931281
+ },
+ "lidar10": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0017428492002999245,
+  "rel_max_masked": 0.00619521465470319
+ },
+ "lidar11": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0016211395387638508,
+  "rel_max_masked": 0.0051841766533413484
+ },
+ "lidar12": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0015005590765861715,
+  "rel_max_masked": 0.00691936742246025
+ },
+ "lidar13": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0014263460275466854,
+  "rel_max_masked": 0.00497169627444146
+ },
+ "lidar14": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0013844944457995655,
+  "rel_max_masked": 0.005038457218658366
+ },
+ "lidar15": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.001310815014787166,
+  "rel_max_masked": 0.004195468002935983
+ },
+ "lidar16": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.001201726911654561,
+  "rel_max_masked": 0.003527631181183241
+ },
+ "lidar17": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0012161942621397828,
+  "rel_max_masked": 0.003449278035996854
+ },
+ "lidar18": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0011388824544459955,
+  "rel_max_masked": 0.004166823618861926
+ },
+ "lidar19": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.001126946478307993,
+  "rel_max_masked": 0.00375410527267123
+ },
+ "lidar20": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0010676780511125698,
+  "rel_max_masked": 0.003444434022372483
+ },
+ "lidar21": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.001043222438974219,
+  "rel_max_masked": 0.003699402073727288
+ },
+ "lidar22": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0009440771597285535,
+  "rel_max_masked": 0.0028844867454200906
+ },
+ "lidar23": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.000967262190206093,
+  "rel_max_masked": 0.0032531059181471257
+ },
+ "lidar24": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0009514990145226803,
+  "rel_max_masked": 0.002815848655072558
+ },
+ "lidar25": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0009115132885740783,
+  "rel_max_masked": 0.002580025206485809
+ },
+ "lidar26": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.000902207392322765,
+  "rel_max_masked": 0.002801768759859762
+ },
+ "lidar27": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0008681889338572532,
+  "rel_max_masked": 0.003151526932296732
+ },
+ "lidar28": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0008542509480426098,
+  "rel_max_masked": 0.002950044397890051
+ },
+ "lidar29": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0008244695685230652,
+  "rel_max_masked": 0.002239877308519034
+ },
+ "lidar30": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0007632208823608138,
+  "rel_max_masked": 0.0022428533336806902
+ },
+ "lidar31": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0007740344828464208,
+  "rel_max_masked": 0.00249739835178374
+ },
+ "lidar32": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0007395558557506872,
+  "rel_max_masked": 0.00200874107506235
+ },
+ "lidar33": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0007219760226344179,
+  "rel_max_masked": 0.003217156704344172
+ },
+ "lidar34": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0007141050041652758,
+  "rel_max_masked": 0.002158126153160681
+ },
+ "lidar35": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0006953148431127989,
+  "rel_max_masked": 0.0022268246499283937
+ },
+ "lidar36": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0006653814657715263,
+  "rel_max_masked": 0.002557673945333318
+ },
+ "lidar37": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0006463550886810133,
+  "rel_max_masked": 0.0018437182945852527
+ },
+ "lidar38": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0006424577383993727,
+  "rel_max_masked": 0.0023877740881833817
+ },
+ "lidar39": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0006325935582892932,
+  "rel_max_masked": 0.001984341381795416
+ },
+ "lidar40": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0006003396367817784,
+  "rel_max_masked": 0.0020971824552720062
+ },
+ "lidar41": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0005861474354918448,
+  "rel_max_masked": 0.002184738191849175
+ },
+ "lidar42": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0005747156156608402,
+  "rel_max_masked": 0.0018058104420837528
+ },
+ "lidar43": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0005674873160063745,
+  "rel_max_masked": 0.0019042131014549994
+ },
+ "lidar44": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0005558187619701325,
+  "rel_max_masked": 0.0017273463832334838
+ },
+ "lidar45": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.000514860503400155,
+  "rel_max_masked": 0.0019165199810513007
+ },
+ "lidar46": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.000518033992153772,
+  "rel_max_masked": 0.0015803569900873242
+ },
+ "lidar47": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0005119116173872821,
+  "rel_max_masked": 0.0016230962564983914
+ },
+ "lidar48": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0004984844968500315,
+  "rel_max_masked": 0.0018154826079751327
+ },
+ "lidar49": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00048127998333012656,
+  "rel_max_masked": 0.0015150563094546811
+ },
+ "lidar50": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0004709166973967714,
+  "rel_max_masked": 0.0015002793736226625
+ },
+ "lidar51": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00046461996236254154,
+  "rel_max_masked": 0.0014991556321056663
+ },
+ "lidar52": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0004463909959765899,
+  "rel_max_masked": 0.0014666301221164884
+ },
+ "lidar53": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0004325891114930169,
+  "rel_max_masked": 0.0016963191301184045
+ },
+ "lidar54": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0004350806259412397,
+  "rel_max_masked": 0.0014796908082193702
+ },
+ "lidar55": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00041298462995540254,
+  "rel_max_masked": 0.0013204021645415647
+ },
+ "lidar56": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.000400976592190285,
+  "rel_max_masked": 0.0015700176620120838
+ },
+ "lidar57": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0003902734808691312,
+  "rel_max_masked": 0.0013310201619775458
+ },
+ "lidar58": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0003680982027931797,
+  "rel_max_masked": 0.0011319002212211323
+ },
+ "lidar59": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00037029315400315577,
+  "rel_max_masked": 0.0013947509155730266
+ },
+ "lidar60": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0003661758487483587,
+  "rel_max_masked": 0.0012417985778202401
+ },
+ "lidar61": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0003669483596764646,
+  "rel_max_masked": 0.0012490673445781934
+ },
+ "lidar62": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00035532314763132904,
+  "rel_max_masked": 0.001175521306366361
+ },
+ "lidar63": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0003528961252662646,
+  "rel_max_masked": 0.0013617044429092102
+ },
+ "lidar64": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00033375479679941667,
+  "rel_max_masked": 0.0012300361211824166
+ },
+ "lidar65": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0003347671581337667,
+  "rel_max_masked": 0.0010666858933728676
+ },
+ "lidar66": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00032502592866830014,
+  "rel_max_masked": 0.0012031704159658296
+ },
+ "lidar67": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0003114701813447704,
+  "rel_max_masked": 0.0011431388158378518
+ },
+ "lidar68": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0003024478250816213,
+  "rel_max_masked": 0.0011005083626488374
+ },
+ "lidar69": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00030033964728624137,
+  "rel_max_masked": 0.0009823941168907175
+ },
+ "lidar70": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00028965867740776544,
+  "rel_max_masked": 0.0011547466706934345
+ },
+ "lidar71": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0002901506172426005,
+  "rel_max_masked": 0.0010443884010798781
+ },
+ "lidar72": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00026356576505024457,
+  "rel_max_masked": 0.0009400397855959412
+ },
+ "lidar73": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0002727131089903309,
+  "rel_max_masked": 0.0009118492249594758
+ },
+ "lidar74": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0002579574731049827,
+  "rel_max_masked": 0.0009723927177175731
+ },
+ "lidar75": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0002537295531013964,
+  "rel_max_masked": 0.0008675327553796526
+ },
+ "lidar76": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00025680346269698674,
+  "rel_max_masked": 0.0009746719397332
+ },
+ "lidar77": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.00024580670098382903,
+  "rel_max_masked": 0.0007610209938577324
+ },
+ "pose_x": {
+  "sigma": 0.007057332649593616,
+  "rel_rms_masked": 0.050347509879578624,
+  "rel_max_masked": 0.1896893068787784
+ },
+ "pose_y": {
+  "sigma": 0.007057332649593616,
+  "rel_rms_masked": 0.046930782642022016,
+  "rel_max_masked": 0.17886542881014378
+ },
+ "pose_rot": {
+  "sigma": 0.008726646259971648,
+  "rel_rms_masked": 0.017918047424891215,
+  "rel_max_masked": 0.16188518975719932
+ },
+ "dip_cos": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.01776929294088524,
+  "rel_max_masked": 0.03794144423410044
+ },
+ "dip_sin": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.017695859471078636,
+  "rel_max_masked": 0.03794144423410044
+ }
+}
+> build · mimo-v2.6-pro
+The table's "rms" is the spatial std, not the draw amplitude — that clarifies the 26% block. But my analytic estimate of the projected GRF amplitude disagrees with the numeric one by ~3×. Let me pin down the projection:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, sys, math
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+from scipy.sparse import load_npz
+st = np.load("runs/E04_systematics/station_E02.npz")
+X, t_end, X_sub = st["X"], st["t_end"], st["X_sub"]
+A = load_npz("runs/E04_systematics/station_E02_A.npz")
+print("A", A.shape, "vox_shape", st["vox_shape"], "origin", st["vox_origin"])
+rs = np.asarray(A.sum(axis=1)).ravel()
+print("A row sums vs mean t_end: centre %.2f vs %.2f | ratio med %.3f" % (rs[18*37+18], t_end[18,18].mean(), np.median(rs/t_end.mean(axis=-1).ravel())))
+# X from mesh vs path-length integral: X_sub mean * density check
+print("X centre %.2f; rho*mean(t_end) centre %.2f; X_sub mean centre %.2f" % (X[18,18], 2.3*t_end[18,18].mean(), X_sub[18,18].mean()))
+
+# direct test: one GRF field, project vs direct fine line integral on central ray
+import systematics_model as sm
+rng = np.random.default_rng(7)
+for ell in (1.0, 3.0):
+    f = sm.grf_3d(tuple(st["vox_shape"]), 0.5, ell, rng, n=1)[0]
+    dX = A @ f.reshape(-1, 1)
+    dX = float((dX * 2.3)[0,0]) if hasattr(dX, '__len__') else float(dX*2.3)
+    # direct integral along the central sub-ray with fine steps
+    o = np.array([0.,0.,0.]); u = np.array([0.,0.,1.])
+    ts = np.arange(0.005, t_end[18,18].mean(), 0.01)
+    pts = o[None,:] + ts[:,None]*u[None,:]
+    org = st["vox_origin"]; dx = 0.5
+    idx = np.floor((pts - org)/dx).astype(int)
+    nx,ny,nz = st["vox_shape"]
+    vals = f[idx[:,0], idx[:,1], idx[:,2]]
+    dX_direct = np.trapezoid(vals, ts)*2.3
+    # analytic rms of line integral over path L
+    L = t_end[18,18].mean()
+    rms_analytic = 2.3*math.sqrt(2*L*ell*math.sqrt(math.pi/2))
+    print(f"ell={ell:g}: one-field dX: project {dX:.3f} vs direct {dX_direct:.3f} m.w.e.; analytic rms over fields would be {rms_analytic:.2f}")
+# ensemble check at centre bin
+for ell in (1,3,10):
+    d = np.load(f"runs/E04_systematics/grf_ell{ell}.npz")["het"]
+    L = t_end[18,18].mean()
+    ana = 1.597*2.3*math.sqrt(2*L*ell*math.sqrt(math.pi/2))/X[18,18]
+    print(f"ell={ell:g}: het rms over fields, centre bin {100*np.std(d[:,18,18]):.2f}% per unit delta (analytic {100*ana:.2f}%); "
+          f"whole-map rms {100*np.sqrt(np.mean(d**2)):.2f}%")
+EOF
+A (1369, 4161303) vox_shape [201 201 103] origin [-50. -50.  -1.]
+A row sums vs mean t_end: centre 30.50 vs 30.51 | ratio med 1.000
+X centre 66.30; rho*mean(t_end) centre 70.17; X_sub mean centre 66.30
+ell=1: one-field dX: project 14.840 vs direct 10.977 m.w.e.; analytic rms over fields would be 20.11
+ell=3: one-field dX: project -12.527 vs direct 64.642 m.w.e.; analytic rms over fields would be 34.84
+ell=1: het rms over fields, centre bin 15.19% per unit delta (analytic 48.45%); whole-map rms 17.06%
+ell=3: het rms over fields, centre bin 19.86% per unit delta (analytic 83.91%); whole-map rms 19.39%
+ell=10: het rms over fields, centre bin 35.22% per unit delta (analytic 153.21%); whole-map rms 34.11%
+> build · mimo-v2.6-pro
+Found a strong lead on the projection. Let me verify the voxel-index ordering hypothesis directly:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, sys, math
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+from scipy.sparse import load_npz
+import systematics_model as sm
+st = np.load("runs/E04_systematics/station_E02.npz")
+X, t_end = st["X"], st["t_end"]
+A = load_npz("runs/E04_systematics/station_E02_A.npz")
+nx, ny, nz = [int(v) for v in st["vox_shape"]]
+rng = np.random.default_rng(1234)
+g = sm.dlnS_dlnX(X)
+ci = 18*37 + 18
+
+for ell in (1.0, 3.0, 10.0):
+    n = 300
+    f = sm.grf_3d((nx, ny, nz), 0.5, ell, rng, n=n)
+    # field sanity: variance and correlation length along x
+    v = float(np.var(f)); 
+    cl = sm.grf_correlation_length(f[0], 0.5, axis=0)
+    # current (scrambled) projection as in StationGeometry.project
+    cur = (A @ f.reshape(n, -1).T).T * 2.3
+    # correct ordering: matrix column k = ix + nx*(iy + ny*iz) -> flatten of f.transpose(2,1,0)
+    cor = (A @ f.transpose(0, 3, 2, 1).reshape(n, -1).T).T * 2.3
+    L = t_end[18, 18].mean()
+    ana = 2.3*math.sqrt(2*L*ell*math.sqrt(math.pi/2))
+    for name, arr in (("current", cur), ("correct", cor)):
+        rel = arr * g[None] / X[None]
+        print(f"ell={ell:4.1f} field var {v:.3f} ell_rec {cl:.2f} | {name}: dX rms centre {arr[:,ci].std():6.2f} m.w.e. "
+              f"(analytic {ana:6.2f}); rel rms centre {100*rel[:,ci].std():5.2f}% per unit delta; map rms {100*np.sqrt(np.mean(rel**2)):5.2f}%")
+EOF
+Command moved to the background (shell ID: sh_24be9ee280019OqgSTadk87g5v).
+PID: 3546677
+Output is streaming to: /home/hadar/.local/share/opencode/shell/8c6b3e1228b7722dbd626f8cf0c749640d64a48f/sh_24be9ee280019OqgSTadk87g5v.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · mimo-v2.6-pro
+While that runs, let me inspect the tests (checklist item) and the E04 report's absorption/summary code:
+[0m✱ [0mGrep "def test|assert" [90min tests/test_systematics_model.py · 60 matches[0m
+[0m✱ [0mGrep "def test" [90min tests/test_robust_detection.py · 11 matches[0m
+> build · mimo-v2.6-pro
+Now the opacity question (check 4) while the GRF job runs:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la runs/E02_amendA/fullacc_ref/digi/tracks.npz runs/E02_fullacc_ext/digi/tracks.npz 2>/dev/null; ls runs/E06_survey/opacity 2>/dev/null | head
+-rw-rw-r-- 1 hadar hadar 1388474 Dec  5 13:54 runs/E02_amendA/fullacc_ref/digi/tracks.npz
+-rw-rw-r-- 1 hadar hadar 2130743 Dec  5 17:22 runs/E02_fullacc_ext/digi/tracks.npz
+sky_+0.30_+0.00_+0.00.npz
+sky_+0.30_-0.20_+0.00.npz
+sky_+0.30_-0.20_+0.08.npz
+sky_+0.30_-0.20_+0.09.npz
+sky_-11.88_-10.62_+2.20.npz
+sky_-11.88_-10.62_+2.28.npz
+sky_-11.88_-10.62_+2.29.npz
+sky_-11.92_-6.92_+0.40.npz
+sky_-11.92_-6.92_+0.48.npz
+sky_-11.92_-6.92_+0.49.npz
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "def (tan_coords|load_tracks|sample_mask)" [90min tools/analysis/void_detection.py · 3 matches[0m
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=2 uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+import void_detection as vd
+st = np.load("runs/E04_systematics/station_E02.npz")
+X = st["X"]; g37 = None
+# tan grid edges identical to templates
+d = np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")
+edges = np.asarray(d["edges"], float)
+n = len(edges)-1
+res = {}
+tot = np.zeros((n,n)); cnt = np.zeros((n,n))
+for p in ("runs/E02_amendA/fullacc_ref/digi/tracks.npz", "runs/E02_fullacc_ext/digi/tracks.npz"):
+    tr = vd.load_tracks(p)
+    m = vd.sample_mask(tr, "mip")
+    tx, ty = vd.tan_coords(tr, m)
+    op = np.asarray(tr["opacity_before_mwe"], float)[m]
+    ix = np.digitize(tx, edges)-1; iy = np.digitize(ty, edges)-1
+    ok = (ix>=0)&(ix<n)&(iy>=0)&(iy<n)&np.isfinite(op)&(op>0)
+    np.add.at(cnt, (ix[ok], iy[ok]), 1.0)
+    np.add.at(tot, (ix[ok], iy[ok]), op[ok])
+    print(p.split("/")[1], "tracks", m.sum(), "theta max %.1f deg" % np.degrees(np.arctan(np.hypot(tx,ty).max())))
+mean = np.divide(tot, cnt, out=np.full_like(tot, np.nan), where=cnt>0)
+c = 0.5*(edges[:-1]+edges[1:])
+CX, CY = np.meshgrid(c, c, indexing="ij")
+tan = np.hypot(CX, CY); th = np.degrees(np.arctan(tan))
+for lo, hi in ((0,.2),(.2,.4),(.4,.6),(.6,.7),(.7,.8),(.8,1.0)):
+    sel = (tan>=lo)&(tan<hi)&(cnt>=20)
+    if sel.sum()==0: sel = (tan>=lo)&(tan<hi)&(cnt>=5)
+    if sel.sum()==0:
+        print(f"tan {lo}-{hi}: no bins with tracks"); continue
+    r = X[sel]/mean[sel]
+    print(f"tan {lo}-{hi}: n={sel.sum():3d} tracks/bin med {np.median(cnt[sel]):7.0f} | X_mesh med {np.median(X[sel]):6.1f} | ntuple mean med {np.median(mean[sel]):6.1f} | ratio med {np.median(r):.3f} range {r.min():.2f}-{r.max():.2f}")
+EOF
+E02_amendA tracks 2354 theta max 45.0 deg
+E02_fullacc_ext tracks 3614 theta max 46.4 deg
+tan 0-0.2: n= 34 tracks/bin med      24 | X_mesh med   65.9 | ntuple mean med   66.2 | ratio med 0.996 range 0.98-1.01
+tan 0.2-0.4: n= 36 tracks/bin med      23 | X_mesh med   62.4 | ntuple mean med   62.7 | ratio med 0.998 range 0.98-1.02
+tan 0.4-0.6: n=  1 tracks/bin med      23 | X_mesh med   58.6 | ntuple mean med   59.0 | ratio med 0.995 range 0.99-0.99
+tan 0.6-0.7: n= 47 tracks/bin med       6 | X_mesh med   63.4 | ntuple mean med   63.5 | ratio med 1.003 range 0.98-1.06
+tan 0.7-0.8: n= 13 tracks/bin med       6 | X_mesh med   61.2 | ntuple mean med   61.5 | ratio med 1.000 range 0.98-1.01
+tan 0.8-1.0: n=  1 tracks/bin med       7 | X_mesh med   61.3 | ntuple mean med   61.6 | ratio med 0.996 range 1.00-1.00
+> build · mimo-v2.6-pro
+No 20% discrepancy in per-bin comparison — agreement is within ~1% at all angles. Let me check whether the claim is a weighting artefact (ring aggregates):
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=2 uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+import void_detection as vd
+st = np.load("runs/E04_systematics/station_E02.npz"); X = st["X"]
+d = np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")
+edges = np.asarray(d["edges"], float); n = len(edges)-1
+c = 0.5*(edges[:-1]+edges[1:]); CX, CY = np.meshgrid(c, c, indexing="ij")
+tan = np.hypot(CX, CY)
+tot = np.zeros((n,n)); cnt = np.zeros((n,n)); sq = np.zeros((n,n))
+for p in ("runs/E02_amendA/fullacc_ref/digi/tracks.npz", "runs/E02_fullacc_ext/digi/tracks.npz"):
+    tr = vd.load_tracks(p); m = vd.sample_mask(tr, "mip")
+    tx, ty = vd.tan_coords(tr, m); op = np.asarray(tr["opacity_before_mwe"], float)[m]
+    ix = np.digitize(tx, edges)-1; iy = np.digitize(ty, edges)-1
+    ok = (ix>=0)&(ix<n)&(iy>=0)&(iy<n)&np.isfinite(op)&(op>0)
+    np.add.at(cnt, (ix[ok], iy[ok]), 1.0); np.add.at(tot, (ix[ok], iy[ok]), op[ok])
+mean = np.divide(tot, cnt, out=np.full_like(tot, np.nan), where=cnt>0)
+print("tan-ring | unweighted mean X_mesh | track-weighted mean ntuple | unweighted mean per-bin ntuple | X_mesh p90")
+for lo, hi in ((0.5,0.7),(0.7,0.8),(0.8,1.0),(0.7,1.0)):
+    sel = (tan>=lo)&(tan<hi)
+    w = cnt[sel]; op_sel = mean[sel]
+    valid = np.isfinite(op_sel)
+    tw = np.sum(w[valid]*op_sel[valid])/max(np.sum(w[valid]),1)
+    print(f"{lo}-{hi}: X_mesh mean {X[sel].mean():6.1f} p90 {np.percentile(X[sel],90):6.1f} max {X[sel].max():6.1f} | tw-mean ntuple {tw:6.1f} | bin-mean ntuple {np.nanmean(op_sel):6.1f} | bins w/ tracks {valid.sum()}/{sel.sum()}")
+# what the rate-weighted exposure sees: expected-count weighted X at 30d
+r0n = np.asarray(d["r0_null"], float)
+for lo, hi in ((0.7,1.0),):
+    sel = (tan>=lo)&(tan<hi)
+    print(f"rate-weighted mean X over tan {lo}-{hi}: {np.sum(X[sel]*r0n[sel])/np.sum(r0n[sel]):.1f}")
+EOF
+tan-ring | unweighted mean X_mesh | track-weighted mean ntuple | unweighted mean per-bin ntuple | X_mesh p90
+0.5-0.7: X_mesh mean   77.7 p90   96.7 max  100.9 | tw-mean ntuple   72.8 | bin-mean ntuple   76.9 | bins w/ tracks 259/268
+0.7-0.8: X_mesh mean   82.2 p90  103.9 max  107.6 | tw-mean ntuple   76.3 | bin-mean ntuple   79.7 | bins w/ tracks 140/180
+0.8-1.0: X_mesh mean   86.9 p90  112.1 max  119.2 | tw-mean ntuple   76.0 | bin-mean ntuple   78.4 | bins w/ tracks 97/384
+0.7-1.0: X_mesh mean   85.4 p90  110.7 max  119.2 | tw-mean ntuple   76.2 | bin-mean ntuple   79.2 | bins w/ tracks 237/564
+rate-weighted mean X over tan 0.7-1.0: 77.8
+> build · mimo-v2.6-pro
+Per-bin mesh vs ntuple agrees to ~1% at every angle — the "20%" is a ring-weighting artefact. Now the PI-hypothesis window test (check 3):
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, sys, math
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+import systematics_model as sm, robust_detection as rd
+d = np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")
+edges = np.asarray(d["edges"], float); n = 37
+r0 = np.asarray(d["r0"], float); r0n = np.asarray(d["r0_null"], float)
+meta = __import__("json").loads(str(d["meta"][0]))
+T = 30*86400.0
+b = r0n*T
+frac2 = np.divide(np.asarray(d["dr_L2.0_exp"],float), r0, out=np.zeros_like(r0), where=r0>1e-9)
+s = frac2*b
+c = 0.5*(edges[:-1]+edges[1:]); CX, CY = np.meshgrid(c, c, indexing="ij")
+th = np.degrees(np.arctan(np.hypot(CX, CY)))
+print("signal sum total %.3g; frac within 17deg %.2f, 11deg %.2f" % (s.sum(), s[th<=17].sum()/s.sum(), s[th<=11].sum()/s.sum()))
+print("b>=1 bins at 30d: %d/%d; theta range of mask %.1f-%.1f deg" % ((b>=1).sum(), b.size, th[b>=1].min(), th[b>=1].max()))
+geom = sm.StationGeometry(sm.TanGrid(), cache="runs/E04_systematics/station_E02.npz")
+ens = sm.SystematicsEnsemble(grid=geom.grid, geometry=geom, ell=3.0, delta=0.03,
+                             tower_cache="runs/E04_systematics",
+                             common_path="runs/E04_systematics/common.npz")
+names, cols, sig = ens.linear_columns(b, with_gp=False)
+_, U = rd.profile_columns(b, names, cols, sig)
+print("nuisance columns:", len(names))
+def zA_for(cut, L="2.0"):
+    frac = np.divide(np.asarray(d[f"dr_L{L}_exp"],float), r0, out=np.zeros_like(r0), where=r0>1e-9)
+    ss = frac*b
+    mask = (b>=1) & (th<=cut)
+    sc0 = rd.LinearScan(b, np.zeros((b.size,0)), mask=mask)
+    sc = rd.LinearScan(b, U, mask=mask)
+    z0, z = sc0.zA(ss), sc.zA(ss)
+    return z0, z, z/z0, mask.sum()
+print("cut(deg) | bins | Z_A(no nuis) | Z_A(profiled) | kept")
+for cut in (11, 17, 25, 30, 44):
+    z0, z, r, nb = zA_for(cut)
+    print(f"{cut:5d} | {nb:4d} | {z0:8.2f} | {z:8.2f} | {r:.3f}")
+# per-size at full window
+for L in ("2.0","1.5","1.0"):
+    z0, z, r, nb = zA_for(44.2, L)
+    print(f"L={L}: Z_A none {z0:.2f} profiled {z:.2f} kept {r:.3f}")
+EOF
+signal sum total 3.26e+03; frac within 17deg 0.98, 11deg 0.97
+b>=1 bins at 30d: 1306/1369; theta range of mask 0.0-50.8 deg
+nuisance columns: 86
+cut(deg) | bins | Z_A(no nuis) | Z_A(profiled) | kept
+   11 |   45 |    12.86 |     8.51 | 0.662
+   17 |  109 |    12.86 |     8.77 | 0.682
+   25 |  241 |    12.89 |     8.96 | 0.696
+   30 |  377 |    12.89 |     8.99 | 0.697
+   44 | 1069 |    12.89 |     9.04 | 0.701
+L=2.0: Z_A none 12.89 profiled 9.04 kept 0.702
+L=1.5: Z_A none 5.72 profiled 4.22 kept 0.738
+L=1.0: Z_A none 2.08 profiled 1.65 kept 0.795
+> build · mimo-v2.6-pro
+The signal sits inside θ≤17° but the window only weakly affects the profile loss (0.68→0.70 from 17°→44°). Now the threshold side — does a wider window tame the null tail? Small toy run (read-only, ~3000 toys, one scenario):
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=4 timeout 600 uv run python - <<'EOF'
+import numpy as np, sys, math, time
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+import systematics_model as sm, robust_detection as rd, void_detection as vd
+d = np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")
+edges = np.asarray(d["edges"], float); r0n = np.asarray(d["r0_null"], float)
+T = 30*86400.0; b = r0n*T
+c = 0.5*(edges[:-1]+edges[1:]); CX, CY = np.meshgrid(c, c, indexing="ij")
+th = np.degrees(np.arctan(np.hypot(CX, CY)))
+geom = sm.StationGeometry(sm.TanGrid(), cache="runs/E04_systematics/station_E02.npz")
+ens = sm.SystematicsEnsemble(grid=geom.grid, geometry=geom, ell=3.0, delta=0.03,
+                             tower_cache="runs/E04_systematics",
+                             common_path="runs/E04_systematics/common.npz")
+names, cols, sig = ens.linear_columns(b, with_gp=False)
+_, U = rd.profile_columns(b, names, cols, sig)
+scans = {}
+for cut in (17.0, 44.0):
+    mask = (b>=1) & (th<=cut)
+    scans[f"cut{cut:g}"] = rd.LinearScan(b, U, mask=mask)
+    scans[f"cut{cut:g}_nonuis"] = rd.LinearScan(b, np.zeros((b.size,0)), mask=mask)
+rng = np.random.default_rng(987)
+N = 3000
+out = {k: np.empty(N) for k in scans}
+t0 = time.time()
+for i in range(N):
+    e = ens.draw(rng, b, use_het=True, use_lidar=True, with_pose=True,
+                 with_dipole=True, with_spectral=True, with_density=True,
+                 with_norm=True)[0]
+    n_ = rng.poisson(np.clip(e, 0.0, None))
+    for k, sc in scans.items():
+        out[k][i] = sc.stat(n_)
+print(f"{N} toys in {time.time()-t0:.0f}s")
+for k, x in out.items():
+    tf = vd.tail_threshold(x, rd.P_DETECT)
+    print(f"{k:16s} med {np.median(x):6.2f} p90 {np.quantile(x,0.9):6.2f} p99 {np.quantile(x,0.99):6.2f} "
+          f"tail_thr {tf.get('threshold_tail', float('nan')):6.2f} emp {tf.get('threshold_empirical', float('nan')):6.2f} ks_p {tf.get('ks_tail',{}).get('p', float('nan')):.3f}")
+EOF
+3000 toys in 4s
+cut17            med   2.90 p90   3.81 p99   4.66 tail_thr    nan emp    nan ks_p nan
+cut17_nonuis     med  23.15 p90 221.05 p99 444.58 tail_thr    nan emp    nan ks_p nan
+cut44            med   3.52 p90   4.47 p99   5.51 tail_thr    nan emp    nan ks_p nan
+cut44_nonuis     med   9.79 p90 291.89 p99 589.43 tail_thr    nan emp    nan ks_p nan
+> build · mimo-v2.6-pro
+Let me verify the KS-gate/stop-criteria consistency against the run records:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json, glob, math
+DAY=86400.0; MEAS={7*DAY:"7d",30*DAY:"30d",90*DAY:"90d",365.25*DAY:"1yr"}
+fails=[]; thr={}
+for p in sorted(glob.glob("runs/E04_main/E04_*.json")):
+    if "nullz" in p: continue
+    r=json.load(open(p)); scn=r["scenario"]
+    for Tk,bl in r["blind"].items():
+        T=float(Tk)
+        for m,s in bl["by_method"].items():
+            if not s["calibrated"]:
+                fails.append((scn, T_LABEL:=({v:k for k,v in {7*DAY:"7d",30*DAY:"30d",90*DAY:"90d",365.25*DAY:"1yr"}.items()}).get(T, f"{T/DAY:.0f}d"), m,
+                              round(s.get("ks_two_sample",0),4)))
+            if T in MEAS and m in ("b_profile","bp_gp") and scn in ("smooth","d3l3"):
+                thr.setdefault((scn,MEAS[T],m), s["threshold"])
+print("KS failures (%d):" % len(fails))
+for f in fails: print("  ", f)
+print("thresholds:", {k: round(v,2) for k,v in sorted(thr.items())})
+# spot check blind L=2 power for d3l3 b' at 30d/1yr and L_min interpolation inputs
+r=json.load(open("runs/E04_main/E04_d3l3.json"))
+for Tk in ("2592000","31557600"):
+    bl=r["blind"][Tk]
+    for m in ("bp_gp","c_smooth"):
+        s=bl["by_method"][m]
+        print(f"d3l3 T={float(Tk)/DAY:.0f}d {m}: thr {s['threshold']:.2f} power L1.5 {s['power']['1.5']:.2f} L2.0 {s['power']['2']:.2f} L1.0 {s['power']['1']:.2f}")
+EOF
+KS failures (7):
+   ('d1l1', '180d', 'b_profile', 0.0024)
+   ('d1l1', '180d', 'bp_gp', 0.0027)
+   ('d3l10', '365d', 'c_smooth', 0.0024)
+   ('d5l3', '30d', 'b_profile', 0.006)
+   ('d5l3', '30d', 'bp_gp', 0.0026)
+   ('d5l3', '180d', 'bp_gp', 0.0035)
+   ('d5l3', '3652d', 'a_flat', 0.0043)
+thresholds: {('d3l3', '1yr', 'b_profile'): 9.18, ('d3l3', '1yr', 'bp_gp'): 9.04, ('d3l3', '30d', 'b_profile'): 6.93, ('d3l3', '30d', 'bp_gp'): 6.95, ('d3l3', '7d', 'b_profile'): 6.48, ('d3l3', '7d', 'bp_gp'): 6.45, ('d3l3', '90d', 'b_profile'): 7.22, ('d3l3', '90d', 'bp_gp'): 7.13, ('smooth', '1yr', 'b_profile'): 9.07, ('smooth', '1yr', 'bp_gp'): 9.07, ('smooth', '30d', 'b_profile'): 6.44, ('smooth', '30d', 'bp_gp'): 6.44, ('smooth', '7d', 'b_profile'): 6.25, ('smooth', '7d', 'bp_gp'): 6.25, ('smooth', '90d', 'b_profile'): 7.15, ('smooth', '90d', 'bp_gp'): 7.15}
+Traceback (most recent call last):
+  File "<stdin>", line 21, in <module>
+KeyError: '2592000'
+> build · mimo-v2.6-pro
+Two contradictions found in the KS/stop-criteria claims. Quick power spot-check with correct keys:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json
+r=json.load(open("runs/E04_main/E04_d3l3.json"))
+for Tk in ("2.592e+06","3.15576e+07"):
+    bl=r["blind"][Tk]
+    for m in ("b_profile","bp_gp","c_smooth"):
+        s=bl["by_method"][m]
+        print(f"d3l3 T={float(Tk)/86400:.0f}d {m:9s}: thr {s['threshold']:5.2f}  power L1.0 {s['power']['1']:.2f} L1.5 {s['power']['1.5']:.2f} L2.0 {s['power']['2']:.2f}")
+# how the Lmin table rows label methods: check a 'none' and 'smooth' row quickly
+for scn in ("none","smooth"):
+    rr=json.load(open(f"runs/E04_main/E04_{scn}.json"))
+    bl=rr["blind"]["2.592e+06"]
+    for m in ("b_profile","c_smooth"):
+        s=bl["by_method"][m]
+        print(f"{scn} 30d {m:9s}: thr {s['threshold']:5.2f} power L1.5 {s['power']['1.5']:.2f} L2.0 {s['power']['2']:.2f}")
+EOF
+d3l3 T=30d b_profile: thr  6.93  power L1.0 0.00 L1.5 0.00 L2.0 0.70
+d3l3 T=30d bp_gp    : thr  6.95  power L1.0 0.00 L1.5 0.00 L2.0 0.64
+d3l3 T=30d c_smooth : thr  5.47  power L1.0 0.00 L1.5 0.11 L2.0 0.96
+d3l3 T=365d b_profile: thr  9.18  power L1.0 0.00 L1.5 0.20 L2.0 1.00
+d3l3 T=365d bp_gp    : thr  9.04  power L1.0 0.00 L1.5 0.12 L2.0 1.00
+d3l3 T=365d c_smooth : thr  8.90  power L1.0 0.00 L1.5 0.17 L2.0 0.97
+none 30d b_profile: thr  5.30 power L1.5 0.51 L2.0 1.00
+none 30d c_smooth : thr  5.07 power L1.5 0.14 L2.0 1.00
+smooth 30d b_profile: thr  6.44 power L1.5 0.00 L2.0 0.80
+smooth 30d c_smooth : thr  5.51 power L1.5 0.10 L2.0 0.97
+> build · mimo-v2.6-pro
+All checks are conclusive. Writing the review report:
+[0m← [0mWrite experiments/reviews/E04_r1.md
+Created file successfully: experiments/reviews/E04_r1.md
+> build · mimo-v2.6-pro
+`experiments/reviews/E04_r1.md` written. Background check (direct line-integral recomputation) still running; the conclusion is already fixed by two independent measurements.
+
+**VERDICT: CHANGES_REQUIRED**
+
+**Q2 (inhomogeneity):** Mechanism/units/δ-on-density are correct, but the projection has a **voxel-index mismatch** (`ray_bundle_matrix` uses `ix + nx(iy+ny·iz)`, `project()` flattens C-order, z fastest; 201≠103 ⇒ scrambled field). Measured projected rms is 3–4× too small (variance 10–19× below the analytic `ρ√(2Lℓ√(π/2))`; a direct integral of the *same* field disagrees with `project()` outright). "Not limiting ≤0.11 m" is unproven: corrected amplitude ≈0.5/0.8/1.5 % per 1 % δ; at δ=5 %, ℓ=10 m (~7 % per-bin rms) it is comparable to the 1.5–2 m void signal.
+
+**Q3 (smooth block):** PI hypothesis weakly right. Signal is concentrated (97 % within θ≤11°) and profiling the 86 modes keeps only 0.70 of Z_A; but the map already extends to θ≈45°, and widening 17°→44° recovers only 0.682→0.701 of Z_A while the blind look-elsewhere threshold *rises* (p99 4.66→5.51 at 30 d) — E03's θ≤60° window should not buy back much; external constraints on the 26 % norm/spectral/density block are the real lever.
+
+**Q4 (20 % opacity):** E06 is right. Per-bin mesh vs ntuple agree to ≤1 % in every tan ring (I re-binned both E02 null ntuples); "83 vs 68" is an unweighted-ring-mean vs track-weighted-mean artefact (237/564 outer bins populated). Not an E04 bug; the caveat's "steeper outer slope" is moot.
+
+**Required fixes:** (1) **blocker** — fix the flatten convention, regenerate towers/GP covariances, re-run the grid, re-issue the δ/ℓ claim, add a projection regression test; (2) **major** — the stop-criteria claim is false: d5l3 (b) and (b′) fail the KS gate at 30 d (7 failures total), correct the report and row labels; (3) **major** — publish (b′) rows only, not the per-row (c)/(b′) mixture; (4) **major** — truncations to 99.9 %, add #5 residual covariance, quote only T≤1 yr until the threshold-rise artefact is gone. Keep (b′) as default only after (1)+(4).
+[90mwaiting for 1 background job[0m
+> build · mimo-v2.6-pro
+The background check died on a shape bug in my own diagnostic (flatten mismatch — ironic given the finding). The blocker claim still needs the decisive confirmation that the *corrected* ordering reproduces the analytic amplitude, so let me re-run it fixed:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, sys, math
+sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools")
+from scipy.sparse import load_npz
+import systematics_model as sm
+st = np.load("runs/E04_systematics/station_E02.npz")
+X, t_end = st["X"], st["t_end"]
+A = load_npz("runs/E04_systematics/station_E02_A.npz")
+nx, ny, nz = [int(v) for v in st["vox_shape"]]
+rng = np.random.default_rng(1234)
+g = sm.dlnS_dlnX(X).ravel(); Xf = X.ravel()
+ci = 18*37 + 18
+L = t_end[18, 18].mean()
+o = np.array([0., 0., 0.]); u = np.array([0., 0., 1.])
+ts = np.arange(0.025, L, 0.05)
+pts = o[None, :] + ts[:, None]*u[None, :]
+org = st["vox_origin"]; dx = 0.5
+idx = np.floor((pts - org)/dx).astype(int)
+for ell in (1.0, 3.0, 10.0):
+    n = 80
+    f = sm.grf_3d((nx, ny, nz), 0.5, ell, rng, n=n)
+    v = float(np.var(f[:, ::7, ::7, ::5]))
+    cur = (A @ f.reshape(n, -1).T).T * 2.3        # current project(): C-order flatten
+    cor = (A @ f.transpose(0, 3, 2, 1).reshape(n, -1).T).T * 2.3   # matrix convention
+    dire = (f[:, idx[:, 0], idx[:, 1], idx[:, 2]] * 0.05 * 2.3).sum(axis=1)   # direct line integral
+    ana = 2.3*math.sqrt(2*L*ell*math.sqrt(math.pi/2))
+    rc = cur * g[None]/Xf[None]; rr = cor * g[None]/Xf[None]
+    print(f"ell={ell:4.1f} field var {v:.3f} | dX rms centre (m.w.e.): current {cur[:,ci].std():6.2f} "
+          f"correct {cor[:,ci].std():6.2f} direct {dire.std():6.2f} analytic {ana:6.2f} | "
+          f"rel rms centre %/unit-delta: current {100*rc[:,ci].std():5.2f} correct {100*rr[:,ci].std():5.2f} | "
+          f"map rms %: current {100*np.sqrt(np.mean(rc**2)):5.2f} correct {100*np.sqrt(np.mean(rr**2)):5.2f}", flush=True)
+EOF
+Command moved to the background (shell ID: sh_24c15fbc5001SauZa5mZ4dUTck).
+PID: 3606836
+Output is streaming to: /home/hadar/.local/share/opencode/shell/8c6b3e1228b7722dbd626f8cf0c749640d64a48f/sh_24c15fbc5001SauZa5mZ4dUTck.out
+> build · mimo-v2.6-pro
+Confirmation run launched in the background (three ℓ values, current vs corrected ordering vs an independent direct line integral). It will settle the exact corrected amplitudes; the review report `experiments/reviews/E04_r1.md` is already complete and its verdict does not depend on the result — I'll amend the numbers in the report if the run disagrees materially with the analytic values already quoted (0.5/0.8/1.5 % per 1 % δ).
+> build · mimo-v2.6-pro
+The confirmation is decisive — the corrected ordering reproduces both the independent direct line integral and the analytic amplitude, while `project()`'s current ordering is 3–4× short. Let me update the report with the verified numbers:
+[0m← [0mEdit experiments/reviews/E04_r1.md
+Index: experiments/reviews/E04_r1.md
+===================================================================
+--- experiments/reviews/E04_r1.md
++++ experiments/reviews/E04_r1.md
+@@ -30,18 +30,20 @@
+    whole-path opacity. But the projection has a **voxel-index mismatch**:
+    `ray_bundle_matrix` stores columns as `k = ix + nx·(iy + ny·iz)` (x fastest)
+    while `project()` flattens the field C-order (z fastest; `nx=201 ≠ nz=103`) —
+    a permutation of the voxel box. Consequence: the path integral sums
+-   quasi-independent voxels instead of the correlated field. Measured: A row sums
+-   = path length (30.50 vs 30.51 m, fine), but the projected per-bin rms at the
+-   centre is 15.2/19.9/35.2 % per unit δ (ℓ = 1/3/10 m) vs the analytic line-integral
+-   rms `ρ√(2Lℓ√(π/2))·|dlnS/dlnX|/X` = 48/84/153 % — a 10–19× variance deficit,
+-   exactly the scramble signature; a direct fine-step integral of the *same* field
+-   along the central ray disagrees with `project()` outright (ℓ = 3: −12.5 vs
+-   +64.6 m.w.e.). No test covers `project()`/`ray_bundle_matrix` against a direct
+-   integral (tests cover only the bare GRF). Corrected amplitude ≈ 0.5/0.8/1.5 %
+-   per 1 % δ (3–4× the reported 0.17/0.19/0.34); at δ = 5 %, ℓ = 10 m the per-bin
+-   rms (~7 %) is comparable to the void signal (frac 3.2 % at 1.5 m, 7.1 % at 2 m).
++   quasi-independent voxels instead of the correlated field. Measured (80 fresh
++   GRF realisations per ℓ; field variance 1.00): A row sums = path length
++   (30.50 vs 30.51 m, fine), but the dX rms at the central bin is 5.7/7.1/16.5
++   m.w.e. with the current flatten vs 18.2/29.6/57.8 with the matrix's own
++   ordering, matching an independent fine-step line integral of the same fields
++   (19.6/29.4/57.7) and the analytic `ρ√(2Lℓ√(π/2))` (20.1/34.8/63.6): a
++   10–18× variance deficit, exactly the scramble signature. No test covers
++   `project()`/`ray_bundle_matrix` against a direct integral (tests cover only the
++   bare GRF). Corrected per-bin amplitude: 0.44/0.71/1.39 % rms per 1 % δ at the
++   centre (whole-map 0.39/0.65/1.16 %) vs the reported 0.17/0.19/0.34 — 2.3–4.2×
++   larger; at δ = 5 %, ℓ = 10 m the per-bin rms (~7 %) is comparable to the void
++   signal (frac 3.2 % at 1.5 m, 7.1 % at 2 m).
+    The "inhomogeneity ≤ 0.11 m, not limiting" claim is therefore **unproven** and
+    must be re-derived after the fix (it may survive — the field is smooth and the
+    fit absorbs part of it — but δ5-l10 is at risk).
+ 
+
+> build · mimo-v2.6-pro
+[0m← [0mEdit experiments/reviews/E04_r1.md
+Index: experiments/reviews/E04_r1.md
+===================================================================
+--- experiments/reviews/E04_r1.md
++++ experiments/reviews/E04_r1.md
+@@ -92,9 +92,10 @@
+ 
+ 1. **BLOCKER** — `tools/analysis/systematics_model.py:524-531` (`project`; with
+    `ray_bundle_matrix`, `:377`): voxel-index convention mismatch (matrix
+    `ix + nx(iy + ny·iz)` vs C-order flatten) scrambles the GRF; projected #4
+-   amplitude understated 3–4× in rms (10–19× in variance). Fix the flatten order
++   amplitude understated 2.3–4.2× in rms (10–18× in variance; confirmed against a
++   direct line integral). Fix the flatten order
+    (or the matrix index), regenerate `grf_ell*.npz` towers + GP covariances, re-run
+    the scenario grid, re-issue the "inhomogeneity not limiting" claim and the δ/ℓ
+    rows; add a regression test (projected rms vs `ρ√(2Lℓ√(π/2))·|g|/X`, and a
+    per-bin direct line-integral check).
+
+> build · mimo-v2.6-pro
+Verification complete and folded into `experiments/reviews/E04_r1.md`. The blocker is now confirmed three ways on fresh GRF realisations (field variance 1.00):
+
+- dX rms at the central bin (ℓ = 1/3/10 m): **current flatten 5.7/7.1/16.5** vs **matrix-convention flatten 18.2/29.6/57.8** m.w.e., matching an independent fine-step line integral (19.6/29.4/57.7) and the analytic `ρ√(2Lℓ√(π/2))` (20.1/34.8/63.6).
+- So `project()` understates the projected inhomogeneity by **2.3–4.2× in rms** (10–18× in variance); corrected amplitude is 0.44/0.71/1.39 % rms per 1 % δ at the centre (whole-map 0.39/0.65/1.16 %), vs the reported 0.17/0.19/0.34. At δ = 5 %, ℓ = 10 m that is ~7 % per-bin rms — comparable to the void signal (3.2 % at 1.5 m, 7.1 % at 2 m).
+
+**VERDICT: CHANGES_REQUIRED** stands unchanged: fix the flatten-order mismatch in `StationGeometry.project`/`ray_bundle_matrix`, regenerate the `grf_ell*` towers and GP covariances, re-run the grid and re-issue the "inhomogeneity not limiting" claim (issue 1, blocker); then the KS/stop-criteria corrections (d5l3 (b)/(b′) fail at 30 d), the single-method (b′) rows, and the 99.9 % truncation + #5 residual covariance before any number goes to the viewer/atlas.

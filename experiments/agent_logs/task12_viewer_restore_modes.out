@@ -1,0 +1,3051 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by exploring the current state of the viewer and the recovered v2 files.
+[0m$ [0mls -la tools/viewer/ tools/viewer/_v2_recovered/ 2>&1; echo "---"; ls -la reports/ 2>&1 | head -30
+tools/viewer/:
+total 136
+drwxrwxr-x 5 hadar hadar  4096 Dec  5 03:32 .
+drwxrwxr-x 5 hadar hadar  4096 Dec  4 20:08 ..
+-rw-rw-r-- 1 hadar hadar 40638 Dec  5 02:08 build_viewer.py
+drwxrwxr-x 2 hadar hadar  4096 Dec  5 02:36 __pycache__
+-rw-rw-r-- 1 hadar hadar 10109 Dec  5 02:33 README.md
+-rw-rw-r-- 1 hadar hadar 10410 Dec  5 02:24 template.html
+drwxrwxr-x 2 hadar hadar  4096 Dec  5 03:32 _v2_recovered
+drwxrwxr-x 2 hadar hadar  4096 Dec  5 01:52 vendor
+-rw-rw-r-- 1 hadar hadar 15927 Dec  5 02:29 verify_viewer.py
+-rw-rw-r-- 1 hadar hadar 36143 Dec  5 02:37 viewer.js
+
+tools/viewer/_v2_recovered/:
+total 140
+drwxrwxr-x 2 hadar hadar  4096 Dec  5 03:32 .
+drwxrwxr-x 5 hadar hadar  4096 Dec  5 03:32 ..
+-rw-rw-r-- 1 hadar hadar  7728 Dec  5 03:32 README.md
+-rw-rw-r-- 1 hadar hadar 25374 Dec  5 03:32 template.html
+-rw-rw-r-- 1 hadar hadar 22640 Dec  5 03:32 verify_viewer.py
+-rw-rw-r-- 1 hadar hadar 73369 Dec  5 03:32 viewer.js
+---
+total 8220
+drwxrwxr-x  3 hadar hadar    4096 Dec  4 20:14 .
+drwxrwxr-x 16 hadar hadar    4096 Dec  4 21:47 ..
+drwxrwxr-x  2 hadar hadar    4096 Dec  5 02:39 figures
+-rw-rw-r--  1 hadar hadar 5867932 Dec  5 02:37 scene_viewer.html
+-rw-rw-r--  1 hadar hadar 2494008 Dec  4 19:51 setup_report.html
+-rw-rw-r--  1 hadar hadar   38951 Dec  4 19:51 setup_report.md
+[0m$ [0mcat HANDOFF.md 2>/dev/null | head -60
+# HANDOFF (2026-12-05)
+- Running: OpenCode task10 (E02 implement + stage-0/1 pilots, NOT full runs) → out `experiments/agent_logs/task10_e02_implement.out`; task11 (viewer v3 declutter) → `task11_viewer_declutter.out`.
+- Next: read task10 report + `experiments/reviews/E02_implementation_notes.md`; independent review (mimo-v2.6-pro, task10r) of stage-0 validation + pairing + void_detection.py; then launch `scripts/run_e02.sh` (ops agent); then analysis + viewer void layers + send report/viewer to user.
+- Escalate to user if stage 0 fails (disk r > 3 m needed) or pairing breaks.
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/build_viewer.py 
+[0m→ [0mRead tools/viewer/README.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/template.html 
+[0m→ [0mRead tools/viewer/viewer.js 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/_v2_recovered/viewer.js [90m[limit=700][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/_v2_recovered/viewer.js [90m[offset=701, limit=800][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/_v2_recovered/viewer.js [90m[offset=1501][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/_v2_recovered/template.html 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/_v2_recovered/verify_viewer.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/verify_viewer.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/_v2_recovered/README.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la tools/viewer/vendor/; echo ---; ls -la runs/ | head -40; echo ---; ls -la runs/E01_analysis 2>/dev/null | head -40; echo ---; ls runs/E01_R3 runs/E01_R4
+total 712
+drwxrwxr-x 2 hadar hadar   4096 Dec  5 01:52 .
+drwxrwxr-x 5 hadar hadar   4096 Dec  5 03:32 ..
+-rw-rw-r-- 1 hadar hadar  32134 Dec  5 01:52 OrbitControls.js
+-rw-rw-r-- 1 hadar hadar 687458 Dec  5 01:52 three.module.min.js
+---
+total 132
+drwxrwxr-x 29 hadar hadar 4096 Dec  5 02:30 .
+drwxrwxr-x  6 hadar hadar 4096 Dec  4 02:58 ..
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 03:51 E00_deepest_floor_az281
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 03:51 E00_sw_stairs_15m_az61
+drwxrwxr-x  4 hadar hadar 4096 Dec  4 19:39 E01_analysis
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 17:13 E01_pilot_full_tunnel_off
+drwxrwxr-x  9 hadar hadar 4096 Dec  4 17:13 E01_pilot_full_tunnel_on
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:05 E01_pilot_maps
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_all
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_clean
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 17:13 E01_pilot_maps_signal
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 15:58 E01_pilot_s1_legacy
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 15:32 E01_pilot_s2_g4check
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 15:43 E01_pilot_s3_vertical
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 17:13 E01_pilot_sky
+-rw-rw-r--  1 hadar hadar 9546 Dec  4 16:05 E01_pilots_summary.json
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 19:32 E01_R2
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 19:32 E01_R3
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 19:32 E01_R4
+drwxrwxr-x  5 hadar hadar 4096 Dec  4 19:32 E01_R5
+drwxrwxr-x  2 hadar hadar 4096 Dec  5 02:25 E02_analysis_test
+drwxrwxr-x  4 hadar hadar 4096 Dec  5 02:59 E02_pairtest
+drwxrwxr-x  2 hadar hadar 4096 Dec  5 02:36 E02_pilot
+drwxrwxr-x  4 hadar hadar 4096 Dec  5 02:16 E02_pilot_sky_vac
+drwxrwxr-x  4 hadar hadar 4096 Dec  5 02:14 E02_pilot_timing_vac
+drwxrwxr-x  3 hadar hadar 4096 Dec  5 02:55 E02_smoke
+drwxrwxr-x  5 hadar hadar 4096 Dec  5 02:45 E02_stage0
+drwxrwxr-x  4 hadar hadar 4096 Dec  5 02:56 E02_stage0_sky
+drwxrwxr-x  2 hadar hadar 4096 Dec  5 02:20 E02_stage0_test
+-rw-rw-r--  1 hadar hadar 1033 Dec  5 02:01 E02_void_centre.json
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 15:00 T03_measured
+---
+total 292
+drwxrwxr-x  4 hadar hadar  4096 Dec  4 19:39 .
+drwxrwxr-x 29 hadar hadar  4096 Dec  5 02:30 ..
+-rw-rw-r--  1 hadar hadar 86314 Dec  4 19:39 e01_defocus.json
+-rw-rw-r--  1 hadar hadar 58116 Dec  4 19:39 fig_defocus_lossmap.png
+-rw-rw-r--  1 hadar hadar 54885 Dec  4 19:39 fig_defocus_opacity.png
+-rw-rw-r--  1 hadar hadar 71733 Dec  4 19:39 fig_defocus_sky.png
+drwxrwxr-x  2 hadar hadar  4096 Dec  4 19:39 maps_as_fitted
+drwxrwxr-x  2 hadar hadar  4096 Dec  4 19:39 maps_continuous
+---
+runs/E01_R3:
+digi_as_fitted
+digi_continuous
+sim
+
+runs/E01_R4:
+digi_as_fitted
+digi_continuous
+sim
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat .gitignore | head -40; echo ---; ls /tmp/opencode/pwlibs 2>/dev/null; echo ---; du -sh .cache 2>/dev/null; df -h / | tail -1
+# ---------------------------------------------------------------------------
+# Megiddo muon tomography
+# Large data, build products and run outputs live outside Git.
+# `data/`, `runs/` and `.g4env` are symlinks into /data (kept as symlinks).
+# ---------------------------------------------------------------------------
+
+# Local stores (symlinks are gitignored; their contents are not committed)
+/data
+/runs
+/.g4env
+
+# Build tree
+build/
+
+# Geant4 / simulation outputs
+*.root
+*.tmesh
+*.ply
+*.npz
+*.npz.tmp
+*.hepmc
+*.ascii
+*.mac.bak
+
+# Run bookkeeping (one file per run, machine-local)
+experiments/logs/
+experiments/pids/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editors / OS
+---
+usr
+---
+/dev/nvme2n1p2  879G  803G   31G  97% /
+> build · deepseek-v4.1-flash
+[0m$ [0mfind /tmp/opencode/pwlibs -maxdepth 3 | head -30; echo ---; ls -la runs/E01_analysis/maps_as_fitted | head; echo ---; ls -la runs/E01_analysis/maps_continuous | head
+/tmp/opencode/pwlibs
+/tmp/opencode/pwlibs/usr
+/tmp/opencode/pwlibs/usr/lib
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu
+/tmp/opencode/pwlibs/usr/share
+/tmp/opencode/pwlibs/usr/share/lintian
+/tmp/opencode/pwlibs/usr/share/doc
+---
+total 904
+drwxrwxr-x 2 hadar hadar   4096 Dec  4 19:39 .
+drwxrwxr-x 4 hadar hadar   4096 Dec  4 19:39 ..
+-rw-rw-r-- 1 hadar hadar 335859 Dec  4 19:49 e01_maps.json
+-rw-rw-r-- 1 hadar hadar  52428 Dec  4 19:48 fig_acceptance.png
+-rw-rw-r-- 1 hadar hadar  63840 Dec  4 19:49 fig_legacy.png
+-rw-rw-r-- 1 hadar hadar 102368 Dec  4 19:49 fig_measured.png
+-rw-rw-r-- 1 hadar hadar  75962 Dec  4 19:48 fig_rate.png
+-rw-rw-r-- 1 hadar hadar 111709 Dec  4 19:48 fig_resolution.png
+-rw-rw-r-- 1 hadar hadar  71089 Dec  4 19:48 fig_transmission.png
+---
+total 904
+drwxrwxr-x 2 hadar hadar   4096 Dec  4 19:39 .
+drwxrwxr-x 4 hadar hadar   4096 Dec  4 19:39 ..
+-rw-rw-r-- 1 hadar hadar 335417 Dec  4 19:49 e01_maps.json
+-rw-rw-r-- 1 hadar hadar  51901 Dec  4 19:49 fig_acceptance.png
+-rw-rw-r-- 1 hadar hadar  60650 Dec  4 19:49 fig_legacy.png
+-rw-rw-r-- 1 hadar hadar 102555 Dec  4 19:49 fig_measured.png
+-rw-rw-r-- 1 hadar hadar  75025 Dec  4 19:49 fig_rate.png
+-rw-rw-r-- 1 hadar hadar 107125 Dec  4 19:49 fig_resolution.png
+-rw-rw-r-- 1 hadar hadar  70936 Dec  4 19:49 fig_transmission.png
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+import json
+d=json.load(open('runs/E01_analysis/e01_defocus.json'))
+def walk(o,p='',depth=0):
+    if depth>2: return
+    if isinstance(o,dict):
+        for k,v in list(o.items())[:25]:
+            print(' '*depth, p+'/'+k, type(v).__name__, (str(v)[:90] if not isinstance(v,(dict,list)) else ''))
+            walk(v,p+'/'+k,depth+1)
+    elif isinstance(o,list):
+        print(' '*depth,p,'list',len(o), str(o[:2])[:120])
+walk(d)
+EOF
+/meta dict 
+  /meta/title str E01 generator-defocusing quantification
+  /meta/validity dict 
+   /meta/validity/BIASED_pending_generator_fix list 
+   /meta/validity/VALID_unaffected list 
+  /meta/generator dict 
+   /meta/generator/gen_radius_m float 367.999
+   /meta/generator/gen_disk_radius_m float 0.479327
+   /meta/generator/theta_max_deg float 81.0
+   /meta/generator/emin_rock_gev float 7.4499
+   /meta/generator/air_path_approx_m float 367.999
+   /meta/generator/x0_air_m float 304.9
+   /meta/generator/x0_paths float 1.206949819612988
+  /meta/geometric_model str straight lines from the generator disk through the four 0.384 x 0.400 m bar-layer rectangl
+  /meta/prediction_rock str rate = flux * S_disk * P_gen(bin) * <geom. 4-layer crossing> * P(E > max(E_cut, gen_emin))
+  /meta/arrays_note str all maps are [theta_index, phi_index]
+  /meta/theta_edges list 
+   /meta/theta_edges list 17 [0.0, 5.0]
+  /meta/phi_edges list 
+   /meta/phi_edges list 37 [0.0, 10.0]
+ /geometry dict 
+  /geometry/n_mc int 2000000
+  /geometry/p_any_layer float 0.283319
+  /geometry/p_4layers float 0.040825
+  /geometry/p_4layers_given_any float 0.1440955248324327
+  /geometry/radius68_impact_m float 0.28736798865281526
+  /geometry/radius95_impact_m float 0.5240715857707161
+  /geometry/disk_area_cm2 float 7217.946501238759
+  /geometry/theta_deg list 
+   /geometry/theta_deg list 16 [2.5, 7.5]
+  /geometry/acceptance_4layer_cm2 list 
+   /geometry/acceptance_4layer_cm2 list 16 [1436.6266508896438, 1255.8197156078581]
+  /geometry/acceptance_any_cm2 list 
+   /geometry/acceptance_any_cm2 list 16 [1715.5968018378426, 1781.1562141933362]
+ /sky dict 
+  /sky/run str runs/E01_R4/digi_as_fitted/tracks.npz
+  /sky/events_generated float 2000000.0
+  /sky/exposure_s float 16190.2
+  /sky/n_any_primary int 166708
+  /sky/n_4primary int 26983
+  /sky/n_4any_light int 27601
+  /sky/frac_any_observed float 0.083354
+  /sky/frac_4_observed float 0.0134915
+  /sky/frac_any_geometric float 0.283319
+  /sky/frac_4_geometric float 0.040825
+  /sky/loss_factor_any float 0.29420547157091476
+  /sky/loss_factor_4 float 0.3304715248009798
+  /sky/validity str BIASED absolute (this is the defocusing measurement); the GEOMETRIC column is valid
+ /deflection dict 
+  /deflection/sky dict 
+   /deflection/sky/run str runs/E01_R4/sim/sky.root
+   /deflection/sky/label str R4 sky (air only)
+   /deflection/sky/note str arrival direction at envelope entry minus the generated direction (theta0, phi0); componen
+   /deflection/sky/dominated_by str air scattering only (sky run, no rock)
+   /deflection/sky/n int 167016
+   /deflection/sky/median_deg_all float 0.07297111319965958
+   /deflection/sky/p68_deg_all float 0.10963740228589541
+   /deflection/sky/p95_deg_all float 0.28639104184272074
+   /deflection/sky/rms_proj_deg_all float 0.1147973725201068
+   /deflection/sky/highland_air_deg_at_1gev float 0.8560638300461973
+   /deflection/sky/median_e_gev float 10.64627456665039
+   /deflection/sky/bins list 
+   /deflection/sky/lateral_rms_m_from_p68 float 0.4065576297040579
+  /deflection/rock dict 
+   /deflection/rock/run str runs/E01_R3/sim/megiddo_rock.root
+   /deflection/rock/label str R3 rock + air
+   /deflection/rock/note str arrival direction at envelope entry minus the generated direction (theta0, phi0); componen
+   /deflection/rock/dominated_by str multiple scattering in rock + air; the rock contribution is physical and dominates
+   /deflection/rock/n int 124525
+   /deflection/rock/median_deg_all float 0.6921425504512149
+   /deflection/rock/p68_deg_all float 1.0940621051964616
+   /deflection/rock/p95_deg_all float 3.4792010757244567
+   /deflection/rock/rms_proj_deg_all float 1.2695240402235308
+   /deflection/rock/highland_air_deg_at_1gev float 0.8560638300461973
+   /deflection/rock/median_e_gev float 33.4193115234375
+   /deflection/rock/bins list 
+   /deflection/rock/lateral_rms_m_from_p68 float 4.057003239440372
+  /deflection/air_beam_spot dict 
+   /deflection/air_beam_spot/sigma_x_m_at_gev dict 
+   /deflection/air_beam_spot/formula str sigma_x = 0.856 deg / p(GeV) * 368 m / sqrt(3) (Highland, 1.29 X0 of air)
+   /deflection/air_beam_spot/detector_scale_m list 
+   /deflection/air_beam_spot/note str the beam spot exceeds the 0.20 m detector half-size below ~9 GeV and the 0.479 m generatio
+  /deflection/validity str deflection and beam spot are derived from the simulation / generator geometry; they explai
+ /rock dict 
+  /rock/run str runs/E01_R3/digi_as_fitted/tracks.npz
+  /rock/events_generated float 2000000.0
+  /rock/exposure_s float 69208.8
+  /rock/n_4fold_truth int 22538
+  /rock/rate_4fold_truth_hz float 0.32565222919628717
+  /rock/rate_4fold_predicted_hz float 0.4836622807518406
+  /rock/loss_integral float 0.6733049943238681
+  /rock/loss_median_bins float 0.678487460305276
+  /rock/rate_map_truth_hz list 
+   /rock/rate_map_truth_hz list 16 [[0.00018783738484123405, 0.00031787865126978073, 0.00044791991769832734, 0.00030342962166660884, 0.00031787865126978073
+  /rock/rate_map_predicted_hz list 
+   /rock/rate_map_predicted_hz list 16 [[0.0005657863835849325, 0.00044836350885268966, 0.00046666784446755484, 0.0005769856065198721, 0.0004362506461426654, 0
+  /rock/loss_map list 
+   /rock/loss_map list 16 [[0.33199347013454067, 0.7089752956996778, 0.9598259726023807, 0.5258876794115632, 0.7286605855612328, 0.797611344694124
+  /rock/geometric_4layer_fraction_map list 
+   /rock/geometric_4layer_fraction_map list 16 [[0.2206896551724138, 0.17488789237668162, 0.18202764976958524, 0.22505800464037123, 0.17016317016317017, 0.211981566820
+  /rock/survival_probability_map list 
+   /rock/survival_probability_map list 16 [[0.4389127712486878, 0.4389127712486878, 0.4389127712486878, 0.4389127712486878, 0.4389127712486878, 0.4389127712486878
+  /rock/loss_vs_theta dict 
+   /rock/loss_vs_theta/theta_deg list 
+   /rock/loss_vs_theta/loss list 
+   /rock/loss_vs_theta/n list 
+  /rock/loss_vs_opacity dict 
+   /rock/loss_vs_opacity/opacity_mwe list 
+   /rock/loss_vs_opacity/e_cut_gev list 
+   /rock/loss_vs_opacity/loss list 
+   /rock/loss_vs_opacity/err_lo list 
+   /rock/loss_vs_opacity/err_hi list 
+   /rock/loss_vs_opacity/n_tot list 
+   /rock/loss_vs_opacity/n_cells list 
+  /rock/validity str BIASED absolute (rate, acceptance, transmission); the loss map itself quantifies the bias
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+import json
+d=json.load(open('runs/E01_analysis/e01_defocus.json'))
+print(d['meta']['validity'])
+print(d['meta']['theta_edges'])
+print(d['meta']['phi_edges'])
+print(len(d['rock']['rate_map_truth_hz']), len(d['rock']['rate_map_truth_hz'][0]))
+print('rock ex', d['rock']['exposure_s'], 'n4', d['rock']['n_4fold_truth'])
+print('sky ex', d['sky']['exposure_s'], 'n4', d['sky']['n_4primary'])
+print('validity rock', d['rock']['validity'])
+print('keys', list(d.keys()))
+EOF
+{'BIASED_pending_generator_fix': ['absolute rate (R3, R4)', 'acceptance A(theta,phi)', 'transmission rock/sky (R4-based)', 'E_min truncation check (R5, confounded)', 'absolute 4-of-4 truth rate'], 'VALID_unaffected': ['per-track angular resolution', 'R3/R2 tunnel rate ratio (same E_cut both sides)', 'detector model / digitisation', 'sim-vs-measured observable shapes', 'geometry and overburden/opacity maps']}
+[0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0]
+[0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0, 130.0, 140.0, 150.0, 160.0, 170.0, 180.0, 190.0, 200.0, 210.0, 220.0, 230.0, 240.0, 250.0, 260.0, 270.0, 280.0, 290.0, 300.0, 310.0, 320.0, 330.0, 340.0, 350.0, 360.0]
+16 36
+rock ex 69208.8 n4 22538
+sky ex 16190.2 n4 26983
+validity rock BIASED absolute (rate, acceptance, transmission); the loss map itself quantifies the bias
+keys ['meta', 'geometry', 'sky', 'deflection', 'rock']
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('runs/E01_R3/sim/megiddo_rock.root')['events;1']
+print(len(f.keys()), f.keys()[:60])
+tr=np.load('runs/E01_R3/digi_as_fitted/tracks.npz')
+print(list(tr.keys()))
+print({k:tr[k].shape for k in list(tr.keys())[:40]})
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'uproot'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('runs/E01_R3/sim/megiddo_rock.root')['events;1']
+ks=list(f.keys()); print(len(ks)); print(ks)
+tr=np.load('runs/E01_R3/digi_as_fitted/tracks.npz')
+print(list(tr.keys()))
+print({k:tr[k].shape for k in tr.keys()})
+print('n4', int((tr['n_layers_primary']==4).sum()))
+EOF
+14
+['event', 'pdg', 'E0_GeV', 'theta0_deg', 'phi0_deg', 'theta_true_deg', 'phi_true_deg', 'lx_entry_m', 'ly_entry_m', 'lz_entry_m', 'Ekin_entry_GeV', 'rock_before_m', 'tunnel_before_m', 'opacity_before_mwe']
+['event', 'theta_true_deg', 'phi_true_deg', 'theta0_deg', 'phi0_deg', 'E0_GeV', 'Ekin_entry_GeV', 'rock_before_m', 'tunnel_before_m', 'opacity_before_mwe', 'lx_entry_m', 'ly_entry_m', 'pdg', 'n_layers_phys', 'n_layers_primary', 'n_layers', 'has_track', 'signal_all', 'light_all', 'mip_all', 'clean_all', 'no_single_all', 'theta_deg', 'phi_deg', 'sx', 'sy', 'x_at_z0', 'y_at_z0', 'x_reco_L0', 'u_true_L0', 'q_tot_L0', 'r_L0', 'mult_L0', 'pair_ok_L0', 'has_signal_L0', 'has_light_L0', 'n_phys_L0', 'extra_L0', 'x_reco_L1', 'u_true_L1', 'q_tot_L1', 'r_L1', 'mult_L1', 'pair_ok_L1', 'has_signal_L1', 'has_light_L1', 'n_phys_L1', 'extra_L1', 'x_reco_L2', 'u_true_L2', 'q_tot_L2', 'r_L2', 'mult_L2', 'pair_ok_L2', 'has_signal_L2', 'has_light_L2', 'n_phys_L2', 'extra_L2', 'x_reco_L3', 'u_true_L3', 'q_tot_L3', 'r_L3', 'mult_L3', 'pair_ok_L3', 'has_signal_L3', 'has_light_L3', 'n_phys_L3', 'extra_L3', 'meta']
+{'event': (124525,), 'theta_true_deg': (124525,), 'phi_true_deg': (124525,), 'theta0_deg': (124525,), 'phi0_deg': (124525,), 'E0_GeV': (124525,), 'Ekin_entry_GeV': (124525,), 'rock_before_m': (124525,), 'tunnel_before_m': (124525,), 'opacity_before_mwe': (124525,), 'lx_entry_m': (124525,), 'ly_entry_m': (124525,), 'pdg': (124525,), 'n_layers_phys': (124525,), 'n_layers_primary': (124525,), 'n_layers': (124525,), 'has_track': (124525,), 'signal_all': (124525,), 'light_all': (124525,), 'mip_all': (124525,), 'clean_all': (124525,), 'no_single_all': (124525,), 'theta_deg': (124525,), 'phi_deg': (124525,), 'sx': (124525,), 'sy': (124525,), 'x_at_z0': (124525,), 'y_at_z0': (124525,), 'x_reco_L0': (124525,), 'u_true_L0': (124525,), 'q_tot_L0': (124525,), 'r_L0': (124525,), 'mult_L0': (124525,), 'pair_ok_L0': (124525,), 'has_signal_L0': (124525,), 'has_light_L0': (124525,), 'n_phys_L0': (124525,), 'extra_L0': (124525,), 'x_reco_L1': (124525,), 'u_true_L1': (124525,), 'q_tot_L1': (124525,), 'r_L1': (124525,), 'mult_L1': (124525,), 'pair_ok_L1': (124525,), 'has_signal_L1': (124525,), 'has_light_L1': (124525,), 'n_phys_L1': (124525,), 'extra_L1': (124525,), 'x_reco_L2': (124525,), 'u_true_L2': (124525,), 'q_tot_L2': (124525,), 'r_L2': (124525,), 'mult_L2': (124525,), 'pair_ok_L2': (124525,), 'has_signal_L2': (124525,), 'has_light_L2': (124525,), 'n_phys_L2': (124525,), 'extra_L2': (124525,), 'x_reco_L3': (124525,), 'u_true_L3': (124525,), 'q_tot_L3': (124525,), 'r_L3': (124525,), 'mult_L3': (124525,), 'pair_ok_L3': (124525,), 'has_signal_L3': (124525,), 'has_light_L3': (124525,), 'n_phys_L3': (124525,), 'extra_L3': (124525,), 'meta': (1,)}
+n4 22538
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "phi" sim/src/*.cc sim/src/*.hh 2>/dev/null | grep -i "sin\|cos\|atan\|phi0" | head -20; echo ---; ls sim/src 2>/dev/null | head
+sim/src/Actions.cc:35:    for (const char* c : {"event", "pdg", "E0_GeV", "theta0_deg", "phi0_deg",
+sim/src/Actions.cc:50:    for (const char* c : {"event", "pdg", "E0_GeV", "theta0_deg", "phi0_deg",
+sim/src/PrimaryGeneratorAction.cc:27:  const G4ThreeVector sky(std::sin(theta) * std::sin(phi),
+sim/src/PrimaryGeneratorAction.cc:28:                          std::sin(theta) * std::cos(phi), std::cos(theta));
+---
+Actions.cc
+Config.cc
+DetectorConstruction.cc
+MuonFlux.cc
+PrimaryGeneratorAction.cc
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la reports/figures/ | head; echo ---; find /tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu -maxdepth 1 | head -20; echo ---; ls ~/.cache/ms-playwright 2>/dev/null; uv run --with playwright python -c "import playwright, sys; print(playwright.__file__)" 2>&1 | tail -2
+total 3224
+drwxrwxr-x 2 hadar hadar   4096 Dec  5 02:39 .
+drwxrwxr-x 3 hadar hadar   4096 Dec  4 20:14 ..
+-rw-rw-r-- 1 hadar hadar  58116 Dec  4 19:44 fig_defocus_lossmap.png
+-rw-rw-r-- 1 hadar hadar  54885 Dec  4 19:44 fig_defocus_opacity.png
+-rw-rw-r-- 1 hadar hadar  71733 Dec  4 19:44 fig_defocus_sky.png
+-rw-rw-r-- 1 hadar hadar 242069 Dec  4 19:41 fig_detector_layout.png
+-rw-rw-r-- 1 hadar hadar 124200 Dec  4 19:41 fig_flux_model.png
+-rw-rw-r-- 1 hadar hadar  68186 Dec  4 19:41 fig_geometry_topview.png
+-rw-rw-r-- 1 hadar hadar 163174 Dec  4 19:41 fig_overburden_maps.png
+---
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libasound.so.2.0.0
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libfreebl3.chk
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libplds4.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libfreeblpriv3.chk
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libfreebl3.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libsoftokn3.chk
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libnssdbm3.chk
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libnssdbm3.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libfreeblpriv3.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libplc4.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libssl3.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libnss3.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libnspr4.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libsoftokn3.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libnssckbi.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libsmime3.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libnssutil3.so
+/tmp/opencode/pwlibs/usr/lib/x86_64-linux-gnu/libasound.so.2
+---
+chromium-1255
+chromium_headless_shell-1255
+ffmpeg-1013
+/home/hadar/.cache/uv/archive-v0/g0GZyTw9hIdnPW7P/lib/python3.12/site-packages/playwright/__init__.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && time uv run python tools/viewer/build_viewer.py 2>&1 | tail -12
+reading meshes ...
+decimating terrain ...
+  rendered terrain: 57563 vertices, 115214 triangles; near quant err 1.91e-06 m
+4/4 acceptance limit 46.1-55.8 deg
+sampling muons ...
+checks: 14/14 PASS
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (5.87 MB)
+
+real	0m4.139s
+user	0m5.082s
+sys	0m0.499s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+s=open('tools/viewer/vendor/three.module.min.js').read()
+import re
+for pat in ['outputColorSpace:', 'toneMapping:', 'currentRenderTarget']:
+    for m in re.finditer(re.escape(pat), s):
+        print(pat, '::', s[max(0,m.start()-160):m.start()+120].replace('\n',' ')[:280])
+        print('---')
+        break
+EOF
+outputColorSpace: ::  Xs(t){const e={};for(let n=0;n<t.length;n++){const i=Ws(t[n]);for(const t in i)e[t]=i[t]}return e}function js(t){const e=t.getRenderTarget();return null===e?t.outputColorSpace:!0===e.isXRRenderTarget?e.texture.colorSpace:mi.workingColorSpace}const qs={clone:Ws,merge:Xs};class Ys
+---
+toneMapping: :: eak;case et:n="ACESFilmic";break;case it:n="AgX";break;case rt:n="Neutral";break;case nt:n="Custom";break;default:console.warn("THREE.WebGLProgram: Unsupported toneMapping:",e),n="Linear"}return"vec3 "+t+"( vec3 color ) { return "+n+"ToneMapping( color ); }"}const hl=new Li;funct
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+s=open('tools/viewer/vendor/three.module.min.js').read()
+import re
+idx=[m.start() for m in re.finditer(r'toneMapping', s)]
+print(len(idx))
+for i in idx[:14]:
+    print(repr(s[max(0,i-110):i+70]))
+    print('...')
+EOF
+35
+'iform sampler2D specularMap;\\n#endif",tonemapping_fragment:"#if defined( TONE_MAPPING )\\n\\tgl_FragColor.rgb = toneMapping( gl_FragColor.rgb );\\n#endif",tonemapping_pars_fragment:"#'
+...
+'onemapping_pars_fragment:"#ifndef saturate\\n#define saturate( a ) clamp( a, 0.0, 1.0 )\\n#endif\\nuniform float toneMappingExposure;\\nvec3 LinearToneMapping( vec3 color ) {\\n\\treturn'
+...
+'1.0 )\\n#endif\\nuniform float toneMappingExposure;\\nvec3 LinearToneMapping( vec3 color ) {\\n\\treturn saturate( toneMappingExposure * color );\\n}\\nvec3 ReinhardToneMapping( vec3 colo'
+...
+'{\\n\\treturn saturate( toneMappingExposure * color );\\n}\\nvec3 ReinhardToneMapping( vec3 color ) {\\n\\tcolor *= toneMappingExposure;\\n\\treturn saturate( color / ( vec3( 1.0 ) + color'
+...
+'n\\treturn saturate( color / ( vec3( 1.0 ) + color ) );\\n}\\nvec3 CineonToneMapping( vec3 color ) {\\n\\tcolor *= toneMappingExposure;\\n\\tcolor = max( vec3( 0.0 ), color - 0.004 );\\n\\t'
+...
+'00327 ),\\t\\tvec3( -0.53108,  1.10813, -0.07276 ),\\n\\t\\tvec3( -0.07367, -0.00605,  1.07602 )\\n\\t);\\n\\tcolor *= toneMappingExposure / 0.6;\\n\\tcolor = ACESInputMat * color;\\n\\tcolor ='
+...
+'.2519364065950405 )\\n\\t);\\n\\tconst float AgxMinEv = - 12.47393;\\tconst float AgxMaxEv = 4.026069;\\n\\tcolor *= toneMappingExposure;\\n\\tcolor = LINEAR_SRGB_TO_LINEAR_REC2020 * color;'
+...
+' vec3 color ) {\\n\\tconst float StartCompression = 0.8 - 0.04;\\n\\tconst float Desaturation = 0.15;\\n\\tcolor *= toneMappingExposure;\\n\\tfloat x = min( color.r, min( color.g, color.b '
+...
+'akeRotationFromEuler(_a)),c.material.toneMapped=mi.getTransfer(i.colorSpace)!==en,p===i&&m===i.version&&f===t.toneMapping||(c.material.needsUpdate=!0,p=i,m=i.version,f=t.toneMappin'
+...
+'er(i.colorSpace)!==en,p===i&&m===i.version&&f===t.toneMapping||(c.material.needsUpdate=!0,p=i,m=i.version,f=t.toneMapping),c.layers.enableAll(),e.unshift(c,c.geometry,c.material,0,'
+...
+'AutoUpdate&&i.updateMatrix(),l.material.uniforms.uvTransform.value.copy(i.matrix),p===i&&m===i.version&&f===t.toneMapping||(l.material.needsUpdate=!0,p=i,m=i.version,f=t.toneMappin'
+...
+'.value.copy(i.matrix),p===i&&m===i.version&&f===t.toneMapping||(l.material.needsUpdate=!0,p=i,m=i.version,f=t.toneMapping),l.layers.enableAll(),e.unshift(l,l.geometry,l.material,0,'
+...
+'beUV(t,e,n,i){const r=new Qs(90,1,e,n),s=[1,-1,1,1,1,1],a=[1,1,1,-1,-1,-1],o=this._renderer,l=o.autoClear,c=o.toneMapping;o.getClearColor(Pa),o.toneMapping=K,o.autoClear=!1;const h'
+...
+'e,n),s=[1,-1,1,1,1,1],a=[1,1,1,-1,-1,-1],o=this._renderer,l=o.autoClear,c=o.toneMapping;o.getClearColor(Pa),o.toneMapping=K,o.autoClear=!1;const h=new rs({name:"PMREM.Background",s'
+...
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+s=open('tools/viewer/vendor/three.module.min.js').read()
+import re
+i=s.find('function js(t)')
+print(s[i-600:i+400])
+EOF
+t.height,t.depth,t.widthSegments,t.heightSegments,t.depthSegments)}}function Ws(t){const e={};for(const n in t){e[n]={};for(const i in t[n]){const r=t[n][i];r&&(r.isColor||r.isMatrix3||r.isMatrix4||r.isVector2||r.isVector3||r.isVector4||r.isTexture||r.isQuaternion)?r.isRenderTargetTexture?(console.warn("UniformsUtils: Textures of render targets cannot be cloned via cloneUniforms() or mergeUniforms()."),e[n][i]=null):e[n][i]=r.clone():Array.isArray(r)?e[n][i]=r.slice():e[n][i]=r}}return e}function Xs(t){const e={};for(let n=0;n<t.length;n++){const i=Ws(t[n]);for(const t in i)e[t]=i[t]}return e}function js(t){const e=t.getRenderTarget();return null===e?t.outputColorSpace:!0===e.isXRRenderTarget?e.texture.colorSpace:mi.workingColorSpace}const qs={clone:Ws,merge:Xs};class Ys extends is{constructor(t){super(),this.isShaderMaterial=!0,this.type="ShaderMaterial",this.defines={},this.uniforms={},this.uniformsGroups=[],this.vertexShader="void main() {\n\tgl_Position = projectionMatrix * modelVi
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+s=open('tools/viewer/vendor/three.module.min.js').read()
+import re
+for m in re.finditer(r'toneMapping:[^,]{0,60}', s):
+    print(m.group(0))
+EOF
+toneMapping:"
+toneMapping:xt
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+s=open('tools/viewer/vendor/three.module.min.js').read()
+i=s.find('toneMapping:xt')
+print(s[i-700:i+300])
+EOF
+orphAttributes.normal,morphColors:void 0!==M.morphAttributes.color,morphTargetsCount:A,morphTextureStride:L,numDirLights:o.directional.length,numPointLights:o.point.length,numSpotLights:o.spot.length,numSpotLightMaps:o.spotLightMap.length,numRectAreaLights:o.rectArea.length,numHemiLights:o.hemi.length,numDirLightShadows:o.directionalShadowMap.length,numPointLightShadows:o.pointShadowMap.length,numSpotLightShadows:o.spotShadowMap.length,numSpotLightShadowsWithMaps:o.numSpotLightShadowsWithMaps,numLightProbes:o.numLightProbes,numClippingPlanes:a.numPlanes,numClipIntersection:a.numIntersection,dithering:s.dithering,shadowMapEnabled:t.shadowMap.enabled&&h.length>0,shadowMapType:t.shadowMap.type,toneMapping:xt,decodeVideoTexture:O&&!0===s.map.isVideoTexture&&mi.getTransfer(s.map.colorSpace)===en,premultipliedAlpha:s.premultipliedAlpha,doubleSided:2===s.side,flipSided:s.side===d,useDepthPacking:s.depthPacking>=0,depthPacking:s.depthPacking||0,index0AttributeName:s.index0AttributeName,extensi
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+s=open('tools/viewer/vendor/three.module.min.js').read()
+i=s.find('toneMapping:xt')
+# find definition of xt before this point
+j=s.rfind('xt=',0,i)
+print(s[j-300:j+220])
+EOF
+rMap,ot=$&&!!s.sheenRoughnessMap,lt=!!s.specularMap,ct=!!s.specularColorMap,ht=!!s.specularIntensityMap,ut=Q&&!!s.transmissionMap,pt=Q&&!!s.thicknessMap,mt=!!s.gradientMap,ft=!!s.alphaMap,gt=s.alphaTest>0,vt=!!s.alphaHash,_t=!!s.extensions;let xt=K;s.toneMapped&&(null!==U&&!0!==U.isXRRenderTarget||(xt=t.toneMapping));const yt={shaderID:T,shaderType:s.type,shaderName:s.name,vertexShader:R,fragmentShader:C,defines:s.defines,customVertexShaderID:P,customFragmentShaderID:I,isRawShaderMaterial:!0===s.isRawShaderMaterial
+> build · deepseek-v4.1-flash
+Now I'll implement the build changes.
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -52,8 +52,12 @@
+ THREE_VERSION = "0.169.0"          # pinned three.js release (npm package)
+ THREE_FILES = ["three.module.min.js", "OrbitControls.js"]   # vendored, see README
+ ROCK_FORMULA = {"limestone": "CaCO3", "silica": "SiO2", "standard": "standard rock",
+                 "air": "air"}    # DetectorConstruction::BuildRock
++HEAT_OP_MIN, HEAT_OP_MAX = 50.0, 800.0   # legend/quantisation range [m.w.e.]
++HF_STEP, HF_HALF = 2.5, 250.0            # contour-floor height grid [m]
++FLUX_SEED = 20261205
++E01_ANALYSIS = ROOT / "runs" / "E01_analysis" / "e01_defocus.json"
+ 
+ # files the viewer embeds (path, source label, extra note)
+ EMBEDDED = [
+     (GEOM / "terrain.tmesh", "DATA.md", "terrain surface, G4TessellatedSolid input"),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -72,8 +72,9 @@
+     (ROOT / "runs" / "E01_R3" / "digi_as_fitted" / "tracks.npz", "computed",
+      "R3 digitised tracks (as_fitted)"),
+     (ROOT / "runs" / "E01_R4" / "digi_as_fitted" / "tracks.npz", "computed",
+      "R4 digitised tracks (as_fitted)"),
++    (E01_ANALYSIS, "computed", "E01 R3/R4 4/4 truth rate map and exposure"),
+ ]
+ 
+ # ---------------------------------------------------------------- scene layers
+ # The viewer builds one object per entry and shows a checkbox for it (entries
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -84,8 +84,10 @@
+ # addition here only: void boxes are kind="box" with data={"center","size"},
+ # void-only muons are kind="lines" pointing at an extra muon payload, and the
+ # excess-significance map is kind="map" over its own scalar field.
+ LAYERS = [
++    {"id": "floor", "group": "Scene", "label": "Contour floor", "kind": "floor",
++     "data": "floor", "default_on": True, "swatch": "#3ad0d6"},
+     {"id": "terrain", "group": "Scene", "label": "Terrain", "kind": "mesh",
+      "data": "terrain", "default_on": True, "swatch": "#b9a67e"},
+     {"id": "overburden", "group": "Scene", "label": "Overburden colour",
+      "kind": "map", "data": "terrain", "pair": "terrain", "default_on": False,
+
+> build · deepseek-v4.1-flash
+Now add the vectorised line-of-sight attribute helper and flux/rate payload code:
+[0m✗ [0mEdit tools/viewer/build_viewer.py failed
+[91m[1mError: [0mNo changes to apply: oldString and newString are identical.
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -294,8 +294,45 @@
+     return (Z[i, j] * (1 - tx) * (1 - ty) + Z[i + 1, j] * tx * (1 - ty)
+             + Z[i, j + 1] * (1 - tx) * ty + Z[i + 1, j + 1] * tx * ty)
+ 
+ 
++def los_table_attrs(v: np.ndarray, pl: dict) -> tuple[np.ndarray, np.ndarray]:
++    """Per-vertex line-of-sight opacity for the heatmap / point cloud.
++
++    Same bilinear read of pathlength.npz as viewer.js: heat is the log-scaled
++    opacity quantised to a byte (the colour-ramp parameter), flag is
++    0 = table, 1 = below the horizon (no table), 2 = ray leaves the crop.
++    """
++    th_tab, ph_tab = pl["theta"], pl["phi"]
++    L, op, tr = pl["L"], pl["opacity_mwe"], pl["truncated"]
++    x, y, z = v[:, 0], v[:, 1], v[:, 2]
++    r = np.sqrt(x * x + y * y + z * z)
++    ok = r > 1e-9
++    th = np.degrees(np.arccos(np.clip(z / np.where(ok, r, 1.0), -1.0, 1.0)))
++    ph = np.degrees(np.arctan2(x, y)) % 360.0
++    below = th > 90.0
++    ft = np.clip(th - 0.5, 0.0, len(th_tab) - 1.0)
++    i0 = np.clip(np.floor(ft).astype(int), 0, len(th_tab) - 2)
++    wt = ft - i0
++    fp = (ph - 0.5) % 360.0
++    j0 = np.floor(fp).astype(int) % len(ph_tab)
++    j1 = (j0 + 1) % len(ph_tab)
++    wp = fp - np.floor(fp)
++
++    def bil(a):
++        return ((1 - wt) * ((1 - wp) * a[i0, j0] + wp * a[i0, j1]) +
++                wt * ((1 - wp) * a[i0 + 1, j0] + wp * a[i0 + 1, j1]))
++
++    opac = bil(op)
++    it = np.round(ft).astype(int)
++    jt = np.round(fp).astype(int) % len(ph_tab)
++    trunc = tr[it, jt].astype(bool)
++    flag = np.where(~ok | below, 1, np.where(trunc, 2, 0)).astype(np.uint8)
++    t = np.clip((np.log(np.maximum(opac, 1e-3)) - np.log(HEAT_OP_MIN)) /
++                (np.log(HEAT_OP_MAX) - np.log(HEAT_OP_MIN)), 0.0, 1.0)
++    return np.round(t * 255.0).astype(np.uint8), flag
++
++
+ def point_tri_dist(P, A, B, C):
+     """Distance from one point P to each triangle (A,B,C) (vectorised)."""
+     def seg(P, A, B):
+         AB = B - A
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -559,8 +559,22 @@
+     vert = {"theta_deg": float(pl_theta[0]),
+             "L_m": float(pl_L[0].mean()), "L_min": float(pl_L[0].min()),
+             "L_max": float(pl_L[0].max()), "opacity_mwe": float(pl_op[0].mean())}
+ 
++    # per-vertex overburden for the heatmap shader and the point cloud
++    print("computing per-vertex overburden ...")
++    plv = {"theta": pl_theta, "phi": pl_phi, "L": pl_L, "opacity_mwe": pl_op,
++           "truncated": pl["truncated"]}
++    heat_t, heat_f = los_table_attrs(rv, plv)
++    heat_ut, heat_uf = los_table_attrs(uv, plv)
++
++    # contour-floor height grid (regular, from the exact terrain surface)
++    hf_n = int(round(2 * HF_HALF / HF_STEP)) + 1
++    hf_x = np.linspace(-HF_HALF, HF_HALF, hf_n)
++    hf_xx, hf_yy = np.meshgrid(hf_x, hf_x, indexing="ij")
++    hf_z = hgt(ux, uy, Z, hf_xx.ravel(), hf_yy.ravel()).reshape(hf_n, hf_n)
++    hf_z = np.where(np.isfinite(hf_z), hf_z, float(tv[:, 2].min()))
++
+     # ---------------------------------------------------------- acceptance
+     # 4-of-4 geometric acceptance limit from the bar layout: the largest zenith
+     # angle at which one straight line still crosses the active area (x/y extent
+     # of the 23 bars) of all four layers at their mid-planes, per detector-frame
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -571,9 +571,9 @@
+     hf_n = int(round(2 * HF_HALF / HF_STEP)) + 1
+     hf_x = np.linspace(-HF_HALF, HF_HALF, hf_n)
+     hf_xx, hf_yy = np.meshgrid(hf_x, hf_x, indexing="ij")
+     hf_z = hgt(ux, uy, Z, hf_xx.ravel(), hf_yy.ravel()).reshape(hf_n, hf_n)
+-    hf_z = np.where(np.isfinite(hf_z), hf_z, float(tv[:, 2].min()))
++    hf_z = np.where(hf_z < float(tv[:, 2].min()) - 100.0, float(tv[:, 2].min()), hf_z)
+ 
+     # ---------------------------------------------------------- acceptance
+     # 4-of-4 geometric acceptance limit from the bar layout: the largest zenith
+     # angle at which one straight line still crosses the active area (x/y extent
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -666,8 +666,63 @@
+     print("sampling muons ...")
+     rock = load_run("E01_R3", "megiddo_rock.root", args.n_muons, rng)
+     sky = load_run("E01_R4", "sky.root", args.n_muons, rng)
+ 
++    # ------------------------------------------------------- 4/4 flux sample
++    # Every R3/R4 event with four primary-layer hits (the "truth 4/4" set the
++    # E01 analysis counts).  One replay clock per run: event times are drawn
++    # uniformly from that run's exposure, so a replay at speed x is x times the
++    # simulated rate.
++    print("building 4/4 flux sets ...")
++    e01 = json.loads(E01_ANALYSIS.read_text())
++
++    def flux_set(run: str, root_name: str, exposure: float, n4_expected: int,
++                 seed: int) -> dict:
++        f = uproot.open(ROOT / "runs" / run / "sim" / root_name)["events;1"]
++        ev = f.arrays(["event", "theta_true_deg", "phi_true_deg",
++                       "lx_entry_m", "ly_entry_m", "lz_entry_m",
++                       "rock_before_m", "tunnel_before_m"], library="np")
++        tr = np.load(ROOT / "runs" / run / "digi_as_fitted" / "tracks.npz")
++        if not np.array_equal(ev["event"], tr["event"]):
++            raise SystemExit(f"{run}: ntuple and tracks.npz event order differs")
++        sel = np.flatnonzero(tr["n_layers_primary"] == 4)
++        if len(sel) != n4_expected:
++            raise SystemExit(f"{run}: {len(sel)} 4/4 events, analysis says {n4_expected}")
++        th = np.radians(ev["theta_true_deg"][sel])
++        ph = np.radians(ev["phi_true_deg"][sel])
++        sdir = np.stack([np.sin(th) * np.sin(ph), np.sin(th) * np.cos(ph),
++                         np.cos(th)], axis=1)
++        x, y, z = (ev[k][sel] for k in ("lx_entry_m", "ly_entry_m", "lz_entry_m"))
++        P0 = np.stack([math.cos(az) * x + math.sin(az) * y,
++                       -math.sin(az) * x + math.cos(az) * y, z], axis=1)
++        P1 = P0 + sdir * (ev["rock_before_m"] + ev["tunnel_before_m"])[sel, None]
++        # uniform arrival times over the exposure -> Poisson replay at the rate
++        r = np.random.default_rng(seed)
++        t = np.sort(r.uniform(0.0, exposure, len(sel)))
++        order = np.argsort(r.uniform(0.0, 1.0, len(sel)))  # deterministic shuffle
++        pos = np.stack([P0, P1], axis=1)[order].astype(np.float32)
++        times = t[order].astype(np.float32)
++        return {"pos": b64(pos), "t": b64(times), "n": int(len(sel)),
++                "exposure_s": float(exposure), "rate_hz": float(len(sel) / exposure),
++                "t_end_s": float(times.max())}
++
++    flux_rock = flux_set("E01_R3", "megiddo_rock.root", float(e01["rock"]["exposure_s"]),
++                         int(e01["rock"]["n_4fold_truth"]), FLUX_SEED)
++    flux_sky = flux_set("E01_R4", "sky.root", float(e01["sky"]["exposure_s"]),
++                        int(e01["sky"]["n_4primary"]), FLUX_SEED + 1)
++
++    # R3 truth 4/4 rate map for the cursor probe (16 x 36 bins, 5 deg x 10 deg)
++    rate_hz = np.asarray(e01["rock"]["rate_map_truth_hz"], dtype=np.float64)
++    rate = {"hz": b64(rate_hz.astype(np.float32)),
++            "n_theta": int(rate_hz.shape[0]), "n_phi": int(rate_hz.shape[1]),
++            "theta_edges": [float(v) for v in e01["meta"]["theta_edges"]],
++            "phi_edges": [float(v) for v in e01["meta"]["phi_edges"]],
++            "label": "BIASED - pre generator fix",
++            "validity": e01["rock"]["validity"],
++            "n_4fold": int(e01["rock"]["n_4fold_truth"]),
++            "exposure_s": float(e01["rock"]["exposure_s"]),
++            "rate_hz": float(e01["rock"]["rate_4fold_truth_hz"])}
++
+     tr = np.load(ROOT / "runs" / "E01_R3" / "digi_as_fitted" / "tracks.npz")
+     sig = np.flatnonzero((tr["signal_all"] == 1) & (tr["has_track"] == 1)
+                          & np.isfinite(tr["sx"]) & np.isfinite(tr["sy"]))
+     if len(sig) > args.n_reco:
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -696,10 +696,10 @@
+                        -math.sin(az) * x + math.cos(az) * y, z], axis=1)
+         P1 = P0 + sdir * (ev["rock_before_m"] + ev["tunnel_before_m"])[sel, None]
+         # uniform arrival times over the exposure -> Poisson replay at the rate
+         r = np.random.default_rng(seed)
+-        t = np.sort(r.uniform(0.0, exposure, len(sel)))
+-        order = np.argsort(r.uniform(0.0, 1.0, len(sel)))  # deterministic shuffle
++        t = r.uniform(0.0, exposure, len(sel))
++        order = np.argsort(t)
+         pos = np.stack([P0, P1], axis=1)[order].astype(np.float32)
+         times = t[order].astype(np.float32)
+         return {"pos": b64(pos), "t": b64(times), "n": int(len(sel)),
+                 "exposure_s": float(exposure), "rate_hz": float(len(sel) / exposure),
+
+> build · deepseek-v4.1-flash
+Now add the payload entries and meta:
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -932,17 +932,28 @@
+                           "tunnel_vertices": int(len(uv)), "tunnel_triangles": int(len(ut))},
+         "bounds": {"terrain": [tmin.tolist(), tmax.tolist()],
+                    "tunnel": [uv.min(axis=0).tolist(), uv.max(axis=0).tolist()]},
+         "acceptance": {"min_deg": float(acc_th.min()), "max_deg": float(acc_th.max())},
++        "flux": {"rock": {k: flux_rock[k] for k in ("n", "exposure_s", "rate_hz")},
++                 "sky": {k: flux_sky[k] for k in ("n", "exposure_s", "rate_hz")},
++                 "note": "event times drawn uniformly from each run's exposure "
++                         "(E01_analysis); replay at the simulated rate x speed"},
++        "voids": None,          # E02 hook: {"n": int, "volume_m3": float} later
+     }
+     data = {
+         "meta": meta,
+         "terrain": {"pos": b64(rv.astype(np.float32)),
+-                    "idx": b64(rt.astype(np.uint32))},
++                    "idx": b64(rt.astype(np.uint32)),
++                    "heat": b64(heat_t), "flag": b64(heat_f)},
+         "tunnel": {"pos": b64(uv.astype(np.float32)),
+-                   "idx": b64(ut.astype(np.uint32))},
++                   "idx": b64(ut.astype(np.uint32)),
++                   "heat": b64(heat_ut), "flag": b64(heat_uf)},
++        "floor": {"z": b64(hf_z.astype(np.float32)), "n": hf_n,
++                  "step": HF_STEP, "x0": -HF_HALF},
+         "bars": bars,
+         "muons": {"rock": rock, "sky": sky, "reco": reco},
++        "flux": {"rock": flux_rock, "sky": flux_sky},
++        "rate": rate,
+         "layers": LAYERS,
+         "pathlength": {"L": b64(pl_L.astype(np.float32)),
+                        "op": b64(pl_op.astype(np.float32)),
+                        "trunc": b64(pl["truncated"].astype(np.uint8)),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -932,8 +932,10 @@
+                           "tunnel_vertices": int(len(uv)), "tunnel_triangles": int(len(ut))},
+         "bounds": {"terrain": [tmin.tolist(), tmax.tolist()],
+                    "tunnel": [uv.min(axis=0).tolist(), uv.max(axis=0).tolist()]},
+         "acceptance": {"min_deg": float(acc_th.min()), "max_deg": float(acc_th.max())},
++        "heat": {"op_min": HEAT_OP_MIN, "op_max": HEAT_OP_MAX,
++                 "quant": "vertex opacity quantised to a uint8 ramp parameter"},
+         "flux": {"rock": {k: flux_rock[k] for k in ("n", "exposure_s", "rate_hz")},
+                  "sky": {k: flux_sky[k] for k in ("n", "exposure_s", "rate_hz")},
+                  "note": "event times drawn uniformly from each run's exposure "
+                          "(E01_analysis); replay at the simulated rate x speed"},
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && time uv run python tools/viewer/build_viewer.py 2>&1 | tail -15
+reading meshes ...
+decimating terrain ...
+  rendered terrain: 57563 vertices, 115214 triangles; near quant err 1.91e-06 m
+computing per-vertex overburden ...
+4/4 acceptance limit 46.1-55.8 deg
+sampling muons ...
+building 4/4 flux sets ...
+checks: 14/14 PASS
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.19 MB)
+
+real	0m4.443s
+user	0m5.572s
+sys	0m0.498s
+> build · deepseek-v4.1-flash
+Now the main viewer rewrite. I'll write it in full:
+[0m← [0mWrite tools/viewer/viewer.js
+Wrote file successfully: tools/viewer/viewer.js
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -683,12 +683,8 @@
+   return l;
+ }
+ const rockLines = muonLines(D.muons.rock, 0.4);
+ const skyLines = muonLines(D.muons.sky, 0.3, [0.35, 0.72, 1.0]);
+-recoGroupSetup();
+-function recoGroupSetup() {
+-  // (function declaration is hoisted; kept as a block for clarity)
+-}
+ const recoGroup = new THREE.Group();
+ const recoLines = new THREE.LineSegments(new THREE.BufferGeometry(),
+   new THREE.LineBasicMaterial({ color: 0xff4fd8, transparent: true, opacity: 0.9, depthWrite: false }));
+ recoLines.geometry.setAttribute('position', new THREE.BufferAttribute(f32(D.muons.reco.pos), 3));
+
+> build · deepseek-v4.1-flash
+Now the template:
+[0m← [0mWrite tools/viewer/template.html
+Wrote file successfully: tools/viewer/template.html
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && mkdir -p .cache && cp -a /tmp/opencode/pwlibs .cache/ && ls .cache/pwlibs/usr/lib/x86_64-linux-gnu | head -3; grep -n '^\.cache' .gitignore || true
+libasound.so.2
+libasound.so.2.0.0
+libfreebl3.chk
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && printf '\n# Chromium system libraries for the viewer verification (copied, gitignored)\n.cache/\n' >> .gitignore && tail -5 .gitignore
+*~
+*.swp
+
+# Chromium system libraries for the viewer verification (copied, gitignored)
+.cache/
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -6
+computing per-vertex overburden ...
+4/4 acceptance limit 46.1-55.8 deg
+sampling muons ...
+building 4/4 flux sets ...
+checks: 14/14 PASS
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.23 MB)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat > /tmp/opencode/smoke.py <<'EOF'
+import os, json
+os.environ['LD_LIBRARY_PATH'] = '/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:' + os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL = Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS)
+    ctx=b.new_context(viewport={'width':1440,'height':900}, offline=True)
+    pg=ctx.new_page(); logs=[]
+    pg.on('console', lambda m: logs.append((m.type,m.text)))
+    pg.on('pageerror', lambda e: logs.append(('pageerror',str(e))))
+    pg.goto(URL, timeout=120000)
+    pg.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    pg.wait_for_timeout(1500)
+    print('logs', logs[:10])
+    print('size', Path('reports/scene_viewer.html').stat().st_size/1e6)
+    print(json.dumps(json.loads(pg.evaluate('JSON.stringify(viewerApi.getState())'))['visible3d']))
+    print('tel', pg.text_content('#tm')[:600])
+    print('legend', (pg.text_content('#legend') or '')[:300])
+    print('fluxstat', (pg.text_content('#fluxstat') or '')[:300])
+    pg.screenshot(path='/tmp/opencode/smoke_rock.png')
+    pg.evaluate("viewerApi.setMode('xray')"); pg.wait_for_timeout(700)
+    pg.screenshot(path='/tmp/opencode/smoke_xray.png')
+    pg.evaluate("viewerApi.setMode('heat')"); pg.wait_for_timeout(700)
+    pg.screenshot(path='/tmp/opencode/smoke_heat.png')
+    pg.evaluate("viewerApi.setMode('points')"); pg.wait_for_timeout(700)
+    pg.screenshot(path='/tmp/opencode/smoke_points.png')
+    print('logs2', logs[:14])
+    b.close()
+EOF
+uv run --with playwright python /tmp/opencode/smoke.py 2>&1 | tail -20
+logs []
+size 8.233355
+{"floor": true, "terrain": true, "overburden": false, "tunnel": true, "detector": true, "bar0": true, "bar1": true, "bar2": true, "bar3": true, "cone": true, "north": true, "muons": true, "reco": true, "sky": false}
+tel modeLiDAR rock surfaceterrain57,563 v · 115,214 tritunnel38,926 v · 77,848 tribounds T500.0 × 500.0 × 60.6 mbounds C67.4 × 37.8 × 16.8 moverburden ⊥28.8 m · 66.2 m.w.e.cam→det LOS58.6 m · 134.7 m.w.e.ρ rock2.30 g/cm³ · CaCO3 (uniform)cam xyz155.0, -180.0, 138.0 mcam elevalt 267.1 m · 30.2°frame1 fps · 117 callsflux 4/4offvoids— (no void layer)
+legend 4/4 limit4/41–30recotrue
+fluxstat 22,538 4/4 events · 0.326 Hz · 19.2 h exposurereplayed 0 · 0.0 min eq · line crosses 4 layers 0/0
+logs2 []
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_rock.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_xray.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_heat.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_points.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -37,12 +37,12 @@
+   #panel.folded #panel-body{display:none}
+   .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+   .t{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#eaf7ff}
+   .t span{color:var(--dim);font-weight:400;letter-spacing:.04em}
+-  section{margin:9px 0 0;border-top:1px solid var(--line);padding-top:7px}
+-  h2{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);
+-    margin:0 0 4px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+-  .row{display:flex;align-items:center;gap:7px;margin:3px 0;cursor:pointer;user-select:none}
++  section{margin:7px 0 0;border-top:1px solid var(--line);padding-top:6px}
++  h2{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);
++    margin:0 0 3px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
++  .row{display:flex;align-items:center;gap:7px;margin:2px 0;cursor:pointer;user-select:none}
+   .rowline{display:flex;align-items:center;gap:4px}
+   .rowline > .row{flex:1;min-width:0}
+   .row.nest{margin-left:16px;color:var(--dim);font-size:10.5px}
+   .row.small{color:var(--dim);font-size:9.5px;margin:2px 0}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -69,23 +69,26 @@
+   .clip{margin:6px 0 2px}
+   .clip .row{margin:0}
+   .clip .flip{margin-left:auto;background:rgba(5,11,16,.6);border:1px solid var(--line);
+     color:var(--dim);border-radius:4px;padding:0 4px;font-size:9.5px}
+-  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+-  .presets button{font-size:9.5px;padding:4px 2px;min-width:0;text-align:center}
+-  .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:5px}
++  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
++  .presets button{font-size:9.5px;padding:3px 2px;min-width:0;text-align:center}
++  .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;margin-top:4px}
+   .modes button{font-size:9.5px;padding:4px 3px;min-width:0;text-align:center}
+-  .fnote{font-size:9px;color:var(--faint)}
++  .fnote{font-size:8.5px;color:var(--faint);line-height:1.35}
+ 
+   /* --------------------------------------------------------------- telemetry */
++  #telemetry{position:fixed;right:10px;bottom:32px;width:258px;z-index:11;padding:7px 9px 8px}
++  #telemetry.folded #tel-body{display:none}
++  #telemetry h2{margin:0}
+   .tm{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:1px;
+     font-size:9.5px;font-variant-numeric:tabular-nums}
+   .tm .k{color:var(--faint);text-transform:uppercase;font-size:8.5px;letter-spacing:.04em;padding-top:1px}
+   .tm .v{color:#e4f6ff;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+   .tm .v.c{color:var(--cyan)}
+   .tm .v.a{color:var(--amber)}
+-  .tm .sep{grid-column:1/3;border-top:1px dashed rgba(120,170,200,.16);margin:3px 0}
+-  .tmnote{color:var(--faint);font-size:8.5px;margin-top:4px;line-height:1.35}
++  .tm .sep{grid-column:1/3;border-top:1px dashed rgba(120,170,200,.16);margin:2px 0}
++  .tmnote{color:var(--faint);font-size:8px;margin-top:3px;line-height:1.35}
+ 
+   /* --------------------------------------------------------- overlay bits */
+   #topright{position:fixed;right:10px;top:10px;z-index:13;display:flex;gap:6px;align-items:flex-start}
+   #badge{font-size:10px;letter-spacing:.02em}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -92,8 +92,9 @@
+   /* --------------------------------------------------------- overlay bits */
+   #topright{position:fixed;right:10px;top:10px;z-index:13;display:flex;gap:6px;align-items:flex-start}
+   #badge{font-size:10px;letter-spacing:.02em}
+   #btn-menu{display:none;font-size:11px;padding:2px 6px}
++  #btn-tel{display:none;font-size:11px;padding:2px 6px}
+   #badge b{color:var(--pass);font-weight:700}
+   #badge.bad b{color:var(--fail)}
+   #checks{position:fixed;right:10px;top:44px;width:340px;max-height:calc(100vh - 60px);
+     overflow-y:auto;z-index:14;padding:9px 11px 11px;display:none;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -156,8 +156,12 @@
+     body.panel-open #panel{display:block}
+     body.panel-open #legend,body.panel-open #info,body.panel-open #scale{display:none !important}
+     #topright{right:8px;top:8px}
+     #btn-menu{display:inline-block}
++    #btn-tel{display:inline-block}
++    #telemetry{display:none;left:8px;right:8px;width:auto;bottom:8px;max-height:58vh;overflow-y:auto}
++    body.tel-open #telemetry{display:block}
++    body.nohud #telemetry{display:none !important}
+     #checks{left:8px;right:8px;width:auto;top:42px}
+     #info{max-width:52vw;font-size:8.5px;line-height:1.4;bottom:8px}
+     #scale{bottom:8px;right:8px;max-width:40vw}
+     #scaleline{max-width:100%}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -193,9 +193,9 @@
+         <label class="row small"><input type="radio" name="heatvar" value="opacity" checked>opacity from detector [m.w.e.]</label>
+         <label class="row small"><input type="radio" name="heatvar" value="elev">elevation [m a.s.l.]</label>
+       </div>
+       <div id="pointopts" class="opts" style="display:none">
+-        <div class="fnote">mesh vertices (LiDAR-derived), not the raw scan</div>
++        <div class="fnote">mesh vertices, not the raw scan</div>
+         <div class="row small">point size <span class="val" id="pt-size-val">2.2</span></div>
+         <input type="range" id="pt-size" min="1" max="8" step="0.1" value="2.2">
+         <label class="row small"><input type="radio" name="ptvar" value="elev" checked>colour by elevation</label>
+         <label class="row small"><input type="radio" name="ptvar" value="over">colour by overburden</label>
+@@ -206,10 +206,10 @@
+         <input type="range" id="xray-s" min="0.2" max="2.5" step="0.05" value="0.9">
+       </div>
+       <div class="row"><span>terrain opacity</span><span class="val" id="terrain-op-val">0.60</span></div>
+       <input type="range" id="terrain-op" min="0.10" max="1" step="0.01" value="0.6">
+-      <label class="row small" title="UnrealBloom-style glow, ACES tone mapping, depth fog and the contour floor">
+-        <input type="checkbox" id="fx" checked>Effects (bloom · ACES · fog · contours)</label>
++      <label class="row small" title="bloom, ACES tone mapping, depth fog and the contour floor; off = plain render">
++        <input type="checkbox" id="fx" checked>Effects (bloom, fog, contours)</label>
+     </section>
+     <section><h2>Muon flux</h2>
+       <label class="row"><input type="checkbox" id="flux-on">Animate 4/4 muons</label>
+       <div class="opts">
+@@ -226,14 +226,16 @@
+     </section>
+     <section><h2>Data</h2><div id="rows-data"></div></section>
+     <section><h2>Section</h2><div id="clips"></div></section>
+     <section><h2>View</h2><div class="presets" id="presets"></div></section>
+-    <section><h2>Subterranean telemetry <button id="tel-fold" class="caret" title="collapse telemetry">–</button></h2>
+-      <div id="tel-body"><div class="tm" id="tm"></div><div class="tmnote" id="tmnote"></div></div>
+-    </section>
+   </div>
+ </aside>
+ 
++<div id="telemetry" class="glass">
++  <h2>Subterranean telemetry <button id="tel-fold" class="caret" title="collapse telemetry">–</button></h2>
++  <div id="tel-body"><div class="tm" id="tm"></div><div class="tmnote" id="tmnote"></div></div>
++</div>
++
+ <div id="topright">
+   <button id="btn-menu" title="controls">☰</button>
+   <button id="badge">Geometry checks <b id="badge-n">—</b></button>
+   <button id="shot" title="HUD-free PNG of the 3D view">Shot</button>
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -236,8 +236,9 @@
+ </div>
+ 
+ <div id="topright">
+   <button id="btn-menu" title="controls">☰</button>
++  <button id="btn-tel" title="telemetry">Tel</button>
+   <button id="badge">Geometry checks <b id="badge-n">—</b></button>
+   <button id="shot" title="HUD-free PNG of the 3D view">Shot</button>
+ </div>
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1501,12 +1501,15 @@
+   $('flux-on').addEventListener('change', (e) => setFlux(e.target.checked));
+   $('flux-src').addEventListener('change', (e) => setFluxSource(e.target.value));
+   $('flux-speed').addEventListener('input', (e) => setFluxSpeed(e.target.value));
+   $('tel-fold').addEventListener('click', () => {
+-    const b = $('tel-body');
+-    b.classList.toggle('hidden');
+-    $('tel-fold').textContent = b.classList.contains('hidden') ? '+' : '–';
++    $('telemetry').classList.toggle('folded');
++    $('tel-fold').textContent = $('telemetry').classList.contains('folded') ? '+' : '–';
+   });
++  $('btn-tel').addEventListener('click', () => {
++    document.body.classList.toggle('tel-open');
++    document.body.classList.remove('panel-open');
++  });
+   const narrow = () => window.matchMedia('(max-width:760px)').matches;
+   const setPanelOpen = (open) => {
+     document.body.classList.toggle('panel-open', open);
+     $('btn-menu').classList.toggle('on', open);
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1615,11 +1615,7 @@
+   setFluxSource('rock');
+   updateClips();
+   applyLayers();
+   setPreset('overview');
+-  if (window.matchMedia('(max-width:760px)').matches) {
+-    $('tel-body').classList.add('hidden');
+-    $('tel-fold').textContent = '+';
+-  }
+   updateTelemetry();
+   animate();
+ } catch (e) { fail(e); }
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1375,12 +1375,11 @@
+ function updateFluxStat() {
+   const list = FLUX.lists[FLUX.src];
+   const el = $('fluxstat');
+   if (!el) return;
+-  el.innerHTML = list.n.toLocaleString('en-US') + ' 4/4 events · ' +
+-    list.rate_hz.toFixed(3) + ' Hz · ' + (list.exposure_s / 3600).toFixed(1) + ' h exposure' +
+-    '<br>replayed ' + fmtInt(FLUX.played) + ' · ' + FLUX.eq() +
+-    ' · line crosses 4 layers ' + fmtInt(FLUX.four) + '/' + fmtInt(FLUX.arrived);
++  el.innerHTML = fmtInt(list.n) + ' 4/4 · ' + list.rate_hz.toFixed(3) + ' Hz · ' +
++    (list.exposure_s / 3600).toFixed(1) + ' h exposure<br>replayed ' + fmtInt(FLUX.played) +
++    ' · ' + FLUX.eq() + ' · 4-layer lines ' + fmtInt(FLUX.four) + '/' + fmtInt(FLUX.arrived);
+ }
+ function updateFlux(dt) {
+   const list = FLUX.lists[FLUX.src];
+   FLUX.clock += dt * FLUX.speed;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -350,10 +350,10 @@
+  * detector and tracks stay visible through the rock.  Intensity is the
+  * uniform uRim (slider); no depth writes, so no z-fighting. */
+ function xrayMaterial(colour) {
+   return clipMat(new THREE.ShaderMaterial({
+-    uniforms: { uColor: { value: new THREE.Color(colour) }, uOpacity: { value: 0.6 },
+-      uBase: { value: 0.03 }, uPow: { value: 2.4 }, uRim: { value: 0.9 } },
++    uniforms: { uColor: { value: new THREE.Color(colour) }, uOpacity: { value: 0.45 },
++      uBase: { value: 0.015 }, uPow: { value: 3.6 }, uRim: { value: 0.9 } },
+     vertexShader: CLIP_VS + `
+       varying vec3 vN; varying vec3 vV;
+       void main(){
+         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+@@ -367,9 +367,9 @@
+       void main(){
+         #include <clipping_planes_fragment>
+         float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPow);
+         float a = uOpacity * (uBase + (1.0 - uBase) * f);
+-        gl_FragColor = vec4(uColor * (0.22 + 1.5 * f) * uRim, a);
++        gl_FragColor = vec4(uColor * (0.10 + 1.15 * f) * uRim, a);
+       }`,
+     transparent: true, depthWrite: false, side: THREE.DoubleSide,
+     blending: THREE.AdditiveBlending, clipping: true,
+   }));
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -983,9 +983,9 @@
+   terrainMat.depthWrite = t > 0.985;
+   terrainMat.needsUpdate = true;
+   terrainHeatOver.uniforms.uOpacity.value = 0.35 + 0.65 * t;
+   terrainHeat.uniforms.uOpacity.value = 0.45 + 0.55 * t;
+-  terrainX.uniforms.uOpacity.value = 0.22 + 0.85 * t;
++  terrainX.uniforms.uOpacity.value = 0.08 + 0.55 * t;
+   ptMat.uniforms.uOpacity.value = 0.35 + 0.65 * t;
+ }
+ 
+ // ------------------------------------------------------- modes + options
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -451,13 +451,19 @@
+ tg.setAttribute('aFlag', new THREE.BufferAttribute(u8(D.terrain.flag), 1, true));
+ tg.computeVertexNormals();
+ tg.computeBoundingBox();
+ const nTV = tg.attributes.position.count, nTT = tg.index.count / 3;
+-const ROCK_RAMP = [[0.00, [0.21, 0.19, 0.16]], [0.30, [0.32, 0.28, 0.23]],
+-  [0.60, [0.44, 0.39, 0.32]], [0.85, [0.55, 0.50, 0.42]], [1.00, [0.66, 0.62, 0.53]]];
++const ROCK_RAMP = [[0.00, [0.22, 0.20, 0.17]], [0.30, [0.36, 0.32, 0.26]],
++  [0.60, [0.52, 0.46, 0.38]], [0.85, [0.66, 0.60, 0.49]], [1.00, [0.80, 0.76, 0.66]]];
++const hash1 = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+ {
+   const p = tg.attributes.position.array, z0 = M.terrain_z_min, z1 = M.terrain_z_max;
+-  setColourAttr(tg, nTV, (i) => lin3(ramp(ROCK_RAMP, (p[3 * i + 2] - z0) / (z1 - z0))));
++  setColourAttr(tg, nTV, (i) => {
++    const c = ramp(ROCK_RAMP, (p[3 * i + 2] - z0) / (z1 - z0));
++    const band = (Math.floor((p[3 * i + 2] + 20) / 2) % 2) ? 0.94 : 1.0;   // 2 m bands
++    const g = band * (0.93 + 0.14 * hash1(i));                             // grain
++    return lin3([c[0] * g, c[1] * g, c[2] * g]);
++  });
+ }
+ const terrainMat = clipMat(new THREE.MeshStandardMaterial({
+   vertexColors: true, roughness: 0.96, metalness: 0.0, side: THREE.FrontSide,
+   transparent: true, opacity: 0.6, depthWrite: false,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1191,8 +1191,13 @@
+ function updateTelemetry() {
+   const rows = TEL_ROWS();
+   $('tm').innerHTML = rows.map((rw) => (rw ? '<div class="k">' + rw[0] + '</div><div class="v ' +
+     (rw[2] || '') + '">' + rw[1] + '</div>' : '<div class="sep"></div>')).join('');
++  $('tmnote').textContent = 'counts = rendered meshes (terrain source ' +
++    fmtInt(M.source_counts.terrain_triangles) + ' tri, clustered beyond ±' + M.decimation.near_half_m +
++    ' m); overburden = pathlength.npz (tunnel carved); LOS = detector→camera; density = cfg ' +
++    'rock_density; flux times drawn uniformly from the E01 exposure, replay speed ×' +
++    fmtInt(FLUX.speed) + '.';
+   Object.assign(TEL, {
+     mode: MODE, terrain_vertices: nTV, terrain_triangles: nTT,
+     tunnel_vertices: nUV, tunnel_triangles: nUT,
+     fps, draw_calls: renderer.info.render.calls,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -159,8 +159,9 @@
+     #btn-menu{display:inline-block}
+     #btn-tel{display:inline-block}
+     #telemetry{display:none;left:8px;right:8px;width:auto;bottom:8px;max-height:58vh;overflow-y:auto}
+     body.tel-open #telemetry{display:block}
++    body.panel-open #telemetry{display:none}
+     body.nohud #telemetry{display:none !important}
+     #checks{left:8px;right:8px;width:auto;top:42px}
+     #info{max-width:52vw;font-size:8.5px;line-height:1.4;bottom:8px}
+     #scale{bottom:8px;right:8px;max-width:40vw}
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -3 && uv run --with playwright python /tmp/opencode/smoke.py 2>&1 | tail -12
+building 4/4 flux sets ...
+checks: 14/14 PASS
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.23 MB)
+logs []
+size 8.234623
+{"floor": true, "terrain": true, "overburden": false, "tunnel": true, "detector": true, "bar0": true, "bar1": true, "bar2": true, "bar3": true, "cone": true, "north": true, "muons": true, "reco": true, "sky": false}
+tel modeLiDAR rock surfaceterrain57,563 v · 115,214 tritunnel38,926 v · 77,848 tribounds T500.0 × 500.0 × 60.6 mbounds C67.4 × 37.8 × 16.8 moverburden ⊥28.8 m · 66.2 m.w.e.cam→det LOS58.6 m · 134.7 m.w.e.ρ rock2.30 g/cm³ · CaCO3 (uniform)cam xyz155.0, -180.0, 138.0 mcam elevalt 267.1 m · 30.2°frame2 fps · 117 callsflux 4/4offvoids— (no void layer)
+legend 4/4 limit4/41–30recotrue
+fluxstat 22,538 4/4 · 0.326 Hz · 19.2 h exposurereplayed 0 · 0.0 min eq · 4-layer lines 0/0
+logs2 []
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_xray.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_rock.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat > /tmp/opencode/smoke2.py <<'EOF'
+import os, json
+os.environ['LD_LIBRARY_PATH'] = '/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:' + os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL = Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS)
+    ctx=b.new_context(viewport={'width':1440,'height':900}, offline=True)
+    pg=ctx.new_page(); logs=[]
+    pg.on('console', lambda m: logs.append((m.type,m.text)))
+    pg.on('pageerror', lambda e: logs.append(('pageerror',str(e))))
+    pg.goto(URL, timeout=120000); pg.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    pg.wait_for_timeout(1500)
+    pg.evaluate("viewerApi.setPreset('overview')")
+    pg.mouse.move(760, 470); pg.mouse.move(770, 480)
+    pg.wait_for_timeout(2500)
+    print('HUD:', pg.text_content('#hud'))
+    print('hud display', pg.evaluate("getComputedStyle(document.getElementById('hud')).display"))
+    pg.screenshot(path='/tmp/opencode/smoke_probe.png')
+    # flux
+    pg.evaluate("viewerApi.setFluxSpeed(2000); viewerApi.setFlux(true)")
+    pg.wait_for_timeout(9000)
+    print('flux', json.dumps(pg.evaluate("JSON.stringify(viewerApi.getFluxStats())")))
+    print('fluxstat', pg.text_content('#fluxstat'))
+    pg.screenshot(path='/tmp/opencode/smoke_flux.png')
+    # point options
+    pg.evaluate("viewerApi.setMode('points'); viewerApi.setPointColour('over'); viewerApi.setPointSize(3)")
+    pg.wait_for_timeout(1200)
+    pg.screenshot(path='/tmp/opencode/smoke_points_over.png')
+    # effects off
+    pg.evaluate("viewerApi.setEffects(false); viewerApi.setMode('rock'); viewerApi.setFlux(false)")
+    pg.wait_for_timeout(1000)
+    print('visible', json.dumps(pg.evaluate("JSON.stringify(viewerApi.getState().visible3d)")))
+    pg.screenshot(path='/tmp/opencode/smoke_plain.png')
+    print('logs', logs[:8])
+    # phone
+    mctx=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, is_mobile=True, has_touch=True, offline=True)
+    m=mctx.new_page(); ml=[]
+    m.on('console', lambda x: ml.append((x.type,x.text)))
+    m.on('pageerror', lambda e: ml.append(('pageerror',str(e))))
+    m.goto(URL, timeout=120000); m.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    m.wait_for_timeout(1500)
+    print('phone tel display', m.evaluate("getComputedStyle(document.getElementById('telemetry')).display"))
+    m.screenshot(path='/tmp/opencode/smoke_phone.png')
+    m.click('#btn-tel'); m.wait_for_timeout(800)
+    print('phone tel open', m.evaluate("getComputedStyle(document.getElementById('telemetry')).display"))
+    m.screenshot(path='/tmp/opencode/smoke_phone_tel.png')
+    print('mobile logs', ml[:5])
+    b.close()
+EOF
+uv run --with playwright python /tmp/opencode/smoke2.py 2>&1 | tail -14
+HUD: terrain · x 45.50 · y -38.21 · z 32.80 m · alt 161.9 mθ 61.1° · φ 130.0° from detector · rock 66.8 m · 153.7 m.w.e. · pathlength.npz, tunnel carvedR3 4/4 0.00 mHz in bin θ 60–65°, φ 130–140° BIASED — pre generator fix
+hud display block
+flux "{\"src\":\"rock\",\"n\":22538,\"exposure_s\":69208.8,\"rate_hz\":0.32565222919628717,\"clock_s\":2855.2000007629395,\"played\":962,\"arrived\":739,\"four_layers\":0,\"active\":147}"
+fluxstat 22,538 4/4 · 0.326 Hz · 19.2 h exposurereplayed 962 · 47.6 min eq · 4-layer lines 0/739
+visible "{\"floor\":false,\"terrain\":true,\"overburden\":false,\"tunnel\":true,\"detector\":true,\"bar0\":true,\"bar1\":true,\"bar2\":true,\"bar3\":true,\"cone\":true,\"north\":true,\"muons\":true,\"reco\":true,\"sky\":false}"
+logs []
+phone tel display none
+phone tel open block
+mobile logs []
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json, numpy as np
+d=json.load(open('runs/E01_analysis/e01_defocus.json'))
+r=np.array(d['rock']['rate_map_truth_hz'])
+te=d['meta']['theta_edges']; pe=d['meta']['phi_edges']
+print(r.min(), r.max(), np.median(r))
+print('bin 60-65,130-140', r[12,13])
+print('row max', r.max(axis=1)[:6])
+print(np.unravel_index(np.argmax(r), r.shape), r.max())
+EOF
+0.0 0.002326293766110668 0.00031787865126978073
+bin 60-65,130-140 0.0
+row max [0.00062131 0.00119927 0.00184948 0.00203731 0.00232629 0.0021818 ]
+(np.int64(4), np.int64(25)) 0.002326293766110668
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -626,9 +626,13 @@
+   detectorGroup.add(g);
+   return g;
+ });
+ detectorGroup.renderOrder = 4;
+-const barPickMeshes = barLayerGroups.map((g, l) => g.children[0]);
++const barPickMeshes = [];
++const barPickLayer = new Map();
++barLayerGroups.forEach((g, l) => g.children.forEach((c) => {
++  if (c.isMesh) { barPickMeshes.push(c); barPickLayer.set(c, l); }
++}));
+ 
+ // ------------------------------------------- 4/4 acceptance cone (bar layout)
+ const ACC = { psi: D.acceptance.psi_deg, th: D.acceptance.theta_max_deg };
+ const fromDetFrame = (x, y, z) => new THREE.Vector3(CA * x + SA * y, -SA * x + CA * y, z);
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1378,9 +1378,9 @@
+   hitCaster.set(new THREE.Vector3(px, py, pz).addScaledVector(new THREE.Vector3(ux, uy, uz), 0.55),
+     new THREE.Vector3(-ux, -uy, -uz));
+   hitCaster.far = Math.max(1.0, len - 0.55);
+   const hs = hitCaster.intersectObjects(barPickMeshes, false);
+-  return new Set(hs.map((h) => barPickMeshes.indexOf(h.object))).size;
++  return new Set(hs.map((h) => barPickLayer.get(h.object))).size;
+ }
+ function resetFlux() {
+   FLUX.clock = 0; FLUX.played = 0; FLUX.arrived = 0; FLUX.four = 0; FLUX.next = 0;
+   FLUX.slots.forEach((s) => { s.idx = -1; s.s = 0; s.arr = false; });
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1275,10 +1275,13 @@
+       los.op.toFixed(1) + ' m.w.e.</b>' + (los.trunc ? ' (crop edge, lower bound)' : '') +
+       ' <span class="dim">· pathlength.npz, tunnel carved</span></div>';
+     const rr = rateAt(los.theta, los.phi);
+     if (rr) {
+-      html += '<div>R3 4/4 ' + (rr.hz >= 0.01 ? rr.hz.toFixed(3) : (rr.hz * 1000).toFixed(2) + ' m') +
+-        'Hz in bin θ ' + RATE.te[rr.i].toFixed(0) + '–' + RATE.te[rr.i + 1].toFixed(0) +
++      const rt = rr.hz === 0 ? '0'
++        : rr.hz < 1e-4 ? (rr.hz * 1e6).toFixed(0) + ' µHz'
++          : rr.hz < 0.01 ? (rr.hz * 1000).toFixed(2) + ' mHz' : rr.hz.toFixed(3) + ' Hz';
++      html += '<div>R3 4/4 rate ' + rt + ' in bin θ ' +
++        RATE.te[rr.i].toFixed(0) + '–' + RATE.te[rr.i + 1].toFixed(0) +
+         '°, φ ' + RATE.pe[rr.j].toFixed(0) + '–' + RATE.pe[rr.j + 1].toFixed(0) +
+         '° <span class="warn">BIASED — pre generator fix</span></div>';
+     } else {
+       html += '<div class="dim">no R3 rate bin (θ > ' + RATE.te[RATE.te.length - 1].toFixed(0) + '°)</div>';
+
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_probe.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_flux.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_points_over.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_plain.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_phone.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1238,10 +1238,10 @@
+ function clipKeeps(p) { return activeClips.every((pl) => pl.distanceToPoint(p) >= 0); }
+ 
+ const probeLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(
+   [new THREE.Vector3(), new THREE.Vector3()]),
+-new THREE.LineBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.65,
+-  depthWrite: false }));
++new THREE.LineBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.55,
++  depthWrite: false, depthTest: false }));
+ probeLine.frustumCulled = false;
+ probeLine.visible = false;
+ probeLine.renderOrder = 6;
+ scene.add(probeLine);
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1247,8 +1247,9 @@
+ scene.add(probeLine);
+ function hideProbe() {
+   $('hud').style.display = 'none';
+   probeLine.visible = false;
++  document.body.classList.remove('probing');
+ }
+ function updateProbe() {
+   if (!needHud || !pointer) return;
+   needHud = false;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1292,8 +1292,9 @@
+   }
+   const el = $('hud');
+   el.innerHTML = html;
+   el.style.display = 'block';
++  document.body.classList.add('probing');
+ }
+ 
+ function updateScale() {
+   const dist = camera.position.distanceTo(controls.target);
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -149,8 +149,9 @@
+   #err{position:fixed;left:10px;top:10px;z-index:50;color:var(--fail);background:#1b0d10;
+     border:1px solid #552029;border-radius:6px;padding:6px 9px;display:none;max-width:70vw}
+   body.nohud #panel,body.nohud #topright,body.nohud #checks,body.nohud #info,body.nohud #scale,
+   body.nohud #legend,body.nohud #hud{display:none !important}
++  body.probing #legend{display:none !important}
+ 
+   @media (max-width:760px){
+     #panel{left:8px;right:8px;top:44px;width:auto;max-height:calc(100vh - 52px);display:none}
+     body.panel-open #panel{display:block}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1343,9 +1343,9 @@
+ }
+ FLUX.lists.rock = fluxList(D.flux.rock);
+ FLUX.lists.sky = fluxList(D.flux.sky);
+ 
+-const MAXSLOTS = 220;
++const MAXSLOTS = 160;
+ const fluxGroup = new THREE.Group();
+ fluxGroup.visible = false;
+ scene.add(fluxGroup);
+ const cometGeo = new THREE.BufferGeometry();
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1356,10 +1356,11 @@
+ comets.frustumCulled = false;
+ fluxGroup.add(comets);
+ const headGeo = new THREE.BufferGeometry();
+ headGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXSLOTS * 3), 3));
++headGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MAXSLOTS * 3), 3));
+ const heads = new THREE.Points(headGeo, new THREE.PointsMaterial({
+-  size: 7, sizeAttenuation: false, map: dotTex(), color: new THREE.Color(0.55, 2.4, 3.2),
++  size: 5, sizeAttenuation: false, map: dotTex(), vertexColors: true,
+   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+ heads.frustumCulled = false;
+ fluxGroup.add(heads);
+ const trails = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1412,17 +1412,18 @@
+     FLUX.next++;
+   }
+   if (FLUX.clock > list.exposure_s) { resetFlux(); }
+   const pos = cometGeo.attributes.position.array, col = cometGeo.attributes.color.array;
+-  const hp = headGeo.attributes.position.array;
++  const hp = headGeo.attributes.position.array, hc = headGeo.attributes.color.array;
+   const dist = Math.max(0.6, camera.position.length());
+   const v = 0.40 * dist;
+-  const tail = Math.max(0.25, Math.min(30, 0.075 * dist));
++  const tail = Math.max(0.2, Math.min(18, 0.035 * dist));
+   for (let i = 0; i < MAXSLOTS; i++) {
+     const sl = FLUX.slots[i];
+     if (sl.idx < 0) {
+       for (let k = 0; k < 6; k++) { pos[6 * i + k] = 0; col[6 * i + k] = 0; }
+       hp[3 * i] = 0; hp[3 * i + 1] = 0; hp[3 * i + 2] = -1e4;
++      hc[3 * i] = 0; hc[3 * i + 1] = 0; hc[3 * i + 2] = 0;
+       continue;
+     }
+     const j = sl.idx;
+     const L = list.L[j];
+@@ -1434,23 +1435,27 @@
+         list.dir[3 * j], list.dir[3 * j + 1], list.dir[3 * j + 2], L) === 4) FLUX.four++;
+     }
+     if (sl.s > L + 1.4) { sl.idx = -1; sl.s = 0; sl.arr = false; continue; }
+     const s = Math.min(sl.s, L);
++    // fade the last few metres so the arrivals do not saturate the detector
++    const fade = Math.min(1, Math.max(0.10, (L - s) / 3.0));
+     const hx = list.pos[6 * j] + list.dir[3 * j] * s;
+     const hy = list.pos[6 * j + 1] + list.dir[3 * j + 1] * s;
+     const hz = list.pos[6 * j + 2] + list.dir[3 * j + 2] * s;
+     const st = Math.max(0, s - tail);
+     pos[6 * i] = hx; pos[6 * i + 1] = hy; pos[6 * i + 2] = hz;
+     pos[6 * i + 3] = list.pos[6 * j] + list.dir[3 * j] * st;
+     pos[6 * i + 4] = list.pos[6 * j + 1] + list.dir[3 * j + 1] * st;
+     pos[6 * i + 5] = list.pos[6 * j + 2] + list.dir[3 * j + 2] * st;
+-    col[6 * i] = 0.45; col[6 * i + 1] = 1.9; col[6 * i + 2] = 2.6;
+-    col[6 * i + 3] = 0; col[6 * i + 4] = 0.05; col[6 * i + 5] = 0.12;
++    col[6 * i] = 0.30 * fade; col[6 * i + 1] = 1.15 * fade; col[6 * i + 2] = 1.75 * fade;
++    col[6 * i + 3] = 0; col[6 * i + 4] = 0.02; col[6 * i + 5] = 0.05;
+     hp[3 * i] = hx; hp[3 * i + 1] = hy; hp[3 * i + 2] = hz;
++    hc[3 * i] = 0.20 * fade; hc[3 * i + 1] = 0.85 * fade; hc[3 * i + 2] = 1.25 * fade;
+   }
+   cometGeo.attributes.position.needsUpdate = true;
+   cometGeo.attributes.color.needsUpdate = true;
+   headGeo.attributes.position.needsUpdate = true;
++  headGeo.attributes.color.needsUpdate = true;
+   if (FLUX.on) updateFluxStat();
+ }
+ function setFlux(on) {
+   FLUX.on = !!on;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1195,13 +1195,11 @@
+ function updateTelemetry() {
+   const rows = TEL_ROWS();
+   $('tm').innerHTML = rows.map((rw) => (rw ? '<div class="k">' + rw[0] + '</div><div class="v ' +
+     (rw[2] || '') + '">' + rw[1] + '</div>' : '<div class="sep"></div>')).join('');
+-  $('tmnote').textContent = 'counts = rendered meshes (terrain source ' +
+-    fmtInt(M.source_counts.terrain_triangles) + ' tri, clustered beyond ±' + M.decimation.near_half_m +
+-    ' m); overburden = pathlength.npz (tunnel carved); LOS = detector→camera; density = cfg ' +
+-    'rock_density; flux times drawn uniformly from the E01 exposure, replay speed ×' +
+-    fmtInt(FLUX.speed) + '.';
++  $('tmnote').textContent = 'counts = rendered meshes; overburden and LOS from ' +
++    'pathlength.npz (tunnel carved); ρ = cfg rock_density; flux times drawn from the E01 ' +
++    'exposure, replay ×' + fmtInt(FLUX.speed) + '.';
+   Object.assign(TEL, {
+     mode: MODE, terrain_vertices: nTV, terrain_triangles: nTT,
+     tunnel_vertices: nUV, tunnel_triangles: nUT,
+     fps, draw_calls: renderer.info.render.calls,
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -2 && uv run --with playwright python /tmp/opencode/smoke2.py 2>&1 | tail -12
+checks: 14/14 PASS
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.24 MB)
+HUD: terrain · x 45.50 · y -38.21 · z 32.80 m · alt 161.9 mθ 61.1° · φ 130.0° from detector · rock 66.8 m · 153.7 m.w.e. · pathlength.npz, tunnel carvedR3 4/4 rate 0 in bin θ 60–65°, φ 130–140° BIASED — pre generator fix
+hud display block
+flux "{\"src\":\"rock\",\"n\":22538,\"exposure_s\":69208.8,\"rate_hz\":0.32565222919628717,\"clock_s\":3248.2000007629395,\"played\":1083,\"arrived\":647,\"four_layers\":646,\"active\":126}"
+fluxstat 22,538 4/4 · 0.326 Hz · 19.2 h exposurereplayed 1,083 · 54.1 min eq · 4-layer lines 646/647
+visible "{\"floor\":false,\"terrain\":true,\"overburden\":false,\"tunnel\":true,\"detector\":true,\"bar0\":true,\"bar1\":true,\"bar2\":true,\"bar3\":true,\"cone\":true,\"north\":true,\"muons\":true,\"reco\":true,\"sky\":false}"
+logs []
+phone tel display none
+phone tel open block
+mobile logs []
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_flux.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -136,9 +136,9 @@
+   depthTest: false, depthWrite: false,
+ });
+ const compMat = new THREE.ShaderMaterial({
+   uniforms: { tScene: { value: null }, tBloom: { value: null },
+-    uStrength: { value: 0.42 }, uExposure: { value: renderer.toneMappingExposure } },
++    uStrength: { value: 0.34 }, uExposure: { value: renderer.toneMappingExposure } },
+   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+   fragmentShader: `uniform sampler2D tScene, tBloom; uniform float uStrength, uExposure;
+     varying vec2 vUv;
+     vec3 aces(vec3 color){
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -107,9 +107,9 @@
+ const fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null);
+ fsQuad.frustumCulled = false;
+ fsScene.add(fsQuad);
+ const brightMat = new THREE.ShaderMaterial({
+-  uniforms: { tDiffuse: { value: null }, uThresh: { value: 0.72 }, uKnee: { value: 0.45 } },
++  uniforms: { tDiffuse: { value: null }, uThresh: { value: 0.86 }, uKnee: { value: 0.4 } },
+   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+   fragmentShader: `uniform sampler2D tDiffuse; uniform float uThresh, uKnee; varying vec2 vUv;
+     void main(){
+       vec3 c = texture2D(tDiffuse, vUv).rgb;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1413,9 +1413,9 @@
+   const pos = cometGeo.attributes.position.array, col = cometGeo.attributes.color.array;
+   const hp = headGeo.attributes.position.array, hc = headGeo.attributes.color.array;
+   const dist = Math.max(0.6, camera.position.length());
+   const v = 0.40 * dist;
+-  const tail = Math.max(0.2, Math.min(18, 0.035 * dist));
++  const tail = Math.max(0.2, Math.min(10, 0.014 * dist));
+   for (let i = 0; i < MAXSLOTS; i++) {
+     const sl = FLUX.slots[i];
+     if (sl.idx < 0) {
+       for (let k = 0; k < 6; k++) { pos[6 * i + k] = 0; col[6 * i + k] = 0; }
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1434,9 +1434,9 @@
+     }
+     if (sl.s > L + 1.4) { sl.idx = -1; sl.s = 0; sl.arr = false; continue; }
+     const s = Math.min(sl.s, L);
+     // fade the last few metres so the arrivals do not saturate the detector
+-    const fade = Math.min(1, Math.max(0.10, (L - s) / 3.0));
++    const fade = Math.min(1, Math.max(0.10, (L - s) / 4.0));
+     const hx = list.pos[6 * j] + list.dir[3 * j] * s;
+     const hy = list.pos[6 * j + 1] + list.dir[3 * j + 1] * s;
+     const hz = list.pos[6 * j + 2] + list.dir[3 * j + 2] * s;
+     const st = Math.max(0, s - tail);
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1443,12 +1443,12 @@
+     pos[6 * i] = hx; pos[6 * i + 1] = hy; pos[6 * i + 2] = hz;
+     pos[6 * i + 3] = list.pos[6 * j] + list.dir[3 * j] * st;
+     pos[6 * i + 4] = list.pos[6 * j + 1] + list.dir[3 * j + 1] * st;
+     pos[6 * i + 5] = list.pos[6 * j + 2] + list.dir[3 * j + 2] * st;
+-    col[6 * i] = 0.30 * fade; col[6 * i + 1] = 1.15 * fade; col[6 * i + 2] = 1.75 * fade;
+-    col[6 * i + 3] = 0; col[6 * i + 4] = 0.02; col[6 * i + 5] = 0.05;
++    col[6 * i] = 0.16 * fade; col[6 * i + 1] = 0.62 * fade; col[6 * i + 2] = 0.95 * fade;
++    col[6 * i + 3] = 0; col[6 * i + 4] = 0.01; col[6 * i + 5] = 0.03;
+     hp[3 * i] = hx; hp[3 * i + 1] = hy; hp[3 * i + 2] = hz;
+-    hc[3 * i] = 0.20 * fade; hc[3 * i + 1] = 0.85 * fade; hc[3 * i + 2] = 1.25 * fade;
++    hc[3 * i] = 0.10 * fade; hc[3 * i + 1] = 0.45 * fade; hc[3 * i + 2] = 0.70 * fade;
+   }
+   cometGeo.attributes.position.needsUpdate = true;
+   cometGeo.attributes.color.needsUpdate = true;
+   headGeo.attributes.position.needsUpdate = true;
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && cat > /tmp/opencode/smoke3.py <<'EOF'
+import os, json
+os.environ['LD_LIBRARY_PATH'] = '/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:' + os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL = Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS)
+    ctx=b.new_context(viewport={'width':1440,'height':900}, offline=True)
+    pg=ctx.new_page(); logs=[]
+    pg.on('console', lambda m: logs.append((m.type,m.text)))
+    pg.on('pageerror', lambda e: logs.append(('pageerror',str(e))))
+    pg.goto(URL, timeout=120000); pg.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    pg.wait_for_timeout(1200)
+    pg.evaluate("['muons','reco','cone','north'].forEach(k=>viewerApi.setLayer(k,false));"
+                "viewerApi.setCamera([70,-40,18],[0,0,8]); viewerApi.setFlux(true); viewerApi.setFluxSpeed(800)")
+    pg.wait_for_timeout(8000)
+    print('flux', pg.evaluate("JSON.stringify(viewerApi.getFluxStats())"))
+    pg.screenshot(path='/tmp/opencode/smoke_flux2.png')
+    # probe close
+    pg.evaluate("viewerApi.setFlux(false); viewerApi.setCamera([70,-40,30],[0,0,4])")
+    pg.wait_for_timeout(1200)
+    pg.mouse.move(700, 480); pg.mouse.move(710, 500)
+    pg.wait_for_timeout(2500)
+    pg.screenshot(path='/tmp/opencode/smoke_probe2.png')
+    print('logs', logs[:6])
+    b.close()
+EOF
+uv run --with playwright python /tmp/opencode/smoke3.py 2>&1 | tail -5
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.24 MB)
+flux {"src":"rock","n":22538,"exposure_s":69208.8,"rate_hz":0.32565222919628717,"clock_s":720.1599990844727,"played":223,"arrived":6,"four_layers":6,"active":159}
+logs []
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_flux2.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1349,9 +1349,9 @@
+ const cometGeo = new THREE.BufferGeometry();
+ cometGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXSLOTS * 6), 3));
+ cometGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MAXSLOTS * 6), 3));
+ const comets = new THREE.LineSegments(cometGeo, new THREE.LineBasicMaterial({
+-  vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
++  vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false }));
+ comets.frustumCulled = false;
+ fluxGroup.add(comets);
+ const headGeo = new THREE.BufferGeometry();
+ headGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXSLOTS * 3), 3));
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1357,9 +1357,9 @@
+ headGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXSLOTS * 3), 3));
+ headGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MAXSLOTS * 3), 3));
+ const heads = new THREE.Points(headGeo, new THREE.PointsMaterial({
+   size: 5, sizeAttenuation: false, map: dotTex(), vertexColors: true,
+-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
++  transparent: true, opacity: 0.95, depthWrite: false }));
+ heads.frustumCulled = false;
+ fluxGroup.add(heads);
+ const trails = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({
+   color: 0x1aa6ff, transparent: true, opacity: 0.09, depthWrite: false,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1443,12 +1443,12 @@
+     pos[6 * i] = hx; pos[6 * i + 1] = hy; pos[6 * i + 2] = hz;
+     pos[6 * i + 3] = list.pos[6 * j] + list.dir[3 * j] * st;
+     pos[6 * i + 4] = list.pos[6 * j + 1] + list.dir[3 * j + 1] * st;
+     pos[6 * i + 5] = list.pos[6 * j + 2] + list.dir[3 * j + 2] * st;
+-    col[6 * i] = 0.16 * fade; col[6 * i + 1] = 0.62 * fade; col[6 * i + 2] = 0.95 * fade;
+-    col[6 * i + 3] = 0; col[6 * i + 4] = 0.01; col[6 * i + 5] = 0.03;
++    col[6 * i] = 0.30 * fade; col[6 * i + 1] = 0.78 * fade; col[6 * i + 2] = 1.0 * fade;
++    col[6 * i + 3] = 0; col[6 * i + 4] = 0.03; col[6 * i + 5] = 0.06;
+     hp[3 * i] = hx; hp[3 * i + 1] = hy; hp[3 * i + 2] = hz;
+-    hc[3 * i] = 0.10 * fade; hc[3 * i + 1] = 0.45 * fade; hc[3 * i + 2] = 0.70 * fade;
++    hc[3 * i] = 0.35 * fade; hc[3 * i + 1] = 0.90 * fade; hc[3 * i + 2] = 1.15 * fade;
+   }
+   cometGeo.attributes.position.needsUpdate = true;
+   cometGeo.attributes.color.needsUpdate = true;
+   headGeo.attributes.position.needsUpdate = true;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1412,9 +1412,9 @@
+   if (FLUX.clock > list.exposure_s) { resetFlux(); }
+   const pos = cometGeo.attributes.position.array, col = cometGeo.attributes.color.array;
+   const hp = headGeo.attributes.position.array, hc = headGeo.attributes.color.array;
+   const dist = Math.max(0.6, camera.position.length());
+-  const v = 0.40 * dist;
++  const v = 0.55 * dist;
+   const tail = Math.max(0.2, Math.min(10, 0.014 * dist));
+   for (let i = 0; i < MAXSLOTS; i++) {
+     const sl = FLUX.slots[i];
+     if (sl.idx < 0) {
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1341,9 +1341,9 @@
+ }
+ FLUX.lists.rock = fluxList(D.flux.rock);
+ FLUX.lists.sky = fluxList(D.flux.sky);
+ 
+-const MAXSLOTS = 160;
++const MAXSLOTS = 120;
+ const fluxGroup = new THREE.Group();
+ fluxGroup.visible = false;
+ scene.add(fluxGroup);
+ const cometGeo = new THREE.BufferGeometry();
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && cat > /tmp/opencode/smoke4.py <<'EOF'
+import os
+os.environ['LD_LIBRARY_PATH'] = '/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:' + os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL = Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS); ctx=b.new_context(viewport={'width':1440,'height':900}, offline=True)
+    pg=ctx.new_page(); logs=[]
+    pg.on('console', lambda m: logs.append((m.type,m.text)))
+    pg.on('pageerror', lambda e: logs.append(('pageerror',str(e))))
+    pg.goto(URL, timeout=120000); pg.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    pg.wait_for_timeout(1200)
+    pg.evaluate("['muons','reco','north'].forEach(k=>viewerApi.setLayer(k,false));"
+                "viewerApi.setCamera([110,-130,70],[0,0,10]); viewerApi.setFlux(true); viewerApi.setFluxSpeed(500)")
+    pg.wait_for_timeout(9000)
+    print(pg.evaluate("JSON.stringify(viewerApi.getFluxStats())"))
+    pg.screenshot(path='/tmp/opencode/smoke_flux3.png')
+    pg.evaluate("viewerApi.setFlux(false); viewerApi.setCamera([155,-180,138],[0,0,7]);"
+                "['muons','reco','north'].forEach(k=>viewerApi.setLayer(k,true))")
+    pg.wait_for_timeout(1200)
+    pg.mouse.move(760, 470); pg.mouse.move(770, 480)
+    pg.wait_for_timeout(2500)
+    pg.screenshot(path='/tmp/opencode/smoke_probe3.png')
+    print(logs[:5]); b.close()
+EOF
+uv run --with playwright python /tmp/opencode/smoke4.py 2>&1 | tail -4
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.24 MB)
+{"src":"rock","n":22538,"exposure_s":69208.8,"rate_hz":0.32565222919628717,"clock_s":531.6999998092651,"played":161,"arrived":117,"four_layers":117,"active":50}
+[]
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_flux3.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1367,12 +1367,16 @@
+ trails.frustumCulled = false;
+ fluxGroup.add(trails);
+ function setTrails() {
+   const list = FLUX.lists[FLUX.src];
+-  const arr = new Float32Array(list.n * 6);
+-  for (let i = 0; i < list.n; i++) {
+-    for (let k = 0; k < 6; k++) arr[6 * i + k] = list.pos[6 * i + k];
+-  }
++  // every nth full track as a faint guide: all 22.5k would saturate additively
++  const stride = Math.max(1, Math.ceil(list.n / 600));
++  const idx = [];
++  for (let i = 0; i < list.n; i += stride) idx.push(i);
++  const arr = new Float32Array(idx.length * 6);
++  idx.forEach((i, k) => {
++    for (let q = 0; q < 6; q++) arr[6 * k + q] = list.pos[6 * i + q];
++  });
+   trails.geometry.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+   trails.geometry.computeBoundingSphere();
+ }
+ FLUX.slots = Array.from({ length: MAXSLOTS }, () => ({ idx: -1, s: 0, arr: false }));
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && uv run --with playwright python /tmp/opencode/smoke4.py 2>&1 | tail -3
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.24 MB)
+{"src":"rock","n":22538,"exposure_s":69208.8,"rate_hz":0.32565222919628717,"clock_s":808.8500003814697,"played":255,"arrived":210,"four_layers":210,"active":47}
+[]
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_flux3.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_probe3.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat > /tmp/opencode/smoke5.py <<'EOF'
+import os
+os.environ['LD_LIBRARY_PATH'] = '/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:' + os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL = Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS); ctx=b.new_context(viewport={'width':1440,'height':900}, offline=True)
+    pg=ctx.new_page(); logs=[]
+    pg.on('pageerror', lambda e: logs.append(('pageerror',str(e))))
+    pg.goto(URL, timeout=120000); pg.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    pg.wait_for_timeout(1000)
+    pg.evaluate("['muons','reco','north','cone'].forEach(k=>viewerApi.setLayer(k,false));"
+                "viewerApi.setCamera([60,-70,50],[20,-15,20]);")
+    pg.wait_for_timeout(1000)
+    pg.mouse.move(720, 450); pg.mouse.move(730, 460)
+    pg.wait_for_timeout(2500)
+    print(pg.text_content('#hud'))
+    print('line visible', pg.evaluate("viewerApi.getState().visible3d"))
+    pg.screenshot(path='/tmp/opencode/smoke_probe4.png')
+    print(logs[:4]); b.close()
+EOF
+uv run --with playwright python /tmp/opencode/smoke5.py 2>&1 | tail -4
+terrain · x 36.61 · y -37.15 · z 31.77 m · alt 160.9 mθ 58.7° · φ 135.4° from detector · rock 59.7 m · 137.4 m.w.e. · pathlength.npz, tunnel carvedR3 4/4 rate 0 in bin θ 55–60°, φ 130–140° BIASED — pre generator fix
+line visible {'floor': True, 'terrain': True, 'overburden': False, 'tunnel': True, 'detector': True, 'bar0': True, 'bar1': True, 'bar2': True, 'bar3': True, 'cone': False, 'north': False, 'muons': False, 'reco': False, 'sky': False}
+[]
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/smoke_probe4.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1236,14 +1236,23 @@
+ function clipKeeps(p) { return activeClips.every((pl) => pl.distanceToPoint(p) >= 0); }
+ 
+ const probeLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(
+   [new THREE.Vector3(), new THREE.Vector3()]),
+-new THREE.LineBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.55,
++new THREE.LineBasicMaterial({ color: 0xaef4ff, transparent: true, opacity: 0.85,
+   depthWrite: false, depthTest: false }));
+ probeLine.frustumCulled = false;
+ probeLine.visible = false;
+ probeLine.renderOrder = 6;
+ scene.add(probeLine);
++const probeDot = new THREE.Points(new THREE.BufferGeometry().setAttribute(
++  'position', new THREE.BufferAttribute(new Float32Array(3), 3)),
++new THREE.PointsMaterial({ size: 9, sizeAttenuation: false, map: dotTex(),
++  color: new THREE.Color(0.7, 2.2, 2.6), transparent: true, depthWrite: false,
++  depthTest: false }));
++probeDot.frustumCulled = false;
++probeDot.visible = false;
++probeDot.renderOrder = 7;
++scene.add(probeDot);
+ function hideProbe() {
+   $('hud').style.display = 'none';
+   probeLine.visible = false;
+   document.body.classList.remove('probing');
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1254,8 +1254,9 @@
+ scene.add(probeDot);
+ function hideProbe() {
+   $('hud').style.display = 'none';
+   probeLine.visible = false;
++  probeDot.visible = false;
+   document.body.classList.remove('probing');
+ }
+ function updateProbe() {
+   if (!needHud || !pointer) return;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1274,8 +1274,12 @@
+   pos.setXYZ(0, 0, 0, 0);
+   pos.setXYZ(1, p.x, p.y, p.z);
+   pos.needsUpdate = true;
+   probeLine.visible = true;
++  const dp = probeDot.geometry.attributes.position;
++  dp.setXYZ(0, p.x, p.y, p.z);
++  dp.needsUpdate = true;
++  probeDot.visible = true;
+   const name = h.object === tunnelMesh ? 'tunnel' : (MODE === 'points' ? 'terrain pts' : 'terrain');
+   let html = '<div><b>' + name + '</b> · x ' + p.x.toFixed(2) + ' · y ' + p.y.toFixed(2) +
+     ' · z ' + p.z.toFixed(2) + ' m · alt ' + (p.z + ALT0).toFixed(1) + ' m</div>';
+   if (los) {
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1288,9 +1288,9 @@
+       los.op.toFixed(1) + ' m.w.e.</b>' + (los.trunc ? ' (crop edge, lower bound)' : '') +
+       ' <span class="dim">· pathlength.npz, tunnel carved</span></div>';
+     const rr = rateAt(los.theta, los.phi);
+     if (rr) {
+-      const rt = rr.hz === 0 ? '0'
++      const rt = rr.hz === 0 ? '0 (no 4/4 event in this bin)'
+         : rr.hz < 1e-4 ? (rr.hz * 1e6).toFixed(0) + ' µHz'
+           : rr.hz < 0.01 ? (rr.hz * 1000).toFixed(2) + ' mHz' : rr.hz.toFixed(3) + ' Hz';
+       html += '<div>R3 4/4 rate ' + rt + ' in bin θ ' +
+         RATE.te[rr.i].toFixed(0) + '–' + RATE.te[rr.i + 1].toFixed(0) +
+
+> build · deepseek-v4.1-flash
+Now the verification script:
+[0m← [0mWrite tools/viewer/verify_viewer.py
+Wrote file successfully: tools/viewer/verify_viewer.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/verify_viewer.py
+Index: tools/viewer/verify_viewer.py
+===================================================================
+--- tools/viewer/verify_viewer.py
++++ tools/viewer/verify_viewer.py
+@@ -225,10 +225,10 @@
+         slider(page, "#pt-size", 3.5)
+         need(page.text_content("#pt-size-val") == "3.5", "point size label")
+         page.check("input[name=ptvar][value=over]")
+         page.uncheck("#pt-depth")
+-        need(not page.evaluate("viewerApi.getState()")["effects"] is None, "state broken")
+         page.check("#pt-depth")
++        need(page.evaluate("viewerApi.getState().mode") == "points", "point mode lost")
+         page.check("input[name=ptvar][value=elev]")
+         page.click("[data-mode='rock']")
+ 
+         # ------------------------------------------------------- effects
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/verify_viewer.py
+Index: tools/viewer/verify_viewer.py
+===================================================================
+--- tools/viewer/verify_viewer.py
++++ tools/viewer/verify_viewer.py
+@@ -376,19 +376,19 @@
+         shot(page, "viewer_points",
+              CLEAN + "viewerApi.setMode('points'); viewerApi.setPointColour('elev');"
+              "viewerApi.setPointSize(2.6); viewerApi.setCamera([90,-115,70],[0,0,10]);")
+ 
+-        shot(page, "viewer_probe",
+-             CLEAN + "viewerApi.setMode('rock'); viewerApi.setCamera([60,-72,52],[18,-12,18]);",
+-             ms=400)
++        page.evaluate(CLEAN + "viewerApi.setMode('rock');"
++                      "viewerApi.setCamera([60,-72,52],[18,-12,18]);")
++        settle(page, 500)
+         page.mouse.move(700, 440)
+         page.mouse.move(720, 460)
+         settle(page, 900)
+         need("θ" in (page.text_content("#hud") or ""), "probe screenshot has no probe readout")
+         page.screenshot(path=str(OUT / "viewer_probe.png"))
+         print("shot viewer_probe")
+-        page.mouse.move(60, 860)
+-        settle(page, 300)
++        page.evaluate("viewerApi.clearProbe()")
++        settle(page, 200)
+ 
+         shot(page, "viewer_flux",
+              CLEAN + "viewerApi.setMode('rock');"
+              "viewerApi.setCamera([110,-130,70],[0,0,10]);"
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1634,8 +1634,9 @@
+     visible3d: Object.fromEntries(LAYERS.map((d) => [d.id, LAYER_OBJ[d.id][0].visible])),
+   }),
+   lineOfSight: (x, y, z) => lineOfSight(x, y, z),
+   rateAt: (th, ph) => rateAt(th, ph),
++  clearProbe: hideProbe,
+   captureCanvas, screenshot, setHud,
+   ready: true,
+ };
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && time uv run --with playwright python tools/viewer/verify_viewer.py 2>&1 | tail -30
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.24 MB)
+HTML 8.24 MB
+badge: Geometry checks 14/14 ✓
+layers: ['floor', 'terrain', 'overburden', 'tunnel', 'detector', 'bar0', 'bar1', 'bar2', 'bar3', 'cone', 'north', 'muons', 'reco', 'sky']
+LOS vertical: {'theta': 0, 'phi': 0, 'L': 28.75, 'op': 66.125, 'trunc': False}
+HUD: terrain · x 40.57 · y -37.22 · z 32.47 m · alt 161.6 mθ 59.5° · φ 132.5° from detector · rock 62.7 m · 144.2 m.w.e. · pathlength.npz, tunnel carvedR3 4/4 rate 0
+flux rock: {'src': 'rock', 'n': 22538, 'exposure_s': 69208.8, 'rate_hz': 0.32565222919628717, 'clock_s': 2636.2000045776367, 'played': 885, 'arrived': 530, 'four_layers': 528, 'active': 71}
+screenshot: megiddo_scene_rock_flux_2026-12-05T04-04-06.png
+shot viewer_rock
+shot viewer_xray
+shot viewer_heat
+shot viewer_points
+shot viewer_probe
+shot viewer_flux
+console errors: []
+shot viewer_phone
+OK: viewer verified offline, 14/14 checks, 7 screenshots
+
+real	4m57.002s
+user	0m5.450s
+sys	0m1.205s
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_rock.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_xray.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_heat.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_points.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_probe.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_flux.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_phone.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -127,12 +127,14 @@
+     padding:4px 9px;font-size:9px;color:var(--dim);pointer-events:none;
+     max-width:min(620px,92vw)}
+   #legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:3px;
+     vertical-align:-1px}
+-  #legend .lt{color:var(--amber);letter-spacing:.04em}
+-  #legend .ramp{display:flex;align-items:center;gap:6px;width:100%;justify-content:center}
+-  #legend .grad{height:7px;width:130px;border-radius:2px;border:1px solid rgba(255,255,255,.1)}
+-  #legend .ticks{display:flex;justify-content:space-between;width:130px;font-size:8px;color:#cfe2ee}
++  #legend .lt{color:var(--amber);letter-spacing:.04em;white-space:nowrap}
++  #legend .ramp{display:flex;align-items:center;gap:6px;flex:none;justify-content:center}
++  #legend .grad{flex:0 0 140px;width:140px;height:7px;border-radius:2px;
++    border:1px solid rgba(255,255,255,.1)}
++  #legend .ticks{display:flex;justify-content:space-between;flex:0 0 140px;width:140px;
++    font-size:8px;color:#cfe2ee}
+ 
+   /* cursor probe: top centre, clear of the panel, buttons, legend and caption */
+   #hud{position:fixed;left:50%;top:9px;transform:translateX(-50%);z-index:9;display:none;
+     padding:4px 9px;font-size:9.5px;line-height:1.5;max-width:min(600px,54vw);
+
+> build · deepseek-v4.1-flash
+[0m✗ [0mEdit tools/viewer/template.html failed
+[91m[1mError: [0mCould not find oldString in tools/viewer/template.html. It must match exactly, including whitespace and indentation.
+
+The closest lines in the file:
+176:     #legend .grad,#legend .ticks{width:100px}
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -172,9 +172,10 @@
+     #hud{top:44px;max-width:calc(100vw - 16px);font-size:9px;padding:3px 7px}
+     #legend{top:44px;left:8px;right:auto;bottom:auto;transform:none;
+       justify-content:flex-start;font-size:8.5px;gap:8px;padding:3px 7px;
+       max-width:calc(100vw - 16px)}
+-    #legend .grad,#legend .ticks{width:100px}
++    #legend .grad,#legend .ticks{flex:0 0 100px;width:100px}
++    #info{max-width:60vw}
+   }
+ </style>
+ </head>
+ <body>
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sed -n '155,185p' tools/viewer/template.html
+body.probing #legend{display:none !important}
+
+  @media (max-width:760px){
+    #panel{left:8px;right:8px;top:44px;width:auto;max-height:calc(100vh - 52px);display:none}
+    body.panel-open #panel{display:block}
+    body.panel-open #legend,body.panel-open #info,body.panel-open #scale{display:none !important}
+    #topright{right:8px;top:8px}
+    #btn-menu{display:inline-block}
+    #btn-tel{display:inline-block}
+    #telemetry{display:none;left:8px;right:8px;width:auto;bottom:8px;max-height:58vh;overflow-y:auto}
+    body.tel-open #telemetry{display:block}
+    body.panel-open #telemetry{display:none}
+    body.nohud #telemetry{display:none !important}
+    #checks{left:8px;right:8px;width:auto;top:42px}
+    #info{max-width:52vw;font-size:8.5px;line-height:1.4;bottom:8px}
+    #scale{bottom:8px;right:8px;max-width:40vw}
+    #scaleline{max-width:100%}
+    #hud{top:44px;max-width:calc(100vw - 16px);font-size:9px;padding:3px 7px}
+    #legend{top:44px;left:8px;right:auto;bottom:auto;transform:none;
+      justify-content:flex-start;font-size:8.5px;gap:8px;padding:3px 7px;
+      max-width:calc(100vw - 16px)}
+    #legend .grad,#legend .ticks{flex:0 0 100px;width:100px}
+    #info{max-width:60vw}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<aside id="panel" class="glass">
+  <div class="head">
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -165,9 +165,9 @@
+     body.tel-open #telemetry{display:block}
+     body.panel-open #telemetry{display:none}
+     body.nohud #telemetry{display:none !important}
+     #checks{left:8px;right:8px;width:auto;top:42px}
+-    #info{max-width:52vw;font-size:8.5px;line-height:1.4;bottom:8px}
++    #info{max-width:60vw;font-size:8.5px;line-height:1.4;bottom:8px}
+     #scale{bottom:8px;right:8px;max-width:40vw}
+     #scaleline{max-width:100%}
+     #hud{top:44px;max-width:calc(100vw - 16px);font-size:9px;padding:3px 7px}
+     #legend{top:44px;left:8px;right:auto;bottom:auto;transform:none;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -173,9 +173,8 @@
+     #legend{top:44px;left:8px;right:auto;bottom:auto;transform:none;
+       justify-content:flex-start;font-size:8.5px;gap:8px;padding:3px 7px;
+       max-width:calc(100vw - 16px)}
+     #legend .grad,#legend .ticks{flex:0 0 100px;width:100px}
+-    #info{max-width:60vw}
+   }
+ </style>
+ </head>
+ <body>
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -241,9 +241,9 @@
+ 
+ <div id="topright">
+   <button id="btn-menu" title="controls">☰</button>
+   <button id="btn-tel" title="telemetry">Tel</button>
+-  <button id="badge">Geometry checks <b id="badge-n">—</b></button>
++  <button id="badge"><span class="lbl">Geometry checks </span><b id="badge-n">—</b></button>
+   <button id="shot" title="HUD-free PNG of the 3D view">Shot</button>
+ </div>
+ 
+ <div id="checks" class="glass">
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/template.html
+Index: tools/viewer/template.html
+===================================================================
+--- tools/viewer/template.html
++++ tools/viewer/template.html
+@@ -160,8 +160,9 @@
+     body.panel-open #legend,body.panel-open #info,body.panel-open #scale{display:none !important}
+     #topright{right:8px;top:8px}
+     #btn-menu{display:inline-block}
+     #btn-tel{display:inline-block}
++    #badge .lbl{display:none}
+     #telemetry{display:none;left:8px;right:8px;width:auto;bottom:8px;max-height:58vh;overflow-y:auto}
+     body.tel-open #telemetry{display:block}
+     body.panel-open #telemetry{display:none}
+     body.nohud #telemetry{display:none !important}
+
+> build · deepseek-v4.1-flash
+Now the point cloud and isoline tweaks in viewer.js:
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -509,8 +509,10 @@
+ tunnelMesh.renderOrder = 3;
+ 
+ // ------------------------------------------------------------- point cloud
+ const PT = { size: 2.2, by: 'elev', depth: true };
++const PT_ELEV = [[0.00, [0.14, 0.26, 0.52]], [0.35, [0.14, 0.60, 0.72]],
++  [0.65, [0.74, 0.78, 0.42]], [1.00, [1.00, 0.62, 0.30]]];
+ const ptMat = clipMat(new THREE.ShaderMaterial({
+   uniforms: { uSize: { value: PT.size }, uDepth: { value: 1 }, uOpacity: { value: 0.95 } },
+   vertexShader: `
+     attribute vec3 color; uniform float uSize, uDepth;
+@@ -519,21 +521,20 @@
+       vColor = color;
+       vec4 mv = modelViewMatrix * vec4(position, 1.0);
+       float s = uSize * (uDepth > 0.5 ? (320.0 / max(1.0, -mv.z)) : 1.0);
+       gl_PointSize = clamp(s, 1.0, 42.0);
+-      vA = uDepth > 0.5 ? clamp(1.25 - 0.35 * gl_PointSize / 42.0, 0.25, 1.0) : 1.0;
++      vA = uDepth > 0.5 ? clamp(1.2 - 0.3 * gl_PointSize / 42.0, 0.25, 1.0) : 1.0;
+       gl_Position = projectionMatrix * mv;
+     }`,
+   fragmentShader: `
+     varying vec3 vColor; varying float vA; uniform float uOpacity;
+     void main(){
+       float d = length(gl_PointCoord - vec2(0.5));
+-      float a = smoothstep(0.5, 0.12, d) * uOpacity * vA;
+-      if (a < 0.01) discard;
+-      gl_FragColor = vec4(vColor * (0.7 + 0.6 * a), a);
++      float a = smoothstep(0.5, 0.15, d) * uOpacity * vA;
++      if (a < 0.02) discard;
++      gl_FragColor = vec4(vColor, a);
+     }`,
+   transparent: true, depthWrite: false, clipping: true,
+-  blending: THREE.AdditiveBlending,
+ }));
+ function pointGeometry(src, z0, z1) {
+   const g = new THREE.BufferGeometry();
+   g.setAttribute('position', new THREE.BufferAttribute(f32(src.pos), 3));
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muomography 2>/dev/null; cd /home/hadar/projects/megido/megido-muontomography && grep -n "ramp(ROCK_RAMP, t)" tools/viewer/viewer.js; grep -n "ROCK_RAMP, t" tools/viewer/viewer.js
+551:    return lin3(ramp(ROCK_RAMP, t));
+1112:    const stops = PT.by === 'over' ? heatLin : (t) => lin3(ramp(ROCK_RAMP, t));
+551:    return lin3(ramp(ROCK_RAMP, t));
+1112:    const stops = PT.by === 'over' ? heatLin : (t) => lin3(ramp(ROCK_RAMP, t));
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/viewer/viewer.js [90m[offset=530, limit=50][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+p='tools/viewer/viewer.js'
+s=open(p).read()
+s=s.replace("    return lin3(ramp(ROCK_RAMP, t));","    return lin3(ramp(PT_ELEV, t));")
+s=s.replace("        c = lin3(ramp(ROCK_RAMP, (p[3 * i + 2] - z0) / (z1 - z0 || 1)));","        c = lin3(ramp(PT_ELEV, (p[3 * i + 2] - z0) / (z1 - z0 || 1)));")
+s=s.replace("    const stops = PT.by === 'over' ? heatLin : (t) => lin3(ramp(ROCK_RAMP, t));","    const stops = PT.by === 'over' ? heatLin : (t) => lin3(ramp(PT_ELEV, t));")
+open(p,'w').write(s)
+EOF
+grep -n "PT_ELEV" tools/viewer/viewer.js
+513:const PT_ELEV = [[0.00, [0.14, 0.26, 0.52]], [0.35, [0.14, 0.60, 0.72]],
+551:    return lin3(ramp(PT_ELEV, t));
+574:        c = lin3(ramp(PT_ELEV, (p[3 * i + 2] - z0) / (z1 - z0 || 1)));
+1112:    const stops = PT.by === 'over' ? heatLin : (t) => lin3(ramp(PT_ELEV, t));
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -417,9 +417,9 @@
+         return c;
+       }
+       float iso(float v, float lvl){
+         float d = abs(v - lvl) / max(fwidth(v), 1e-4);
+-        return 1.0 - min(d, 1.0);
++        return 1.0 - min(d / 1.25, 1.0);
+       }
+       void main(){
+         #include <clipping_planes_fragment>
+         vec3 c; float t;
+@@ -434,11 +434,12 @@
+         float sh = 0.84 + 0.16 * abs(dot(normalize(vN), normalize(vV)));
+         float ls = 0.0;
+         if (uIsoOn > 0.5 && t >= 0.0) {
+           ls = iso(t, uIso[0]) + iso(t, uIso[1]) + iso(t, uIso[2]) + iso(t, uIso[3]);
++          ls = clamp(ls, 0.0, 1.0);
+         }
+-        c = mix(c * sh, vec3(0.92, 0.98, 1.0), clamp(ls, 0.0, 1.0) * 0.55);
+-        gl_FragColor = vec4(c, uOpacity + 0.25 * clamp(ls, 0.0, 1.0));
++        c = mix(c * sh, vec3(0.95, 0.99, 1.0), ls * 0.72);
++        gl_FragColor = vec4(c, uOpacity + 0.25 * ls);
+       }`,
+     transparent: true, side: THREE.DoubleSide, clipping: true,
+   }));
+ }
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1290,12 +1290,12 @@
+       los.op.toFixed(1) + ' m.w.e.</b>' + (los.trunc ? ' (crop edge, lower bound)' : '') +
+       ' <span class="dim">· pathlength.npz, tunnel carved</span></div>';
+     const rr = rateAt(los.theta, los.phi);
+     if (rr) {
+-      const rt = rr.hz === 0 ? '0 (no 4/4 event in this bin)'
++      const rt = rr.hz === 0 ? '0 (no 4/4 event)'
+         : rr.hz < 1e-4 ? (rr.hz * 1e6).toFixed(0) + ' µHz'
+           : rr.hz < 0.01 ? (rr.hz * 1000).toFixed(2) + ' mHz' : rr.hz.toFixed(3) + ' Hz';
+-      html += '<div>R3 4/4 rate ' + rt + ' in bin θ ' +
++      html += '<div>R3 4/4 rate <b>' + rt + '</b> · bin θ ' +
+         RATE.te[rr.i].toFixed(0) + '–' + RATE.te[rr.i + 1].toFixed(0) +
+         '°, φ ' + RATE.pe[rr.j].toFixed(0) + '–' + RATE.pe[rr.j + 1].toFixed(0) +
+         '° <span class="warn">BIASED — pre generator fix</span></div>';
+     } else {
+
+> build · deepseek-v4.1-flash
+Now update the screenshot setups in the verifier:
+[0m← [0mEdit tools/viewer/verify_viewer.py
+Index: tools/viewer/verify_viewer.py
+===================================================================
+--- tools/viewer/verify_viewer.py
++++ tools/viewer/verify_viewer.py
+@@ -359,39 +359,44 @@
+                  "['terrain','tunnel','detector','bar0','bar1','bar2','bar3'].forEach(k=>viewerApi.setLayer(k,true));"
+                  "['x','y','z'].forEach(k=>viewerApi.setClip(k,false, k==='z'?20:0));"
+                  "viewerApi.setFlux(false); viewerApi.setEffects(true);")
+         shot(page, "viewer_rock",
+-             CLEAN + "viewerApi.setMode('rock'); viewerApi.setPreset('overview');"
+-             "viewerApi.setTerrainOpacity(0.62);")
++             CLEAN + "viewerApi.setMode('rock');"
++             "viewerApi.setCamera([82,-106,74],[0,0,12]);"
++             "viewerApi.setTerrainOpacity(0.9);")
+         layout_checks(page, "desktop")
+ 
+         shot(page, "viewer_xray",
+-             CLEAN + "viewerApi.setMode('xray'); viewerApi.setXray(1.15);"
++             CLEAN + "viewerApi.setLayer('floor', false);"
++             "viewerApi.setMode('xray'); viewerApi.setXray(1.15);"
+              "viewerApi.setCamera([92,-108,64],[6,2,8]);"
+-             "viewerApi.setTerrainOpacity(0.6);")
++             "viewerApi.setTerrainOpacity(0.55);")
+ 
+         shot(page, "viewer_heat",
+-             CLEAN + "viewerApi.setMode('heat'); viewerApi.setHeatVar('opacity');"
++             CLEAN + "viewerApi.setLayer('floor', false);"
++             "viewerApi.setMode('heat'); viewerApi.setHeatVar('opacity');"
+              "viewerApi.setPreset('overview'); viewerApi.setTerrainOpacity(1.0);")
+ 
+         shot(page, "viewer_points",
+-             CLEAN + "viewerApi.setMode('points'); viewerApi.setPointColour('elev');"
++             CLEAN + "viewerApi.setLayer('floor', false);"
++             "viewerApi.setMode('points'); viewerApi.setPointColour('elev');"
+              "viewerApi.setPointSize(2.6); viewerApi.setCamera([90,-115,70],[0,0,10]);")
+ 
+-        page.evaluate(CLEAN + "viewerApi.setMode('rock');"
+-                      "viewerApi.setCamera([60,-72,52],[18,-12,18]);")
++        page.evaluate(CLEAN + "viewerApi.setLayer('floor', false);"
++                      "viewerApi.setMode('rock'); viewerApi.setTerrainOpacity(0.72);"
++                      "viewerApi.setCamera([95,-115,70],[4,0,10]);")
+         settle(page, 500)
+-        page.mouse.move(700, 440)
+-        page.mouse.move(720, 460)
++        page.mouse.move(740, 440)
++        page.mouse.move(760, 460)
+         settle(page, 900)
+         need("θ" in (page.text_content("#hud") or ""), "probe screenshot has no probe readout")
+         page.screenshot(path=str(OUT / "viewer_probe.png"))
+         print("shot viewer_probe")
+         page.evaluate("viewerApi.clearProbe()")
+         settle(page, 200)
+ 
+         shot(page, "viewer_flux",
+-             CLEAN + "viewerApi.setMode('rock');"
++             CLEAN + "viewerApi.setMode('rock'); viewerApi.setTerrainOpacity(0.5);"
+              "viewerApi.setCamera([110,-130,70],[0,0,10]);"
+              "viewerApi.setLayer('cone', true); viewerApi.setFluxSpeed(500);"
+              "viewerApi.setFlux(true);", ms=7000)
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && cat > /tmp/opencode/smoke6.py <<'EOF'
+import os
+os.environ['LD_LIBRARY_PATH'] = '/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:' + os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL = Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+CLEAN=("document.activeElement && document.activeElement.blur();"
+ "['overburden','sky','muons','reco','cone','north'].forEach(k=>viewerApi.setLayer(k,false));"
+ "['terrain','tunnel','detector','bar0','bar1','bar2','bar3'].forEach(k=>viewerApi.setLayer(k,true));"
+ "['x','y','z'].forEach(k=>viewerApi.setClip(k,false, k==='z'?20:0));"
+ "viewerApi.setFlux(false); viewerApi.setEffects(true);")
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS); ctx=b.new_context(viewport={'width':1440,'height':900}, offline=True)
+    pg=ctx.new_page(); logs=[]
+    pg.on('pageerror', lambda e: logs.append(('pageerror',str(e))))
+    pg.on('console', lambda m: logs.append((m.type,m.text)))
+    pg.goto(URL, timeout=120000); pg.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    pg.wait_for_timeout(800)
+    pg.evaluate(CLEAN+"viewerApi.setMode('rock');viewerApi.setCamera([82,-106,74],[0,0,12]);viewerApi.setTerrainOpacity(0.9)")
+    pg.wait_for_timeout(1200); pg.screenshot(path='/tmp/opencode/v_rock.png')
+    pg.evaluate(CLEAN+"viewerApi.setLayer('floor',false);viewerApi.setMode('xray');viewerApi.setXray(1.15);viewerApi.setCamera([92,-108,64],[6,2,8]);viewerApi.setTerrainOpacity(0.55)")
+    pg.wait_for_timeout(1200); pg.screenshot(path='/tmp/opencode/v_xray.png')
+    pg.evaluate(CLEAN+"viewerApi.setLayer('floor',false);viewerApi.setMode('heat');viewerApi.setHeatVar('opacity');viewerApi.setPreset('overview');viewerApi.setTerrainOpacity(1.0)")
+    pg.wait_for_timeout(1200); pg.screenshot(path='/tmp/opencode/v_heat.png')
+    pg.evaluate(CLEAN+"viewerApi.setLayer('floor',false);viewerApi.setMode('points');viewerApi.setPointColour('elev');viewerApi.setPointSize(2.6);viewerApi.setCamera([90,-115,70],[0,0,10])")
+    pg.wait_for_timeout(1200); pg.screenshot(path='/tmp/opencode/v_points.png')
+    pg.evaluate(CLEAN+"viewerApi.setLayer('floor',false);viewerApi.setMode('rock');viewerApi.setTerrainOpacity(0.72);viewerApi.setCamera([95,-115,70],[4,0,10])")
+    pg.wait_for_timeout(1000); pg.mouse.move(740,440); pg.mouse.move(760,460); pg.wait_for_timeout(1500)
+    print('HUD', (pg.text_content('#hud') or '')[:200])
+    pg.screenshot(path='/tmp/opencode/v_probe.png')
+    pg.evaluate("viewerApi.clearProbe()")
+    pg.evaluate(CLEAN+"viewerApi.setMode('rock');viewerApi.setTerrainOpacity(0.5);viewerApi.setCamera([110,-130,70],[0,0,10]);viewerApi.setLayer('cone',true);viewerApi.setFluxSpeed(500);viewerApi.setFlux(true)")
+    pg.wait_for_timeout(8000); pg.screenshot(path='/tmp/opencode/v_flux.png')
+    print(logs[:4]); b.close()
+EOF
+uv run --with playwright python /tmp/opencode/smoke6.py 2>&1 | tail -4
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.24 MB)
+HUD terrain · x 40.21 · y -39.77 · z 30.95 m · alt 160.1 mθ 61.3° · φ 134.7° from detector · rock 63.2 m · 145.4 m.w.e. · pathlength.npz, tunnel carvedR3 4/4 rate 0 (no 4/4 event) · bin θ 60–65°, φ 130–14
+[]
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_rock.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_heat.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /tmp/opencode && uv run --with pillow python - <<'EOF'
+from PIL import Image
+im = Image.open('v_heat.png')
+im.crop((560,300,1060,600)).resize((1000,600)).save('v_heat_crop.png')
+im2 = Image.open('v_points.png'); im2.crop((500,250,1050,600)).save('v_points_crop.png')
+EOF
+ls -la /tmp/opencode/v_heat_crop.png
+Installed 1 package in 20ms
+-rw-rw-r-- 1 hadar hadar 115747 Dec  5 04:11 /tmp/opencode/v_heat_crop.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_heat_crop.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -388,10 +388,13 @@
+ };
+ /* Heatmap: per-vertex opacity ramp parameter (uint8, from build_viewer.py) or
+  * elevation from position.z; contour isolines at fixed m.w.e. steps. */
+ function heatMaterial() {
++  // uVar/uStops/uIso are shared (they follow the heat variable); uOpacity and
++  // uIsoOn are per material, so the plain overburden map can skip the isolines.
+   return clipMat(new THREE.ShaderMaterial({
+-    uniforms: Object.assign({ uOpacity: { value: 0.85 } }, heatUniforms),
++    uniforms: Object.assign({}, heatUniforms,
++      { uOpacity: { value: 0.85 }, uIsoOn: { value: 1 } }),
+     vertexShader: CLIP_VS + `
+       attribute float aHeat; attribute float aFlag;
+       varying float vHeat; varying float vFlag; varying float vElev;
+       varying vec3 vN; varying vec3 vV;
+
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_points.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_flux.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_probe.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -455,10 +455,10 @@
+ tg.setAttribute('aFlag', new THREE.BufferAttribute(u8(D.terrain.flag), 1, true));
+ tg.computeVertexNormals();
+ tg.computeBoundingBox();
+ const nTV = tg.attributes.position.count, nTT = tg.index.count / 3;
+-const ROCK_RAMP = [[0.00, [0.22, 0.20, 0.17]], [0.30, [0.36, 0.32, 0.26]],
+-  [0.60, [0.52, 0.46, 0.38]], [0.85, [0.66, 0.60, 0.49]], [1.00, [0.80, 0.76, 0.66]]];
++const ROCK_RAMP = [[0.00, [0.21, 0.19, 0.16]], [0.30, [0.31, 0.27, 0.22]],
++  [0.60, [0.42, 0.37, 0.30]], [0.85, [0.53, 0.48, 0.40]], [1.00, [0.64, 0.60, 0.51]]];
+ const hash1 = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+ {
+   const p = tg.attributes.position.array, z0 = M.terrain_z_min, z1 = M.terrain_z_max;
+   setColourAttr(tg, nTV, (i) => {
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && cat > /tmp/opencode/smoke7.py <<'EOF'
+import os
+os.environ['LD_LIBRARY_PATH'] = '/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:' + os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL = Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+CLEAN=("['overburden','sky','muons','reco','cone','north'].forEach(k=>viewerApi.setLayer(k,false));"
+ "['terrain','tunnel','detector','bar0','bar1','bar2','bar3'].forEach(k=>viewerApi.setLayer(k,true));"
+ "viewerApi.setFlux(false); viewerApi.setEffects(true);")
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS); ctx=b.new_context(viewport={'width':1440,'height':900}, offline=True)
+    pg=ctx.new_page(); pg.on('pageerror', lambda e: print('ERR',e))
+    pg.goto(URL, timeout=120000); pg.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    pg.wait_for_timeout(800)
+    pg.evaluate(CLEAN+"viewerApi.setLayer('floor',false);viewerApi.setMode('heat');viewerApi.setHeatVar('opacity');viewerApi.setPreset('overview');viewerApi.setTerrainOpacity(1.0)")
+    pg.wait_for_timeout(1500); pg.screenshot(path='/tmp/opencode/v_heat2.png')
+    pg.evaluate(CLEAN+"viewerApi.setLayer('floor',true);viewerApi.setMode('rock');viewerApi.setCamera([120,-145,105],[0,0,8]);viewerApi.setTerrainOpacity(0.9)")
+    pg.wait_for_timeout(1500); pg.screenshot(path='/tmp/opencode/v_rock2.png')
+    b.close()
+EOF
+uv run --with playwright python /tmp/opencode/smoke7.py 2>&1 | tail -3
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.24 MB)
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_heat2.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -298,10 +298,10 @@
+ def los_table_attrs(v: np.ndarray, pl: dict) -> tuple[np.ndarray, np.ndarray]:
+     """Per-vertex line-of-sight opacity for the heatmap / point cloud.
+ 
+     Same bilinear read of pathlength.npz as viewer.js: heat is the log-scaled
+-    opacity quantised to a byte (the colour-ramp parameter), flag is
+-    0 = table, 1 = below the horizon (no table), 2 = ray leaves the crop.
++    opacity ramp parameter in [0,1] (float32, so the isolines stay smooth),
++    flag is 0 = table, 1 = below the horizon (no table), 2 = ray leaves the crop.
+     """
+     th_tab, ph_tab = pl["theta"], pl["phi"]
+     L, op, tr = pl["L"], pl["opacity_mwe"], pl["truncated"]
+     x, y, z = v[:, 0], v[:, 1], v[:, 2]
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -328,9 +328,9 @@
+     trunc = tr[it, jt].astype(bool)
+     flag = np.where(~ok | below, 1, np.where(trunc, 2, 0)).astype(np.uint8)
+     t = np.clip((np.log(np.maximum(opac, 1e-3)) - np.log(HEAT_OP_MIN)) /
+                 (np.log(HEAT_OP_MAX) - np.log(HEAT_OP_MIN)), 0.0, 1.0)
+-    return np.round(t * 255.0).astype(np.uint8), flag
++    return t.astype(np.float32), flag
+ 
+ 
+ def point_tri_dist(P, A, B, C):
+     """Distance from one point P to each triangle (A,B,C) (vectorised)."""
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "heat\": b64\|u8(D.terrain.heat)\|u8(D.tunnel.heat)\|u8(src.heat)\|heat\[i\] / 255\|quant" tools/viewer/viewer.js tools/viewer/build_viewer.py
+tools/viewer/viewer.js:454:tg.setAttribute('aHeat', new THREE.BufferAttribute(u8(D.terrain.heat), 1, true));
+tools/viewer/viewer.js:492:ug.setAttribute('aHeat', new THREE.BufferAttribute(u8(D.tunnel.heat), 1, true));
+tools/viewer/viewer.js:546:  const heat = u8(src.heat), flag = u8(src.flag);
+tools/viewer/viewer.js:552:      return heatLin(heat[i] / 255);
+tools/viewer/viewer.js:568:    const heat = u8(src.heat), flag = u8(src.flag);
+tools/viewer/viewer.js:576:        else c = heatLin(heat[i] / 255);
+tools/viewer/build_viewer.py:56:HEAT_OP_MIN, HEAT_OP_MAX = 50.0, 800.0   # legend/quantisation range [m.w.e.]
+tools/viewer/build_viewer.py:268:        "max_quant_error_near_m": near_err,
+tools/viewer/build_viewer.py:269:        "max_quant_error_all_m": float(
+tools/viewer/build_viewer.py:439:          f"near quant err {dec['max_quant_error_near_m']:.2e} m")
+tools/viewer/build_viewer.py:937:                 "quant": "vertex opacity quantised to a uint8 ramp parameter"},
+tools/viewer/build_viewer.py:948:                    "heat": b64(heat_t), "flag": b64(heat_f)},
+tools/viewer/build_viewer.py:951:                   "heat": b64(heat_ut), "flag": b64(heat_uf)},
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+p='tools/viewer/viewer.js'
+s=open(p).read()
+s=s.replace("tg.setAttribute('aHeat', new THREE.BufferAttribute(u8(D.terrain.heat), 1, true));",
+            "tg.setAttribute('aHeat', new THREE.BufferAttribute(f32(D.terrain.heat), 1));")
+s=s.replace("ug.setAttribute('aHeat', new THREE.BufferAttribute(u8(D.tunnel.heat), 1, true));",
+            "ug.setAttribute('aHeat', new THREE.BufferAttribute(f32(D.tunnel.heat), 1));")
+s=s.replace("const heat = u8(src.heat), flag = u8(src.flag);","const heat = f32(src.heat), flag = u8(src.flag);")
+s=s.replace("return heatLin(heat[i] / 255);","return heatLin(heat[i]);")
+s=s.replace("else c = heatLin(heat[i] / 255);","else c = heatLin(heat[i]);")
+open(p,'w').write(s)
+EOF
+python3 - <<'EOF'
+p='/home/hadar/projects/megido/megido-muontomography/tools/viewer/build_viewer.py'
+s=open(p).read()
+s=s.replace('"quant": "vertex opacity quantised to a uint8 ramp parameter"',
+            '"ramp": "vertex opacity as a float32 ramp parameter in [0,1]"')
+open(p,'w').write(s)
+EOF
+grep -n "aHeat\|heat\[i\]" tools/viewer/viewer.js | head
+398:      attribute float aHeat; attribute float aFlag;
+402:        vHeat = aHeat; vFlag = aFlag; vElev = position.z + ${ALT0.toFixed(3)};
+454:tg.setAttribute('aHeat', new THREE.BufferAttribute(f32(D.terrain.heat), 1));
+492:ug.setAttribute('aHeat', new THREE.BufferAttribute(f32(D.tunnel.heat), 1));
+552:      return heatLin(heat[i]);
+576:        else c = heatLin(heat[i]);
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -439,10 +439,10 @@
+         if (uIsoOn > 0.5 && t >= 0.0) {
+           ls = iso(t, uIso[0]) + iso(t, uIso[1]) + iso(t, uIso[2]) + iso(t, uIso[3]);
+           ls = clamp(ls, 0.0, 1.0);
+         }
+-        c = mix(c * sh, vec3(0.95, 0.99, 1.0), ls * 0.72);
+-        gl_FragColor = vec4(c, uOpacity + 0.25 * ls);
++        c = mix(c * sh, vec3(0.95, 0.99, 1.0), ls * 0.55);
++        gl_FragColor = vec4(c, uOpacity + 0.18 * ls);
+       }`,
+     transparent: true, side: THREE.DoubleSide, clipping: true,
+   }));
+ }
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && uv run --with playwright python /tmp/opencode/smoke7.py 2>&1 | tail -2
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.62 MB)
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_heat2.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_rock2.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -420,9 +420,9 @@
+         return c;
+       }
+       float iso(float v, float lvl){
+         float d = abs(v - lvl) / max(fwidth(v), 1e-4);
+-        return 1.0 - min(d / 1.25, 1.0);
++        return 1.0 - min(d / 0.75, 1.0);
+       }
+       void main(){
+         #include <clipping_planes_fragment>
+         vec3 c; float t;
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -439,10 +439,10 @@
+         if (uIsoOn > 0.5 && t >= 0.0) {
+           ls = iso(t, uIso[0]) + iso(t, uIso[1]) + iso(t, uIso[2]) + iso(t, uIso[3]);
+           ls = clamp(ls, 0.0, 1.0);
+         }
+-        c = mix(c * sh, vec3(0.95, 0.99, 1.0), ls * 0.55);
+-        gl_FragColor = vec4(c, uOpacity + 0.18 * ls);
++        c = mix(c * sh, vec3(0.95, 0.99, 1.0), ls * 0.45);
++        gl_FragColor = vec4(c, uOpacity + 0.12 * ls);
+       }`,
+     transparent: true, side: THREE.DoubleSide, clipping: true,
+   }));
+ }
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -1109,8 +1109,9 @@
+       '<span class="ticks">' + ticks.map((t) => '<span>' + t + '</span>').join('') + '</span></div>';
+     if (!(heat && HEAT.var === 'elev')) {
+       html += '<span><i style="background:' + cssColour(new THREE.Color(NODATA)) + '"></i>below horizon</span>' +
+         '<span><i style="background:' + cssColour(new THREE.Color(TRUNC)) + '"></i>crop edge (lower bound)</span>';
++      if (heat) html += '<span class="lt">isolines 100 · 200 · 400 · 600 m.w.e.</span>';
+     }
+   }
+   if (pts) {
+     const stops = PT.by === 'over' ? heatLin : (t) => lin3(ramp(PT_ELEV, t));
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/verify_viewer.py
+Index: tools/viewer/verify_viewer.py
+===================================================================
+--- tools/viewer/verify_viewer.py
++++ tools/viewer/verify_viewer.py
+@@ -360,10 +360,10 @@
+                  "['x','y','z'].forEach(k=>viewerApi.setClip(k,false, k==='z'?20:0));"
+                  "viewerApi.setFlux(false); viewerApi.setEffects(true);")
+         shot(page, "viewer_rock",
+              CLEAN + "viewerApi.setMode('rock');"
+-             "viewerApi.setCamera([82,-106,74],[0,0,12]);"
+-             "viewerApi.setTerrainOpacity(0.9);")
++             "viewerApi.setCamera([120,-145,105],[0,0,8]);"
++             "viewerApi.setTerrainOpacity(0.62);")
+         layout_checks(page, "desktop")
+ 
+         shot(page, "viewer_xray",
+              CLEAN + "viewerApi.setLayer('floor', false);"
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tools/viewer/README.md
+Wrote file successfully: tools/viewer/README.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && rm -rf tools/viewer/_v2_recovered && ls tools/viewer && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1
+build_viewer.py
+__pycache__
+README.md
+template.html
+vendor
+verify_viewer.py
+viewer.js
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.62 MB)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && time uv run --with playwright python tools/viewer/verify_viewer.py 2>&1 | tail -25
+HTML 8.62 MB
+badge: Geometry checks 14/14 ✓
+layers: ['floor', 'terrain', 'overburden', 'tunnel', 'detector', 'bar0', 'bar1', 'bar2', 'bar3', 'cone', 'north', 'muons', 'reco', 'sky']
+LOS vertical: {'theta': 0, 'phi': 0, 'L': 28.75, 'op': 66.125, 'trunc': False}
+HUD: terrain · x 40.75 · y -37.27 · z 32.48 m · alt 161.6 mθ 59.5° · φ 132.4° from detector · rock 62.8 m · 144.5 m.w.e. · pathlength.npz, tunnel carvedR3 4/4 rate 0
+flux rock: {'src': 'rock', 'n': 22538, 'exposure_s': 69208.8, 'rate_hz': 0.32565222919628717, 'clock_s': 1955.599998474121, 'played': 636, 'arrived': 379, 'four_layers': 379, 'active': 68}
+screenshot: megiddo_scene_rock_flux_2026-12-05T04-19-46.png
+shot viewer_rock
+shot viewer_xray
+shot viewer_heat
+shot viewer_points
+shot viewer_probe
+shot viewer_flux
+console errors: []
+shot viewer_phone
+OK: viewer verified offline, 14/14 checks, 7 screenshots
+
+real	6m3.881s
+user	0m6.066s
+sys	0m1.474s
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_rock.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_heat.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_xray.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_points.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_probe.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_flux.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_phone.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat > /tmp/opencode/smoke8.py <<'EOF'
+import os, json
+os.environ['LD_LIBRARY_PATH'] = '/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:' + os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL = Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS); ctx=b.new_context(viewport={'width':1440,'height':900}, offline=True)
+    pg=ctx.new_page(); logs=[]
+    pg.on('pageerror', lambda e: logs.append(str(e)))
+    pg.on('console', lambda m: logs.append((m.type,m.text)))
+    pg.goto(URL, timeout=120000); pg.wait_for_function('window.__VIEWER_READY__===true', timeout=120000)
+    pg.wait_for_timeout(800)
+    pg.evaluate("viewerApi.setLayer('overburden', true)")
+    pg.wait_for_timeout(1000)
+    st=json.loads(pg.evaluate("JSON.stringify(viewerApi.getState())"))
+    print('overburden:', st['visible3d']['overburden'], st['visible3d']['terrain'])
+    print('legend:', (pg.text_content('#legend') or '')[:120])
+    pg.screenshot(path='/tmp/opencode/v_over.png')
+    pg.evaluate("viewerApi.setLayer('overburden', false); viewerApi.setMode('heat'); viewerApi.setHeatVar('elev')")
+    pg.wait_for_timeout(800)
+    print('legend elev:', (pg.text_content('#legend') or '')[:150])
+    pg.screenshot(path='/tmp/opencode/v_elev.png')
+    print('logs', logs[:3])
+    b.close()
+EOF
+uv run --with playwright python /tmp/opencode/smoke8.py 2>&1 | tail -5
+overburden: True False
+legend: line-of-sight opacity from detector [m.w.e.] · log50100200400800below horizoncrop edge (lower bound)4/4 limit4/41–30reco
+legend elev: elevation [m a.s.l.]1091241391551704/4 limit4/41–30recotrue
+logs []
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_over.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/viewer.js
+Index: tools/viewer/viewer.js
+===================================================================
+--- tools/viewer/viewer.js
++++ tools/viewer/viewer.js
+@@ -534,9 +534,9 @@
+     void main(){
+       float d = length(gl_PointCoord - vec2(0.5));
+       float a = smoothstep(0.5, 0.15, d) * uOpacity * vA;
+       if (a < 0.02) discard;
+-      gl_FragColor = vec4(vColor, a);
++      gl_FragColor = vec4(vColor * 0.9, a);
+     }`,
+   transparent: true, depthWrite: false, clipping: true,
+ }));
+ function pointGeometry(src, z0, z1) {
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/verify_viewer.py
+Index: tools/viewer/verify_viewer.py
+===================================================================
+--- tools/viewer/verify_viewer.py
++++ tools/viewer/verify_viewer.py
+@@ -378,9 +378,9 @@
+ 
+         shot(page, "viewer_points",
+              CLEAN + "viewerApi.setLayer('floor', false);"
+              "viewerApi.setMode('points'); viewerApi.setPointColour('elev');"
+-             "viewerApi.setPointSize(2.6); viewerApi.setCamera([90,-115,70],[0,0,10]);")
++             "viewerApi.setPointSize(1.9); viewerApi.setCamera([90,-115,70],[0,0,10]);")
+ 
+         page.evaluate(CLEAN + "viewerApi.setLayer('floor', false);"
+                       "viewerApi.setMode('rock'); viewerApi.setTerrainOpacity(0.72);"
+                       "viewerApi.setCamera([95,-115,70],[4,0,10]);")
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && uv run --with playwright python - <<'EOF'
+import os
+os.environ['LD_LIBRARY_PATH']='/home/hadar/projects/megido/megido-muontomography/.cache/pwlibs/usr/lib/x86_64-linux-gnu:'+os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+URL=Path('reports/scene_viewer.html').resolve().as_uri()
+ARGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS); c=b.new_context(viewport={'width':1440,'height':900},offline=True)
+    pg=c.new_page(); pg.goto(URL); pg.wait_for_function('window.__VIEWER_READY__===true',timeout=120000); pg.wait_for_timeout(800)
+    pg.evaluate("['overburden','sky','muons','reco','cone','north','floor'].forEach(k=>viewerApi.setLayer(k,false));viewerApi.setMode('points');viewerApi.setPointColour('elev');viewerApi.setPointSize(1.9);viewerApi.setCamera([90,-115,70],[0,0,10])")
+    pg.wait_for_timeout(1500); pg.screenshot(path='/tmp/opencode/v_points2.png')
+    b.close()
+EOF
+echo done
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.62 MB)
+done
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/v_points2.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/viewer/verify_viewer.py
+Index: tools/viewer/verify_viewer.py
+===================================================================
+--- tools/viewer/verify_viewer.py
++++ tools/viewer/verify_viewer.py
+@@ -378,9 +378,10 @@
+ 
+         shot(page, "viewer_points",
+              CLEAN + "viewerApi.setLayer('floor', false);"
+              "viewerApi.setMode('points'); viewerApi.setPointColour('elev');"
+-             "viewerApi.setPointSize(1.9); viewerApi.setCamera([90,-115,70],[0,0,10]);")
++             "viewerApi.setPointSize(1.9); viewerApi.setCamera([90,-115,70],[0,0,10]);"
++             "viewerApi.setTerrainOpacity(0.7);")
+ 
+         page.evaluate(CLEAN + "viewerApi.setLayer('floor', false);"
+                       "viewerApi.setMode('rock'); viewerApi.setTerrainOpacity(0.72);"
+                       "viewerApi.setCamera([95,-115,70],[4,0,10]);")
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/viewer/build_viewer.py 2>&1 | tail -1 && time uv run --with playwright python tools/viewer/verify_viewer.py 2>&1 | tail -18
+wrote /home/hadar/projects/megido/megido-muontomography/reports/scene_viewer.html  (8.62 MB)
+HTML 8.62 MB
+badge: Geometry checks 14/14 ✓
+layers: ['floor', 'terrain', 'overburden', 'tunnel', 'detector', 'bar0', 'bar1', 'bar2', 'bar3', 'cone', 'north', 'muons', 'reco', 'sky']
+LOS vertical: {'theta': 0, 'phi': 0, 'L': 28.75, 'op': 66.125, 'trunc': False}
+HUD: terrain · x 40.57 · y -37.22 · z 32.47 m · alt 161.6 mθ 59.5° · φ 132.5° from detector · rock 62.7 m · 144.2 m.w.e. · pathlength.npz, tunnel carvedR3 4/4 rate 0
+flux rock: {'src': 'rock', 'n': 22538, 'exposure_s': 69208.8, 'rate_hz': 0.32565222919628717, 'clock_s': 2247, 'played': 733, 'arrived': 444, 'four_layers': 442, 'active': 74}
+screenshot: megiddo_scene_rock_flux_2026-12-05T04-29-14.png
+shot viewer_rock
+shot viewer_xray
+shot viewer_heat
+shot viewer_points
+shot viewer_probe
+shot viewer_flux
+console errors: []
+shot viewer_phone
+OK: viewer verified offline, 14/14 checks, 7 screenshots
+
+real	5m59.863s
+user	0m6.005s
+sys	0m1.536s
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/viewer_points.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la reports/figures/viewer_*.png && du -sh .cache/pwlibs && grep -n '^\.cache/' .gitignore && ls tools/viewer
+-rw-rw-r-- 1 hadar hadar 605346 Dec  5 04:30 reports/figures/viewer_flux.png
+-rw-rw-r-- 1 hadar hadar 466530 Dec  5 04:29 reports/figures/viewer_heat.png
+-rw-rw-r-- 1 hadar hadar 813271 Dec  5 04:32 reports/figures/viewer_phone.png
+-rw-rw-r-- 1 hadar hadar 898639 Dec  5 04:30 reports/figures/viewer_points.png
+-rw-rw-r-- 1 hadar hadar 657821 Dec  5 04:30 reports/figures/viewer_probe.png
+-rw-rw-r-- 1 hadar hadar 871195 Dec  5 04:29 reports/figures/viewer_rock.png
+-rw-rw-r-- 1 hadar hadar 467790 Dec  5 04:29 reports/figures/viewer_xray.png
+5.3M	.cache/pwlibs
+48:.cache/
+build_viewer.py
+__pycache__
+README.md
+template.html
+vendor
+verify_viewer.py
+viewer.js
+> build · deepseek-v4.1-flash
+- **Size / offline:** `reports/scene_viewer.html` 8.62 MB, fully inlined trio of three.js+OrbitControls+data; verified with the browser context set `offline=True` (no requests).
+- **Restored from v2:** 4 visual modes (LiDAR rock, X‑ray shell, overburden/elevation heatmap, mesh‑vertex point cloud) as a 2×2 control; collapsible Subterranean Telemetry (counts, bounds, vertical + camera LOS in m/m.w.e., density, camera XYZ/elevation, fps, draw calls, void hook); subtle bloom+ACES, depth fog and contour floor behind one default‑on Effects checkbox; 4/4 muon replay.
+- **Added (data-faithful):** cursor probe with detector→point line, sim coords, θ/φ, rock length/opacity from `pathlength.npz`, and the E01 R3 4/4 bin rate labelled **BIASED — pre generator fix**; flux clock (event times uniform over the embedded exposure: R3 22 538/69 208.8 s = 0.326 Hz, R4 26 983/16 190.2 s = 1.667 Hz) with speed multiplier, equivalent exposure and running 4/4 count; point size/colour/depth controls; X‑ray rim slider; heat legend with units and 100/200/400/600 m.w.e. isolines.
+- **Data added in build:** per-vertex LOS opacity for terrain+tunnel, terrain height grid, full R3/R4 4/4 muon sets with times, E01 rate map, and a `floor` entry in `LAYERS`.
+- **Checks:** 14/14 geometry checks, 0 console/page/network errors, 10 embedded files, layout clean at 1440×900 and 390×844.
+- **Screenshots:** `reports/figures/viewer_{rock,xray,heat,points,probe,flux,phone}.png` (7 ≤ 8).
+- **Issues:** heat isolines follow the per-vertex opacity and look polygonal at grazing angles (data-faithful, not a bug); headless SwiftShader runs ~2 fps, so the full verification takes ~6 min; bloom is a compact inlined bright‑pass/blur/ACES chain rather than the three.js addon (documented in README).
+- `_v2_recovered/` deleted; Chromium libs in `.cache/pwlibs`; `.cache/` added to `.gitignore`; README and `verify_viewer.py` use that path.

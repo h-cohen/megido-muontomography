@@ -1,0 +1,64 @@
+{
+  "id": "E03",
+  "panel": "experiments",
+  "order": 60,
+  "title": "Off-zenith atlas",
+  "badge": "VALID",
+  "badge_note": "Q1 targeted α ≤ 30° · Q2 blind PROVISIONAL (linearisation-limited)",
+  "badge_class": "valid",
+  "purpose": "The single-station detectability volume: where this detector can see a void, and where it cannot.",
+  "status": "dense surrogate atlas DONE · 123 (α, φ, D) cells · 868 templates · no Geant4 · Q1 α ≤ 30° viewer-safe, α ≥ 40° lower limits, Q2 provisional",
+  "doc": "experiments/reviews/E03_results.md",
+  "run": "runs/E03_atlas",
+  "sources": [
+    "experiments/reviews/E03_results.md",
+    "experiments/reviews/E03_atlas_r1.md",
+    "runs/E03_atlas/e03_atlas.csv",
+    "runs/E03_atlas/schema.json",
+    "reports/figures/E03_atlas_lmin_polar_q1.png",
+    "reports/figures/E03_atlas_lmin_vs_alpha.png",
+    "reports/figures/E03_atlas_localisation.png"
+  ],
+  "scene": {
+    "builder": "e03"
+  },
+  "camera": {
+    "pos": [10, -26, 26],
+    "target": [-1.7, -6.9, 12.3]
+  },
+  "results": [
+    {
+      "type": "note",
+      "text": "Atlas: α ∈ {0, 10, 20, 30, 40, 45}°, 8 site azimuths, D/D_rock ∈ {0.25, 0.5, 0.75}, L ∈ {0.3 … 3} m. Reference null r⁰ = surrogate K(M(Φ A S(X))), S(X) v2; r⁰ = 0.4386 Hz over the grid. The α = 50/60° cells were not computed: a horizontal station has no 4-of-4 acceptance beyond tan θ ≈ 1.02, so they need a tilted station (Part 2)."
+    },
+    {
+      "type": "gen",
+      "name": "e03_atlas_q1"
+    },
+    {
+      "type": "gen",
+      "name": "e03_atlas_q2"
+    },
+    {
+      "type": "gen",
+      "name": "e03_figures"
+    },
+    {
+      "type": "note",
+      "text": "Q1 caveat: α ≤ 30° is viewer-safe (VALID). α = 40–45° are lower limits — the null60 closure shows +26.5 % edge background at 42–45.5°, S(X) v2 is extrapolated above 119.4 m.w.e. (21 cell centres) and the MSc kernel comes from θ_sampled ≤ 40° events (336 badged templates)."
+    },
+    {
+      "type": "note",
+      "text": "Q2 caveat: no blind reach is a claim. The gap to the E02 6°-smoothed null is a (b′) linearisation floor (pose columns ∇ln b and nonlinear toy remaps), not a null-shape problem (E03_atlas_r1 §Priority 1.3–4). Values are shown with their 68 % bootstrap intervals in a dashed/striped PROVISIONAL style only."
+    },
+    {
+      "type": "note",
+      "text": "Cross-checks: E02 α = 0 at the E02 geometry is consistent at L ≥ 1.5 m; L ≤ 1.0 m is cross-check-inconclusive inside the ±0.47 S01 template scale. E04 measured-null branch reproduces E04 (2.34 / 1.82 / 1.73 m vs 2.00 / 1.74 / 1.73 m at 30 d / 90 d / 1 yr). Q1 L_min(3σ, 90 d, D = 0.5) = 1.19 / 1.68 / 2.22 m at α = 0 / 30 / 45°; T_det for a 1 m, α = 0 void is 1056 d (E02 2009 d), a 1.73 ratio inside the S01 scale."
+    }
+  ],
+  "reveal": {
+    "terrainOpacity": 0.16,
+    "tunnelMode": "xray",
+    "tunnelOpacity": 0.25
+  }
+}

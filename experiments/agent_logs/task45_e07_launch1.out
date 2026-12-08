@@ -1,0 +1,202 @@
+[0m
+> build · glm-5.3-flash
+[0m→ [0mRead CLAUDE.md [90m[limit=5][0m
+[0m→ [0mRead WORKFLOWS/experiment-execution.md 
+[0m→ [0mRead experiments/specs/E07_multistation.md 
+[0m→ [0mRead scripts/run_e07.sh 
+> build · glm-5.3-flash
+[0m$ [0msed -n '1,40p' experiments/reviews/E07_plan.md; grep -n "§7\|^## 7\|^### 7\|task42\|## " experiments/reviews/E07_plan.md | head -30
+# E07 Phase B — station layouts and the per-station null-run plan
+
+Task 39. Spec: `experiments/specs/E07_multistation.md` (Phase B). Inputs:
+`runs/E06_survey/` (142 candidates, 16 positions, sky maps, ROI), the
+`survey.coverage.load_stations` / `evaluate_layout` API, and the E07 Phase A
+notes (`E07_implementation_notes.md`). Traces to `runs/E07_layouts/`
+(`prep.npz`, `layouts.json`, `null_plan.json`), `experiments/configs/E07_*.json`
+(8 station configs), `reports/figures/E07_layouts_{plan,coverage,dz}.png`,
+`tools/analysis/{e07_layouts,e07_null_plan}.py`, `tests/test_e07_layouts.py`
+(5 tests) and the new run record `E07_pilot_null_t45` in
+`experiments/results.jsonl` (beside Phase A's `E07_pilot_t45`).
+
+**Nothing was launched beyond one 65 s pilot.** The S01 and E03 Geant4 runs
+were live throughout; the pilot used `sim/build_e07/megiddo_sim` and 8
+threads. No spec, state file, viewer file or `sim/` source was touched.
+
+**Validity badges.** `✅` exact/validated · `⚠️` approximation/limitation.
+
+---
+
+## 1. Layouts (`runs/E07_layouts/layouts.json`)
+
+### 1.1 Metric (one number + its parts)
+
+Every number is computed over the E06 ROI voxels **above the tunnel roof**
+(94 125 of 176 761, 1 m grid, within 40 m of the cavity), with the E06 rate cut
+1e-5 Hz (26 truth counts in 30 d):
+
+* **coverage** — fraction of those voxels seen by ≥ 1 / ≥ 2 / ≥ 3 stations
+  (`survey.coverage.evaluate_layout`, unchanged);
+* **stereo** — largest angle between the viewing rays of two stations that
+  both see the voxel; the median over the ≥ 2 voxels is quoted;
+* **δz** — cafeteria `docs/reference/cafeteria_two_view_METHOD.md` §11,
+  `δz = √2 σ_t z² / b`, generalised to a pair that is not symmetric: `z` is the
+  mean range from the voxel to the two stations and `b` their baseline. For a
+  target at height `z` over a symmetric baseline with `z ≫ b` the mean range is
+  `z` and this *is* the cafeteria form; at finite `z/b` the range is the honest
+  quantity. Per voxel the **best pair** is used.
+  `σ_t = 3.05° = 0.0532 rad` is the Phase A pilot's measured 68 % angular
+  resolution. `⚠️` This is a two-independent-views depth resolution: it does
+21:## 1. Layouts (`runs/E07_layouts/layouts.json`)
+23:### 1.1 Metric (one number + its parts)
+52:### 1.2 The three layouts
+81:### 1.3 How they were chosen, and why they are near the best found
+115:## 2. Per-station Geant4 null plan (`runs/E07_layouts/null_plan.json`)
+121:### 2.1 Generator window
+146:### 2.2 N per station ("≥ 50 tracks per 3° bin wherever reachable")
+208:### 2.3 Station configs
+228:### 2.4 Driver
+244:## 3. Pilot cost
+268:## 4. Issues and next actions
+289:## 5. Reproduction
+304:## 6. r1 fixes (Task 41) — E07_r1 issues 1–7 implemented; launch prepared, not launched
+316:### 6.1 Mesh rebase (issue 1) — **PASS, max |ΔL| = 0.0 m**
+343:### 6.2 Per-station g4check — **3 of 8 stations pass; 5 do not fit the tunnel**
+377:decides. *Resolved in Task 42 (§7): the positions were applied and all 8
+383:### 6.3 Seeds (issue 2) — fixed, unique, paired
+408:### 6.4 Overburden badges (issue 3) — computed; every station has extrapolated bins
+435:### 6.5 E08 multi-station void anchor — chosen, configs written, launch gated
+459:### 6.6 Driver and launch order (issue 7 + Amendment A)
+475:*After Task 42 (§7) the same dry run passes with all gates green.*
+477:### 6.7 Remaining issues
+481:   (§7): the nudges/re-sites are applied and 8/8 stations pass.*
+501:## 7. Task 42 — the station nudges / re-sites applied, and the re-gate (nothing launched)
+508:### 7.1 Positions (original -> new; local frame = committed frame, ITM-axes x/y)
+546:`runs/E07_layouts/task42_positions.json`, and in `DATA.md`'s checksum table.
+548:### 7.2 Gates — all pass
+566:### 7.3 Layout metrics with the new positions — negligible
+582:`runs/E07_layouts/task42_positions.json` holds the new positions and this
+585:### 7.4 E08 void anchor — moved with T00, world position unchanged
+> build · glm-5.3-flash
+[0m→ [0mRead experiments/reviews/E07_plan.md [90m[offset=548, limit=120][0m
+> build · glm-5.3-flash
+[0m$ [0msource scripts/g4env.sh >/dev/null 2>&1; ls -l sim/build_e07/megiddo_sim runs/E07_layouts/run_plan.json 2>&1; uptime
+-rw-rw-r-- 1 hadar hadar  14705 Dec  6 21:24 runs/E07_layouts/run_plan.json
+-rwxrwxr-x 1 hadar hadar 221848 Dec  6 18:19 sim/build_e07/megiddo_sim
+ 18:10:11 up 103 days, 18:47, 13 users,  load average: 69.67, 77.66, 76.87
+> build · glm-5.3-flash
+[0m$ [0mcat experiments/pids/*.pid 2>/dev/null; for f in experiments/pids/*.pid; do p=$(cat "$f"); kill -0 "$p" 2>/dev/null && echo "ALIVE $f $p"; done; uptime
+2007236
+1977166
+1920314
+1974641
+2007224
+1987279
+1917801
+1987270
+3247130
+3243626
+3381911
+236684
+1324651
+885044
+1385636
+3428750
+3848123
+3792008
+3204537
+1844102
+ALIVE experiments/pids/S01_driver.pid 3204537
+ 18:10:14 up 103 days, 18:47, 13 users,  load average: 69.94, 77.59, 76.85
+> build · glm-5.3-flash
+[0m$ [0mE07_NULL_LAUNCH=1 E07_STAGE=1 bash scripts/run_e07.sh 2>&1 | tail -40
+=== Phase B stage 1 (Amendment A) ===
+E07 Phase B (Amendment A) — 10 Geant4 runs, 17e6 events
+  cost 5.42 ms/event at 32 threads (pilot runs/E07_pilot_null_t45/timing.json)
+   # stage tag                                kind                N            seeds     h    GB  gates
+   1     1 E07_null_sw_stairs_15m_az61        null             2.0e6 20261206/31011   3.01  0.11  rebase committed, g4check pass, badge S-EXTRAPOLATED
+   2     1 E07_void_anchor_sw_stairs_15m_az61 void_anchor      2.0e6 20261206/31011   3.01  0.11  rebase committed, g4check pass, badge S-EXTRAPOLATED
+  stage 1: 2 runs, 4e6 events, 6.0 h, 0.22 GB
+  total: 17e6 events, 25.6 h, 0.94 GB (cap 40 h / 20 GB) -> fits
+  anchor: L = 3 m at [18.12, 8.12, 19.5] m (local), stereo 96.9 deg, cover 16.1/16.9 m
+  seeds: seed1 = 20261206 + i, seed2 = 31011 + 1009*i, i = index in STATION_ORDER; anchor runs reuse their null's master seeds exactly (paired prefix, E02 §A.5)
+[E07 plan] wrote runs/E07_layouts/run_plan.json (seeds also recorded in experiments/configs/E07_*.json)
+  gates OK for stage 1
+=== Phase B stage 1: DRY RUN (nothing launched; set E07_ALLOW_LAUNCH=1) ===
+> build · glm-5.3-flash
+Dry run passes all gates. Launching stage 1 with 16 threads (1-min load 69.9 < 80):
+[0m$ [0mE07_NULL_LAUNCH=1 E07_STAGE=1 E07_ALLOW_LAUNCH=1 NULL_THREADS=16 nohup bash scripts/run_e07.sh > experiments/logs/E07_stage1_launch.log 2>&1 & echo "driver PID $!"
+driver PID 1471753
+> build · glm-5.3-flash
+[0m$ [0msleep 88; cat experiments/pids/E07_null_sw_stairs_15m_az61.pid experiments/pids/E07_void_anchor_sw_stairs_15m_az61.pid 2>/dev/null; echo ---; ps -o pid,etime,nlwp,pcpu,comm -p 1471753; echo ---; tail -3 experiments/logs/E07_stage1_launch.log; echo ---; tail -2 experiments/logs/E07_null_sw_stairs_15m_az61.log 2>/dev/null
+1471819
+---
+    PID     ELAPSED NLWP %CPU COMMAND
+1471753       01:31    1  0.0 bash
+---
+  gates OK for stage 1
+=== Phase B stage 1: LAUNCH (16 threads) ===
+--- E07_null_sw_stairs_15m_az61 (null, station sw_stairs_15m_az61, N=2000000, seeds 20261206/31011)
+---
+G4WT9 > ### Run 0 starts on worker thread 9.
+G4WT9 > ... set ntuple merging row mode : row-wise - done
+> build · glm-5.3-flash
+[0m$ [0msleep 45; echo "PID1:"; kill -0 1471819 2>/dev/null && echo alive; echo "sim procs:"; ps -o pid,etime,nlwp,pcpu,comm -C megiddo_sim 2>/dev/null; grep -cE "G4WT.*Event|Run 0 starts" experiments/logs/E07_null_sw_stairs_15m_az61.log | head -1; tail -c 300 experiments/logs/E07_null_sw_stairs_15m_az61.log | tr -s ' ' | tail -3; grep -iE "fatal|error|exception" experiments/logs/E07_null_sw_stairs_15m_az61.log | grep -viE "G4Exception NOT|warning" | head -3; echo OK
+PID1:
+alive
+sim procs:
+    PID     ELAPSED NLWP %CPU COMMAND
+ 998427    07:30:11   17 1566 megiddo_sim
+1471819       02:21   17 1368 megiddo_sim
+18
+G4WT13 > ... set ntuple merging row mode : row-wise - done
+G4WT9 > ### Run 0 starts on worker thread 9.
+G4WT9 > ... set ntuple merging row mode : row-wise - done
+OK
+> build · glm-5.3-flash
+Both processes are alive and running. Appending the launch record:
+[0m$ [0mdate -u +%FT%TZ; ls experiments/pids/ | grep -i e07
+2026-12-07T18:12:51Z
+E07_null_sw_stairs_15m_az61.pid
+E07_pilot_null_t45.pid
+E07_pilot_t45.pid
+> build · glm-5.3-flash
+[0m← [0mEdit experiments/reviews/E07_plan.md
+Index: experiments/reviews/E07_plan.md
+===================================================================
+--- experiments/reviews/E07_plan.md
++++ experiments/reviews/E07_plan.md
+@@ -599,8 +599,27 @@
+ total 17e6 / 25.6 h / 0.94 GB, fits the 40 h / 20 GB cap. **DRY RUN**.
+ `E07_STAGE=1`: 2 runs, 4e6 events, 6.0 h, 0.22 GB, gates OK. Nothing was
+ launched.
+ 
++### 7.6 Stage-1 launch (Task 45) — LAUNCHED
++
++`E07_NULL_LAUNCH=1 E07_STAGE=1 E07_ALLOW_LAUNCH=1 NULL_THREADS=16 nohup bash
++scripts/run_e07.sh > experiments/logs/E07_stage1_launch.log 2>&1 &` (driver
++PID 1471753, 2026-12-07 18:10 UTC). Dry run first: all stage-1 gates OK (2
++runs, 4e6 events, 0.22 GB; rebase committed, g4check pass, badge
++S-EXTRAPOLATED). 1-min load 69.7 < 80 → 16 threads (NULL_THREADS clamp 32; S01
++untouched). Runs launch sequentially from the run plan:
++
++| tag | kind | N | seeds | PID |
++|---|---|---|---|---|
++| `E07_null_sw_stairs_15m_az61` | null | 2e6 | 20261206/31011 | 1471819 |
++| `E07_void_anchor_sw_stairs_15m_az61` | void_anchor | 2e6 | 20261206/31011 (paired prefix) | (after the null) |
++
++Startup verified at +90 s: sim alive (17 threads incl. master, ~14 cores),
++workers running, no fatal exceptions. At 5.42 ms/event (32-thr pilot cost,
++×2 at 16 threads) each run ≈ 6.0 h; stage 1 sequential ETA ≈ **2026-12-08
++06:15 UTC**. Stage 2 NOT launched.
++
+ Notes: (a) the overburden badges were not recomputed; T06/T13 moved ±0.40 m in
+ z (≈ ∓0.9 m.w.e.) and both remain S-EXTRAPOLATED, so no badge changes class;
+ (b) `T01`/`T00_t0` now stand 0.20 m above the local floor at their new x (the
+ floor steps down there) — a simulation-only lateral nudge; the on-site position
+
+> build · glm-5.3-flash
+- **Command:** `E07_NULL_LAUNCH=1 E07_STAGE=1 E07_ALLOW_LAUNCH=1 NULL_THREADS=16 nohup bash scripts/run_e07.sh > experiments/logs/E07_stage1_launch.log 2>&1 &` (driver PID 1471753)
+- **PIDs:** driver 1471753; `E07_null_sw_stairs_15m_az61` sim PID 1471819 (anchor run follows sequentially, PID written at its start); PIDs also in `experiments/pids/`
+- **Threads:** 16 (1-min load 69.7 < 80; NLWP 17 = master + 16 workers); dry run first — all stage-1 gates OK (2 runs, 4e6 events, 0.22 GB)
+- **ETA:** ≈ 2026-12-08 06:15 UTC (seeds 20261206/31011 paired, per run plan)
+- **Startup:** verified at +90 s — both procs alive, workers progressing, no fatal exceptions; S01 untouched; stage 2 not launched; record appended to `experiments/reviews/E07_plan.md` §7.6

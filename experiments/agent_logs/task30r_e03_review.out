@@ -1,0 +1,1105 @@
+[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m✱ [0mGlob "experiments/**/E03*" [90m24 matches[0m
+[0m✱ [0mGlob "runs/E03_*" [90m0 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/E03_location_scan.md 
+[0m$ [0mls -d runs/E03_* 2>/dev/null | head -30; ls tools/surrogate/ tools/analysis/ 2>/dev/null
+runs/E03_bit_new
+runs/E03_bit_old
+runs/E03_bittest
+runs/E03_g4check
+runs/E03_pilot
+runs/E03_pilot_full
+runs/E03_pilot_narrow
+runs/E03_pilot_wide
+runs/E03_plan
+runs/E03_smoke_a30cross
+runs/E03_smoke_a30up
+runs/E03_smoke_a50cross
+runs/E03_smoke_a50up
+tools/analysis/:
+analyse_hits.py
+bar_edep_peak.py
+c01_edge_diag.py
+calibrated_rate.py
+characterize_measured.py
+compare_baseline.py
+compare_pathlength.py
+digitisation.py
+digitise_reco.py
+e01_defocus.py
+e01_maps.py
+e01_report_figures.py
+e01_setup_figures.py
+e02_pairing.py
+e02_stage0.py
+e03_pilot_check.py
+e03_plan.py
+flux_calibration.py
+ntuple_bitcompare.py
+__pycache__
+transmission_ratio.py
+void_detection.py
+
+tools/surrogate/:
+geometry.py
+__init__.py
+kernel.py
+model.py
+__pycache__
+survival.py
+validate.py
+window.py
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/S01_r1.md 
+[0m→ [0mRead experiments/reviews/E03_implementation_notes.md 
+> build · mimo-v2.6-pro
+Now let me look at the code and evidence. I'll check sizes first, then read the critical sections.
+[0m✱ [0mGrep "^## 10|^### 10|^# 10" [90min experiments/reviews/S01_notes.md · 8 matches[0m
+[0m✱ [0mGrep "opacity" [90m30 matches[0m
+[0m$ [0mwc -l tools/surrogate/window.py tools/analysis/e03_plan.py tools/analysis/e03_pilot_check.py sim/src/MuonFlux.cc sim/src/Actions.cc sim/src/DetectorConstruction.cc sim/src/PrimaryGeneratorAction.cc tools/geometry/g4check/g4check.cc scripts/run_e03.sh 2>/dev/null; ls runs/E03_plan runs/E03_pilot runs/E03_g4check 2>/dev/null
+250 tools/surrogate/window.py
+   429 tools/analysis/e03_plan.py
+   211 tools/analysis/e03_pilot_check.py
+   104 sim/src/MuonFlux.cc
+   335 sim/src/Actions.cc
+   505 sim/src/DetectorConstruction.cc
+    76 sim/src/PrimaryGeneratorAction.cc
+   462 tools/geometry/g4check/g4check.cc
+   384 scripts/run_e03.sh
+  2756 total
+runs/E03_g4check:
+E03_geom_chimney_1x1x6
+E03_geom_chimney_1x1x6.json
+E03_geom_cube_L3
+E03_geom_cube_L3.json
+E03_geom_rot
+E03_geom_rot.json
+no_void
+no_void.cfg
+with_void
+
+runs/E03_pilot:
+bitcompare.txt
+driver.log
+meta_probe.mac
+meta_probe.root.meta.json
+meta_probe.root.summary.txt
+pilot.json
+smoke.list
+timings.json
+
+runs/E03_plan:
+budget.txt
+launch.list
+plan.json
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/surrogate/window.py 
+[0m→ [0mRead experiments/reviews/S01_notes.md [90m[offset=253, limit=130][0m
+[0m→ [0mRead sim/src/MuonFlux.cc 
+> build · mimo-v2.6-pro
+Now the generator/exposure code and the run configs (seeds matter for the nested-pair power question):
+[0m→ [0mRead sim/src/PrimaryGeneratorAction.cc 
+[0m$ [0msed -n '55,125p' sim/src/Actions.cc
+for (int i = 0; i < n; ++i)
+      for (const char* a : {"x", "y", "z"})
+        am->CreateNtupleDColumn(std::string(a) + std::to_string(i) + "_m");
+    am->FinishNtuple();
+  }
+}
+
+void RunAction::BeginOfRunAction(const G4Run*) {
+  G4AnalysisManager::Instance()->OpenFile(fCfg.GetString("output"));
+}
+
+void RunAction::EndOfRunAction(const G4Run* run) {
+  auto* am = G4AnalysisManager::Instance();
+  am->Write();
+  am->CloseFile();
+  if (!isMaster) return;
+  const long n = run->GetNumberOfEvent();
+  if (n == 0) return;
+  const FluxWindow win = WindowFromConfig(fCfg);
+  MuonFlux flux(win, fCfg.Get("gen_emin_gev"), fCfg.Get("gen_emax_gev"), 360,
+                400);
+  const double rd = fCfg.Get("gen_disk_radius") * 100.;      // cm
+  const double area = M_PI * rd * rd;                        // cm2
+  const double rate = flux.Integral() * area;                // muons / s
+  const double t = n / rate;
+  std::ostringstream s;
+  s << "events generated          " << n << "\n"
+    << "flux integral (gen range) " << flux.Integral() << " cm^-2 s^-1\n"
+    << "generation disk area      " << area << " cm2\n"
+    << "generation theta max      " << win.theta_max_deg << " deg\n"
+    << "generation disk centre    "
+    << (fCfg.Has("gen_disk_center_m") ? fCfg.GetString("gen_disk_center_m")
+                                      : std::string("0 0 0"))
+    << " m\n"
+    << "equivalent exposure       " << t << " s = " << t / 86400. << " days\n"
+    << "  (rate of hits per second = rows in ntuple / exposure)\n"
+    << "generator window theta    [" << win.theta_min_deg << ", "
+    << win.theta_max_deg << "] deg\n"
+    << "generator window phi      [" << win.phi_min_deg << ", "
+    << win.phi_max_deg << "] deg (site frame, from north towards east)\n"
+    << "flux integral (window)    " << flux.Integral() << " cm^-2 s^-1\n"
+    << "exposure basis            N / (Phi_window * A_disk), A_disk = pi r^2\n";
+  G4cout << "\n==== Muography run summary ====\n" << s.str() << G4endl;
+  std::ofstream f(fCfg.GetString("output") + ".summary.txt");
+  f << s.str();
+  // ntuple metadata sidecar (G4 11.4.3 has no analysis annotation API):
+  // the generator window and the windowed flux, keyed to the ntuple file.
+  std::ofstream m(fCfg.GetString("output") + ".meta.json");
+  m << std::setprecision(12);
+  m << "{\n  \"generator\": \"guan2015-modified-gaisser\",\n"
+    << "  \"window\": {\"theta_min_deg\": " << win.theta_min_deg
+    << ", \"theta_max_deg\": " << win.theta_max_deg
+    << ", \"phi_min_deg\": " << win.phi_min_deg
+    << ", \"phi_max_deg\": " << win.phi_max_deg
+    << ", \"is_default\": " << (win.IsDefault() ? "true" : "false") << "},\n"
+    << "  \"phi_window_cm2_s\": " << flux.Integral() << ",\n"
+    << "  \"energy_range_gev\": [" << fCfg.Get("gen_emin_gev") << ", "
+    << fCfg.Get("gen_emax_gev") << "],\n"
+    << "  \"disk_radius_m\": " << fCfg.Get("gen_disk_radius") << ",\n"
+    << "  \"disk_area_cm2\": " << area << ",\n"
+    << "  \"events\": " << n << ",\n"
+    << "  \"exposure_s\": " << t << "\n}\n";
+}
+
+// ---------------------------------------------------------------- event
+EventAction::EventAction(const Config& cfg, const PrimaryGeneratorAction* gen)
+    : fGen(gen), fN(static_cast<int>(cfg.Get("n_planes"))) {
+  fFull = cfg.Has("geometry_mode") && cfg.GetString("geometry_mode") == "full";
+  if (fFull) {
+    fNl = static_cast<int>(cfg.Get("det_n_layers"));
+    fNb = static_cast<int>(cfg.Get("det_n_bars"));
+[0m$ [0mgrep -H -E "seed|events|window|nEvents" experiments/configs/E03_ref_a30cross.mac experiments/configs/E03_ref_a30cross_w25.mac experiments/configs/E03_void_a30cross.mac experiments/configs/E03_null60.mac 2>/dev/null | head -40
+(no output)
+> build · mimo-v2.6-pro
+[0m$ [0msed -n '1,60p' sim/include/MuonFlux.hh
+#ifndef MuonFlux_h
+#define MuonFlux_h 1
+// Sea-level muon intensity, Guan et al. (2015), arXiv:1509.06176:
+// modified Gaisser formula valid also at low energy and large zenith.
+// Samples (E, theta) with weight I(E,theta) sin(theta), i.e. muons crossing
+// a disk held perpendicular to their direction.
+//
+// Angular window (E03).  The tabulated CDF can be restricted to
+//   theta in [theta_min, theta_max]  and  phi in [phi_min, phi_max]
+// in the *site* frame (X east, Y north, Z up; phi measured from north
+// towards east, i.e. the same convention as PrimaryGeneratorAction's sky
+// vector and the ntuple's theta0_deg/phi0_deg).  Intensity() is azimuth
+// independent, so the window enters the normalisation as the exact solid
+// angle factor dPhi: with dOmega = dPhi (cos t_i - cos t_{i+1}) the
+// restricted quadrature gives the flux through a perpendicular disk
+// integrated over the window [cm^-2 s^-1].  Hence the exposure
+//   T = N / (Integral() * A_disk)
+// is the windowed exposure with Phi_window integrated exactly (same
+// quadrature as before, no acceptance rejection).
+//
+// The default window (theta >= 0, full phi) reproduces the pre-E03
+// generator bit for bit: the theta grid, the CDF values, the number of
+// random draws and their order all stay identical.
+#include <vector>
+
+class Config;
+
+struct FluxWindow {
+  double theta_min_deg = 0.;
+  double theta_max_deg = 90.;
+  double phi_min_deg = 0.;
+  double phi_max_deg = 360.;
+  bool IsDefault() const {
+    return theta_min_deg == 0. && phi_min_deg == 0. &&
+           phi_max_deg == 360.;
+  }
+  double DphiDeg() const { return phi_max_deg - phi_min_deg; }
+};
+
+// Window from the config keys
+//   gen_window_theta_min_deg (default 0)
+//   gen_window_theta_max_deg (default gen_theta_max_deg)
+//   gen_window_phi_min_deg, gen_window_phi_max_deg (default 0, 360)
+// Validated: 0 <= theta_min < theta_max <= 90 deg, 0 <= span(phi) <= 360.
+FluxWindow WindowFromConfig(const Config& cfg);
+
+class MuonFlux {
+public:
+  MuonFlux(double thetaMaxDeg, double eMinGeV, double eMaxGeV,
+           int nTheta = 360, int nE = 400);
+  MuonFlux(const FluxWindow& window, double eMinGeV, double eMaxGeV,
+           int nTheta = 360, int nE = 400);
+  // intensity [cm^-2 s^-1 sr^-1 GeV^-1]
+  static double Intensity(double eGeV, double cosTheta);
+  // flux through a perpendicular disk, integrated over the generated
+  // (E, theta, phi) range/window [cm^-2 s^-1]
+  double Integral() const { return fTotal; }
+  const FluxWindow& Window() const { return fWindow; }
+  // draws theta [rad], phi [rad, site frame] and total energy E [GeV]
+  void Sample(double& theta, double& phi, double& eGeV) const;
+[0m$ [0mhead -50 experiments/configs/E03_ref_a30cross.mac; grep -n -E "seed|SEED|events|EVENTS" scripts/run_e03.sh | head -20
+/control/verbose 1
+/run/verbose 1
+/run/setCut 1 m
+/run/initialize
+/random/setSeeds 31415 27182
+/run/printProgress 1040000
+/run/beamOn 10400000
+42:SEEDS="31415 27182"
+43:SEEDS_JSON="[31415, 27182]"
+77:for k in ("events_generated", "exposure", "output_bytes"):
+86:append_record() {         # append_record <run_id> <params_json> <events> <exposure> <bytes> <dur> <status> <rc> <stage>
+88:  rec=$(uv run --quiet python - "$@" "${SEEDS_JSON}" <<'PY'
+90:(tag, params, events, exposure, size, dur, status, rc, stage, seeds) = sys.argv[1:11]
+92:p.update({"events": int(events) if events not in ("-", "") else p.get("events"),
+93:          "seeds": json.loads(seeds), "geant4": "11.4.3", "stage": stage})
+99:       "metrics": {"events_generated": int(events) if events not in ("-", "") else None,
+127:  sed -e "s|^/random/setSeeds .*|/random/setSeeds ${SEEDS}|" \
+140:  local events="-" exposure="-" size="-" status="error"
+143:    events=$(awk '/^events generated/{print $3}' "${out}.summary.txt")
+157:  append_record "${tag}" "${params_full}" "${events}" "${exposure}" "${size}" \
+159:  echo "  ${tag}: status=${status} ${dur}s  N=${events} T=${exposure} s"
+252:  # 2. window normalisation + nested window (same geometry, same seeds)
+289:          \"purpose\": \"cover-check smoke (100 events)\"}" \
+> build · mimo-v2.6-pro
+The generator/exposure chain is consistent (same 360×400 quadrature in all three places). Now the rotation/cover code:
+[0m$ [0msed -n '262,395p' sim/src/DetectorConstruction.cc
+G4Exception("DetectorConstruction", "geom002", FatalException,
+                ("tunnel must be on|off, got " + tun).c_str());
+  }
+
+    // optional air void: an axis-aligned or rotated box placed as a daughter
+    // of the rock. Used by E02 (cube), E03/E05 (non-cubic, rotated). Absent /
+    // void_shape=none leaves the E00/E01 geometry unchanged.
+  const std::string vshape =
+      fCfg.Has("void_shape") ? fCfg.GetString("void_shape") : "none";
+  if (vshape != "none") {
+    if (vshape != "box")
+      G4Exception("DetectorConstruction", "void001", FatalException,
+                  ("void_shape must be none|box, got " + vshape).c_str());
+    // half sizes: void_size_xyz_m "sx sy sz" [m], or the cube void_size_m
+    G4ThreeVector half;
+    std::string sizeTxt;
+    if (fCfg.Has("void_size_xyz_m")) {
+      std::istringstream ss(fCfg.GetString("void_size_xyz_m"));
+      double sx = 0, sy = 0, sz = 0;
+      if (!(ss >> sx >> sy >> sz))
+        G4Exception("DetectorConstruction", "void007", FatalException,
+                    "void_size_xyz_m must be three numbers 'sx sy sz' [m]");
+      half = G4ThreeVector(0.5 * sx, 0.5 * sy, 0.5 * sz) * m;
+      std::ostringstream st;
+      st << sx << " x " << sy << " x " << sz << " m";
+      sizeTxt = st.str();
+    } else {
+      const double L = fCfg.Get("void_size_m") * m;
+      half = G4ThreeVector(0.5 * L, 0.5 * L, 0.5 * L);
+      std::ostringstream st;
+      st << fCfg.Get("void_size_m") << " m cube";
+      sizeTxt = st.str();
+    }
+    if (!(half.x() > 0 && half.y() > 0 && half.z() > 0))
+      G4Exception("DetectorConstruction", "void008", FatalException,
+                  "void sizes must all be positive");
+    std::istringstream cs(fCfg.Has("void_center_m") ? fCfg.GetString("void_center_m")
+                                                     : "");
+    double cx = 0, cy = 0, cz = 0;
+    if (!(cs >> cx >> cy >> cz))
+      G4Exception("DetectorConstruction", "void002", FatalException,
+                  "void_center_m must be three numbers 'x y z' [m]");
+    // Orientation.  G4PVPlacement takes the *frame* rotation (world ->
+    // local), so the box's world axes are the transpose of the matrix passed
+    // in.  The historical yaw form below is kept exactly as it was (E02 cube:
+    // bit-identical); its effective world orientation is Rz(+vrot).
+    //  (a) void_rot_deg: yaw about the vertical (default = detector azimuth);
+    //  (b) void_rot_xyz_deg "rx ry rz" [deg]: full Euler set, world axes:
+    //      Rz(-rz) first (rz = bearing of the box's local +Y, clockwise from
+    //      north, as det_azimuth_y_deg), then Ry(ry), then Rx(rx).
+    //      Implemented as the frame rotation Rz(+rz) * Ry(-ry) * Rx(-rx).
+    //      If both are given, the Euler set overrides void_rot_deg.
+    double rx = 0, ry = 0;
+    const double vrot = fCfg.Get("void_rot_deg", fCfg.Get("det_azimuth_y_deg"));
+    double rz = vrot;
+    G4RotationMatrix rv;                 // frame rotation (world -> box)
+    if (fCfg.Has("void_rot_xyz_deg")) {
+      std::istringstream rs(fCfg.GetString("void_rot_xyz_deg"));
+      if (!(rs >> rx >> ry >> rz))
+        G4Exception("DetectorConstruction", "void009", FatalException,
+                    "void_rot_xyz_deg must be three numbers 'rx ry rz' [deg]");
+      G4RotationMatrix mx, my, mz;
+      mx.rotateX(-rx * deg);
+      my.rotateY(-ry * deg);
+      mz.rotateZ(rz * deg);
+      rv = mz * my * mx;
+    } else {
+      rv.rotateZ(-vrot * deg);
+    }
+    const G4RotationMatrix world = rv.inverse();   // box frame -> world
+    const std::string vmat =
+        fCfg.Has("void_material") ? fCfg.GetString("void_material") : "G4_AIR";
+    auto* vmatP = nist->FindOrBuildMaterial(vmat);
+    if (!vmatP)
+      G4Exception("DetectorConstruction", "void003", FatalException,
+                  ("unknown void_material " + vmat).c_str());
+    const G4ThreeVector vc(cx * m, cy * m, cz * m);
+
+    // Cover: the 8 corners must be inside the terrain, outside the tunnel,
+    // and at least 1 m from both surfaces.
+    double minCover = 1e30;
+    for (int sx = -1; sx <= 1; sx += 2)
+      for (int sy = -1; sy <= 1; sy += 2)
+        for (int sz = -1; sz <= 1; sz += 2) {
+          const G4ThreeVector c =
+              vc + world * G4ThreeVector(sx * half.x(), sy * half.y(),
+                                         sz * half.z());
+          if (!terrS->Inside(c))
+            G4Exception("DetectorConstruction", "void004", FatalException,
+                        "void corner is outside the rock");
+          if (tunS && tunS->Inside(c))
+            G4Exception("DetectorConstruction", "void005", FatalException,
+                        "void corner is inside the tunnel");
+          const double dRock = terrS->DistanceToOut(c);
+          // TessellatedSolid::DistanceToIn(p) is voxel-based and unreliable
+          // far from the surface; sample 26 directions (6 axes, 8 cube
+          // corners, 12 edge midpoints) instead and take the smallest
+          // distance to the tunnel along them (review r1 issue 6: the notes
+          // claim 26; the old code used 14 + one toward the origin).
+          double dTun = 1e30;
+          if (tunS) {
+            static const G4ThreeVector dirs[] = {
+                {1, 0, 0},  {-1, 0, 0}, {0, 1, 0},  {0, -1, 0},
+                {0, 0, 1},  {0, 0, -1},
+                {1, 1, 1},  {1, 1, -1}, {1, -1, 1},  {1, -1, -1},
+                {-1, 1, 1}, {-1, 1, -1}, {-1, -1, 1}, {-1, -1, -1},
+                {1, 1, 0},  {1, -1, 0}, {-1, 1, 0},  {-1, -1, 0},
+                {1, 0, 1},  {1, 0, -1}, {-1, 0, 1},  {-1, 0, -1},
+                {0, 1, 1},  {0, 1, -1}, {0, -1, 1},  {0, -1, -1}};
+            for (const auto& d : dirs)
+              dTun = std::min(dTun, tunS->DistanceToIn(c, d.unit()));
+          }
+          minCover = std::min(minCover, std::min(dRock, dTun));
+        }
+    if (minCover < 1. * m)
+      G4Exception("DetectorConstruction", "void006", FatalException,
+                  "void does not have 1 m of rock cover");
+
+    auto* vlog = new G4LogicalVolume(new G4Box("Void", half.x(), half.y(), half.z()),
+                                     vmatP, "Void");
+    auto* rvp = new G4RotationMatrix(rv);
+    new G4PVPlacement(rvp, vc, vlog, "Void", terrL, false, 0, true);
+    G4cout << "Void: box " << sizeTxt << " at (" << cx << ", " << cy << ", "
+           << cz << ") m, rot " << vrot << " deg about Z, material "
+           << vmatP->GetName() << ", min rock cover " << minCover / m
+           << " m" << G4endl;
+    if (rx != 0 || ry != 0)
+      G4cout << "Void Euler rotation: rx " << rx << " ry " << ry << " rz "
+             << rz << " deg (world Rz(-rz) Ry(ry) Rx(rx))" << G4endl;
+    vlog->SetVisAttributes(G4VisAttributes(G4Colour(1.0, 0.4, 0.0, 0.5)));
+  }
+
+  // detector envelope (air box), +Y axis to det_azimuth_y_deg (clockwise
+  // from north); the bars are placed in this frame
+[0m$ [0msed -n '336,430p' tools/geometry/g4check/g4check.cc
+else if (nm == "Void") vd += s;
+      x += s * u;
+      nav->SetGeometricallyLimitedStep();
+      vol = nav->LocateGlobalPointAndSetup(x, &u, true);
+    }
+    return std::array<double, 3>{rock, tun, vd};
+  };
+  auto trace = [&](double th, double ph) {
+    const auto v = run_ray(th, ph);
+    out << th << "," << ph << "," << v[0] / m << "," << v[1] / m << ","
+        << v[2] / m << "\n";
+    ++n;
+  };
+  for (double th = 0.5; th < 80; th += 2.0) {
+    for (double ph = 0.5; ph < 360; ph += 5.0) trace(th, ph);
+  }
+  for (const auto& r : extraRays) trace(r.first, r.second);
+
+  // optional extra rays from a file (theta_deg,phi_deg per row)
+  if (!raysIn.empty()) {
+    std::ifstream in(raysIn);
+    if (!in)
+      G4Exception("g4check", "ray002", FatalException,
+                  ("cannot open " + raysIn).c_str());
+    std::string line;
+    while (std::getline(in, line)) {
+      std::istringstream is(line);
+      double th, ph;
+      char comma;
+      if (!(is >> th >> comma >> ph)) continue;   // header / blank
+      trace(th, ph);
+    }
+  }
+
+  // ---- automatic through-void fan: measured chord vs analytic box chord ---
+  if (geo->HasVoid() && voidFan) {
+    const G4ThreeVector& c = geo->VoidCentre();
+    const G4RotationMatrix& R = geo->VoidRotation();
+    const G4ThreeVector hv = geo->VoidHalf();   // half sizes, E03: non-cubic
+    const double h[3] = {hv.x(), hv.y(), hv.z()};
+    // G4PVPlacement's G4RotationMatrix is the *frame* (world -> box) rotation,
+    // so pRot maps world vectors into the box frame (verified against the
+    // navigator by this very fan; the E02 cube could not tell, an E03 tilted
+    // non-cubic box does).
+    auto box_chord = [&](const G4ThreeVector& u) {
+      const G4ThreeVector o = R * (-c);
+      const G4ThreeVector d = R * u;
+      const double od[3] = {o.x(), o.y(), o.z()};
+      const double dd[3] = {d.x(), d.y(), d.z()};
+      double t0 = -1e30, t1 = 1e30;
+      for (int k = 0; k < 3; ++k) {
+        if (std::abs(dd[k]) < 1e-12) {
+          if (std::abs(od[k]) > h[k]) return 0.0;
+        } else {
+          double a = (-h[k] - od[k]) / dd[k], b = (h[k] - od[k]) / dd[k];
+          if (a > b) std::swap(a, b);
+          t0 = std::max(t0, a);
+          t1 = std::min(t1, b);
+        }
+      }
+      if (t1 <= t0 || t1 <= 0) return 0.0;
+      return t1 - std::max(t0, 0.0);
+    };
+    // box frame -> world (inverse of the frame rotation) for the fan points
+    const G4RotationMatrix Rw = R.inverse();
+    // fan: for every box axis, a 3x3 grid of points in the box mid-plane
+    // perpendicular to that axis, plus the 8 interior corners (half offsets),
+    // seen from the detector.  This covers all six faces and both ends of an
+    // elongated (non-cubic) box.  The points are *inside* the box: aiming at
+    // the surface/edges makes the chord a grazing, ill-defined quantity.
+    std::vector<G4ThreeVector> pts;
+    const double off[3] = {-0.5, 0.0, 0.5};
+    const G4ThreeVector e[3] = {G4ThreeVector(1, 0, 0), G4ThreeVector(0, 1, 0),
+                                G4ThreeVector(0, 0, 1)};
+    for (int k = 0; k < 3; ++k) {
+      const int i = (k + 1) % 3, j = (k + 2) % 3;
+      for (double a : off)
+        for (double b : off)
+          pts.push_back(c + Rw * (a * h[i] * e[i] + b * h[j] * e[j]));
+    }
+    for (int sx = -1; sx <= 1; sx += 2)
+      for (int sy = -1; sy <= 1; sy += 2)
+        for (int sz = -1; sz <= 1; sz += 2)
+          pts.push_back(c + Rw * G4ThreeVector(0.5 * sx * h[0], 0.5 * sy * h[1],
+                                               0.5 * sz * h[2]));
+    std::vector<std::pair<double, double>> fan;
+    for (const auto& p : pts) {
+      const G4ThreeVector d = p.unit();
+      double th = std::acos(std::max(-1.0, std::min(1.0, d.z()))) / deg;
+      double ph = std::atan2(d.x(), d.y()) / deg;
+      if (ph < 0) ph += 360.0;
+      bool dup = false;
+      for (const auto& q : fan)
+        if (std::abs(q.first - th) < 1e-9 && std::abs(q.second - ph) < 1e-9)
+          dup = true;
+> build · mimo-v2.6-pro
+The rotation chain is empirically pinned against the navigator by the g4check fan. Now the plan machinery and the E06 opacity question:
+[0m$ [0mgrep -n -E "def |D_rock|d_rock|opacity|ray|X_|mwe|survival|n_req|N_req|sigma" tools/analysis/e03_plan.py | head -50
+8:  LiDAR mesh through the E06 ray tracer, ``survey/mesh.py``) and cross-slope
+10:* void centre = detector + D * u(alpha, phi) with D = 0.5 * D_rock, D_rock the
+20:  ``scripts/run_s01.sh``), A_L the void survival amplitude (A2 = 0.112,
+23:  fraction of the window inside that 3x3 tan window, S the CSDA survival,
+27:  for sigma = 15 %), which is its calibration;
+65:S_X0_MWE = 66.0         # E02 reference opacity at the zenith
+78:def energy_integrated_intensity(theta_rad):
+82:def direction(theta_deg, phi_deg):
+84:    return np.array([math.sin(t) * math.sin(p), math.sin(t) * math.cos(p),
+88:def summit_bearing(terrain, half_m=140.0, step_m=5.0):
+97:def rock_path(terrain, tunnel, theta_deg, phi_deg, tmax=400.0):
+105:def patch_fraction(win: Window, theta_c, phi_c, half_tan, n_deg=0.25):
+110:    ring = np.array([energy_integrated_intensity(math.radians(t)) for t in th])
+121:def survival(x_mwe, cos_theta):
+122:    return float(np.ravel(em.survival_probability(
+123:        x_mwe * 100.0, cos_theta, e_min_gev=E_MIN_GEV))[0])
+126:def acceptance_rel(theta_deg, phi_deg):
+133:def n_required(counts_per_event, c0, sigma_target, a_void=VOID_L_M):
+134:    """Events for ``sigma_target`` relative template error at the anchor."""
+135:    return (N0 * (SIGMA0 / sigma_target) ** 2 * (A_L[2.0] / A_L[a_void])
+139:def main(argv=None):
+152:    ap.add_argument("--sigma-target", type=float, default=0.15)
+158:    def hours(n, ms=None):
+161:    def gb(n):
+172:    c0 = p0 * survival(S_X0_MWE, 1.0)
+177:            "sizing": {"N0": N0, "sigma0": SIGMA0,
+178:                       "sigma_target": args.sigma_target, "A_L": A_L,
+180:                       "S_X0_mwe": S_X0_MWE, "ms_per_event": args.ms_per_event,
+190:          f"S(66 m.w.e.) {survival(S_X0_MWE, 1.0):.3f} -> C0 {c0:.4f} "
+193:          f"{'p_patch':>8s} {'S':>5s} {'C':>8s} {'N_req':>9s} {'h/run':>6s} "
+203:            s = survival(x, math.cos(math.radians(alpha)))
+205:            n_req = n_required(c, c0, args.sigma_target) if c > 0 else float("inf")
+211:                   "phi_name": name, "rock_path_m": path, "X_mwe": x,
+221:                   "p_patch": p_patch, "survival_csda": s,
+222:                   "counts_per_event": c, "N_required": n_req,
+223:                   "hours_per_run": hours(n_req), "GB_per_run": gb(n_req),
+232:                  f"{p_patch:8.4f} {s:5.3f} {c:8.5f} {n_req:9.2e} "
+233:                  f"{hours(n_req):6.1f} {gb(n_req):5.1f}  {cov}")
+241:    def bin_fraction(tan_theta):
+286:    base = min(plan["anchors"], key=lambda a: a["N_required"])
+293:              "N_required": base["N_required"],
+300:          f"({base['N_required']/1e6:.2f}e6/run)")
+305:    for a in sorted(plan["anchors"], key=lambda r: r["N_required"]):
+306:        items.append({"tag": a["tag"], "N": a["N_required"],
+309:    items.append({"tag": nested["tag"], "N": nested["N_required"],
+310:                  "hours": nested["hours_per_run"], "GB": gb(nested["N_required"]),
+348:    scale = min(1.0, n_fit / base["N_required"])
+349:    n_anchor = math.floor(base["N_required"] * scale / 1e5) * 1e5
+368:        "sigma_anchor": sig, "hours": rec_h, "GB": rec_gb,
+372:                 "over the cap (see anchors[].N_required)")}
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E03_plan/plan.json'))
+print(list(d.keys()))
+print(json.dumps(d, indent=1)[:3500])
+"
+['station', 'up_slope_deg', 'cross_slope_deg', 'summit', 'sizing', 'anchors', 'runs', 'null60', 'nested', 'greedy', 'recommended', 'budget']
+{
+ "station": "sw_stairs",
+ "up_slope_deg": 104.0,
+ "cross_slope_deg": 194.0,
+ "summit": {
+  "x_m": 100.0,
+  "y_m": -25.0,
+  "z_m": 40.35370084363842
+ },
+ "sizing": {
+  "N0": 600000.0,
+  "sigma0": 0.542,
+  "sigma_target": 0.15,
+  "A_L": {
+   "2.0": 0.112,
+   "3.0": 0.203,
+   "4.0": 0.267
+  },
+  "C0": 0.039808238984671764,
+  "p_patch_zenith": 0.0904340302539092,
+  "S_X0_mwe": 66.0,
+  "ms_per_event": 15.916666666666666,
+  "ms_null": 8.208333333333334,
+  "threads": 32,
+  "calibration": "N = N0 (s0/s)^2 (A2/A_L) (C0/C)"
+ },
+ "anchors": [
+  {
+   "tag": "a30up",
+   "alpha_deg": 30.0,
+   "phi_deg": 104.0,
+   "phi_name": "up-slope",
+   "rock_path_m": 40.763432918173415,
+   "X_mwe": 93.75589571179884,
+   "D_m": 20.381716459086707,
+   "centre_m": [
+    9.888146187210483,
+    -2.4653917406786023,
+    17.651084226300505
+   ],
+   "void": {
+    "shape": "box",
+    "size_m": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "centre_m": [
+     9.888146187210483,
+     -2.4653917406786023,
+     17.651084226300505
+    ],
+    "rot_deg": 61.0,
+    "material": "G4_AIR"
+   },
+   "window": {
+    "theta_min_deg": 10.0,
+    "theta_max_deg": 50.0,
+    "phi_min_deg": 84.0,
+    "phi_max_deg": 124.0
+   },
+   "analysed": {
+    "theta_min_deg": 18.0,
+    "theta_max_deg": 42.0,
+    "phi_min_deg": 92.0,
+    "phi_max_deg": 116.0
+   },
+   "phi_window_cm2_s": 0.00025580677283164706,
+   "acceptance_rel": 0.31982487639487533,
+   "tx": 0.3937519367689668,
+   "ty": 0.42224725650265726,
+   "tan_theta": 0.5773502691896257,
+   "tan_acceptance_limit": 1.0185676392572944,
+   "p_patch": 0.07097556030128406,
+   "survival_csda": 0.2754650658433588,
+   "counts_per_event": 0.006252988073399142,
+   "N_required": 27515325.558074676,
+   "hours_per_run": 121.65340698130238,
+   "GB_per_run": 1.513342905694107,
+   "cover_m": {
+    "above": 14.736500849192048,
+    "below": Infinity
+   },
+   "cover_ok": true,
+   "worst_corner": {
+    "corner_m": [
+     7.849002196131883,
+     -3.0501068710181904,
+     19.151084226300505
+    ],
+    "surface_z_m": 33.88758507549255,
+    "tunnel_ceiling_z_m": NaN
+   }
+  },
+  {
+   "tag": "a30cross",
+   "alpha_deg": 30.0,
+   "phi_deg": 194.0,
+   "phi_name": "cross-slope",
+   "rock_path_m": 28.322109414907437,
+   "X_mwe": 65.1408516542871,
+   "D_m": 14.161054707453719,
+   "centre_m": [
+    -1.7129345992588991,
+    -6.8702054311014615,
+    12.263833121036134
+   ],
+   "void": {
+    "shape": "box",
+    "size_m": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "centre_m": [
+     -1.7129345992588991,
+     -6.8702054311014615,
+     12.263833121036134
+    ],
+    "rot_deg": 61.0,
+    "material": "G4_AIR"
+   },
+   "window": {
+    "theta_min_deg": 10.0,
+    "theta_max_deg": 50.0,
+    "phi_min_deg": 174.0,
+    "phi_max_deg": 214.0
+   },
+   "analysed": {
+    "theta_min_deg": 18.0,
+    "theta_max_deg": 42.0,
+    "phi_min_deg": 182.0,
+    "phi_max_deg": 206.0
+   },
+   "phi_window_cm2_s": 0.00025580677283164706,
+   "acceptance_rel": 0.3188557636986844,
+   "tx": 0.4222472565026573,
+   "ty": -0.39375193676896675,
+   "tan_theta": 0.5773502691896257,
+   "tan_acceptance_limit": 1.0185676392572944,
+   "p_patch": 0.07097556030128406,
+   "survival_csda": 0.4734084763251656,
+   "counts_per_event": 0.010713691360865415,
+   "N_required": 16059171.088202571,
+   "hours_per_run": 71.00235365385858,
+   "GB_per_run": 0.8832544098511415,
+   "cover_m": {
+    "above": 13.572626013785248,
+    "below": Infinity
+   },
+   "cover_ok": true,
+   "worst_corner": {
+    "corner_m": [
+     -3.7520785903374985,
+     -7.454920
+> build · mimo-v2.6-pro
+Now the plan's loading/ray-trace section so I can answer the opacity question with the E06 machinery:
+[0m→ [0mRead tools/analysis/e03_plan.py [90m[offset=40, limit=135][0m
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E03_pilot/pilot.json'))
+def walk(o,p=''):
+    if isinstance(o,dict):
+        for k,v in o.items(): walk(v,p+'/'+k)
+    elif isinstance(o,list):
+        print(p, 'list len', len(o))
+    else:
+        print(p,'=',o)
+walk(d)
+" 2>/dev/null | head -60
+/runs/full/root = runs/E03_pilot_full/sim/rock.root
+/runs/full/events_rows = 35
+/runs/full/exposure_s = 15.2866
+/runs/full/window/theta_min_deg = 0
+/runs/full/window/theta_max_deg = 60
+/runs/full/window/phi_min_deg = 0
+/runs/full/window/phi_max_deg = 360
+/runs/full/window/is_default = True
+/runs/full/phi_window_cm2_s = 0.00312342
+/runs/narrow/root = runs/E03_pilot_narrow/sim/rock.root
+/runs/narrow/events_rows = 39
+/runs/narrow/exposure_s = 79.8068
+/runs/narrow/window/theta_min_deg = 20
+/runs/narrow/window/theta_max_deg = 50
+/runs/narrow/window/phi_min_deg = 90
+/runs/narrow/window/phi_max_deg = 200
+/runs/narrow/window/is_default = False
+/runs/narrow/phi_window_cm2_s = 0.000598276
+/runs/narrow/outside_window = 0
+/runs/wide/root = runs/E03_pilot_wide/sim/rock.root
+/runs/wide/events_rows = 30
+/runs/wide/exposure_s = 56.8385
+/runs/wide/window/theta_min_deg = 15
+/runs/wide/window/theta_max_deg = 55
+/runs/wide/window/phi_min_deg = 85
+/runs/wide/window/phi_max_deg = 205
+/runs/wide/window/is_default = False
+/runs/wide/phi_window_cm2_s = 0.000840038
+/runs/wide/outside_window = 0
+/checks/normalisation/window/n_full_in = 7.0
+/checks/normalisation/window/n_win = 39.0
+/checks/normalisation/window/expected_win = 36.54492169612602
+/checks/normalisation/window/ratio = 1.0671797390698536
+/checks/normalisation/window/z = 0.1619569576742261
+/checks/normalisation/analysed/n_full_in = 3.0
+/checks/normalisation/analysed/n_win = 20.0
+/checks/normalisation/analysed/expected_win = 15.662109298339722
+/checks/normalisation/analysed/ratio = 1.2769672091434148
+/checks/normalisation/analysed/z = 0.43000612758185686
+/checks/normalisation/phi_window_cpp = 0.000598276
+/checks/normalisation/phi_window_repo = 0.0005982755639485746
+/checks/normalisation/phi_full = 0.00312342
+/checks/normalisation/exposure_full_s = 15.2866
+/checks/normalisation/exposure_win_s = 79.8068
+/checks/normalisation/k_exposure = 5.220703099446574
+/checks/rate_sampled_full_vs_narrow/n_bins = 20
+/checks/rate_sampled_full_vs_narrow/chi2 = 21.0
+/checks/rate_sampled_full_vs_narrow/dof = 20
+/checks/rate_sampled_full_vs_narrow/chi2_dof = 1.05
+/checks/rate_sampled_full_vs_narrow/p_value = 0.3971325993508109
+/checks/rate_sampled_full_vs_narrow/max_abs_z = 1.4142135623730951
+/checks/rate_sampled_full_vs_narrow/mean_z = -0.8207106781186548
+/checks/rate_sampled_full_vs_narrow/bins list len 2
+/checks/rate_sampled_full_vs_narrow/ok = True
+/checks/rate_sampled_narrow_vs_wide/n_bins = 24
+/checks/rate_sampled_narrow_vs_wide/chi2 = 23.716411059246607
+/checks/rate_sampled_narrow_vs_wide/dof = 24
+/checks/rate_sampled_narrow_vs_wide/chi2_dof = 0.9881837941352752
+/checks/rate_sampled_narrow_vs_wide/p_value = 0.47790604771917267
+/checks/rate_sampled_narrow_vs_wide/max_abs_z = 1.4142135623730951
+> build · mimo-v2.6-pro
+Now the E06 opacity map question — max sky opacity within the detection horizon (θ ≤ 45.5°) around sw_stairs, using the E06 ray tracer:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=4 timeout 500 uv run python - <<'PY'
+import math, sys, numpy as np
+sys.path.insert(0, "tools"); sys.path.insert(0, "tools/analysis"); sys.path.insert(0, "tools/surrogate")
+from surrogate.geometry import load_meshes
+from e03_plan import rock_path, summit_bearing
+terrain, tunnel = load_meshes()
+brg, *_ = summit_bearing(terrain)
+print("up-slope bearing", round(brg,1))
+rows = []
+for th in list(range(0, 46, 2)) + [45.5]:
+    for ph in range(0, 360, 5):
+        path, X = rock_path(terrain, tunnel, th, ph)
+        rows.append((th, ph, path, X))
+arr = np.array(rows)
+X = arr[:,3]
+print("theta<=45.5: X max %.1f m.w.e. at th=%s ph=%s" % (X.max(), arr[X.argmax(),0], arr[X.argmax(),1]))
+for lim in (40, 42, 45, 45.5):
+    m = arr[:,0] <= lim
+    i = np.argmax(arr[m,3]); sub = arr[m]
+    print(f"  theta<={lim}: X max {sub[i,3]:.1f} at th={sub[i,0]:.1f} ph={sub[i,1]:.0f}; frac of sky with X>106: {np.mean(sub[:,3]>106):.3f}")
+# up-slope sector +-45 deg
+m = ((arr[:,1]-104+180)%360-180 <= 45) & ((arr[:,1]-104+180)%360-180 >= -45)
+sub = arr[m]
+print("up-slope sector(+-45), theta<=45.5: X max %.1f at th=%s ph=%s" % (sub[:,3].max(), sub[np.argmax(sub[:,3]),0], sub[np.argmax(sub[:,3]),1]))
+print("X at th=45, ph=104:", rock_path(terrain, tunnel, 45, 104)[1])
+print("X at th=45.5, ph=104:", rock_path(terrain, tunnel, 45.5, 104)[1])
+print("X at th=30 ph=104:", rock_path(terrain, tunnel, 30, 104)[1], " th=30 ph=194:", rock_path(terrain, tunnel, 30, 194)[1])
+PY
+up-slope bearing 104.0
+theta<=45.5: X max 121.7 m.w.e. at th=45.5 ph=105.0
+  theta<=40: X max 110.3 at th=40.0 ph=110; frac of sky with X>106: 0.014
+  theta<=42: X max 114.0 at th=42.0 ph=95; frac of sky with X>106: 0.027
+  theta<=45: X max 118.0 at th=44.0 ph=105; frac of sky with X>106: 0.041
+  theta<=45.5: X max 121.7 at th=45.5 ph=105; frac of sky with X>106: 0.055
+up-slope sector(+-45), theta<=45.5: X max 121.7 at th=45.5 ph=105.0
+X at th=45, ph=104: 120.23486698754252
+X at th=45.5, ph=104: 121.53046156375889
+X at th=30 ph=104: 93.75589571179884  th=30 ph=194: 65.1408516542871
+> build · mimo-v2.6-pro
+Let me verify the launch list/driver wiring (the .mac templates show 10.4e6 — the driver must rewrite N per run) and run the window unit tests as the fast-test check:
+[0m$ [0mcat runs/E03_plan/launch.list runs/E03_plan/budget.txt 2>/dev/null; grep -n -E "beamOn|sed -e" scripts/run_e03.sh | head
+E03_null60	3000000	null	0	60	0	360	none	{"generator": "standard", "window": null, "window_theta_deg": [0.0, 60.0], "window_phi_deg": [0.0, 360.0], "void": null, "disk_radius_m": 2.0, "outside_air_material": "vacuum", "purpose": "E03 null run"}
+E03_ref_a30cross	10400000	ref	10	50	174	214	none	{"generator": "windowed", "window": {"theta_min_deg": 10.0, "theta_max_deg": 50.0, "phi_min_deg": 174.0, "phi_max_deg": 214.0}, "window_theta_deg": [10.0, 50.0], "window_phi_deg": [174.0, 214.0], "void": null, "disk_radius_m": 2.0, "outside_air_material": "vacuum", "purpose": "E03 ref run"}
+E03_void_a30cross	10400000	void	10	50	174	214	-1.712935 -6.870205 12.263833	{"generator": "windowed", "window": {"theta_min_deg": 10.0, "theta_max_deg": 50.0, "phi_min_deg": 174.0, "phi_max_deg": 214.0}, "window_theta_deg": [10.0, 50.0], "window_phi_deg": [174.0, 214.0], "void": {"shape": "box", "size_m": [3.0, 3.0, 3.0], "centre_m": [-1.7129345992588991, -6.8702054311014615, 12.263833121036134], "rot_deg": 61.0, "material": "G4_AIR"}, "disk_radius_m": 2.0, "outside_air_material": "vacuum", "purpose": "E03 void run", "paired_reference": "E03_ref_a30cross"}
+E03_ref_a30cross_w25	1300000	ref	5	55	169	219	none	{"generator": "windowed", "window": {"theta_min_deg": 5.0, "theta_max_deg": 55.0, "phi_min_deg": 169.0, "phi_max_deg": 219.0}, "window_theta_deg": [5.0, 55.0], "window_phi_deg": [169.0, 219.0], "void": null, "disk_radius_m": 2.0, "outside_air_material": "vacuum", "purpose": "E03 ref run"}
+E03_void_a30cross_w25	1300000	void	5	55	169	219	-1.712935 -6.870205 12.263833	{"generator": "windowed", "window": {"theta_min_deg": 5.0, "theta_max_deg": 55.0, "phi_min_deg": 169.0, "phi_max_deg": 219.0}, "window_theta_deg": [5.0, 55.0], "window_phi_deg": [169.0, 219.0], "void": {"shape": "box", "size_m": [3.0, 3.0, 3.0], "centre_m": [-1.7129345992588991, -6.8702054311014615, 12.263833121036134], "rot_deg": 61.0, "material": "G4_AIR"}, "disk_radius_m": 2.0, "outside_air_material": "vacuum", "purpose": "E03 void run", "paired_reference": "E03_ref_a30cross_w25"}
+29.77 1.452
+127:  sed -e "s|^/random/setSeeds .*|/random/setSeeds ${SEEDS}|" \
+128:      -e "s|^/run/beamOn .*|/run/beamOn ${ni}|" \
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && OMP_NUM_THREADS=2 timeout 300 uv run pytest -q tests/test_window.py -p no:cacheprovider 2>&1 | tail -5
+.............                                                            [100%]
+13 passed in 0.98s
+> build · mimo-v2.6-pro
+The launch list on disk is stale (built with the 4.06 ms/event default — 10.4e6 anchors). Let me check what the driver actually uses at launch:
+[0m$ [0mgrep -n -E "e03_plan|launch.list|plan.json|N_ANCHOR|MS_|ms-per-event|budget|cap" scripts/run_e03.sh | head -30
+5:# the E06 ray tracer, cover checks, window margins, N sizing, budget) is
+6:# computed by tools/analysis/e03_plan.py and written to runs/E03_plan/plan.json.
+9:#   scripts/run_e03.sh                     dry run: plan, cover checks, budget
+34:PLAN=runs/E03_plan/plan.json
+46:MS_REF=4.06            # E02 measured ms/event at 32 threads (theta <= 17 deg)
+50:  MS_WIN=$(uv run --quiet python -c 'import json;d=json.load(open("runs/E03_pilot/timings.json"));print(d.get("ms_per_event_window") or "")')
+51:  MS_NULL=$(uv run --quiet python -c 'import json;d=json.load(open("runs/E03_pilot/timings.json"));print(d.get("ms_per_event_null") or "")')
+52:  if [ -n "${MS_WIN}" ]; then
+53:    PLAN_ARGS+=(--ms-per-event "${MS_WIN}")
+54:    echo "using pilot-measured ${MS_WIN} ms/event at 32 threads (window runs)"
+56:  if [ -n "${MS_NULL}" ]; then
+57:    PLAN_ARGS+=(--ms-null "${MS_NULL}")
+58:    echo "using pilot-measured ${MS_NULL} ms/event at 32 threads (null60)"
+168:echo "=== E03 plan (tools/analysis/e03_plan.py) ==="
+169:uv run --quiet python tools/analysis/e03_plan.py --out "${PLAN}" \
+170:    --threads "${THREADS}" --hours-cap "${CAP_H}" --gb-cap "${CAP_GB}" \
+294:  # 4. timing summary (feeds the plan's budget numbers)
+320:               "e03_plan.py --ms-per-event (window runs) and --ms-null (the "
+330:  BUDGET=runs/E03_plan/budget.txt
+337:  echo "  budget: ${H} h at 32 threads, ${GB} GB (caps ${CAP_H} h / ${CAP_GB} GB)"
+339:    echo "ABORT: the plan exceeds the ${CAP_H} h cap" >&2; exit 2; }
+341:    echo "ABORT: the plan exceeds the ${CAP_GB} GB cap" >&2; exit 2; }
+343:  uv run --quiet python - "${PLAN}" > runs/E03_plan/launch.list <<'PY'
+381:  done < runs/E03_plan/launch.list
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E03_plan/plan.json'))
+print(json.dumps(d.get('recommended'), indent=1))
+print(json.dumps(d.get('nested'), indent=1)[:600])
+print(json.dumps(d.get('null60'), indent=1)[:400])
+print(json.dumps(d.get('budget'), indent=1))
+"
+{
+ "runs": [
+  {
+   "tag": "E03_null60",
+   "kind": "null",
+   "N": 3000000.0,
+   "window": {
+    "theta_min_deg": 0.0,
+    "theta_max_deg": 60.0,
+    "phi_min_deg": 0.0,
+    "phi_max_deg": 360.0
+   },
+   "void": null
+  },
+  {
+   "tag": "E03_ref_a30cross",
+   "kind": "ref",
+   "N": 2300000.0,
+   "window": {
+    "theta_min_deg": 10.0,
+    "theta_max_deg": 50.0,
+    "phi_min_deg": 174.0,
+    "phi_max_deg": 214.0
+   },
+   "void": null
+  },
+  {
+   "tag": "E03_void_a30cross",
+   "kind": "void",
+   "N": 2300000.0,
+   "window": {
+    "theta_min_deg": 10.0,
+    "theta_max_deg": 50.0,
+    "phi_min_deg": 174.0,
+    "phi_max_deg": 214.0
+   },
+   "void": {
+    "shape": "box",
+    "size_m": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "centre_m": [
+     -1.7129345992588991,
+     -6.8702054311014615,
+     12.263833121036134
+    ],
+    "rot_deg": 61.0,
+    "material": "G4_AIR"
+   }
+  },
+  {
+   "tag": "E03_ref_a30cross_w25",
+   "kind": "ref",
+   "N": 200000.0,
+   "window": {
+    "theta_min_deg": 5.0,
+    "theta_max_deg": 55.0,
+    "phi_min_deg": 169.0,
+    "phi_max_deg": 219.0
+   },
+   "void": null
+  },
+  {
+   "tag": "E03_void_a30cross_w25",
+   "kind": "void",
+   "N": 200000.0,
+   "window": {
+    "theta_min_deg": 5.0,
+    "theta_max_deg": 55.0,
+    "phi_min_deg": 169.0,
+    "phi_max_deg": 219.0
+   },
+   "void": {
+    "shape": "box",
+    "size_m": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "centre_m": [
+     -1.7129345992588991,
+     -6.8702054311014615,
+     12.263833121036134
+    ],
+    "rot_deg": 61.0,
+    "material": "G4_AIR"
+   }
+  }
+ ],
+ "anchor": "a30cross",
+ "nested": "a30cross_w25",
+ "N_anchor": 2300000.0,
+ "N_nested": 200000.0,
+ "sigma_anchor": 0.3963591638052746,
+ "hours": 28.94675925925926,
+ "GB": 0.44000000000000006,
+ "within_cap": true,
+ "note": "null60 + one anchor pair (cheapest, cross-slope) + its nested-window pair at N/8; the other three spec anchors are over the cap (see anchors[].N_required)"
+}
+{
+ "tag": "a30cross_w25",
+ "base": "a30cross",
+ "void": {
+  "shape": "box",
+  "size_m": [
+   3.0,
+   3.0,
+   3.0
+  ],
+  "centre_m": [
+   -1.7129345992588991,
+   -6.8702054311014615,
+   12.263833121036134
+  ],
+  "rot_deg": 61.0,
+  "material": "G4_AIR"
+ },
+ "window": {
+  "theta_min_deg": 5.0,
+  "theta_max_deg": 55.0,
+  "phi_min_deg": 169.0,
+  "phi_max_deg": 219.0
+ },
+ "analysed": {
+  "theta_min_deg": 13.0,
+  "theta_max_deg": 47.0,
+  "phi_min_deg": 177.0,
+  "phi_max_deg": 211.0
+ },
+ "phi_window_cm2_s": 0.00038249891144642484,
+ "N_required": 16059171.088202571,
+ "hours_per_run": 71.00235365385858
+
+{
+ "window": {
+  "theta_min_deg": 0.0,
+  "theta_max_deg": 60.0,
+  "phi_min_deg": 0.0,
+  "phi_max_deg": 360.0
+ },
+ "phi_cm2_s": 0.003123419971563425,
+ "N": 3000000.0,
+ "hours": 6.840277777777778,
+ "GB": 0.165,
+ "N_for_50_per_bin_tan1p02": 19260.6968742434,
+ "bin_tan1p02": {
+  "tan_theta": 1.0185676392572944,
+  "theta_deg": 45.527015959934204,
+  "fraction": 0.0025959600696931744
+ },
+ "N_for_50_per_b
+{
+ "hours_cap": 30.0,
+ "gb_cap": 20.0,
+ "hours_plan": 29.180555555555557,
+ "GB_plan": 0.363,
+ "within_cap": true,
+ "full_plan_hours": 26631.627052645945,
+ "full_plan_GB": 331.3717716077841
+}
+> build · mimo-v2.6-pro
+One more launch-safety check — the driver reads the measured cost from `timings.json` keys:
+[0m$ [0mcat runs/E03_pilot/timings.json; sed -n '320,345p' scripts/run_e03.sh
+{
+  "runs": {
+    "E03_pilot_full": {
+      "N": 6000,
+      "seconds": 197,
+      "ms_per_event": 32.833333333333336,
+      "ms_per_event_32t": 8.208333333333334
+    },
+    "E03_pilot_wide": {
+      "N": 6000,
+      "seconds": 239,
+      "ms_per_event": 39.833333333333336,
+      "ms_per_event_32t": 9.958333333333334
+    },
+    "E03_pilot_narrow": {
+      "N": 6000,
+      "seconds": 382,
+      "ms_per_event": 63.666666666666664,
+      "ms_per_event_32t": 15.916666666666666
+    }
+  },
+  "ms_per_event_worst": 15.916666666666666,
+  "ms_per_event_window": 15.916666666666666,
+  "ms_per_event_window_mean": 12.9375,
+  "ms_per_event_null": 8.208333333333334,
+  "note": "wall ms/event at 8 threads scaled to 32 threads; feeds e03_plan.py --ms-per-event (window runs, worst of narrow/wide) and --ms-null (theta <= 60 deg null)"
+}               "e03_plan.py --ms-per-event (window runs) and --ms-null (the "
+               "theta <= 60 deg null)"}
+json.dump(out, open("runs/E03_pilot/timings.json", "w"), indent=2)
+print(json.dumps(out, indent=2))
+PY
+fi
+
+if [ "${E03_ALLOW_LAUNCH:-0}" = "1" ]; then
+  echo "=== LAUNCH (${THREADS} threads) ==="
+  STAGE=launch
+  BUDGET=runs/E03_plan/budget.txt
+  uv run --quiet python - "${PLAN}" > "${BUDGET}" <<'PY'
+import json, sys
+b = json.load(open(sys.argv[1]))["recommended"]
+print(round(b["hours"], 2), round(b["GB"], 3))
+PY
+  read -r H GB < "${BUDGET}"
+  echo "  budget: ${H} h at 32 threads, ${GB} GB (caps ${CAP_H} h / ${CAP_GB} GB)"
+  awk -v h="${H}" -v c="${CAP_H}" 'BEGIN{exit !(h>c)}' && {
+    echo "ABORT: the plan exceeds the ${CAP_H} h cap" >&2; exit 2; }
+  awk -v g="${GB}" -v c="${CAP_GB}" 'BEGIN{exit !(g>c)}' && {
+    echo "ABORT: the plan exceeds the ${CAP_GB} GB cap" >&2; exit 2; }
+  echo "$$" > experiments/pids/E03_driver.pid
+  uv run --quiet python - "${PLAN}" > runs/E03_plan/launch.list <<'PY'
+import json, sys
+plan = json.load(open(sys.argv[1]))
+> build · mimo-v2.6-pro
+All checks are done. Writing the review:
+[0m← [0mWrite experiments/reviews/E03_r1.md
+Created file successfully: experiments/reviews/E03_r1.md
+> build · mimo-v2.6-pro
+`experiments/reviews/E03_r1.md` written.
+
+- **VERDICT: CHANGES_REQUIRED** (issue 1 is a one-line pre-launch fix; null60 + a30cross pair may launch in parallel with it, the `_w25` pair must wait).
+- **Run list** (28.9 h @32 threads, 0.44 GB): null60 3.0e6 (6.8 h); ref+void a30cross 2.3e6 each (20.3 h, σ_tpl≈0.40); ref+void a30cross_w25 0.2e6 each (1.8 h), **reseeded distinct from the anchor pair**. Add: null60 reco-map closure vs surrogate per 3° bin to θ=45.5°, X-binned incl. 106–122 m.w.e. — that, plus the one anchor, is the maximal decision content within 30 h (nothing else is decisive: L=4 buys ~30 % in σ, LOS chimney loses counts, α=40 unaffordable).
+- **Atlas scope**: agree — horizontal station limited to tanθ ≲ 1 (α ≲ 45°); α=50/60 shown as "zero acceptance, Part 2". E06 ray trace: X reaches **121.7 m.w.e.** at θ=45.5°, φ≈105°, so S(X) beyond 106 **is** needed for α ≤ 45 up-slope (5.5 % of that sky), and only the null60 can extend the fit that far (detection stops at tanθ=1.019).
+- **Blocking**: (1) `_w25` runs share RNG seeds with the anchor pair → nested-window χ² assumes independence and is uncalibrated (reseed); (2) nested test at N/8 has no power against a 5–10 % edge bias — reword acceptance as tripwire (margins + sampled-space window carry the guarantee); (3) spec acceptance omits the null60 closure test. Minor: S badges (a30cross X−ΔX ≈ 53–58 m.w.e. below floor), `void_rot_deg` yaw-sign doc fix, stale `launch.list`, planning-grade σ.
+- Checks passed: exposure normalisation exact (shared 360×400 quadrature, N=generated events); bit-identity evidence adequate; 8° margins correct vs the 3° depletion zone; rotation convention pinned vs the navigator by g4check (8e-5 m; 2.4 m with transpose); tests 13/13.

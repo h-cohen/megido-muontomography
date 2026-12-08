@@ -1,0 +1,856 @@
+[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m✱ [0mGlob "runs/E03_atlas/*" [90m0 matches[0m
+[0m✱ [0mGlob "experiments/reviews/*" [90m27 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/E03_results.md 
+[0m$ [0mls -la runs/ 2>/dev/null | head -20; echo ---; ls runs/E03_atlas/ 2>/dev/null | head -40
+total 440
+drwxrwxr-x 101 hadar hadar 4096 Dec  7 22:43 .
+drwxrwxr-x   6 hadar hadar 4096 Dec  6 09:01 ..
+drwxrwxr-x   2 hadar hadar 4096 Dec  6 00:34 C01_audit
+drwxrwxr-x   4 hadar hadar 4096 Dec  6 02:25 C01_cal_sw_stairs
+drwxrwxr-x   2 hadar hadar 4096 Dec  6 02:31 C01_edge_r1
+drwxrwxr-x   2 hadar hadar 4096 Dec  6 00:54 C01_fit_pilot
+drwxrwxr-x   2 hadar hadar 4096 Dec  6 01:00 C01_fit_pilot_tight
+drwxrwxr-x  14 hadar hadar 4096 Dec  6 02:26 C01_fit_r1
+drwxrwxr-x   7 hadar hadar 4096 Dec  6 02:18 C01_pilot_r0p48
+drwxrwxr-x   7 hadar hadar 4096 Dec  6 02:18 C01_pilot_r2
+drwxrwxr-x   3 hadar hadar 4096 Dec  6 00:59 C01_pilot_r2_cont
+drwxrwxr-x   4 hadar hadar 4096 Dec  6 00:51 C01_pilot_r3
+drwxrwxr-x   5 hadar hadar 4096 Dec  6 03:15 C01_slope
+drwxrwxr-x   4 hadar hadar 4096 Dec  6 00:38 C01_throughput
+drwxrwxr-x   3 hadar hadar 4096 Dec  4 03:51 E00_deepest_floor_az281
+drwxrwxr-x   3 hadar hadar 4096 Dec  4 03:51 E00_sw_stairs_15m_az61
+drwxrwxr-x   4 hadar hadar 4096 Dec  4 19:39 E01_analysis
+drwxrwxr-x   5 hadar hadar 4096 Dec  4 17:13 E01_pilot_full_tunnel_off
+drwxrwxr-x   9 hadar hadar 4096 Dec  4 17:13 E01_pilot_full_tunnel_on
+---
+checks.json
+configs.json
+e03_atlas.csv
+nulls.json
+q1.npz
+q2.json
+q3.npz
+r0.npz
+rows.json
+schema.json
+templates.npz
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/E03_null60.md 
+[0m→ [0mRead experiments/reviews/S01_anchors.md 
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "Amendment A" [90min experiments/specs/E07_multistation.md · 1 match[0m
+[0m→ [0mRead experiments/reviews/E04_results.md 
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/E07_multistation.md [90m[offset=30, limit=80][0m
+[0m→ [0mRead experiments/reviews/E02_results.md [90m[limit=80][0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "E03_atlas" [90min experiments/results.jsonl · 6 matches[0m
+[0m$ [0mcd runs/E03_atlas && wc -c *.json && head -c 3000 nulls.json
+5356 checks.json
+  918789 configs.json
+   43487 nulls.json
+ 2224610 q2.json
+24037987 rows.json
+    1675 schema.json
+27231904 total
+{
+ "rows": [
+  {
+   "kind": "bp",
+   "label": "none",
+   "nullmap": "sur",
+   "T_s": 2592000.0,
+   "n_toys": 5000,
+   "rank": 0,
+   "threshold": 5.701332003458796,
+   "threshold_empirical": 5.701332003458796,
+   "tail_valid": false,
+   "tail_ks": null,
+   "ks_p": 0.4676356159241176,
+   "calibrated": true,
+   "null_median": 3.416042447090149,
+   "null_p90": 4.045558309555055,
+   "null_max": 6.487751007080078
+  },
+  {
+   "kind": "bp",
+   "label": "none",
+   "nullmap": "sur",
+   "T_s": 7776000.0,
+   "n_toys": 5000,
+   "rank": 0,
+   "threshold": 5.0432866123249385,
+   "threshold_empirical": 5.0432866123249385,
+   "tail_valid": false,
+   "tail_ks": null,
+   "ks_p": 0.40540645865104297,
+   "calibrated": true,
+   "null_median": 3.38766610622406,
+   "null_p90": 3.987141728401184,
+   "null_max": 5.725747108459473
+  },
+  {
+   "kind": "bp",
+   "label": "none",
+   "nullmap": "sur",
+   "T_s": 31557600.0,
+   "n_toys": 5000,
+   "rank": 0,
+   "threshold": 4.9509286571153694,
+   "threshold_empirical": 4.9509286571153694,
+   "tail_valid": false,
+   "tail_ks": null,
+   "ks_p": 0.5116693918323112,
+   "calibrated": true,
+   "null_median": 3.3636159896850586,
+   "null_p90": 3.937298917770386,
+   "null_max": 5.599720478057861
+  },
+  {
+   "kind": "bp",
+   "label": "none",
+   "nullmap": "sur",
+   "T_s": 12729312.000000002,
+   "n_toys": 5000,
+   "rank": 0,
+   "threshold": 5.124384018765623,
+   "threshold_empirical": 5.124384018765623,
+   "tail_valid": false,
+   "tail_ks": null,
+   "ks_p": 0.3857943719884363,
+   "calibrated": true,
+   "null_median": 3.376065254211426,
+   "null_p90": 3.9722317934036258,
+   "null_max": 5.863674640655518
+  },
+  {
+   "kind": "bp",
+   "label": "none",
+   "nullmap": "sur",
+   "T_s": 51659791.2,
+   "n_toys": 5000,
+   "rank": 0,
+   "threshold": 4.826170525122501,
+   "threshold_empirical": 4.826170525122501,
+   "tail_valid": false,
+   "tail_ks": null,
+   "ks_p": 0.7690430014777307,
+   "calibrated": true,
+   "null_median": 3.343019127845764,
+   "null_p90": 3.9257982254028323,
+   "null_max": 5.287261962890625
+  },
+  {
+   "kind": "bp",
+   "label": "none",
+   "nullmap": "sur",
+   "T_s": 4243104.0,
+   "n_toys": 5000,
+   "rank": 0,
+   "threshold": 5.540324040946266,
+   "threshold_empirical": 5.540324040946266,
+   "tail_valid": false,
+   "tail_ks": null,
+   "ks_p": 0.2809698301469795,
+   "calibrated": true,
+   "null_median": 3.4120590686798096,
+   "null_p90": 4.019884872436523,
+   "null_max": 6.201634883880615
+  },
+  {
+   "kind": "bp",
+   "label": "smooth",
+   "nullmap": "sur",
+   "T_s": 4243104.0,
+   "n_toys": 5000,
+   "rank": 624,
+   "threshold": 7.9131470243703355,
+   "threshold_empirical": 7.9131470243703355,
+   "tail_valid": false,
+   "tail_ks": null,
+   "ks_p": 0.7912868430132219,
+   "calibrated": true,
+   "null_median": 3.9167158603668213,
+   "null_p90": 5.34139575958252,
+   "null_max": 9.62440013885498
+  },
+  {
+   "kind": "bp",
+   "label": "smooth",
+   "nullmap": "sur",
+   "T_s": 2592000.0,
+   "n_toys": 5000,
+   "rank": 624,
+   "threshold": 7.9810
+> build · mimo-v2.6-pro
+[0m$ [0mwc -l tools/analysis/e03_atlas.py; grep -n "def \|r0_null\|nullmap\|sur\b\|K(M\|migration\|smear\|sub-ray\|subray\|aperture\|validate" tools/analysis/e03_atlas.py | head -80
+1702 tools/analysis/e03_atlas.py
+12:surrogate, ``K(M(Phi A S(X)))`` with ``S`` = S(X) v2 (valid 58.07-119.4 m.w.e.,
+14:the sampled->arrival MSc kernel -- the same chain as ``validate.py`` step 1,
+33:  Gaussian lower bound (Phi(Z_top - threshold), validated against the toys) is
+124:def _route(*parts):
+130:def _tk(T):
+135:def udir(alpha_deg, phi_deg):
+141:def station():
+146:def survival():
+152:def kernels():
+159:def opacities(st):
+173:def r0_map(st, S, K, M, opac):
+178:def load_core():
+193:def load_r0():
+201:def null_expected(nmap):
+204:    ``sur``  the surrogate null rate, ``K(M(Phi A S(X)))`` -- the atlas
+205:             reference (task 49, validated by the null60 closure);
+207:             projection, ``r0_null`` of ``templates.npz``), kept as the
+211:    if nmap == "sur":
+215:        _MEAS = np.asarray(d["r0_null"], float)
+220:def config_table(verbose=True):
+283:def stage_build(args):
+320:            # station's acceptance (a physical loss, validated on a 57x57 grid
+353:            "null_model": "surrogate r0 = K(M(Phi A S(X))), S v2",
+369:def badges(v, S, cell, rng, clipped):
+389:def _scan_bp(b, ens, mask, param=True):
+402:def fisher_z_batch(r0, frac, Tmaps, sigma, sigma_norm=None, a=1.0):
+429:def stage_q1(args):
+510:def _t_det(Z, T, level):
+519:def _scenario_params(name):
+530:def _draw(ens, p, rng, b):
+537:def _null_chunk(job):
+570:    return {"kind": kind, "label": str(label), "nullmap": str(nmap),
+582:def stage_nulls(args):
+587:            jobs.append(("bp", scn, T, N_NULL, "sur"))
+592:            jobs.append(("flat", lab, T, N_NULL_FLAT, "sur"))
+623:def _q2_chunk(job):
+666:    out = {"kind": kind, "label": str(label), "nullmap": str(nmap),
+680:def _z_top(scan, s):
+707:def _phi(x):
+711:def _subset_cells(cells):
+732:def stage_q2(args):
+738:             if r.get("nullmap", "sur") == "sur"}
+743:    def keys_for(cid):
+758:                         r["threshold"], True, "sur"))
+762:              and x["nullmap"] == "meas" and abs(x["T_s"] - T) < 1.0]
+778:                         scn in ("d1l1", "d3l3", "none", "smooth"), "sur"))
+789:                             r["threshold"], lab in ("1", "0"), "sur"))
+818:def stage_q3(args):
+925:def record(run_id, params, metrics, notes):
+958:def _l_min(vals, Ls, level):
+976:def stage_report(args):
+992:             if r.get("nullmap", "sur") == "sur"}
+994:                if r.get("nullmap") == "meas"}
+1003:        if r.get("nullmap", "sur") == "meas":
+1011:    def lmin_q1(variant, level, T):
+1019:    def lmin_q2(variant, T, level=0.5):
+1035:    def add(cid, L, T, channel, variant, metric, value, unit, status, badge):
+1129:    def pick(d, cid):
+1196:            "X_centre_mwe": "aperture-mean rock opacity at the void direction",
+1231:def _grid(rows, metric, T, levels=(3.0,), vari=None, d_frac=None):
+1246:def figures(rows, q1, logT, q1cfg, q1L, powt, powa, ang, los, cell_by_id,
+1262:    def polar_panel(ax, Zfun, title, cm=cmap, nr=norm):
+1290:    def cellval(metric, vari, df, T=90.0 * DAY, fixed_L=None):
+1306:    def band(metric, vari, df, T=90.0 * DAY, fixed_L=None):
+1461:def checks(rows, q1, logT, q1cfg, q1L, powt, powa, ang, los, cell_by_id, meta):
+1637:def main():
+1667:            if r.get("nullmap", "sur") == "meas":
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/e03_atlas.py [90m[limit=230][0m
+> build · mimo-v2.6-pro
+[0m$ [0mgrep -n "def predicted_reco_map\|def predicted_truth\|X_sub\|def __init__\|class StationOpacities\|msc\|sub" tools/surrogate/model.py | head -40; echo ===; grep -n "def build_kernel\|def build_msc_kernel\|class \|sigma\|def apply\|def __call__\|migration" tools/surrogate/kernel.py | head -40
+14:aperture and over sub-directions, ``M`` the sampled -> arrival
+102:def sampled_rate_map(station, survival, x_map, msc=None, theta_max_deg=None,
+107:    window in sampled space (applied before ``M``); ``msc`` is the
+114:    if msc is not None:
+115:        rate = msc.apply(rate, station)
+119:def predicted_reco_map(station, survival, x_map, kernel, msc=None,
+123:    truth = sampled_rate_map(station, survival, x_map, msc=msc,
+130:class StationOpacities:
+131:    """Cached aperture sub-rays and rock opacities for one station."""
+133:    def __init__(self, station, terrain, tunnel, density=2.3, n_ap=4,
+135:        from .geometry import station_subrays
+139:        ix, iy, ox, oy, U, X = station_subrays(
+143:        self.ox, self.oy, self.dirs, self.X_sub = ox, oy, U, X
+151:            self.X_sub.shape + (3,))
+153:    def subset(self, sx, sy):
+165:        new.X_sub, new.X = self.X_sub[sx, sy], self.X[sx, sy]
+175:    """<S(X - dX)/S(X)> per bin, averaged over aperture and sub-directions.
+189:    shp = opac.X_sub.shape + (len(gx),)
+194:    # directions for the (aperture-free) angular sub-directions, same offset
+199:    Xs = np.broadcast_to(opac.X_sub[..., None], shp)
+212:                  r0=None, margin_bins=2, msc=None, window_mask=None,
+217:    the template lives in the same space as the measured paired maps.  ``msc``
+241:    sub = opac.subset(slice(lx.start - ox.start, lx.stop - ox.start),
+243:    R, dx_eff, rng = void_ratio_map(station, box, survival, sub, n_ang=n_ang,
+252:    if msc is not None:
+253:        src = msc.apply(src, station)
+259:            "msc": ("none (legacy: sampled-space source, no MSc convolution)"
+260:                    if msc is None else
+261:                    f"{msc.kind}: sigma {math.degrees(math.atan(msc.sigma0)):.2f}"
+===
+2:"""Angular migration kernels measured on the Geant4 null ntuples.
+103:class Kernel:
+104:    """Empirical stationary migration kernel on the station's tan grid."""
+106:    def __init__(self, dtx, dty, sigma0, sigma1, x0, tail_frac, tail_sigma,
+113:        self.sigma0 = float(sigma0)
+114:        self.sigma1 = float(sigma1)
+117:        self.tail_sigma = float(tail_sigma)
+127:    def sigma(self, x_mwe):
+129:        return np.maximum(self.sigma0 + self.sigma1 * (x - self.x0), 1e-4)
+171:    def apply(self, rate, station, x_map=None):
+197:        sig = float(np.median(self.sigma(x_map)))
+199:        out = gaussian_filter(rate, sigma=sig / step, mode="constant")
+201:            out2 = gaussian_filter(rate, sigma=self.tail_sigma / step,
+251:                     "sigma_tan_x": sx, "sigma_tan_y": sy,
+252:                     "sigma_tan_2d": s2d})
+254:    s2 = np.array([r["sigma_tan_2d"] for r in rows])
+258:    sigma0 = float(beta[0])
+259:    sigma1 = float(beta[1])
+263:    kernel = Kernel(dtx, dty, sigma0, sigma1, x0, ftail, max(stail, s_rad),
+264:                    fit={"x_bins": rows, "sigma_fit": [sigma0, sigma1, x0],
+270:            "sigma_tan_2d": sigma0, "dsigma_dx": sigma1, "x0_mwe": x0,
+271:            "tail_fraction": ftail, "tail_sigma_tan": stail,
+272:            "core_sigma_tan": s_rad, "p68_2d_tan": rad["p68_2d"],
+273:            "sigma_deg_2d": math.degrees(math.atan(s_rad)),
+274:            "anisotropy_sigma_x_over_y": (
+275:                float(rows[0]["sigma_tan_x"] / rows[0]["sigma_tan_y"])
+285:                    "average); core+tail and sigma(X) are diagnostics"}
+289:def build_kernel(paths=NULL_FILES, n_x_bins=4, max_radius_tan=0.25):
+296:def build_msc_kernel(paths=NULL_FILES, n_x_bins=4, max_radius_tan=0.25):
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/surrogate/model.py [90m[limit=100, offset=60][0m
+> build · mimo-v2.6-pro
+[0m$ [0mls tools/surrogate/ tools/analysis/ | head -40; echo ===; grep -rn "predicted_reco_map\|r0_null\|null_rate_map" tools/analysis/validate.py tools/surrogate/*.py 2>/dev/null | grep -v e03_atlas | head -20
+tools/analysis/:
+analyse_hits.py
+bar_edep_peak.py
+c01_edge_diag.py
+calibrated_rate.py
+characterize_measured.py
+compare_baseline.py
+compare_pathlength.py
+digitisation.py
+digitise_reco.py
+e01_defocus.py
+e01_maps.py
+e01_report_figures.py
+e01_setup_figures.py
+e02_pairing.py
+e02_stage0.py
+e03_anchor.py
+e03_atlas.py
+e03_null60.py
+e03_pilot_check.py
+e03_plan.py
+e04_precompute.py
+e04_report.py
+e04_review_tables.py
+e04_run.py
+e04_window_study.py
+e07_anchor.py
+e07_badges.py
+e07_layouts.py
+e07_null_plan.py
+e07_pilot_check.py
+e07_run_plan.py
+flux_calibration.py
+ntuple_bitcompare.py
+__pycache__
+robust_detection.py
+s01_anchors.py
+systematics_model.py
+transmission_ratio.py
+void_detection.py
+===
+tools/surrogate/model.py:48:__all__ = ["flux_per_bin", "null_rate_map", "sampled_rate_map",
+tools/surrogate/model.py:49:           "predicted_reco_map", "void_ratio_map", "void_template",
+tools/surrogate/model.py:86:def null_rate_map(station, survival, x_map, e_min_gev=E_MIN_GEV,
+tools/surrogate/model.py:110:    rate = null_rate_map(station, survival, x_map, e_min_gev=e_min_gev,
+tools/surrogate/model.py:119:def predicted_reco_map(station, survival, x_map, kernel, msc=None,
+tools/surrogate/model.py:248:        r0 = null_rate_map(station, survival, opac_full_x(station, opac))
+tools/surrogate/validate.py:54:from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+tools/surrogate/validate.py:55:                             predicted_reco_map, void_template)
+tools/surrogate/validate.py:387:    r0 = null_rate_map(station, S, X)
+tools/surrogate/validate.py:400:        pred = predicted_reco_map(station, S, X, K, msc=M,
+tools/surrogate/validate.py:412:        t["no_msc"] = closure(tru, null_rate_map(station, S, X,
+tools/surrogate/validate.py:427:                tru, null_rate_map(station, S, X, theta_max_deg=thmax_true),
+tools/surrogate/validate.py:431:                rec, K.apply(null_rate_map(station, S, X,
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/surrogate/validate.py [90m[limit=70, offset=375][0m
+> build · mimo-v2.6-pro
+Now let me look at the toy machinery (how the null map enters the threshold) and the nulls.json "meas" rows.
+[0m→ [0mRead tools/analysis/e03_atlas.py [90m[limit=150, offset=389][0m
+[0m$ [0mcd runs/E03_atlas && python3 -c "
+import json
+d=json.load(open('nulls.json'))
+rows=d['rows']
+print('n rows', len(rows))
+import collections
+print(collections.Counter((r['kind'], r['nullmap']) for r in rows))
+for r in rows:
+    if r['nullmap']=='meas':
+        print(r['kind'], r['label'], round(r['T_s']/86400.,1), round(r['threshold'],2), r.get('ks_p') and round(r['ks_p'],3))
+"
+n rows 102
+Counter({('bp', 'sur'): 66, ('flat', 'sur'): 30, ('bp', 'meas'): 6})
+bp d1l3 30.0 6.52 0.967
+bp d1l3 147.3 7.49 0.791
+bp d1l3 49.1 7.02 0.967
+bp d1l3 90.0 6.78 0.813
+bp d1l3 365.2 8.65 0.468
+bp d1l3 597.9 11.01 0.034
+> build · mimo-v2.6-pro
+Now the key quantitative check — per-bin ratio of the atlas surrogate null vs the Geant4 measured null:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np
+sur = np.load("runs/E03_atlas/r0.npz")
+print("r0.npz keys:", list(sur.keys()))
+r0 = sur["r0"]
+meas = np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")
+print("templates keys:", [k for k in meas.keys()][:20])
+rm = np.asarray(meas["r0_null"], float)
+print("shapes:", r0.shape, rm.shape)
+print("sums Hz:", r0.sum(), rm.sum())
+# common support
+m = np.isfinite(rm) & (rm > 0) & (r0 > 0)
+print("common bins:", m.sum(), "of", r0.size)
+rat = np.where(m, r0/np.where(rm>0, rm, np.nan), np.nan)
+v = rat[m]
+print("ratio overall: mean %.4f median %.4f p5 %.4f p95 %.4f min %.3f max %.3f" %
+      (v.mean(), np.median(v), np.percentile(v,5), np.percentile(v,95), v.min(), v.max()))
+# radial profile: bin centre tan(theta) using station grid from r0.npz if present
+for k in sur.keys():
+    if k != "r0": print("meta:", k, sur[k].shape if hasattr(sur[k],'shape') else sur[k])
+EOF
+r0.npz keys: ['r0', 'X', 'theta_deg', 'edges']
+templates keys: ['edges', 'r0', 'n0', 'r0_null', 'n_null', 'null_rel_err', 'dr_L2.0', 'dr_L1.5', 'dr_L1.0', 'dr_L0.7', 'dr_L0.5', 'dr_L0.3', 'dr_L2.0_exp', 'dr_L1.5_exp', 'dr_L1.0_exp', 'dr_L0.7_exp', 'dr_L0.5_exp', 'dr_L0.3_exp', 'err_L2.0', 'err_L1.5']
+shapes: (37, 37) (37, 37)
+sums Hz: 0.4385554647878631 0.41980683397965873
+common bins: 1369 of 1369
+ratio overall: mean 2.5054 median 1.0807 p5 0.5282 p95 1.9972 min 0.075 max 508.432
+meta: X (37, 37)
+meta: theta_deg (37, 37)
+meta: edges (38,)
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np
+sur = np.load("runs/E03_atlas/r0.npz")
+r0, th, X = sur["r0"], sur["theta_deg"], sur["X"]
+meas = np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")
+rm = np.asarray(meas["r0_null"], float)
+good = rm > 1e-4   # bins with real measured content
+print("good bins:", good.sum())
+print("theta range:", th.min(), th.max())
+# radial rings
+edges = np.arange(0, 46, 3.0)
+print(" theta   n   sur/meas(std)   sur/meas raw")
+for lo, hi in zip(edges[:-1], edges[1:]):
+    sel = good & (th >= lo) & (th < hi)
+    if sel.sum() == 0: continue
+    r = (r0[sel].sum() / rm[sel].sum())
+    rbin = np.median(r0[sel]/rm[sel])
+    print("%4.0f-%2.0f %4d   %.3f   median-bin %.3f" % (lo, hi, sel.sum(), r, rbin))
+# E02 region theta <= 17
+sel = good & (th <= 17)
+print("E02 region (th<=17): n=%d  sum-ratio %.3f  median-bin %.3f  p10 %.3f p90 %.3f"
+      % (sel.sum(), r0[sel].sum()/rm[sel].sum(), np.median(r0[sel]/rm[sel]),
+         np.percentile(r0[sel]/rm[sel],10), np.percentile(r0[sel]/rm[sel],90)))
+# after renormalising the surrogate to the measured total over the good region
+k = rm[sel].sum()/r0[sel].sum()
+rat = (r0/rm)[sel]*k
+print("shape-only ratio in E02 region (norm removed): p10 %.3f median %.3f p90 %.3f" %
+      (np.percentile(rat,10), np.median(rat), np.percentile(rat,90)))
+# gradient measure: log-gradient rms of each map (steepness)
+def grad_rms(a, m):
+    gx = np.diff(np.log(a), axis=0); gy = np.diff(np.log(a), axis=1)
+    return np.sqrt(np.nanmean(np.r_[gx[m[:-1,:] & m[1:,:]]**2, gy[:,:-1][m[:,:-1] & m[:,1:]]**2]))
+lg = good & (r0 > 1e-4)
+print("log-grad rms per bin: sur %.4f  meas %.4f" % (grad_rms(np.where(lg,r0,np.nan), lg), grad_rms(np.where(lg,rm,np.nan), lg)))
+# radial slope comparison: d ln(rate) / d theta, 6-30 deg
+for name, a in (("sur", r0), ("meas", rm)):
+    prof = [a[good&(th>=lo)&(th<hi)].sum() for lo,hi in zip(edges[:-1],edges[1:])]
+    prof = np.array(prof)
+    sl = np.diff(np.log(prof))[1:7]  # 3-24 deg
+    print(name, "dln/dtheta per deg:", np.round(sl/3.0, 4))
+EOF
+good bins: 725
+theta range: 0.0 53.14558575229768
+ theta   n   sur/meas(std)   sur/meas raw
+   0- 3    1   1.205   median-bin 1.205
+   3- 6   12   1.167   median-bin 1.171
+   6- 9   16   1.134   median-bin 1.134
+   9-12   20   1.091   median-bin 1.091
+  12-15   40   1.058   median-bin 1.053
+  15-18   32   1.045   median-bin 1.040
+  18-21   56   1.017   median-bin 1.009
+  21-24   48   1.001   median-bin 0.991
+  24-27   68   1.000   median-bin 0.997
+  27-30   84   0.984   median-bin 0.979
+  30-33  112   0.960   median-bin 0.955
+  33-36  104   0.967   median-bin 0.978
+  36-39  106   1.022   median-bin 1.033
+  39-42   26   1.119   median-bin 1.130
+E02 region (th<=17): n=109  sum-ratio 1.090  median-bin 1.076  p10 1.019 p90 1.170
+shape-only ratio in E02 region (norm removed): p10 0.935 median 0.987 p90 1.073
+Traceback (most recent call last):
+  File "<stdin>", line 33, in <module>
+  File "<stdin>", line 31, in grad_rms
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 35 but size of corresponding boolean axis is 36
+> build · mimo-v2.6-pro
+[0m$ [0mcd runs/E03_atlas && python3 -c "
+import json
+d=json.load(open('nulls.json'))
+for r in d['rows']:
+    if r['kind']=='bp' and r['label']=='d1l3':
+        print(r['nullmap'], round(r['T_s']/86400.,1),'d  thr', round(r['threshold'],3), 'med', round(r['null_median'],2), 'p90', round(r['null_p90'],2), 'max', round(r['null_max'],2), 'ks', round(r['ks_p'],3))
+print('--- flat rows (sur):')
+for r in d['rows']:
+    if r['kind']=='flat' and abs(r['T_s']/86400.-90)<1:
+        print(r['label'], round(r['threshold'],3))
+print('--- bp sur other labels @90d:')
+for r in d['rows']:
+    if r['kind']=='bp' and r['nullmap']=='sur' and abs(r['T_s']/86400.-90)<1:
+        print(r['label'], round(r['threshold'],3), round(r['ks_p'],3))
+"
+sur 30.0 d  thr 8.481 med 3.87 p90 5.18 max 9.84 ks 0.699
+sur 90.0 d  thr 8.949 med 4.04 p90 5.72 max 10.09 ks 0.557
+sur 49.1 d  thr 8.049 med 3.91 p90 5.3 max 9.29 ks 0.155
+sur 147.3 d  thr 10.384 med 4.23 p90 6.14 max 13.2 ks 0.604
+sur 365.2 d  thr 13.666 med 4.8 p90 7.7 max 15.33 ks 0.628
+sur 597.9 d  thr 15.781 med 5.14 p90 8.71 max 19.56 ks 0.237
+meas 30.0 d  thr 6.519 med 3.6 p90 4.59 max 7.45 ks 0.967
+meas 147.3 d  thr 7.488 med 3.75 p90 4.92 max 9.07 ks 0.791
+meas 49.1 d  thr 7.024 med 3.63 p90 4.64 max 9.09 ks 0.967
+meas 90.0 d  thr 6.784 med 3.69 p90 4.81 max 7.98 ks 0.813
+meas 365.2 d  thr 8.646 med 3.89 p90 5.38 max 9.94 ks 0.468
+meas 597.9 d  thr 11.01 med 4.02 p90 5.8 max 11.95 ks 0.034
+--- flat rows (sur):
+0 4.842
+1 4.672
+2 4.65
+5 4.51
+floor 4.386
+--- bp sur other labels @90d:
+none 5.043 0.405
+smooth 8.459 0.313
+d1l1 8.64 0.512
+d1l3 8.949 0.557
+d1l10 8.862 0.604
+d3l1 9.614 0.281
+d3l3 8.516 0.958
+d3l10 8.591 0.975
+d5l1 8.672 0.947
+d5l3 9.349 0.581
+d5l10 8.351 0.198
+> build · mimo-v2.6-pro
+[0m$ [0mgrep -n "def linear_columns\|def draw\|def residual_var\|def _pose\|pose\|def profile_columns\|class LinearScan\|def zA\|def max_z\|def use_mask\|class SystematicsEnsemble\|def columns" tools/analysis/systematics_model.py tools/analysis/robust_detection.py | head -40
+tools/analysis/systematics_model.py:27:6  station pose       azimuth / tilt / position errors remap the (tx, ty)
+tools/analysis/systematics_model.py:89:    "pose_az_deg": POSE_AZ_DEG,
+tools/analysis/systematics_model.py:90:    "pose_tilt_deg": POSE_TILT_DEG,
+tools/analysis/systematics_model.py:91:    "pose_pos_m": POSE_POS_M,
+tools/analysis/systematics_model.py:100:           "dipole_dilution", "pose_remap", "pose_templates",
+tools/analysis/systematics_model.py:600:# ------------------------------------------------------------------ 6: pose
+tools/analysis/systematics_model.py:601:def pose_remap(m, grid, daz_deg=0.0, dtilt_deg=0.0, dpos_xy=(0.0, 0.0),
+tools/analysis/systematics_model.py:603:    """#6: remap a rate map for a station pose error.
+tools/analysis/systematics_model.py:627:def pose_templates(rate_map, grid, depth_m=VOID_DEPTH_M):
+tools/analysis/systematics_model.py:637:    t_x = -(pose_remap(base, grid, dpos_xy=(eps, 0.0), depth_m=depth_m)
+tools/analysis/systematics_model.py:638:            - pose_remap(base, grid, dpos_xy=(-eps, 0.0),
+tools/analysis/systematics_model.py:640:    t_y = -(pose_remap(base, grid, dpos_xy=(0.0, eps), depth_m=depth_m)
+tools/analysis/systematics_model.py:641:            - pose_remap(base, grid, dpos_xy=(0.0, -eps),
+tools/analysis/systematics_model.py:643:    t_r = -(pose_remap(base, grid, daz_deg=math.degrees(eps))
+tools/analysis/systematics_model.py:644:            - pose_remap(base, grid, daz_deg=-math.degrees(eps))
+tools/analysis/systematics_model.py:704:class SystematicsEnsemble:
+tools/analysis/systematics_model.py:727:                 pose_az=POSE_AZ_DEG, pose_tilt=POSE_TILT_DEG,
+tools/analysis/systematics_model.py:728:                 pose_pos=POSE_POS_M, dipole_pp=SKY_DIPOLE_PP,
+tools/analysis/systematics_model.py:921:    def linear_columns(self, b_rate, with_gp=False, with_norm=True):
+tools/analysis/systematics_model.py:952:        po = pose_templates(b_rate, self.grid)
+tools/analysis/systematics_model.py:953:        s_shift = math.hypot(math.tan(math.radians(self.spec["pose_tilt"]))
+tools/analysis/systematics_model.py:955:                             self.spec["pose_pos"] / VOID_DEPTH_M)
+tools/analysis/systematics_model.py:956:        names += ["pose_x", "pose_y", "pose_rot"]
+tools/analysis/systematics_model.py:958:        sig += [s_shift, s_shift, math.radians(self.spec["pose_az"])]
+tools/analysis/systematics_model.py:981:    def residual_var(self):
+tools/analysis/systematics_model.py:1002:    def draw(self, rng, b_rate, use_het=True, use_lidar=True,
+tools/analysis/systematics_model.py:1003:             with_pose=True, with_dipole=True, with_spectral=True,
+tools/analysis/systematics_model.py:1009:        (#1, #2, #3, #7) as Gaussian draws with the spec priors, and the pose
+tools/analysis/systematics_model.py:1042:        if with_pose:
+tools/analysis/systematics_model.py:1043:            daz = rng.normal(0.0, self.spec["pose_az"])
+tools/analysis/systematics_model.py:1044:            dt = rng.normal(0.0, self.spec["pose_tilt"])
+tools/analysis/systematics_model.py:1046:            dp = rng.normal(0.0, self.spec["pose_pos"], size=2)
+tools/analysis/systematics_model.py:1047:            out = pose_remap(
+tools/analysis/systematics_model.py:1053:            info["pose"] = [float(daz), float(dt), float(dp[0]),
+tools/analysis/robust_detection.py:80:def use_mask(b, min_counts=1.0):
+tools/analysis/robust_detection.py:141:    def zA(self, s, var_extra=None):
+tools/analysis/robust_detection.py:149:def profile_columns(b, names, cols, sigmas):
+tools/analysis/robust_detection.py:159:class LinearScan:
+tools/analysis/robust_detection.py:239:    def zA(self, s):
+tools/analysis/robust_detection.py:386:    def zA(self, s, background=None, var_extra=None):
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/systematics_model.py [90m[limit=115, offset=890][0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/systematics_model.py [90m[limit=80, offset=600][0m
+[0m→ [0mRead tools/analysis/robust_detection.py [90m[limit=130, offset=75][0m
+> build · mimo-v2.6-pro
+The pose nuisance column is built from the map's own log-gradient — that's the likely channel. Let me check how the measured `r0_null` was produced, and run a direct diagnostic of the nuisance columns for both maps:
+[0m✱ [0mGrep "smooth|gaussian_filter|filter" [90min runs/E02_analysis_final · 7 matches[0m
+[0m✱ [0mGrep "r0_null" [90min tools · 15 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "smooth_sigma|def null_map|r_null|gaussian_filter|def build_null" [90min tools/analysis/void_detection.py · 10 matches[0m
+> build · mimo-v2.6-pro
+[0m✱ [0mGrep "def smooth_rate_map|smooth_sigma_bins=|null_smooth_bins" [90min tools/analysis/void_detection.py · 5 matches[0m
+[0m$ [0mgrep -rn "null_smooth_bins\|smooth_sigma" runs/E02_analysis_final/analysis_records.py experiments/results.jsonl 2>/dev/null | head -5
+runs/E02_analysis_final/analysis_records.py:61:            "sample": m["sample"], "null_smooth_bins":
+runs/E02_analysis_final/analysis_records.py:62:                m["null_map"]["smooth_sigma_bins"],
+experiments/results.jsonl:84:{"run_id": "E02_analysis_bin3p0_known", "exp_id": "E02", "timestamp": "2026-12-06T07:42:41+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-node9", "threads": 4, "processes": 2}, "params": {"command": "runs/E02_analysis_final/run_analysis.sh", "bin_deg": 3.0, "null_treatment": "known", "sys": [0.0, 0.01, 0.02, 0.05], "sys_norm": null, "ntoys": 10000, "ntoys_signal": 1000, "seed": 20261205, "null_files": ["runs/E02_amendA/fullacc_ref/digi/tracks.npz", "runs/E02_fullacc_ext/digi/tracks.npz"], "reference": "runs/E02_full_ref/digi/tracks.npz", "sample": "mip", "null_smooth_bins": 2.0, "template_families": "measured paired + physics expectation (A(L) r0 g)", "rate_convention": "nominal Guan as generated; optimistic bracket x1.637 (C01 slope test) applied in the report assets"}, "metrics": {"n_bins_per_axis": 37, "null_tracks": 5967.0, "exposure_null_s": 14213.68, "null_pull_rms": 0.83814816067638, "null_pull_mean": -0.14471679320140815, "null_pull_chi2_per_dof": 0.7024923392451988, "ks_gate": {"alpha": 0.01, "n_T_points": 125, "n_calibrated": 124, "fraction_calibrated": 0.992}, "monotonicity_ok": true, "monotonicity_ok_expected": true, "localisation_median_m": {"L2.0_s0": 2.749849647694738, "L1.5_s0": 2.626517779321941, "L1.0_s0": 3.340641194753715, "L0.7_s0": 5.219191527375235, "L0.3_s0": 10.269106834478444, "L2.0_exp_s0": 0.062428184536302805, "L1.5_exp_s0": 0.05655596348155308, "L1.0_exp_s0": 0.07189276685012871, "L0.7_exp_s0": 0.1018037668827119, "L0.5_exp_s0": 0.23887250106980953, "L2.0_s0.01": 2.9882375721329004, "L1.5_s0.01": 2.057918017729976, "L1.0_s0.01": 1.9945742837643856, "L0.7_s0.01": 3.745787698042277, "L2.0_exp_s0.01": 0.04362275862288264, "L1.5_exp_s0.01": 0.05576035143045004, "L2.0_s0.02": 2.443407849365099, "L1.5_s0.02": 2.038134698603951, "L2.0_exp_s0.02": 0.0542628267504941, "L2.0_s0.05": 1.741305570705336, "L1.0_s0.05": 13.786897481020791, "L2.0_exp_s0.05": 8.465342156806678}}, "status": "ok", "artifacts": {"dir": "runs/E02_analysis_final/bin3p0_known", "json_sha256": "8d52a2a28ecc3e5c7ac239a15339ffd635aa53bf7e451d3fcad636aead306db3", "templates_sha256": "2f8cfd5484862c1c4932d3623c123781548830f9450f7fd46ac612ae3a0dc288", "t_det_csv": "runs/E02_analysis_final/bin3p0_known/T_det.csv"}, "notes": "E02 full-scan frozen analysis, task 24. Blind thresholds: exponential peaks-over-threshold fit of the null max-Z tail with a calibration/validation exceedance check (review r2 #2), empirical 1e-4 quantile fallback where the fit is invalid. Null MC propagated or treated as known per review r2 section 2; the null-MC variance share is quoted at 1e6 s (report_assets.null_mc_share, runs/E02_analysis_final/null_mc_share.json)."}
+experiments/results.jsonl:85:{"run_id": "E02_analysis_bin3p0_propagated", "exp_id": "E02", "timestamp": "2026-12-06T07:42:41+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-node9", "threads": 4, "processes": 2}, "params": {"command": "runs/E02_analysis_final/run_analysis.sh", "bin_deg": 3.0, "null_treatment": "propagated", "sys": [0.0, 0.01, 0.02, 0.05], "sys_norm": null, "ntoys": 10000, "ntoys_signal": 1000, "seed": 20261205, "null_files": ["runs/E02_amendA/fullacc_ref/digi/tracks.npz", "runs/E02_fullacc_ext/digi/tracks.npz"], "reference": "runs/E02_full_ref/digi/tracks.npz", "sample": "mip", "null_smooth_bins": 2.0, "template_families": "measured paired + physics expectation (A(L) r0 g)", "rate_convention": "nominal Guan as generated; optimistic bracket x1.637 (C01 slope test) applied in the report assets"}, "metrics": {"n_bins_per_axis": 37, "null_tracks": 5967.0, "exposure_null_s": 14213.68, "null_pull_rms": 0.83814816067638, "null_pull_mean": -0.14471679320140815, "null_pull_chi2_per_dof": 0.7024923392451988, "ks_gate": {"alpha": 0.01, "n_T_points": 125, "n_calibrated": 125, "fraction_calibrated": 1.0}, "monotonicity_ok": true, "monotonicity_ok_expected": true, "localisation_median_m": {"L2.0_s0": 3.2153993224280653, "L1.0_s0": 1.7492539221128862, "L2.0_exp_s0": 0.12651287572471256, "L1.5_exp_s0": 0.37165329825397286, "L2.0_s0.01": 3.623968241661533, "L2.0_exp_s0.01": 0.1098184552446399, "L1.5_exp_s0.01": 0.43547988056118436, "L2.0_s0.02": 4.033375023184398, "L1.5_s0.02": 2.512108316276139, "L2.0_exp_s0.02": 0.08702586969098533}}, "status": "ok", "artifacts": {"dir": "runs/E02_analysis_final/bin3p0_propagated", "json_sha256": "c692290769084fe25716bf3354042f60f15166ea009b1078202ce10155ff1175", "templates_sha256": "eda34676712e66dac1cefaea35e2d3c19594c28d5c339dc8cb684eb37f787592", "t_det_csv": "runs/E02_analysis_final/bin3p0_propagated/T_det.csv"}, "notes": "E02 full-scan frozen analysis, task 24. Blind thresholds: exponential peaks-over-threshold fit of the null max-Z tail with a calibration/validation exceedance check (review r2 #2), empirical 1e-4 quantile fallback where the fit is invalid. Null MC propagated or treated as known per review r2 section 2; the null-MC variance share is quoted at 1e6 s (report_assets.null_mc_share, runs/E02_analysis_final/null_mc_share.json)."}
+experiments/results.jsonl:86:{"run_id": "E02_analysis_bin1p5_known", "exp_id": "E02", "timestamp": "2026-12-06T08:10:19+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-node9", "threads": 4, "processes": 2}, "params": {"command": "runs/E02_analysis_final/run_analysis.sh", "bin_deg": 1.5, "null_treatment": "known", "sys": [0.0, 0.01, 0.02, 0.05], "sys_norm": null, "ntoys": 10000, "ntoys_signal": 1000, "seed": 20261205, "null_files": ["runs/E02_amendA/fullacc_ref/digi/tracks.npz", "runs/E02_fullacc_ext/digi/tracks.npz"], "reference": "runs/E02_full_ref/digi/tracks.npz", "sample": "mip", "null_smooth_bins": 2.0, "template_families": "measured paired + physics expectation (A(L) r0 g)", "rate_convention": "nominal Guan as generated; optimistic bracket x1.637 (C01 slope test) applied in the report assets"}, "metrics": {"n_bins_per_axis": 75, "null_tracks": 5967.0, "exposure_null_s": 14213.68, "null_pull_rms": 0.8077845790350925, "null_pull_mean": -0.037391454553581574, "null_pull_chi2_per_dof": 0.6525159261269016, "ks_gate": {"alpha": 0.01, "n_T_points": 125, "n_calibrated": 124, "fraction_calibrated": 0.992}, "monotonicity_ok": true, "monotonicity_ok_expected": true, "localisation_median_m": {"L2.0_exp_s0.01": 16.900897543934942, "L1.5_exp_s0.01": 16.900897543934942, "L1.0_exp_s0.01": 16.900897543934942, "L0.7_exp_s0.01": 16.900897543934942, "L0.5_exp_s0.01": 16.900897543934942, "L0.3_exp_s0.01": 16.900897543934942}}, "status": "ok", "artifacts": {"dir": "runs/E02_analysis_final/bin1p5_known", "json_sha256": "04d54f79411e94d436ec9124178cd296066307f8ac744f4bc3cd96acb7c00037", "templates_sha256": "1041361bb4fcf98a49be59fcc9b2d4ffa2166e2abae3187fd1078e9f8cd3a377", "t_det_csv": "runs/E02_analysis_final/bin1p5_known/T_det.csv"}, "notes": "E02 full-scan frozen analysis, task 24. Blind thresholds: exponential peaks-over-threshold fit of the null max-Z tail with a calibration/validation exceedance check (review r2 #2), empirical 1e-4 quantile fallback where the fit is invalid. Null MC propagated or treated as known per review r2 section 2; the null-MC variance share is quoted at 1e6 s (report_assets.null_mc_share, runs/E02_analysis_final/null_mc_share.json)."}
+> build · mimo-v2.6-pro
+Now the decisive mechanical diagnostic — compare the nuisance columns (especially pose, which is built from the map's log-gradient) between the two null maps:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, os, math
+import sys
+sys.path.insert(0, "tools"); sys.path.insert(0, "tools/analysis")
+import systematics_model as sm
+import robust_detection as rd
+
+DAY = 86400.0
+T = 90.0 * DAY
+r0 = np.asarray(np.load("runs/E03_atlas/r0.npz")["r0"], float)
+rm = np.asarray(np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")["r0_null"], float)
+th = np.load("runs/E03_atlas/r0.npz")["theta_deg"]
+
+geom = sm.StationGeometry(sm.TanGrid(), cache="runs/E04_systematics_r1/station_E02.npz")
+ens = sm.SystematicsEnsemble(grid=geom.grid, geometry=geom, ell=3.0, delta=0.01,
+                             tower_cache="runs/E04_systematics_r1",
+                             common_path="runs/E04_systematics_r1/common.npz")
+
+def report(name, r):
+    b = r * T
+    mask = rd.use_mask(b, 1.0)
+    names, cols, sig = ens.linear_columns(b, with_gp=True)
+    amp = {}
+    for n, c, s in zip(names, cols, sig):
+        f = np.asarray(c, float) * float(s)   # fractional 1-sigma map
+        amp[n] = float(np.sqrt(np.mean(f[mask]**2)))
+    tot = np.zeros_like(b)
+    for n, c, s in zip(names, cols, sig):
+        tot += (np.asarray(c, float)*float(s))**2
+    rv = ens.residual_var()
+    print(f"--- {name}: mask {mask.sum()}/{b.size} bins, sum(b) {b.sum():.3e}")
+    key = ["norm","dgamma","drho","pose_x","pose_y","pose_rot","dip_cos","dip_sin"]
+    print("   ", " ".join(f"{k}={amp.get(k,0)*100:.2f}%" for k in key if k in amp))
+    gp = sum(v**2 for k,v in amp.items() if k.startswith("gp"))
+    print(f"    gp(#4) rms-per-bin {math.sqrt(gp)*100:.3f}%  |  total nuisance diag rms {np.sqrt(tot[mask]).mean()*100:.3f}%  resid_var mean {rv.mean():.2e}")
+    return amp, mask
+
+a1, m1 = report("surrogate r0", r0)
+a2, m2 = report("measured r0_null", rm)
+print()
+print("pose_x/y/rot amplitude ratio sur/meas: %.2f / %.2f / %.2f"
+      % (a1["pose_x"]/a2["pose_x"], a1["pose_y"]/a2["pose_y"], a1["pose_rot"]/a2["pose_rot"]))
+print("mask overlap: sur-only %d, meas-only %d, both %d"
+      % ((m1&~m2).sum(), (m2&~m1).sum(), (m1&m2).sum()))
+# log-gradient comparison (steepness), in-mask
+def gl(a, m):
+    a = np.where(m, a, np.nan)
+    gx = np.abs(np.diff(np.log(a), axis=0)); gy = np.abs(np.diff(np.log(a), axis=1))
+    v = np.r_[gx[np.isfinite(gx)], gy[np.isfinite(gy)]]
+    return np.sqrt(np.nanmean(v**2))
+print("rms |d ln rate / d bin|: sur %.4f  meas %.4f  ratio %.2f" % (gl(r0,m1), gl(rm,m2), gl(r0,m1)/gl(rm,m2)))
+EOF
+--- surrogate r0: mask 1353/1369 bins, sum(b) 3.410e+06
+    norm=15.00% dgamma=17.03% drho=12.06% pose_x=6.98% pose_y=6.48% pose_rot=1.29% dip_cos=1.81% dip_sin=1.83%
+    gp(#4) rms-per-bin 0.672%  |  total nuisance diag rms 27.352%  resid_var mean 1.69e-07
+--- measured r0_null: mask 1326/1369 bins, sum(b) 3.264e+06
+    norm=15.00% dgamma=17.03% drho=12.04% pose_x=5.36% pose_y=4.97% pose_rot=2.10% dip_cos=1.79% dip_sin=1.79%
+    gp(#4) rms-per-bin 0.670%  |  total nuisance diag rms 26.888%  resid_var mean 1.69e-07
+
+pose_x/y/rot amplitude ratio sur/meas: 1.30 / 1.30 / 0.61
+mask overlap: sur-only 31, meas-only 4, both 1322
+rms |d ln rate / d bin|: sur 0.4302  meas 0.3617  ratio 1.19
+> build · mimo-v2.6-pro
+The covariance diagonals are nearly identical (27.4% vs 26.9%) — so the threshold move is *not* a variance-scale effect. Let me verify the toy/expectation consistency in the two branches (potential bug check):
+[0m→ [0mRead tools/analysis/e03_atlas.py [90m[limit=145, offset=537][0m
+> build · mimo-v2.6-pro
+Toys and scan are self-consistent within each branch (no swap bug). Now a controlled test of the mechanism — same machinery on (i) the surrogate, (ii) the measured map, (iii) the surrogate *smoothed the way r₀_null was* (σ = 2 bins):
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, sys, math
+sys.path.insert(0, "tools"); sys.path.insert(0, "tools/analysis")
+import systematics_model as sm
+import robust_detection as rd
+from scipy.ndimage import gaussian_filter
+
+DAY = 86400.0; T = 90.0 * DAY
+r0 = np.asarray(np.load("runs/E03_atlas/r0.npz")["r0"], float)
+rm = np.asarray(np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")["r0_null"], float)
+r0s = gaussian_filter(r0, 2.0)                      # r0_null smoothing: 2 bins = 6 deg
+
+geom = sm.StationGeometry(sm.TanGrid(), cache="runs/E04_systematics_r1/station_E02.npz")
+ens = sm.SystematicsEnsemble(grid=geom.grid, geometry=geom, ell=3.0, delta=0.01,
+                             tower_cache="runs/E04_systematics_r1",
+                             common_path="runs/E04_systematics_r1/common.npz")
+
+def run(name, r, n=300, seed=20261207):
+    b = r * T
+    mask = rd.use_mask(b, 1.0)
+    names, cols, sig = ens.linear_columns(b, with_gp=True)
+    _, U = rd.profile_columns(b, names, cols, sig)
+    resid = (b ** 2) * ens.residual_var()
+    scan = rd.LinearScan(b, U, var_extra=resid, mask=mask)
+    rng = np.random.default_rng(seed)
+    z = np.empty(n)
+    for i in range(n):
+        e = ens.draw(rng, b, use_het=True, use_lidar=True, with_pose=True,
+                     with_dipole=True, with_spectral=True, with_density=True,
+                     with_norm=True)[0]
+        z[i] = scan.stat(rng.poisson(np.clip(e, 0.0, None)))
+    print("%-22s mask %4d  median %.2f  p90 %.2f  mean-max %.2f"
+          % (name, mask.sum(), np.median(z), np.percentile(z, 90), z.mean()))
+
+run("surrogate r0", r0)
+run("measured r0_null", rm)
+run("surrogate, 6deg-smooth", r0s)
+run("surrogate (rescaled 0.956)", r0 * (rm.sum() / r0.sum()))
+EOF
+surrogate r0           mask 1353  median 3.90  p90 5.54  mean-max 4.12
+measured r0_null       mask 1326  median 3.68  p90 4.77  mean-max 3.76
+surrogate, 6deg-smooth mask 1369  median 3.56  p90 4.52  mean-max 3.60
+surrogate (rescaled 0.956) mask 1351  median 3.94  p90 5.72  mean-max 4.19
+> build · mimo-v2.6-pro
+One more discriminator — is the gap a covariance-structure effect (real) or the nonlinear-remap residual beyond the linear nuisance span (linearisation artefact)? Toys drawn *linear* from the same covariance:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0, "tools"); sys.path.insert(0, "tools/analysis")
+import systematics_model as sm
+import robust_detection as rd
+
+DAY = 86400.0; T = 90.0 * DAY
+r0 = np.asarray(np.load("runs/E03_atlas/r0.npz")["r0"], float)
+rm = np.asarray(np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")["r0_null"], float)
+geom = sm.StationGeometry(sm.TanGrid(), cache="runs/E04_systematics_r1/station_E02.npz")
+ens = sm.SystematicsEnsemble(grid=geom.grid, geometry=geom, ell=3.0, delta=0.01,
+                             tower_cache="runs/E04_systematics_r1",
+                             common_path="runs/E04_systematics_r1/common.npz")
+
+def run(name, r, mode, n=300, seed=7):
+    b = r * T
+    mask = rd.use_mask(b, 1.0)
+    names, cols, sig = ens.linear_columns(b, with_gp=True)
+    _, U = rd.profile_columns(b, names, cols, sig)
+    resid = (b ** 2) * ens.residual_var()
+    scan = rd.LinearScan(b, U, var_extra=resid, mask=mask)
+    rng = np.random.default_rng(seed)
+    z = np.empty(n)
+    for i in range(n):
+        if mode == "phys":
+            e = ens.draw(rng, b, use_het=True, use_lidar=True, with_pose=True,
+                         with_dipole=True, with_spectral=True, with_density=True,
+                         with_norm=True)[0]
+        else:  # linear Gaussian draw from the same covariance
+            th = rng.normal(size=U.shape[1])
+            e = b + U @ th + rng.normal(size=b.size) * np.sqrt(resid)
+        z[i] = scan.stat(rng.poisson(np.clip(e, 0.0, None)))
+    print("%-28s median %.2f  p90 %.2f" % (name, np.median(z), np.percentile(z, 90)))
+
+run("sur  r0    | physical draw", r0, "phys")
+run("meas r0null| physical draw", rm, "phys")
+run("sur  r0    | linear draw", r0, "lin")
+run("meas r0null| linear draw", rm, "lin")
+EOF
+sur  r0    | physical draw   median 4.07  p90 5.49
+meas r0null| physical draw   median 3.68  p90 4.80
+Traceback (most recent call last):
+  File "<stdin>", line 36, in <module>
+  File "<stdin>", line 30, in run
+ValueError: operands could not be broadcast together with shapes (37,37) (1369,)
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0, "tools"); sys.path.insert(0, "tools/analysis")
+import systematics_model as sm
+import robust_detection as rd
+
+DAY = 86400.0; T = 90.0 * DAY
+r0 = np.asarray(np.load("runs/E03_atlas/r0.npz")["r0"], float)
+rm = np.asarray(np.load("runs/E02_analysis_final/bin3p0_known/templates.npz")["r0_null"], float)
+geom = sm.StationGeometry(sm.TanGrid(), cache="runs/E04_systematics_r1/station_E02.npz")
+ens = sm.SystematicsEnsemble(grid=geom.grid, geometry=geom, ell=3.0, delta=0.01,
+                             tower_cache="runs/E04_systematics_r1",
+                             common_path="runs/E04_systematics_r1/common.npz")
+
+def run(name, r, mode, n=300, seed=7):
+    b = np.asarray(r, float).ravel() * T
+    bb = b.reshape(r.shape)
+    mask = rd.use_mask(bb, 1.0)
+    names, cols, sig = ens.linear_columns(bb, with_gp=True)
+    _, U = rd.profile_columns(bb, names, cols, sig)
+    resid = ((bb ** 2) * ens.residual_var()).ravel()
+    scan = rd.LinearScan(bb, U, var_extra=resid.reshape(bb.shape), mask=mask)
+    rng = np.random.default_rng(seed)
+    z = np.empty(n)
+    for i in range(n):
+        if mode == "phys":
+            e = ens.draw(rng, bb, use_het=True, use_lidar=True, with_pose=True,
+                         with_dipole=True, with_spectral=True, with_density=True,
+                         with_norm=True)[0]
+        else:
+            th = rng.normal(size=U.shape[1])
+            e = b + U @ th + rng.normal(size=b.size) * np.sqrt(resid)
+        z[i] = scan.stat(rng.poisson(np.clip(e, 0.0, None)))
+    print("%-28s median %.2f  p90 %.2f" % (name, np.median(z), np.percentile(z, 90)))
+
+run("sur  r0    | linear draw", r0, "lin")
+run("meas r0null| linear draw", rm, "lin")
+EOF
+sur  r0    | linear draw     median 3.56  p90 4.21
+meas r0null| linear draw     median 3.44  p90 4.32
+> build · mimo-v2.6-pro
+Mechanism settled. Quick final evidence checks (tail-quantile precision, checks.json, figures), then I'll write the review:
+[0m$ [0mcd runs/E03_atlas && python3 -c "
+import json
+d=json.load(open('nulls.json'))
+rows=d['rows']
+tv=[r for r in rows if r['tail_valid']]
+print('tail_valid true:', len(tv), '/', len(rows))
+# tail resolution: toys beyond the reported threshold
+for r in rows:
+    if r['kind']=='bp' and r['label']=='d1l3' and r['T_s'] in (2592000.0, 7776000.0, 31557600.0):
+        print(r['nullmap'], round(r['T_s']/86400.),'d thr', round(r['threshold'],2), 'n_max>thr estimate:', round(5000*0.00135,1), 'null_max', round(r['null_max'],2))
+c=json.load(open('checks.json'))
+print('checks.json keys:', list(c.keys())[:15])
+for k,v in list(c.items())[:12]:
+    if not isinstance(v,(dict,list)): print(' ',k,'=',v)
+" 2>&1 | head -30; echo ===; ls ../../reports/figures/E03_atlas_* 2>/dev/null
+tail_valid true: 29 / 102
+sur 30 d thr 8.48 n_max>thr estimate: 6.8 null_max 9.84
+sur 90 d thr 8.95 n_max>thr estimate: 6.8 null_max 10.09
+sur 365 d thr 13.67 n_max>thr estimate: 6.8 null_max 15.33
+meas 30 d thr 6.52 n_max>thr estimate: 6.8 null_max 7.45
+meas 90 d thr 6.78 n_max>thr estimate: 6.8 null_max 7.98
+meas 365 d thr 8.65 n_max>thr estimate: 6.8 null_max 9.94
+checks.json keys: ['monotone_L', 'monotone_L_power', 'smooth_alpha', 'e02_crosscheck', 'analytic_power_check', 'headline_90d', 'rate_vs_alpha']
+===
+> build · mimo-v2.6-pro
+[0m$ [0mls reports/figures/ | grep -i atlas; echo ---; ls -la reports/figures | head -3
+E03_atlas_lmin_polar_q1.png
+E03_atlas_lmin_polar_q2.png
+E03_atlas_lmin_vs_alpha.png
+E03_atlas_localisation.png
+---
+total 11872
+drwxrwxr-x 2 hadar hadar   4096 Dec  7 23:09 .
+drwxrwxr-x 3 hadar hadar   4096 Dec  6 09:20 ..
+> build · mimo-v2.6-pro
+All evidence is in. Writing the review:
+[0m← [0mWrite experiments/reviews/E03_atlas_r1.md
+Created file successfully: experiments/reviews/E03_atlas_r1.md
+> build · mimo-v2.6-pro
+`experiments/reviews/E03_atlas_r1.md` written.
+
+VERDICT: CHANGES_REQUIRED (report fixes only; code/numbers sound)
+P1 answer: the atlas r⁰ **is** the closure-validated chain — `predicted_reco_map(st,S,opac.X,K,msc=M)` identical to validate.py step 1 (S v2, M+K both applied); "un-smeared" is backwards. The comparison map `r0_null` is the E02 measured null Gaussian-smoothed at σ = 2 bins = 6° (5967 tracks).
+Shape diff (E02 region θ ≤ 17°): per-bin ratio 1.076 [p10–p90 1.02–1.17], shape-only 0.99 [0.94–1.07]; radial 1.21→0.96 (30–33°)→1.12 (39–42°), global +4.5 %; log-gradient ×1.19 steeper.
+Mechanism: not the covariance scale (nuisance diag rms 27.35 % vs 26.89 %; level rescale changes nothing) but the map gradient: pose columns are ∇ln b (×1.30) and the nonlinear toy remaps leave residuals outside the linearised nuisance span (grows with steepness/T). Controlled tests: surrogate 4.07 vs measured 3.68 median max-Z; 6°-smoothed surrogate 3.56; *linear* draws from the same covariance → gap vanishes (3.56 vs 3.44). **Real but misdiagnosed: a (b′) linearisation floor on a steeper map, not a null-shape effect; not a bug.**
+Required fixes: (1, blocker) rewrite §4/issue 1 — drop "needs Geant4 null per station" (contradicts E07 Amendment A; surrogate stays reference, E04 branch is optimistic); (2, major) thresholds at p = 0.00135 rest on ~7 tail toys (5000, `tail_valid` false 73/102) — add intervals or N ≥ 10⁴; (3–5, minor) name the ±0.47 S01 scale and mark L ≤ 1.0 E02 cross-check inconclusive, fix NaN in the q3 record, "34–58 % → 30–58 %" and "T_det → L_min" wording.
+Safe to show: Q1 at α ≤ 30° (badged), Q3 LOS wall + σ_α, rate/acceptance vs α, E02/E04 cross-checks. Not safe: Q2 blind reach as claims, α ≥ 40° cells, D = 0.25 blind power, L ≤ 0.5 cross-check.

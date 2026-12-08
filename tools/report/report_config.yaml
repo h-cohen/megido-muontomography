@@ -1,0 +1,287 @@
+# tools/report/report_config.yaml
+# Single mapping for the short status report (task 54, feedback round 2).
+# Every number in the report is read through this file from a repository
+# artifact (json / jsonl / csv / geometry cfg); nothing numeric is hard-coded
+# in tools/report/build_status_report.py.  A missing artifact (or one older
+# than `max_age_days`) renders as PENDING instead of crashing the build.
+
+meta:
+  kicker: "Tel Megiddo · muon transmission tomography"
+  title: "Short status report"
+  purpose: >-
+    Compact, regenerable status: what the simulation contains, what was
+    tested, and how well a void can be seen from the tunnel.
+  out_dir: docs/status
+  figures_subdir: figures
+  archive_subdir: archive
+  archive_stem: status
+  default_max_age_days: null   # null = no age limit; figures inherit this
+
+# ---------------------------------------------------------------------------
+# Scalar sources: placeholders usable in data lines, captions and table keys.
+# kind: json (dotted field) | jsonl (filtered record) | cfg (key = value) | csv_median
+# ---------------------------------------------------------------------------
+sources:
+  geant4:
+    kind: jsonl
+    path: experiments/results.jsonl
+    where: {run_id: E00_sw_stairs_15m_az61_sim}
+    field: params.geant4
+  physics:
+    kind: jsonl
+    path: experiments/results.jsonl
+    where: {run_id: E00_sw_stairs_15m_az61_sim}
+    field: params.physics_list
+    regex_replace: ['\(.*\)\s*$', '']
+  rock_density:
+    kind: cfg
+    path: configs/geometry/sw_stairs_15m_az61_full.cfg
+    key: rock_density
+    numeric: true
+  rock_density_err:
+    kind: json
+    path: runs/E04_systematics_r1/precompute.json
+    field: sigma_drho_g_cm3
+  flux_norm_pct:
+    kind: json
+    path: runs/E04_systematics_r1/precompute.json
+    field: sigma_norm
+    scale: 100
+  c01_s:
+    kind: json
+    path: runs/C01_slope/slope_checks.json
+    field: radial_quantiles.s_median
+  c01_s_err:
+    kind: json
+    path: runs/C01_slope/slope_checks.json
+    field: radial_quantiles.s_spread
+
+  e02_lmin90:
+    kind: json
+    path: runs/E02_analysis_final/min_detectable_L.json
+    field: '["expected_targeted_0.02_nominal"]["90 d"].min_L_m'
+  e03_lmin90_a0:
+    kind: csv_median
+    path: runs/E03_atlas/e03_atlas.csv
+    where: {channel: q1, metric: L_min_3sigma, variant: bp_d1l3, T_d: 90, alpha_deg: 0, d_frac: 0.5}
+    column: value
+  s01_a:
+    kind: json
+    path: runs/S01_anchors/anchors.json
+    field: joint.combined.a
+  s01_sigma_a:
+    kind: json
+    path: runs/S01_anchors/anchors.json
+    field: joint.combined.sigma
+  s01_n_terms:
+    kind: json
+    path: runs/S01_anchors/anchors.json
+    field: joint.combined.n_terms
+  e06_n_candidates:
+    kind: json
+    path: runs/E06_survey/survey_summary.json
+    field: n_candidates
+  e06_n_positions:
+    kind: json
+    path: runs/E06_survey/survey_summary.json
+    field: n_positions
+
+# ---------------------------------------------------------------------------
+# Header data block.  One simulation line, one calibration line.
+# ---------------------------------------------------------------------------
+data:
+  - "All events are Geant4 {geant4} simulation ({physics}) through the LiDAR terrain and tunnel meshes; rock {rock_density:.2f} ± {rock_density_err:.1f} g/cm³; detector geometry = the cafeteria DAQ file."
+  - "Calibration: primary flux normalised to the measured open-sky rate, ±{flux_norm_pct:.0f} % normalisation; the slope-scale item (s = {c01_s:.3f} ± {c01_s_err:.3f}) is still open."
+
+# ---------------------------------------------------------------------------
+# Plain-word definitions, shown at the start of page 2 (4-6 lines).
+# ---------------------------------------------------------------------------
+definitions:
+  - "<b>L_min</b> — the smallest void edge length (a cube, in metres) detected at ≥ 3σ in the stated exposure, when the analysis looks at the void's known position (<i>targeted</i>)."
+  - "<b>D / D_rock</b> — where the void sits along the line of sight: its distance from the detector divided by the total rock thickness in that direction. 0.25 = close to the detector/tunnel (≈ {d_near_m:.0f} m here), 0.75 = close to the surface (≈ {d_far_m:.0f} m; the rock column is ≈ {drock_med_m:.0f} m)."
+  - "<b>α</b> — zenith angle (0° = straight up); <b>exposure</b> — live time of one detector; <b>3σ</b> — a one-in-740 chance fluctuation; rock density {rock_density:.2f} g/cm³."
+
+# ---------------------------------------------------------------------------
+# Only experiments whose derived status is in this list are shown in the
+# table and their figures.  Rows below keep their status rule, so a newly
+# validated experiment appears automatically.
+# ---------------------------------------------------------------------------
+table_filter:
+  statuses: [ACCEPTED, VALID]
+
+# ---------------------------------------------------------------------------
+# What was tested.  `status` is a fixed badge gated on its artifact, or
+# `status_from` derives the badge (json_bool_all | run_plan).  Rows excluded
+# by `table_filter` stay defined here so they reappear when they graduate.
+# ---------------------------------------------------------------------------
+table:
+  - id: E02
+    question: "Paired Geant4 void scan, detectability vs size"
+    status: VALID
+    gate: runs/E02_analysis_final/min_detectable_L.json
+    key: "L_min(3σ, 2 %) = {e02_lmin90:.1f} m at 90 d"
+  - id: S01
+    question: "Large-void amplitude vs the forward model"
+    status: ACCEPTED
+    gate: runs/S01_anchors/anchors.json
+    key: "joint a = {s01_a:.3f} ± {s01_sigma_a:.3f} ({s01_n_terms} anchors)"
+  - id: E03
+    # VALID for targeted detection at α ≤ 30° only (E03_atlas_r1 + results,
+    # viewer_safe rows); blind Q2 and α ≥ 40° remain provisional and are
+    # excluded by the figures below.
+    question: "Targeted detection at α ≤ 30° (dense single-station atlas)"
+    status: VALID
+    gate: runs/E03_atlas/e03_atlas.csv
+    key: "L_min(3σ, 90 d, α = 0, D/D_rock 0.5) = {e03_lmin90_a0:.2f} m"
+  - id: E06
+    question: "Tunnel station survey and sky coverage"
+    status_from:
+      kind: json_bool_all
+      paths:
+        - "runs/E06_survey/validation.json:vertical_rock_path.pass"
+        - "runs/E06_survey/validation.json:opacity_vs_g4.binned_mean.pass"
+      "true": VALID
+      "false": OPEN
+    gate: runs/E06_survey/survey_summary.json
+    key: "{e06_n_candidates} candidates at {e06_n_positions} positions"
+  # Not yet at ACCEPTED / VALID -> hidden by table_filter, kept for the day
+  # the status flips (E07 is derived from its run plan).
+  - id: C01
+    question: "Flux calibration against the measured open sky"
+    status: OPEN
+    gate: runs/C01_slope/slope_checks.json
+    key: "slope scale s = {c01_s:.3f} ± {c01_s_err:.3f}"
+  - id: E04
+    question: "Correlated systematics, blind detection"
+    status: PROVISIONAL
+    gate: runs/E04_main_r1/summary/E04_summary.json
+    key: "blind L_min = {e04_lmin90:.2f} m at 90 d (δ 1 %, ℓ 3 m; optimistic null)"
+  - id: E07
+    question: "Multi-station nulls (closure programme)"
+    status_from:
+      kind: run_plan
+      plan: runs/E07_layouts/run_plan.json
+      runs_dir: runs
+      labels: {running: RUNNING, complete: PROVISIONAL, empty: OPEN}
+    key: "{e07_runs_done}/{e07_runs_planned} runs, {e07_events_m:.0f}×10⁶ events"
+
+# ---------------------------------------------------------------------------
+# Figures.  `spec` names the artifact; all plotted values are read from it.
+# `experiments` gates each figure on the same status filter as the table.
+# ---------------------------------------------------------------------------
+figures:
+  size:
+    file: fig1_size_resolution.png
+    title: "Smaller voids need longer exposure"
+    experiments: [E02, E03]
+    ylabel: "smallest detectable void L_min [m]"
+    xlabel: "exposure (live time of one detector) [d]"
+    artifact: runs/E03_atlas/e03_atlas.csv
+    channel: q1
+    metric: T_det_3sigma
+    variant: bp_d1l3_a1107      # atlas curve with the S01 scale a applied
+    variant_ref: bp_d1l3        # raw atlas curve (a = 1)
+    alpha_deg: 0
+    d_frac: 0.5
+    t_min_d: 1
+    t_max_d: 1000
+    xticks: [1, 7, 30, 90, 365]
+    xticklabels: ["1 d", "7 d", "30 d", "90 d", "1 yr"]
+    ylim: [0.55, 2.4]
+    e02_crosscheck:
+      artifact: runs/E02_analysis_final/min_detectable_L.json
+      field: expected_targeted_0_nominal
+    caption: >-
+      Blue line: the smallest void detected at 3σ when the analysis knows its
+      position (targeted), from the E03 atlas at α = 0 and D/D_rock = 0.5 with
+      the S01 model scale a = {s01_a:.3f} applied (the raw atlas value at 90 d
+      is {e03_lmin90_a0:.2f} m). Light band: ±{flux_norm_pct:.0f} % flux
+      normalisation and the ±{s01_sigma_a:.3f} scale uncertainty combined to
+      ±{fig1_band_pct:.0f} % on the predicted deficit, carried through the
+      atlas response T_det ∝ amplitude^-{fig1_expo:.1f} (measured between its
+      a = 1 and a = {s01_a:.3f} curves). Open circles: the E02 Geant4 scan at
+      σ_sys = 0 over its four exposures (bar = grid spacing), a cross-check
+      that stays within {fig1_xcheck} of the curve.
+  direction:
+    file: fig2_direction.png
+    title: "Reach degrades with zenith angle"
+    experiments: [E03]
+    ylabel: "smallest detectable void L_min at {exposure_d:.0f} d [m]"
+    xlabel: "direction: zenith angle α [°]"
+    artifact: runs/E03_atlas/e03_atlas.csv
+    channel: q1
+    metric: L_min_3sigma
+    variant: bp_d1l3
+    exposure_d: 90
+    d_frac: 0.5
+    alpha_max_deg: 30
+    viewer_safe: true
+    caption: >-
+      L_min at {exposure_d:.0f} d for a void at D/D_rock = {d_frac:.2f}. Points
+      are the median over the {n_az_max} azimuths, the band is their min–max
+      (α = 0 is azimuth-free). Only validated directions (α ≤ 30°) are shown;
+      steeper directions are still provisional.
+  depth:
+    file: fig3_depth.png
+    title: "Deeper voids are harder"
+    experiments: [E03]
+    ylabel: "smallest detectable void L_min at {exposure_d:.0f} d [m]"
+    xlabel: "void position along the line of sight:\nfraction of the rock thickness from the detector"
+    artifact: runs/E03_atlas/e03_atlas.csv
+    channel: q1
+    metric: L_min_3sigma
+    variant: bp_d1l3
+    exposure_d: 90
+    alphas: [0, 10, 20, 30]
+    d_fracs: [0.25, 0.5, 0.75]
+    alpha_max_deg: 30
+    viewer_safe: true
+    caption: >-
+      One line per direction (legend); points are medians over the azimuths and
+      bars are the min–max across azimuths. The x-axis is the void's distance
+      from the detector divided by the rock thickness along that direction; the
+      second tick line gives metres for the median rock column (≈
+      {drock_med_m:.0f} m; D_rock varies {drock_min_m:.0f}–{drock_max_m:.0f} m
+      with direction). A single station cannot tell where along the line of
+      sight a void sits: the same L_min fits anywhere within ΔD ≈
+      {depth_dmin:.0f}–{depth_dmax:.0f} m (L = {depth_lmin:.0f}–{depth_lmax:.0f}
+      m), so multiple stations are needed.
+  model:
+    file: fig4_model_validation.png
+    title: "Predicted vs measured muon deficit"
+    experiments: [S01]
+    xlabel: "predicted muon deficit, fast model [counts]"
+    ylabel: "measured muon deficit, Geant4 [counts]"
+    anchors_artifact: runs/S01_anchors/anchors.json
+    e03_anchor_artifact: runs/E03_anchor/anchor.json
+    e02_artifact: runs/E02_analysis_final/summary/crosscheck.json
+    e02_exposure_artifact: runs/E02_analysis_final/summary/bin3p0_known.void_detection.json
+    e02_exposure_field: meta.exposure_reference_s
+    z_min: 2
+    caption: >-
+      One point per test void: x = deficit predicted by the fast model,
+      y = deficit measured by Geant4, both in counts in that void's analysis
+      region (20–23 h); bars are the Geant4 measurement error (where it would
+      reach below zero, only the upward bar is drawn). Points on the dashed
+      line mean the fast model predicts the Geant4 signal correctly; the grey
+      line is the fitted joint scale {s01_a:.2f} ± {s01_sigma_a:.2f}. Faded
+      points are below {z_min:.0f}σ (small voids, MC-limited);
+      {fig4_n_drop} anchors measuring ≤ 0 counts are omitted.
+  range:
+    artifact: runs/E03_atlas/e03_atlas.csv
+    metric: D_ambiguity
+    channel: q3
+    variant: bp_d1l3
+    alpha_max_deg: 30
+
+# ---------------------------------------------------------------------------
+# Open items / next (editable text, max 4 bullets).
+# ---------------------------------------------------------------------------
+open_items:
+  - "Apply the flux calibration (k, s = {c01_s:.2f}) to every absolute rate; the lever-arm convention in the DAQ producer is the remaining open input."
+  - "No detection claim where the inhomogeneity is strong (δ ≥ 3 %, ℓ ≤ 3 m): the fix is external constraints plus multiple stations, not more exposure."
+  - "E07 station nulls are complete ({e07_runs_done}/{e07_runs_planned} runs): per-station closure analysis and the two-station void anchor are next."
+  - "Unpositioned (blind) detection and α ≥ 40° cells remain provisional (linearisation floor, model edge) and are not shown."
+
+# Staleness reference for the provenance footer: sources older than this are
+# reported as stale (and rendered PENDING).  Per-source overrides allowed.

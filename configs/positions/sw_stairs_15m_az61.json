@@ -1,0 +1,17 @@
+{
+  "_comment": "Detector position for build_geometry.py / run_position.py. Paths are relative to this file; outputs go to ./out. Any key of DEFAULTS in build_geometry.py can be set here.",
+  "dem_cell": 1.0,
+  "crop_half": 250.0,
+  "tunnel_voxel": 0.2,
+  "rock_material": "limestone",
+  "rock_density": 2.3,
+  "detector": {
+    "_comment": "position = [E, N] in ITM metres (snapped to the tunnel floor), or null for the deepest spot of the tunnel floor; azimuth_y_deg = bearing of the detector +Y axis, clockwise from north",
+    "position": [
+      217397.3,
+      721133.0
+    ],
+    "azimuth_y_deg": 61.0,
+    "_where": "15 m from the foot of the SW (second-entry) stairs along the tunnel axis; +Y along the tunnel toward the shaft"
+  }
+}

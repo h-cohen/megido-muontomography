@@ -1,0 +1,25 @@
+{
+  "run_id": "E00_sw_stairs_15m_az61_sky",
+  "exp_id": "E00",
+  "kind": "open-sky reference",
+  "command": "build/sim/megiddo_sim data/geometry/sw_stairs_15m_az61/terrain.cfg runs/E00_sw_stairs_15m_az61/sim/run.mac -t 8 --sky --emin 0.2 --out runs/E00_sw_stairs_15m_az61/sim/sky.root",
+  "cwd": "<repo root>",
+  "params": {
+    "events": 200000,
+    "threads": 8,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "cut": "1 m",
+    "rock_material": "air",
+    "gen_emin_gev": 0.2,
+    "geant4": "11.4.3"
+  },
+  "outputs": [
+    "runs/E00_sw_stairs_15m_az61/sim/sky.root",
+    "runs/E00_sw_stairs_15m_az61/sim/sky.root.summary.txt"
+  ],
+  "log": "experiments/logs/E00_sw_stairs_15m_az61_sky.log",
+  "pid": "experiments/pids/E00_sw_stairs_15m_az61_sky.pid"
+}

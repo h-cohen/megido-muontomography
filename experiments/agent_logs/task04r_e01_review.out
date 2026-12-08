@@ -1,0 +1,1217 @@
+[0m
+> build · mimo-v2.6-pro
+[0m$ [0mls; ls experiments/reviews 2>/dev/null; ls PROMPTS WORKFLOWS
+AGENT_ROUTING.md
+build
+CLAUDE.md
+configs
+data
+DATA.md
+DECISIONS.md
+docs
+EXPERIMENT_MAP.md
+experiments
+HANDOFF.md
+LICENSE
+PAPER_EVIDENCE.md
+PROMPTS
+pyproject.toml
+README.md
+RESEARCH_BRIEF.md
+RESEARCH_STATE.md
+runs
+scripts
+sim
+tests
+tools
+uv.lock
+WORKFLOWS
+E00_baseline_comparison.md
+E01_implementation_notes.md
+PROMPTS:
+experiment-review.md
+paper-audit-opus.md
+paper-draft.md
+research-decision.md
+
+WORKFLOWS:
+code-standards.md
+cost-and-context.md
+experiment-execution.md
+experiment-review.md
+failure-recovery.md
+paper-writing.md
+[0m✱ [0mGlob "HANDOFF.md" [90m1 match[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m→ [0mRead PROMPTS/experiment-review.md 
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/E01_ready_baseline.md 
+[0m→ [0mRead experiments/reviews/E01_implementation_notes.md 
+> build · mimo-v2.6-pro
+[0m→ [0mRead docs/measured_data_characterization.md 
+[0m$ [0mls runs/ runs/E01_pilot_* 2>/dev/null | head -50; echo ---; wc -l tools/analysis/*.py sim/src/*.cc sim/include/*.hh 2>/dev/null
+runs/:
+E00_deepest_floor_az281
+E00_sw_stairs_15m_az61
+E01_pilot_full_tunnel_off
+E01_pilot_full_tunnel_on
+E01_pilot_s1_legacy
+E01_pilot_s2_g4check
+E01_pilot_s3_vertical
+E01_pilot_sky
+E01_pilots_summary.json
+T03_measured
+
+runs/E01_pilot_full_tunnel_off:
+digi
+sim
+
+runs/E01_pilot_full_tunnel_on:
+digi
+digi_nextcell
+sim
+
+runs/E01_pilot_s1_legacy:
+comparison.json
+sim
+
+runs/E01_pilot_s2_g4check:
+pathlength_comparison.json
+rays_g4.csv
+
+runs/E01_pilot_s3_vertical:
+edep_peak.json
+sim
+
+runs/E01_pilot_sky:
+digi
+sim
+---
+   164 tools/analysis/analyse_hits.py
+    97 tools/analysis/bar_edep_peak.py
+  1200 tools/analysis/characterize_measured.py
+   266 tools/analysis/compare_baseline.py
+    95 tools/analysis/compare_pathlength.py
+   534 tools/analysis/digitisation.py
+   139 tools/analysis/digitise_reco.py
+   116 tools/analysis/transmission_ratio.py
+   304 sim/src/Actions.cc
+    53 sim/src/Config.cc
+   358 sim/src/DetectorConstruction.cc
+    52 sim/src/MuonFlux.cc
+    52 sim/src/PrimaryGeneratorAction.cc
+    98 sim/include/Actions.hh
+    21 sim/include/Config.hh
+    27 sim/include/DetectorConstruction.hh
+    24 sim/include/MuonFlux.hh
+    31 sim/include/PrimaryGeneratorAction.hh
+  3631 total
+> build · mimo-v2.6-pro
+[0m→ [0mRead tools/analysis/digitisation.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead configs/digitisation/position3_v1.yaml 
+[0m→ [0mRead tools/analysis/digitise_reco.py 
+> build · mimo-v2.6-pro
+[0m→ [0mRead sim/src/DetectorConstruction.cc 
+[0m$ [0mhead -20 data/geometry/sw_stairs_15m_az61/detector_bars.csv 2>/dev/null; echo ---; ls data/geometry/sw_stairs_15m_az61/ | head; echo ---; grep -n "det_" data/geometry/sw_stairs_15m_az61/terrain.cfg | head -40
+# bar corners in the simulation frame [m] (detector centre = 0,0,0; X east, Y north, Z up)
+# corners 0-2: triangle at one end, 3-5: other end
+layer,asic,dir,bar,apex_up,cx,cy,cz,x0,y0,z0,x1,y1,z1,x2,y2,z2,x3,y3,z3,x4,y4,z4,x5,y5,z5
+0,3,X,0,1,-0.085326,0.153933,-0.191333,-0.268007,0.070965,-0.197000,-0.252493,0.042977,-0.197000,-0.260250,0.056971,-0.180000,0.081840,0.264889,-0.197000,0.097354,0.236901,-0.197000,0.089597,0.250895,-0.180000
+0,3,X,1,0,-0.077570,0.139939,-0.185667,-0.260250,0.056971,-0.180000,-0.252493,0.042977,-0.197000,-0.244737,0.028983,-0.180000,0.089597,0.250895,-0.180000,0.097354,0.236901,-0.197000,0.105111,0.222907,-0.180000
+0,3,X,2,1,-0.069813,0.125945,-0.191333,-0.252493,0.042977,-0.197000,-0.236980,0.014989,-0.197000,-0.244737,0.028983,-0.180000,0.097354,0.236901,-0.197000,0.112868,0.208913,-0.197000,0.105111,0.222907,-0.180000
+0,3,X,3,0,-0.062056,0.111951,-0.185667,-0.244737,0.028983,-0.180000,-0.236980,0.014989,-0.197000,-0.229223,0.000995,-0.180000,0.105111,0.222907,-0.180000,0.112868,0.208913,-0.197000,0.120625,0.194919,-0.180000
+0,3,X,4,1,-0.054299,0.097957,-0.191333,-0.236980,0.014989,-0.197000,-0.221466,-0.012998,-0.197000,-0.229223,0.000995,-0.180000,0.112868,0.208913,-0.197000,0.128382,0.180925,-0.197000,0.120625,0.194919,-0.180000
+0,3,X,5,0,-0.046542,0.083963,-0.185667,-0.229223,0.000995,-0.180000,-0.221466,-0.012998,-0.197000,-0.213709,-0.026992,-0.180000,0.120625,0.194919,-0.180000,0.128382,0.180925,-0.197000,0.136139,0.166932,-0.180000
+0,3,X,6,1,-0.038785,0.069970,-0.191333,-0.221466,-0.012998,-0.197000,-0.205952,-0.040986,-0.197000,-0.213709,-0.026992,-0.180000,0.128382,0.180925,-0.197000,0.143896,0.152938,-0.197000,0.136139,0.166932,-0.180000
+0,3,X,7,0,-0.031028,0.055976,-0.185667,-0.213709,-0.026992,-0.180000,-0.205952,-0.040986,-0.197000,-0.198195,-0.054980,-0.180000,0.136139,0.166932,-0.180000,0.143896,0.152938,-0.197000,0.151653,0.138944,-0.180000
+0,3,X,8,1,-0.023271,0.041982,-0.191333,-0.205952,-0.040986,-0.197000,-0.190438,-0.068974,-0.197000,-0.198195,-0.054980,-0.180000,0.143896,0.152938,-0.197000,0.159410,0.124950,-0.197000,0.151653,0.138944,-0.180000
+0,3,X,9,0,-0.015514,0.027988,-0.185667,-0.198195,-0.054980,-0.180000,-0.190438,-0.068974,-0.197000,-0.182681,-0.082968,-0.180000,0.151653,0.138944,-0.180000,0.159410,0.124950,-0.197000,0.167167,0.110956,-0.180000
+0,3,X,10,1,-0.007757,0.013994,-0.191333,-0.190438,-0.068974,-0.197000,-0.174924,-0.096962,-0.197000,-0.182681,-0.082968,-0.180000,0.159410,0.124950,-0.197000,0.174924,0.096962,-0.197000,0.167167,0.110956,-0.180000
+0,3,X,11,0,-0.000000,0.000000,-0.185667,-0.182681,-0.082968,-0.180000,-0.174924,-0.096962,-0.197000,-0.167167,-0.110956,-0.180000,0.167167,0.110956,-0.180000,0.174924,0.096962,-0.197000,0.182681,0.082968,-0.180000
+0,3,X,12,1,0.007757,-0.013994,-0.191333,-0.174924,-0.096962,-0.197000,-0.159410,-0.124950,-0.197000,-0.167167,-0.110956,-0.180000,0.174924,0.096962,-0.197000,0.190438,0.068974,-0.197000,0.182681,0.082968,-0.180000
+0,3,X,13,0,0.015514,-0.027988,-0.185667,-0.167167,-0.110956,-0.180000,-0.159410,-0.124950,-0.197000,-0.151653,-0.138944,-0.180000,0.182681,0.082968,-0.180000,0.190438,0.068974,-0.197000,0.198195,0.054980,-0.180000
+0,3,X,14,1,0.023271,-0.041982,-0.191333,-0.159410,-0.124950,-0.197000,-0.143896,-0.152938,-0.197000,-0.151653,-0.138944,-0.180000,0.190438,0.068974,-0.197000,0.205952,0.040986,-0.197000,0.198195,0.054980,-0.180000
+0,3,X,15,0,0.031028,-0.055976,-0.185667,-0.151653,-0.138944,-0.180000,-0.143896,-0.152938,-0.197000,-0.136139,-0.166932,-0.180000,0.198195,0.054980,-0.180000,0.205952,0.040986,-0.197000,0.213709,0.026992,-0.180000
+0,3,X,16,1,0.038785,-0.069970,-0.191333,-0.143896,-0.152938,-0.197000,-0.128382,-0.180925,-0.197000,-0.136139,-0.166932,-0.180000,0.205952,0.040986,-0.197000,0.221466,0.012998,-0.197000,0.213709,0.026992,-0.180000
+---
+detector_bars.csv
+pathlength.npz
+terrain.cfg
+terrain_full.cfg
+terrain.ply
+terrain.tmesh
+tunnel.ply
+tunnel.tmesh
+---
+31:# axis points to det_azimuth_y_deg (clockwise from north). Bars are
+32:# triangular prisms; det_origin_offset = detector-frame origin (bottom-left
+37:det_bars_file = detector_bars.csv
+38:det_azimuth_y_deg = 61
+39:det_n_layers = 4
+40:det_n_bars = 23
+41:det_bar_width = 0.032
+42:det_bar_height = 0.017
+43:det_bar_length = 0.4
+44:det_layer_dirs = XYXY
+45:det_asic_to_layer = 1 3 2 0
+46:det_envelope_half_x = 0.22
+47:det_envelope_half_y = 0.22
+48:det_envelope_half_z = 0.217
+49:det_origin_offset_x = -0.192
+50:det_origin_offset_y = -0.192
+51:det_origin_offset_z = -0.197
+52:det_layer_z_0 = 0
+53:det_layer_z_1 = 0.062
+54:det_layer_z_2 = 0.315
+55:det_layer_z_3 = 0.377
+> build · mimo-v2.6-pro
+Now let me read the simulation actions and generator code, and check what's changed in git.
+[0m→ [0mRead sim/src/Actions.cc 
+[0m$ [0mgit status --short | head -40; echo ===DIFF-STAT===; git diff --stat | tail -20
+M .gitignore
+?? .python-version
+?? AGENT_ROUTING.md
+?? CLAUDE.md
+?? DATA.md
+?? DECISIONS.md
+?? EXPERIMENT_MAP.md
+?? HANDOFF.md
+?? PAPER_EVIDENCE.md
+?? PROMPTS/
+?? README.md
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? WORKFLOWS/
+?? configs/
+?? docs/
+?? experiments/
+?? pyproject.toml
+?? scripts/
+?? sim/
+?? tests/
+?? tools/
+?? uv.lock
+===DIFF-STAT===
+ .gitignore | 258 ++++++++++---------------------------------------------------
+ 1 file changed, 40 insertions(+), 218 deletions(-)
+> build · mimo-v2.6-pro
+[0m$ [0mgit log --oneline | head; echo ===; git show --stat HEAD | head -30
+5b54b5f Initial commit
+===
+commit 5b54b5f2f78a902ee82d45e1d13fb461a389ab91
+Author: Hadar <61703541+h-cohen@users.noreply.github.com>
+Date:   Thu Dec 3 21:39:59 2026 -0500
+
+    Initial commit
+
+ .gitignore | 223 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ LICENSE    |  21 ++++++
+ 2 files changed, 244 insertions(+)
+[0m$ [0msed -n 1,120p sim/megiddo_sim.cc
+// Muography simulation of a lidar-mapped hill with an underground telescope.
+//
+// usage: megiddo_sim terrain.cfg [macro] [options]
+//   options:  -t N          worker threads (default 1)
+//             --sky         replace the rock by air (open-sky calibration)
+//             --density X   override rock density [g/cm3]
+//             --out FILE    override output file (.root or .csv)
+//             --emin X      override min generated energy [GeV]
+//                           (use ~0.2 for the open-sky reference run)
+//             --theta-max X override the generator zenith range [deg]
+//             --tunnel on|off  full mode: include the tunnel air volume
+//   no macro: interactive session with vis.mac
+#include "Actions.hh"
+#include "Config.hh"
+#include "DetectorConstruction.hh"
+
+#include "FTFP_BERT.hh"
+#include "G4RunManagerFactory.hh"
+#include "G4UIExecutive.hh"
+#include "G4UImanager.hh"
+#include "G4VisExecutive.hh"
+
+#include <cstdlib>
+#include <string>
+
+int main(int argc, char** argv) {
+  if (argc < 2) {
+    G4cerr << "usage: megiddo_sim terrain.cfg [macro] [-t N] [--sky] "
+              "[--density X] [--out FILE] [--emin X] [--theta-max X] "
+              "[--tunnel on|off]" << G4endl;
+    return 1;
+  }
+  Config cfg(argv[1]);
+  std::string macro;
+  int threads = 1;
+  for (int i = 2; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "-t" && i + 1 < argc) threads = std::atoi(argv[++i]);
+    else if (a == "--sky") cfg.Set("rock_material", "air");
+    else if (a == "--density" && i + 1 < argc) cfg.Set("rock_density", argv[++i]);
+    else if (a == "--out" && i + 1 < argc) cfg.Set("output", argv[++i]);
+    else if (a == "--emin" && i + 1 < argc) cfg.Set("gen_emin_gev", argv[++i]);
+    else if (a == "--theta-max" && i + 1 < argc)
+      cfg.Set("gen_theta_max_deg", argv[++i]);
+    else if (a == "--tunnel" && i + 1 < argc) cfg.Set("tunnel", argv[++i]);
+    else macro = a;
+  }
+
+  G4UIExecutive* ui = macro.empty() ? new G4UIExecutive(argc, argv) : nullptr;
+
+  auto* rm = G4RunManagerFactory::CreateRunManager(
+      threads > 1 ? G4RunManagerType::Default : G4RunManagerType::Serial);
+  if (threads > 1) rm->SetNumberOfThreads(threads);
+  rm->SetUserInitialization(new DetectorConstruction(cfg));
+  rm->SetUserInitialization(new FTFP_BERT(0));
+  rm->SetUserInitialization(new ActionInitialization(cfg));
+
+  auto* uim = G4UImanager::GetUIpointer();
+  G4VisManager* vis = nullptr;
+  if (ui) {
+    vis = new G4VisExecutive("warnings");
+    vis->Initialize();
+    uim->ApplyCommand("/control/execute vis.mac");
+    ui->SessionStart();
+    delete ui;
+  } else {
+    uim->ApplyCommand("/control/execute " + macro);
+  }
+  delete vis;
+  delete rm;
+  return 0;
+}
+> build · mimo-v2.6-pro
+[0m$ [0mcat sim/src/PrimaryGeneratorAction.cc; echo ===MACRO===; cat sim/macros/production.mac 2>/dev/null; echo ===PILOT-RUNMAC===; find runs/E01_pilot_* -name '*.mac' | head; cat runs/E01_pilot_full_tunnel_on/sim/*.mac 2>/dev/null
+#include "PrimaryGeneratorAction.hh"
+#include "Config.hh"
+
+#include "G4Event.hh"
+#include "G4MuonMinus.hh"
+#include "G4MuonPlus.hh"
+#include "G4ParticleGun.hh"
+#include "G4SystemOfUnits.hh"
+#include "Randomize.hh"
+#include <cmath>
+
+PrimaryGeneratorAction::PrimaryGeneratorAction(const Config& cfg)
+    : fGun(new G4ParticleGun(1)),
+      fFlux(cfg.Get("gen_theta_max_deg"), cfg.Get("gen_emin_gev"),
+            cfg.Get("gen_emax_gev")),
+      fRgen(cfg.Get("gen_radius") * m),
+      fRdisk(cfg.Get("gen_disk_radius") * m),
+      fMuPlus(cfg.Get("gen_mu_plus_fraction", 0.555)) {}
+
+PrimaryGeneratorAction::~PrimaryGeneratorAction() { delete fGun; }
+
+void PrimaryGeneratorAction::GeneratePrimaries(G4Event* evt) {
+  double theta, eGeV;
+  fFlux.Sample(theta, eGeV);
+  const double phi = 2. * M_PI * G4UniformRand();
+  // unit vector towards the sky (where the muon comes from)
+  const G4ThreeVector sky(std::sin(theta) * std::sin(phi),
+                          std::sin(theta) * std::cos(phi), std::cos(theta));
+  const G4ThreeVector u = -sky;                       // momentum direction
+  const G4ThreeVector e1 = sky.orthogonal().unit();
+  const G4ThreeVector e2 = sky.cross(e1).unit();
+  const double r = fRdisk * std::sqrt(G4UniformRand());
+  const double a = 2. * M_PI * G4UniformRand();
+  const G4ThreeVector start =
+      sky * fRgen + r * (std::cos(a) * e1 + std::sin(a) * e2);
+
+  const bool plus = G4UniformRand() < fMuPlus;
+  auto* def = plus ? static_cast<G4ParticleDefinition*>(G4MuonPlus::Definition())
+                   : static_cast<G4ParticleDefinition*>(G4MuonMinus::Definition());
+  const double mass = def->GetPDGMass();
+  const double eTot = std::max(eGeV * GeV, mass * 1.0001);
+  fGun->SetParticleDefinition(def);
+  fGun->SetParticleEnergy(eTot - mass);               // kinetic
+  fGun->SetParticleMomentumDirection(u);
+  fGun->SetParticlePosition(start);
+  fGun->GeneratePrimaryVertex(evt);
+
+  fE = eTot / GeV;
+  fTheta = theta;
+  fPhi = phi;
+  fPdg = def->GetPDGEncoding();
+}
+===MACRO===
+/control/verbose 1
+/run/verbose 1
+/run/setCut 1 m
+/run/initialize
+/random/setSeeds 12345 67890
+/run/printProgress 20000
+/run/beamOn 200000
+===PILOT-RUNMAC===
+runs/E01_pilot_full_tunnel_off/sim/run.mac
+runs/E01_pilot_full_tunnel_on/sim/run.mac
+runs/E01_pilot_s1_legacy/sim/run.mac
+runs/E01_pilot_s3_vertical/sim/run.mac
+runs/E01_pilot_sky/sim/run.mac
+/control/verbose 1
+/run/verbose 1
+/run/setCut 1 m
+/run/initialize
+/random/setSeeds 12345 67890
+/run/printProgress 5000
+/run/beamOn 20000
+[0m$ [0mls runs/E01_pilot_full_tunnel_on/sim runs/E01_pilot_full_tunnel_on/digi runs/E01_pilot_full_tunnel_on/digi_nextcell; echo ===; cat runs/E01_pilots_summary.json | head -80
+runs/E01_pilot_full_tunnel_on/digi:
+digitisation_summary.json
+tracks.npz
+
+runs/E01_pilot_full_tunnel_on/digi_nextcell:
+digitisation_summary.json
+tracks.npz
+
+runs/E01_pilot_full_tunnel_on/sim:
+megiddo_rock.root
+megiddo_rock.root.summary.txt
+run.mac
+===
+{
+  "s1_legacy": {
+    "run_dir": "runs/E01_pilot_s1_legacy",
+    "events_generated": 200000,
+    "threads": 8,
+    "wall_s": 1608.0,
+    "hits_rows": 3158,
+    "legacy_hits_rows": 3158,
+    "exposure_s": 6920.88,
+    "exposure_rel_diff": 0.0,
+    "ks": {
+      "theta0_deg": {
+        "D": 0.0006333122229259525,
+        "p": 1.0
+      },
+      "phi0_deg": {
+        "D": 0.00031665611146303174,
+        "p": 1.0
+      },
+      "E0_GeV": {
+        "D": 0.00031665611146303174,
+        "p": 1.0
+      },
+      "rock_m": {
+        "D": 0.0006333122229259525,
+        "p": 1.0
+      },
+      "opacity_mwe": {
+        "D": 0.0006333122229259525,
+        "p": 1.0
+      },
+      "Ekin_plane0_GeV": {
+        "D": 0.0006333122229259525,
+        "p": 1.0
+      },
+      "pdg": {
+        "D": 0.0,
+        "p": 1.0
+      }
+    },
+    "output_bytes": 384974,
+    "pass": true
+  },
+  "s2_raytrace": {
+    "run_dir": "runs/E01_pilot_s2_g4check",
+    "wall_s": 20.49,
+    "ok_count": 95,
+    "overlap_detected": 0,
+    "rays_traced": 2880,
+    "n_compared": 2880,
+    "median_abs_d_rock_m": 0.07675000000000054,
+    "p90_abs_d_rock_m": 0.18280999999999992,
+    "max_abs_d_rock_m": 0.6339999999999861,
+    "median_rel_d": 0.0018124516129032534,
+    "median_tunnel_m": 1.44622,
+    "max_tunnel_m": 15.918,
+    "pass": true
+  },
+  "s3_vertical": {
+    "sim": "runs/E01_pilot_s3_vertical/sim/sky_vertical.root",
+    "n_bar_hits": 6891,
+    "n_events": 940,
+    "vertical_theta_max_deg": 2.999403943842087,
+    "per_bar_edep_mode_MeV": 0.015,
+    "per_bar_edep_median_MeV": 1.5940793545952876,
+    "per_layer_edep_mode_MeV": 2.98,
+    "per_layer_median_path_cm": 1.7010366804722628,
+    "per_layer_mean_edep_MeV": 3.3112303802025247,
+    "per_layer_mean_path_cm": 1.6209208669283295,
+    "per_layer_edep_16_84_MeV": [
+      2.7408871148208127,
+      3.9366449572347526
+    ],
+    "edep_per_cm_mip_MeV": 2.04280816402676,
+    "note": "per-layer = sum over the bars of one layer (two interlocking bars split the 1.7 cm path); edep_per_cm_mip is the mean edep per cm of path, used as the digitisation MIP scale",
+    "run_dir": "runs/E01_pilot_s3_vertical",
+    "wall_s": 20.57,
+    "output_bytes": 630341
+  },
+  "full_tunnel_on": {
+> build · mimo-v2.6-pro
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E01_pilots_summary.json'))
+for k,v in d.items():
+    if k.startswith(('full','sky')):
+        print(k, json.dumps(v, indent=1)[:1500])
+        print('---')
+"
+full_tunnel_on {
+ "run_dir": "runs/E01_pilot_full_tunnel_on",
+ "options": "tunnel on",
+ "events_generated": 20000,
+ "threads": 32,
+ "wall_s": 131.15,
+ "init_s": 16.9,
+ "runtime_per_event_s": 0.0057125,
+ "events_rows": 1262,
+ "bars_rows": 5771,
+ "bars_per_event": 4.572900158478605,
+ "output_bytes": 616868,
+ "bytes_per_event": 30.8434,
+ "projection_2M": {
+  "wall_s": 11441.9,
+  "bytes": 61686800
+ },
+ "digi": {
+  "n_events_ntuple": 1262,
+  "n_events_all4_physical": 241,
+  "n_events_all4_digitised": 241,
+  "four_of_four_fraction": 1.0,
+  "three_of_four_fraction": 1.0,
+  "reco_efficiency": 1.0,
+  "multiplicity_mean_per_layer": [
+   2.9077134986225897,
+   3.3941908713692945,
+   2.9307909604519775,
+   3.1361639824304537
+  ],
+  "q_tot_adc": {
+   "n": 2840,
+   "median": 12338.031207890557,
+   "mean": 12493.627751613172,
+   "q16": 9527.133694398504,
+   "q84": 16360.210729638355
+  },
+  "q_tot_adc_vertical": {
+   "n": 309,
+   "median": 9984.841860993007,
+   "mean": 10135.89844963444,
+   "q16": 8576.991158882282,
+   "q84": 12658.0436386059,
+   "note": "cos(theta_true) > 0.97, comparable to the measured Q_tot median 11127 ADC (characterization \u00a73)"
+  },
+  "sharing_r": {
+   "n": 2605,
+   "mean": 0.26309981444785435,
+   "min": 0.00500028475438567,
+   "max": 0.5
+  },
+  "position_residual_cm": {
+   "n": 2840,
+   "median": 4.4260162990639174e-05,
+   "abs68": 0.008560660297587494,
+   "note": "reco minus edep-weighted true readout coordinate; includes the documented one-pitch (1.6 cm) phase ambiguity"
+  },
+---
+full_tunnel_off {
+ "run_dir": "runs/E01_pilot_full_tunnel_off",
+ "options": "--tunnel off",
+ "events_generated": 20000,
+ "threads": 32,
+ "wall_s": 100.69,
+ "init_s": 16.9,
+ "runtime_per_event_s": 0.0041895,
+ "events_rows": 1217,
+ "bars_rows": 5631,
+ "bars_per_event": 4.626951520131471,
+ "output_bytes": 593100,
+ "bytes_per_event": 29.655,
+ "projection_2M": {
+  "wall_s": 8395.9,
+  "bytes": 59310000
+ },
+ "digi": {
+  "n_events_ntuple": 1217,
+  "n_events_all4_physical": 239,
+  "n_events_all4_digitised": 239,
+  "four_of_four_fraction": 1.0,
+  "three_of_four_fraction": 1.0,
+  "reco_efficiency": 1.0,
+  "multiplicity_mean_per_layer": [
+   2.8603988603988606,
+   3.384831460674157,
+   2.9415204678362574,
+   3.1272727272727274
+  ],
+  "q_tot_adc": {
+   "n": 2758,
+   "median": 12500.0,
+   "mean": 12567.857616490563,
+   "q16": 9495.033131282462,
+   "q84": 16343.27295345378
+  },
+  "q_tot_adc_vertical": {
+   "n": 295,
+   "median": 9934.74608727259,
+   "mean": 10310.790441449124,
+   "q16": 8813.461080362562,
+   "q84": 12764.568520448449,
+   "note": "cos(theta_true) > 0.97, comparable to the measured Q_tot median 11127 ADC (characterization \u00a73)"
+  },
+  "sharing_r": {
+   "n": 2503,
+   "mean": 0.2686194491811324,
+   "min": 0.005105229755359613,
+   "max": 0.5
+  },
+  "position_residual_cm": {
+   "n": 2758,
+   "median": -4.414087886672746e-05,
+   "abs68": 0.010758198273049127,
+   "note": "reco minus edep-weighted true readout coordinate; includes the documented one-pitch (1.6 cm) phase ambiguity"
+  },
+  "angul
+---
+sky {
+ "run_dir": "runs/E01_pilot_sky",
+ "options": "--sky --emin 0.2",
+ "events_generated": 20000,
+ "threads": 32,
+ "wall_s": 29.1,
+ "init_s": 16.9,
+ "runtime_per_event_s": 0.0006100000000000002,
+ "events_rows": 1623,
+ "bars_rows": 7352,
+ "bars_per_event": 4.529882932840419,
+ "output_bytes": 745366,
+ "bytes_per_event": 37.2683,
+ "projection_2M": {
+  "wall_s": 1236.9000000000003,
+  "bytes": 74536600
+ },
+ "digi": {
+  "n_events_ntuple": 1623,
+  "n_events_all4_physical": 290,
+  "n_events_all4_digitised": 290,
+  "four_of_four_fraction": 1.0,
+  "three_of_four_fraction": 1.0,
+  "reco_efficiency": 1.0,
+  "multiplicity_mean_per_layer": [
+   2.9324009324009324,
+   3.3616780045351473,
+   2.914660831509847,
+   3.006779661016949
+  ],
+  "q_tot_adc": {
+   "n": 3539,
+   "median": 12632.531060293133,
+   "mean": 12695.104946709243,
+   "q16": 9548.437911153604,
+   "q84": 16441.47259539681
+  },
+  "q_tot_adc_vertical": {
+   "n": 273,
+   "median": 10077.669604401206,
+   "mean": 10667.303612241965,
+   "q16": 8931.981016039297,
+   "q84": 13473.182915028305,
+   "note": "cos(theta_true) > 0.97, comparable to the measured Q_tot median 11127 ADC (characterization \u00a73)"
+  },
+  "sharing_r": {
+   "n": 3222,
+   "mean": 0.2651834423115695,
+   "min": 0.0057271382558096665,
+   "max": 0.5
+  },
+  "position_residual_cm": {
+   "n": 3539,
+   "median": 0.00012046909347773749,
+   "abs68": 0.013550844540434781,
+   "note": "reco minus edep-weighted true readout coordinate; includes the documented one-pitch (1.6 cm) ph
+---
+[0m$ [0mpython3 -m json.tool runs/E01_pilot_full_tunnel_on/digi/digitisation_summary.json | head -100
+{
+    "n_events_ntuple": 1262,
+    "n_events_all4_physical": 241,
+    "n_events_all4_digitised": 241,
+    "n_events_3of4_digitised": 241,
+    "n_events_ge3_layers_any": 354,
+    "four_of_four_fraction": 1.0,
+    "three_of_four_fraction": 1.0,
+    "reco_tracks": 241,
+    "reco_efficiency": 1.0,
+    "multiplicity_mean_per_layer": [
+        2.9077134986225897,
+        3.3941908713692945,
+        2.9307909604519775,
+        3.1361639824304537
+    ],
+    "multiplicity_mode_per_layer": [
+        3,
+        3,
+        3,
+        3
+    ],
+    "multiplicity_n_events_per_layer": [
+        726,
+        723,
+        708,
+        683
+    ],
+    "multiplicity_mean_per_layer_all4": [
+        2.8174273858921164,
+        3.3775933609958506,
+        2.962655601659751,
+        3.1742738589211617
+    ],
+    "q_tot_adc": {
+        "n": 2840,
+        "median": 12338.031207890557,
+        "mean": 12493.627751613172,
+        "q16": 9527.133694398504,
+        "q84": 16360.210729638355
+    },
+    "q_tot_adc_vertical": {
+        "n": 309,
+        "median": 9984.841860993007,
+        "mean": 10135.89844963444,
+        "q16": 8576.991158882282,
+        "q84": 12658.0436386059,
+        "note": "cos(theta_true) > 0.97, comparable to the measured Q_tot median 11127 ADC (characterization \u00a73)"
+    },
+    "sharing_r": {
+        "n": 2605,
+        "mean": 0.26309981444785435,
+        "min": 0.00500028475438567,
+        "max": 0.5
+    },
+    "angular_resolution_deg": {
+        "n": 241,
+        "space_angle_median": 0.20518736708079535,
+        "space_angle_68": 0.8139915035578478,
+        "space_angle_95": 6.131797816847475,
+        "theta_bias_median": -0.024444380459512693,
+        "theta_abs68": 0.30726599451805187,
+        "phi_bias_median": -0.012939490655526242,
+        "phi_abs68": 1.1965804542067826
+    },
+    "theta_reco_median": 21.427502056076968,
+    "inputs": {
+        "sim": "runs/E01_pilot_full_tunnel_on/sim/megiddo_rock.root",
+        "config": "configs/digitisation/position3_v1.yaml",
+        "pitch_phase": "same_cell",
+        "seed": 12345
+    },
+    "position_residual_cm": {
+        "n": 2840,
+        "median": 4.4260162990639174e-05,
+        "abs68": 0.008560660297587494,
+        "note": "reco minus edep-weighted true readout coordinate; includes the documented one-pitch (1.6 cm) phase ambiguity"
+    }
+}
+> build · mimo-v2.6-pro
+Now let me run the quantitative check for concern 1 on the pilot data — per-layer bias/RMS of (reco − true) for both phases, plus a check of the digitised bar-pair assignment against the physical G4 bars.
+[0m← [0mWrite /tmp/opencode/e01_r1_bias.py
+Created file successfully: /tmp/opencode/e01_r1_bias.py
+> build · mimo-v2.6-pro
+[0m← [0mEdit /tmp/opencode/e01_r1_bias.py
+Index: /tmp/opencode/e01_r1_bias.py
+===================================================================
+--- /tmp/opencode/e01_r1_bias.py
++++ /tmp/opencode/e01_r1_bias.py
+@@ -23,8 +23,9 @@
+ idx_of = {int(e): i for i, e in enumerate(ev_id)}
+ lay = bars["layer"].astype(int)
+ bar = bars["bar"].astype(int)
+ edep = bars["edep_MeV"]
++plen = bars["pathlen_cm"]
+ own = np.array([idx_of[int(e)] for e in bars["event"]], dtype=np.int64)
+ u_row = np.where(lay % 2 == 0, bars["lx_m"], bars["ly_m"]) * 100.0 + 19.2
+ 
+ # true edep-weighted u per (event, layer) = what digitise uses; and the set of
+
+[0m← [0mEdit /tmp/opencode/e01_r1_bias.py
+Index: /tmp/opencode/e01_r1_bias.py
+===================================================================
+--- /tmp/opencode/e01_r1_bias.py
++++ /tmp/opencode/e01_r1_bias.py
+@@ -30,9 +30,10 @@
+ 
+ # true edep-weighted u per (event, layer) = what digitise uses; and the set of
+ # physical bars with edep > 0 per (event, layer)
+ order = np.lexsort((bar, lay, own))
+-own, lay, bar, edep, u_row = own[order], lay[order], bar[order], edep[order], u_row[order]
++own, lay, bar, edep, plen, u_row = (own[order], lay[order], bar[order], edep[order],
++                                    plen[order], u_row[order])
+ key = own * 100 + lay
+ bnd = np.flatnonzero(np.diff(key))
+ starts = np.r_[0, bnd + 1]
+ ends = np.r_[bnd + 1, len(own)]
+@@ -42,9 +43,10 @@
+ for s0, s1 in zip(starts, ends):
+     k = (int(own[s0]), int(lay[s0]))
+     w = edep[s0:s1]
+     true_u[k] = float(np.sum(w * u_row[s0:s1]) / np.sum(w)) if w.sum() > 0 else float(np.mean(u_row[s0:s1]))
+-    phys_bars[k] = set(int(b) for b in bar[s0:s1] if True)
++    # physical crossing pair = bars with primary path length > 0
++    phys_bars[k] = set(int(b) for b, p in zip(bar[s0:s1], plen[s0:s1]) if p > 0)
+ 
+ results = {}
+ for phase in ("same_cell", "next_cell"):
+     c2 = {k: dict(v) for k, v in cfg.items() if k != "position"}
+
+> build · mimo-v2.6-pro
+[0m← [0mEdit /tmp/opencode/e01_r1_bias.py
+Index: /tmp/opencode/e01_r1_bias.py
+===================================================================
+--- /tmp/opencode/e01_r1_bias.py
++++ /tmp/opencode/e01_r1_bias.py
+@@ -66,10 +66,9 @@
+             prim_match[L][1] += 1
+             prim_match[L][0] += int(c["bar"] in pb)
+             if c["partner"] >= 0:
+                 pair_match[L][1] += 1
+-                pair_match[L][0] += int({c["bar"], c["partner"]} == pb or
+-                                        (c["partner"] in pb and c["bar"] in pb))
++                pair_match[L][0] += int({c["bar"], c["partner"]} == pb)
+     results[phase] = (res, pair_match, prim_match)
+ 
+ print("per-layer (reco - true) position [cm]:")
+ print(f"{'phase':10s} {'layer':5s} {'n':>5s} {'mean':>9s} {'rms':>9s} {'med':>9s} {'|d|68':>9s} {'|d|95':>9s}")
+
+> build · mimo-v2.6-pro
+Let me extend the check to empirically validate the bar-index ↔ coordinate mapping against the G4/CSV geometry:
+[0m← [0mWrite /tmp/opencode/e01_r1_bias.py
+Wrote file successfully: /tmp/opencode/e01_r1_bias.py
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/e01_r1_bias.py 2>&1 | tail -70
+A. true crossing u vs bar geometry (apex of bar b at 1.6(b+1) cm):
+  bar  0: n=  220 u range [  0.01,  3.19] apex  1.60 span [ 0.00, 3.20] |u-apex|<=1.6: 1.000
+  bar  1: n=  261 u range [  1.61,  4.78] apex  3.20 span [ 1.60, 4.80] |u-apex|<=1.6: 1.000
+  bar  2: n=  278 u range [  3.23,  6.39] apex  4.80 span [ 3.20, 6.40] |u-apex|<=1.6: 1.000
+  bar  3: n=  245 u range [  4.82,  8.00] apex  6.40 span [ 4.80, 8.00] |u-apex|<=1.6: 1.000
+  bar  4: n=  249 u range [  6.42,  9.60] apex  8.00 span [ 6.40, 9.60] |u-apex|<=1.6: 1.000
+  bar  5: n=  238 u range [  8.01, 11.17] apex  9.60 span [ 8.00,11.20] |u-apex|<=1.6: 1.000
+  bar  6: n=  224 u range [  9.66, 12.66] apex 11.20 span [ 9.60,12.80] |u-apex|<=1.6: 1.000
+  bar  7: n=  236 u range [ 11.26, 14.39] apex 12.80 span [11.20,14.40] |u-apex|<=1.6: 1.000
+  bar  8: n=  228 u range [ 12.82, 16.00] apex 14.40 span [12.80,16.00] |u-apex|<=1.6: 1.000
+  bar  9: n=  228 u range [ 14.40, 17.60] apex 16.00 span [14.40,17.60] |u-apex|<=1.6: 1.000
+  bar 10: n=  246 u range [ 16.02, 19.20] apex 17.60 span [16.00,19.20] |u-apex|<=1.6: 1.000
+  bar 11: n=  233 u range [ 17.61, 20.80] apex 19.20 span [17.60,20.80] |u-apex|<=1.6: 1.000
+  bar 12: n=  234 u range [ 19.23, 22.39] apex 20.80 span [19.20,22.40] |u-apex|<=1.6: 1.000
+  bar 13: n=  266 u range [ 20.81, 23.98] apex 22.40 span [20.80,24.00] |u-apex|<=1.6: 1.000
+  bar 14: n=  260 u range [ 22.40, 25.57] apex 24.00 span [22.40,25.60] |u-apex|<=1.6: 1.000
+  bar 15: n=  225 u range [ 24.01, 27.19] apex 25.60 span [24.00,27.20] |u-apex|<=1.6: 1.000
+  bar 16: n=  221 u range [ 25.61, 28.80] apex 27.20 span [25.60,28.80] |u-apex|<=1.6: 1.000
+  bar 17: n=  238 u range [ 27.23, 30.40] apex 28.80 span [27.20,30.40] |u-apex|<=1.6: 1.000
+  bar 18: n=  255 u range [ 28.81, 32.00] apex 30.40 span [28.80,32.00] |u-apex|<=1.6: 1.000
+  bar 19: n=  244 u range [ 30.42, 33.54] apex 32.00 span [30.40,33.60] |u-apex|<=1.6: 1.000
+  bar 20: n=  239 u range [ 32.03, 35.20] apex 33.60 span [32.00,35.20] |u-apex|<=1.6: 1.000
+  bar 21: n=  227 u range [ 33.64, 36.79] apex 35.20 span [33.60,36.80] |u-apex|<=1.6: 1.000
+  bar 22: n=  212 u range [ 35.22, 38.36] apex 36.80 span [35.20,38.40] |u-apex|<=1.6: 1.000
+
+   physical pair == {m-1, m} (m=floor(u/pitch)): 1860/2440
+   physical pair within {m-1, m, m+1}: 2148/2440
+
+B. per-layer (reco - true) position [cm] (n, mean, rms, med, |d|68, |d|95):
+  same_cell L0:   726   0.0161  1.2277   0.0002  0.0108  0.6929
+  same_cell L1:   723  -0.0484  1.0689  -0.0002  0.0044  0.7122
+  same_cell L2:   708   0.0380  0.6463   0.0004  0.0116  0.7287
+  same_cell L3:   683   0.0476  1.2569  -0.0000  0.0056  0.7949
+  next_cell L0:   726   0.7279  1.4618   0.0639  1.5989  1.6432
+  next_cell L1:   723   0.7173  1.3243   0.6767  1.5993  1.6433
+  next_cell L2:   708   0.8176  1.0169   0.8233  1.6000  1.6836
+  next_cell L3:   683   0.7902  1.4754   0.2333  1.5993  1.6561
+  same_cell ALL:  1823   0.7425 11.2154
+  next_cell ALL:  1823   1.5061 11.2437
+
+C. digitised pair vs physical pair (same_cell):
+  L0: unordered pair match 277/610; digitised primary == higher-path physical bar 288/610
+  L1: unordered pair match 314/618; digitised primary == higher-path physical bar 316/618
+  L2: unordered pair match 302/623; digitised primary == higher-path physical bar 315/623
+  L3: unordered pair match 302/589; digitised primary == higher-path physical bar 303/589
+
+D. measured formula applied with physical (primary, partner, r=path fraction):
+  n=2440 mean=-0.8131 rms=0.5040 med=-0.8026
+> build · mimo-v2.6-pro
+The results are revealing. Let me firm up the geometry claims with a clean near-vertical subsample and break the residuals down by cluster type:
+[0m← [0mWrite /tmp/opencode/e01_r1_bias2.py
+Created file successfully: /tmp/opencode/e01_r1_bias2.py
+> build · mimo-v2.6-pro
+[0m← [0mEdit /tmp/opencode/e01_r1_bias2.py
+Index: /tmp/opencode/e01_r1_bias2.py
+===================================================================
+--- /tmp/opencode/e01_r1_bias2.py
++++ /tmp/opencode/e01_r1_bias2.py
+@@ -53,10 +53,11 @@
+     (b1, p1), (b2, p2) = bs
+     if {b1, b2} == {m - 1, m}:
+         pair_ok += 1
+     # physical primary = larger path
+-    (bp, pp), (bq, pq) = (b1, p1), (b2, p2) if p2 <= p1 else ((b2, p2), (b1, p1))
+-    if p2 > p1:
++    if p1 >= p2:
++        (bp, pp), (bq, pq) = (b1, p1), (b2, p2)
++    else:
+         (bp, pp), (bq, pq) = (b2, p2), (b1, p1)
+     # digitiser model: primary = cell m, partner by half; r_model from split_layer
+     b0, partner, side, r = dg.split_layer(u, 23, cfg)
+     # physical r = share of the minor bar
+
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/e01_r1_bias2.py 2>&1 | tail -20
+clean groups (theta_true<10, exactly 2 bars, 2 rows): 121
+  physical pair == {m-1,m}: 117/121
+  digitiser primary (cell) != physical higher-path bar: 64/121
+  model r vs physical minor-share: mean(model)=0.234 mean(phys)=0.262  corr=-0.980
+  shift -0.8 cm: mean(model r - phys r) = +0.0017, rms 0.0275
+  shift +0.0 cm: mean(model r - phys r) = -0.0282, rms 0.2706
+  shift +0.8 cm: mean(model r - phys r) = +0.0046, rms 0.0407
+same_cell side=left : n= 1274 mean=-0.0232 rms=0.1253 |d|95=0.1089
+same_cell side=right: n= 1331 mean=-0.0029 rms=0.7643 |d|95=0.1231
+same_cell side=none : n=  235 mean=+0.2953 rms=3.2491 |d|95=1.5397
+> build · mimo-v2.6-pro
+Let me check the config, MuonFlux, tests, and the run records for concerns 2 and 5:
+[0m$ [0mgrep -vE '^\s*#|^\s*$' configs/geometry/sw_stairs_15m_az61_full.cfg; echo ===FLUX===; sed -n 1,52p sim/src/MuonFlux.cc
+geometry_mode = full
+tunnel = on
+mesh = ../../data/geometry/sw_stairs_15m_az61/terrain.tmesh
+tunnel_mesh = ../../data/geometry/sw_stairs_15m_az61/tunnel.tmesh
+det_bars_file = ../../data/geometry/sw_stairs_15m_az61/detector_bars.csv
+origin_x = 217397
+origin_y = 721133
+origin_z = 129.12
+rock_material = limestone
+rock_density = 2.3
+world_half = 378.478
+cavity_half = 0.429327
+n_planes = 2
+plane_size = 0.384
+plane_thickness = 0.079
+plane_spacing = 0.315
+tel_zenith_deg = 0
+tel_azimuth_deg = 61
+gen_radius = 367.999
+gen_disk_radius = 0.479327
+gen_theta_max_deg = 81
+gen_emin_gev = 7.4499
+gen_emax_gev = 10000
+gen_mu_plus_fraction = 0.555
+kill_secondaries = 1
+output = megiddo_hits.root
+det_azimuth_y_deg = 61
+det_n_layers = 4
+det_n_bars = 23
+det_bar_width = 0.032
+det_bar_height = 0.017
+det_bar_length = 0.4
+det_layer_dirs = XYXY
+det_asic_to_layer = 1 3 2 0
+det_envelope_half_x = 0.22
+det_envelope_half_y = 0.22
+det_envelope_half_z = 0.217
+det_origin_offset_x = -0.192
+det_origin_offset_y = -0.192
+det_origin_offset_z = -0.197
+det_layer_z_0 = 0
+det_layer_z_1 = 0.062
+det_layer_z_2 = 0.315
+det_layer_z_3 = 0.377
+det_cut_mm = 0.1
+===FLUX===
+#include "MuonFlux.hh"
+#include "Randomize.hh"
+#include <algorithm>
+#include <cmath>
+
+double MuonFlux::Intensity(double E, double c) {
+  // effective cos(theta) accounting for Earth curvature
+  const double P1 = 0.102573, P2 = -0.068287, P3 = 0.958633,
+               P4 = 0.0407253, P5 = 0.817285;
+  c = std::max(c, 1e-6);
+  const double cs = std::sqrt((c * c + P1 * P1 + P2 * std::pow(c, P3) +
+                               P4 * std::pow(c, P5)) /
+                              (1. + P1 * P1 + P2 + P4));
+  const double a = E * (1. + 3.64 / (E * std::pow(cs, 1.29)));
+  return 0.14 * std::pow(a, -2.7) *
+         (1. / (1. + 1.1 * E * cs / 115.) + 0.054 / (1. + 1.1 * E * cs / 850.));
+}
+
+MuonFlux::MuonFlux(double thetaMaxDeg, double eMin, double eMax, int nT,
+                   int nE) {
+  const double tmax = thetaMaxDeg * M_PI / 180.;
+  const double l0 = std::log(eMin), l1 = std::log(eMax);
+  fTheta.resize(nT + 1);
+  fLogE.resize(nE + 1);
+  for (int i = 0; i <= nT; ++i) fTheta[i] = tmax * i / nT;
+  for (int j = 0; j <= nE; ++j) fLogE[j] = l0 + (l1 - l0) * j / nE;
+  fCdf.assign(static_cast<size_t>(nT) * nE, 0.);
+  double sum = 0;
+  for (int i = 0; i < nT; ++i) {
+    const double t = 0.5 * (fTheta[i] + fTheta[i + 1]);
+    const double dOmega = 2. * M_PI * (std::cos(fTheta[i]) - std::cos(fTheta[i + 1]));
+    for (int j = 0; j < nE; ++j) {
+      const double e0 = std::exp(fLogE[j]), e1 = std::exp(fLogE[j + 1]);
+      const double em = std::sqrt(e0 * e1);
+      sum += Intensity(em, std::cos(t)) * (e1 - e0) * dOmega;
+      fCdf[static_cast<size_t>(i) * nE + j] = sum;
+    }
+  }
+  fTotal = sum;
+  for (auto& x : fCdf) x /= sum;
+}
+
+void MuonFlux::Sample(double& theta, double& eGeV) const {
+  const int nE = static_cast<int>(fLogE.size()) - 1;
+  const double r = G4UniformRand();
+  const size_t k = std::lower_bound(fCdf.begin(), fCdf.end(), r) - fCdf.begin();
+  const int i = static_cast<int>(k / nE), j = static_cast<int>(k % nE);
+  // within the cell: uniform in cos(theta) (solid angle), uniform in log E
+  const double c0 = std::cos(fTheta[i]), c1 = std::cos(fTheta[i + 1]);
+  theta = std::acos(c0 + (c1 - c0) * G4UniformRand());
+  eGeV = std::exp(fLogE[j] + (fLogE[j + 1] - fLogE[j]) * G4UniformRand());
+}
+[0m$ [0muv run pytest tests/ -q 2>&1 | tail -5; echo ===DEPS===; grep -A3 'dependencies\|dependency-groups' pyproject.toml | head -20
+...........                                                              [100%]
+11 passed in 0.10s
+===DEPS===
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+--
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+> build · mimo-v2.6-pro
+[0m$ [0mgrep -E 'pyyaml|yaml' pyproject.toml; echo ===; ls experiments/configs/ 2>/dev/null; echo ===; grep -c '' experiments/results.jsonl 2>/dev/null; python3 -c "
+import json
+for line in open('experiments/results.jsonl'):
+    r=json.loads(line)
+    print(json.dumps(r)[:300])
+" | tail -12
+"pyyaml>=6.0.4",
+===
+E00_deepest_floor_az281_analyse.json
+E00_deepest_floor_az281_g4check.json
+E00_deepest_floor_az281_sim.json
+E00_deepest_floor_az281_sky.json
+E00_sw_stairs_15m_az61_analyse.json
+E00_sw_stairs_15m_az61_g4check.json
+E00_sw_stairs_15m_az61_sim.json
+E00_sw_stairs_15m_az61_sky.json
+E01_pilot_full_tunnel_off.json
+E01_pilot_full_tunnel_on.json
+E01_pilot_s1_legacy.json
+E01_pilot_s2_g4check.json
+E01_pilot_s3_vertical.json
+E01_pilot_sky.json
+===
+17
+{"run_id": "E00_deepest_floor_az281_sky", "exp_id": "E00", "timestamp": "2026-12-04T03:39:30Z", "finished": "2026-12-04T03:41:10Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 8}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "revi
+{"run_id": "E00_deepest_floor_az281_g4check", "exp_id": "E00", "timestamp": "2026-12-04T03:40:06Z", "finished": "2026-12-04T03:40:24Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 8}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "
+{"run_id": "E00_deepest_floor_az281_analyse", "exp_id": "E00", "timestamp": "2026-12-04T03:50:40Z", "finished": "2026-12-04T03:50:41Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 8}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "
+{"run_id": "E01_pilot_s1_legacy", "exp_id": "E01", "timestamp": "2026-12-04T15:30:20Z", "finished": "2026-12-04T15:57:08Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 8}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "reviewer": "
+{"run_id": "E01_pilot_s2_g4check", "exp_id": "E01", "timestamp": "2026-12-04T15:58:53Z", "finished": "2026-12-04T15:59:14Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 32}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "reviewer":
+{"run_id": "E01_pilot_s3_vertical", "exp_id": "E01", "timestamp": "2026-12-04T15:45:05Z", "finished": "2026-12-04T15:45:26Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 32}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "reviewer"
+{"run_id": "E01_pilot_full_tunnel_on", "exp_id": "E01", "timestamp": "2026-12-04T15:46:01Z", "finished": "2026-12-04T15:48:13Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 32}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "review
+{"run_id": "E01_pilot_full_tunnel_off", "exp_id": "E01", "timestamp": "2026-12-04T15:48:13Z", "finished": "2026-12-04T15:49:54Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 32}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "revie
+{"run_id": "E01_pilot_sky", "exp_id": "E01", "timestamp": "2026-12-04T15:49:54Z", "finished": "2026-12-04T15:50:23Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 32}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "reviewer": ""}, "
+{"run_id": "E01_pilot_full_tunnel_on_digi", "exp_id": "E01", "timestamp": "2026-12-04T15:59:48Z", "finished": "2026-12-04T15:59:53Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 32}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "r
+{"run_id": "E01_pilot_full_tunnel_off_digi", "exp_id": "E01", "timestamp": "2026-12-04T15:59:50Z", "finished": "2026-12-04T15:59:53Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 32}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "
+{"run_id": "E01_pilot_sky_digi", "exp_id": "E01", "timestamp": "2026-12-04T15:59:52Z", "finished": "2026-12-04T15:59:53Z", "hardware": {"host": "AMD EPYC 73F3 16-Core", "cores": 64, "mem_GB": 220, "threads_per_run": 32}, "models": {"implementer": "opencode-go/deepseek-v4.1-flash#high", "reviewer": "
+[0m$ [0mpython3 -c "
+import json
+for f in ['experiments/configs/E01_pilot_full_tunnel_on.json']:
+    try:
+        d=json.load(open(f)); print(f, json.dumps(d, indent=1)[:900])
+    except Exception as e: print(f, 'ERR', e)
+"; ls runs/E01_pilot_full_tunnel_on/sim/; cat runs/E01_pilot_full_tunnel_on/sim/megiddo_rock.root.summary.txt
+experiments/configs/E01_pilot_full_tunnel_on.json {
+ "run_id": "E01_pilot_full_tunnel_on",
+ "exp_id": "E01",
+ "cwd": "<repo root>",
+ "kind": "full geometry, tunnel on, 20k pilot",
+ "command": "build/sim/megiddo_sim data/geometry/sw_stairs_15m_az61/terrain_full.cfg runs/E01_pilot_full_tunnel_on/sim/run.mac -t 32 --out runs/E01_pilot_full_tunnel_on/sim/megiddo_rock.root",
+ "params": {
+  "events": 20000,
+  "threads": 32,
+  "seeds": [
+   12345,
+   67890
+  ],
+  "geometry_mode": "full",
+  "tunnel": "on",
+  "det_cut_mm": 0.1,
+  "geant4": "11.4.3"
+ },
+ "outputs": [
+  "runs/E01_pilot_full_tunnel_on/sim/megiddo_rock.root",
+  "runs/E01_pilot_full_tunnel_on/digi/digitisation_summary.json"
+ ],
+ "log": "experiments/logs/E01_pilot_full_tunnel_on.log",
+ "pid": null,
+ "note": "background launch, pid recorded in experiments/pids/E01_pilot_full_tunnel_on.pid"
+}
+megiddo_rock.root
+megiddo_rock.root.summary.txt
+run.mac
+events generated          20000
+flux integral (gen range) 0.00400364 cm^-2 s^-1
+generation disk area      7217.95 cm2
+equivalent exposure       692.088 s = 0.00801028 days
+  (rate of hits per second = rows in ntuple / exposure)
+> build · mimo-v2.6-pro
+[0m$ [0mgrep -n "AddBefore\|AddRock\|fRock\|fOpacity\|fTunnelBefore\|fRockBefore\|fOpacityBefore" sim/include/Actions.hh; echo ===; head -12 tools/analysis/compare_baseline.py tools/analysis/transmission_ratio.py tools/analysis/analyse_hits.py | grep -E '^==>|^#|ntuple|hits' | head -12
+39:  void AddRock(double len, double opacity) { fRock += len; fOpacity += opacity; }
+44:  void AddBefore(double len, double rho, bool tunnel) {
+45:    if (tunnel) { fTunnelBefore += len; } else { fRockBefore += len; }
+46:    fOpacityBefore += (len / m) * rho;   // m.w.e. = m x g/cm3
+55:  double fRock = 0, fOpacity = 0, fEkinFirst = -1;
+61:  double fRockBefore = 0, fTunnelBefore = 0, fOpacityBefore = 0;
+===
+==> tools/analysis/compare_baseline.py <==
+#!/usr/bin/env python3
+  3. hits rows within 3 sigma (Poisson, combined) of the legacy row count;
+==> tools/analysis/transmission_ratio.py <==
+#!/usr/bin/env python3
+==> tools/analysis/analyse_hits.py <==
+#!/usr/bin/env python3
+analyse_hits.py - turn megiddo_sim output into muography maps.
+[0m$ [0msed -n 1,97p tools/analysis/bar_edep_peak.py
+#!/usr/bin/env python3
+"""Vertical-muon energy-deposit peak in a bar (E01 sanity check S3).
+
+Run on a near-vertical open-sky pilot of the full geometry
+(`--sky --emin 0.2 --theta-max 3`).  The most probable energy deposit of a
+minimum-ionising muon in one bar is read from the per-bar `edep_MeV`
+distribution: the layer total is ~1.7 cm of scintillator, split between the
+two interlocking bars, so both the per-bar and the per-layer (X layers 0+2,
+Y layers 1+3) distributions are reported.  The per-layer peak per cm of
+vertical path gives `edep_per_cm_MIP` for the digitisation.
+
+Usage:
+    uv run python tools/analysis/bar_edep_peak.py runs/E01_pilot_s3_vertical/sim/megiddo_rock.root \
+        [-o runs/E01_pilot_s3_vertical/edep_peak.json]
+"""
+
+import argparse
+import json
+import os
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+
+
+def mode_hist(values, lo, hi, nbins=200):
+    """Histogram mode (bin centre) and median of a distribution."""
+    h, edges = np.histogram(values, bins=nbins, range=(lo, hi))
+    i = int(np.argmax(h))
+    return 0.5 * (edges[i] + edges[i + 1]), edges
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("sim", help="simulation output with a bars ntuple")
+    ap.add_argument("-o", "--out", default=None)
+    args = ap.parse_args()
+
+    import uproot
+
+    with uproot.open(args.sim) as f:
+        ev = f["events"].arrays(library="np")
+        bars = f["bars"].arrays(library="np")
+    edep = bars["edep_MeV"]
+    path = bars["pathlen_cm"]
+    layer = bars["layer"].astype(int)
+
+    per_bar_mode, _ = mode_hist(edep, 0.0, 6.0)
+    per_bar_med = float(np.median(edep))
+
+    # per-layer total edep: sum the bars of the same (event, layer)
+    key = bars["event"].astype(np.int64) * 10 + layer
+    ukey, inv = np.unique(key, return_inverse=True)
+    lay_sum = np.zeros(len(ukey))
+    np.add.at(lay_sum, inv, edep)
+    lay_path = np.zeros(len(ukey))
+    np.add.at(lay_path, inv, path)
+    lay_layer = np.zeros(len(ukey), dtype=int)
+    lay_layer[inv] = layer
+    per_layer_mode, _ = mode_hist(lay_sum, 0.0, 8.0)
+    path_med = float(np.median(lay_path[lay_path > 0]))
+    # mean-based dE/dx: the mode of a thin-slab Landau is below the mean and
+    # the per-bar path is uniform (flat edep), so the mean ratio is used for
+    # the digitisation scale; the mode is reported as a cross-check.
+    per_cm_mean = float(lay_sum.sum() / lay_path.sum())
+
+    out = {
+        "sim": os.path.relpath(os.path.abspath(args.sim), ROOT),
+        "n_bar_hits": int(len(edep)),
+        "n_events": int(len(ev["event"])),
+        "vertical_theta_max_deg": float(np.max(ev["theta0_deg"])),
+        "per_bar_edep_mode_MeV": float(per_bar_mode),
+        "per_bar_edep_median_MeV": per_bar_med,
+        "per_layer_edep_mode_MeV": float(per_layer_mode),
+        "per_layer_median_path_cm": path_med,
+        "per_layer_mean_edep_MeV": float(lay_sum.mean()),
+        "per_layer_mean_path_cm": float(lay_path.mean()),
+        "per_layer_edep_16_84_MeV": [float(np.percentile(lay_sum, 16)),
+                                     float(np.percentile(lay_sum, 84))],
+        "edep_per_cm_mip_MeV": per_cm_mean,
+        "note": "per-layer = sum over the bars of one layer (two interlocking "
+                "bars split the 1.7 cm path); edep_per_cm_mip is the mean "
+                "edep per cm of path, used as the digitisation MIP scale",
+    }
+    print(json.dumps(out, indent=2))
+    if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        with open(args.out, "w") as fh:
+            json.dump(out, fh, indent=2)
+            fh.write("\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+> build · mimo-v2.6-pro
+One more quick check — attributing the angular-resolution tail to single-bar clusters vs delta-ray contamination:
+[0m← [0mWrite /tmp/opencode/e01_r1_tail.py
+Created file successfully: /tmp/opencode/e01_r1_tail.py
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/e01_r1_tail.py
+all             n= 241 median=0.205 68%=0.814 95%=6.132 frac>3deg=0.083
+no_single       n= 184 median=0.119 68%=0.255 95%=5.361 frac>3deg=0.065
+with_single     n=  57 median=1.487 68%=1.962 95%=13.165 frac>3deg=0.140
+with_extra_bars n=  48 median=1.526 68%=2.623 95%=16.222 frac>3deg=0.292
+clean           n= 142 median=0.083 68%=0.130 95%=0.491 frac>3deg=0.014
+> build · mimo-v2.6-pro
+All checks are complete. Let me write the review report:
+[0m← [0mWrite experiments/reviews/E01_r1.md
+Created file successfully: experiments/reviews/E01_r1.md
+> build · mimo-v2.6-pro
+Review written to `experiments/reviews/E01_r1.md`. Summary:
+
+**VERDICT: CHANGES_REQUIRED**
+
+Per-layer (reco − true) position [cm] mean/rms, R3 pilot (n = 726/723/708/683):
+- `same_cell`: +0.016/1.23, −0.048/1.07, +0.038/0.65, +0.048/1.26 (median ~0, |d|68 ≤ 0.012) → **this is the correct convention**.
+- `next_cell`: +0.73/1.46, +0.72/1.32, +0.82/1.02, +0.79/1.48 (|d|68 = 1.60) → **simply wrong**: contradicts the exact §4 fits and §11 #10 (+0.8, not +1.6); its 3.0° is exactly atan(1.6/31.5) = 2.9°, an artefact, not a systematic.
+
+Issues:
+1. **major** `tools/analysis/digitisation.py:138-168` — sharing map uses virtual cells `floor(u/1.6)`, not the physical bars: digitised pair matches the physical crossed pair only ~50 %, corr(model r, true path split) = −0.98 (half-pitch mirror).
+2. **major** `tools/analysis/digitisation.py:114-116,370-381` — single-bar fallback lands at the wrong cell edge (+0.30 cm, |d|95 1.54 cm) and delta-ray light is merged into the layer cluster; these two artefacts produce the entire tail (clean tracks 68 % 0.13° vs quoted 0.81°), so H2 is not yet defensible.
+3. **major** `experiments/reviews/E01_implementation_notes.md:194-203` — drop the "factor 3.7 systematic"; also document the measured formula's absolute phase = −0.81 ± 0.50 cm vs the physical bars (half-pitch, does not cancel in slopes).
+4. **major** `tools/analysis/digitisation.py:249` — 3-of-4 is count-only (`track.require_layers` unused), no rate/transmission/acceptance map code, `tracks.npz` lacks truth columns (event-id joins make a rerun unnecessary).
+5. **minor** `experiments/reviews/E01_implementation_notes.md:294-296` — S6 exposure/event is not identical for R5 (`--emin 1.0` vs `gen_emin_gev = 7.4499`, ~27× flux integral); use per-run exposures.
+6. **minor** `digitise_reco.py:32`, `digitisation.py:353,367-392` — origin/parity hard-coded; spurious hits only in crossed layers (S4 unevaluable).
+
+Concerns 2, 3, 5 verified PASS (charge/noise/Poisson/clip and asic→layer exact; before-entry accumulation stops at the envelope boundary with no double counting, delta rays kept only in region Detector; legacy S1 bit-consistent, seeds/threads recorded, 0.2 GB ≪ 20 GB). Fixes are digitiser-side only — the 2M G4 runs are not invalidated.

@@ -1,0 +1,26 @@
+{
+  "run_id": "E01_pilot_sky",
+  "exp_id": "E01",
+  "cwd": "<repo root>",
+  "kind": "full geometry, open sky (R4 proxy), 20k pilot",
+  "command": "build/sim/megiddo_sim data/geometry/sw_stairs_15m_az61/terrain_full.cfg runs/E01_pilot_sky/sim/run.mac -t 32 --sky --emin 0.2 --out runs/E01_pilot_sky/sim/sky.root",
+  "params": {
+    "events": 20000,
+    "threads": 32,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "geometry_mode": "full",
+    "tunnel": "on",
+    "rock_material": "air",
+    "gen_emin_gev": 0.2,
+    "geant4": "11.4.3"
+  },
+  "outputs": [
+    "runs/E01_pilot_sky/sim/sky.root",
+    "runs/E01_pilot_sky/digi/digitisation_summary.json"
+  ],
+  "log": "experiments/logs/E01_pilot_sky.log",
+  "pid": null
+}

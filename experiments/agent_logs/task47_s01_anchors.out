@@ -1,0 +1,3291 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead AGENT_ROUTING.md 
+[0m$ [0mls; echo ---; cat HANDOFF.md 2>/dev/null | head -60
+AGENT_ROUTING.md
+build
+CLAUDE.md
+configs
+data
+DATA.md
+DECISIONS.md
+docs
+EXPERIMENT_MAP.md
+experiments
+HANDOFF.md
+LICENSE
+PAPER_EVIDENCE.md
+PROMPTS
+pyproject.toml
+README.md
+reports
+RESEARCH_BRIEF.md
+RESEARCH_STATE.md
+runs
+scripts
+sim
+tests
+tools
+uv.lock
+WORKFLOWS
+---
+# HANDOFF
+- 2026-12-07 18:15 UTC: E03 G4 DONE; task46 anchor analysis running. E07 stage 1 RUNNING (driver 1471753, ETA Dec 8 06:15). S01 L3.0 running (ETA ~Dec 8 02:00) → then S01 anchor analysis + surrogate decision + E07 stage 2 launch.
+- 2026-12-07 02:20 UTC: machine oversubscribed (load 95–160) → G4 at ~half speed. Revised ETAs: S01 ~Dec 8 06:00; E03 ~Dec 9 02:00. E03 null60 DONE → task43 closure + S(X) extension. E07 launch waits for S01.
+- 2026-12-06 21:30 UTC: E07 ready (scripts/run_e07.sh stages 1+2 gated OK). WHEN S01 driver exits (~Dec 7 16:15): (1) launch E07 stage 1 (sw null + anchor) then stage 2, 16–32 thr per load; (2) S01 anchor analysis → surrogate decision. E03 ETA Dec 8 ~23:00 → closure/atlas/V6.
+- 2026-12-06 18:05 UTC: E04 APPROVED r2 (provisional; wording fix task36). E07 spec written; task37 tilt support (Phase A, build dir sim/build_e07) running. G4: S01 (ETA Dec 7 ~16:15), E03 (ETA Dec 8 ~23:00). Next: S01 anchor analysis → surrogate decision; E07 Phase B layouts/null plan + review; V6 after E03.
+- 2026-12-06 13:10 UTC: RUNNING G4: S01 anchors (driver 3204537, ETA Dec 7 ~16:15) and E03 (driver 3381688, 16 thr, null60 → a30cross pair → w25 pair, ETA Dec 8 ~23:00). Next: E04 spec+impl (no G4); after S01 finishes → anchor analysis + surrogate decision; after E03 → closure + atlas + viewer V6.
+- 2026-12-06 11:25 UTC: S01 anchors RUNNING (driver PID experiments/pids/S01_driver.pid, log experiments/logs/S01_driver.log, ETA 2026-12-07 ~16:15 UTC) → then anchor analysis (joint a with E02). task29 E03 impl running (separate build dir) → then E03 review (task30r) → E03 launch after S01 anchors finish. Viewer V5 delivered.
+- 2026-12-06 ~09:40 UTC: E02 DONE (experiments/reviews/E02_results.md, sent to user). Running: task25 S01 surrogate (impl + validation 1–2; step-3 G4 anchors dry-run only, needs review before launch), task26 viewer V5 (Capability Explorer shell + E02 final). Waiting on user: real plane spacing / DAQ lever arm (s=0.86). Next: S01 review → anchors; E03 spec (angular-window generator) + review; E04 spec.
+- 2026-12-06 ~03:40 UTC: E02 full scan COMPLETE (all 8 runs). task24 E02 analysis running (→ experiments/reviews/E02_results.md, runs/E02_analysis_final). C01: s=0.86 lever-arm question awaiting user (DECISIONS). After task24: S01 surrogate spec, E03 spec+review, viewer V5 (Capability Explorer shell + E02 final).
+- 2026-12-06: program `experiments/specs/PROGRAM_void_capability.md` opened. task19 C01 pilot DONE (k=1.274, Δn=+3.55 — soft-component concern), task20 E06 DONE. Running: task21r C01 review (experiments/reviews/C01_r1.md). C01 full run held until review. Next: review C01 → full C01 run; after E02 completes → E02 analysis + record backfill (KeyError 'threads' in the driver record step) + S01 surrogate spec; E03 spec + review.
+ (2026-12-05 15:10 UTC)
+- Running: E02 full scan via `scripts/run_e02.sh` (driver PID in experiments/pids/E02_driver.pid; log experiments/logs/E02_driver.log). Order: fullacc_ext → full_ref → L 2.0…0.3. ETA ~07:40 UTC 2026-12-06. Records → experiments/results.jsonl.
+- Next after completion: analysis agent — apply r2 post-run items (physics projection with known null + σ_sys; null-MC as sufficiency check; re-check smoothing bias at 3e6; top-up rule §R.5), produce T_det table (targeted/blind, σ_sys 0/1/2/5% + floor) → experiments/reviews/E02_results.md; then viewer refresh via tools/viewer/studies/E02.json (replace pilot curves; expected vs measured distinct); send viewer + results to user.
+- Also pending (user goal, DECISIONS 2026-12-05): spec a flux-calibration stage (sim vs measured SkyRoof map) and resolve which measured run corresponds to sw_stairs (gaps list in docs/SIMULATION_METHOD.md §6).
+- Then: plan E03 (multiple/tilted detectors) with the user — r2 shows small-void blind detection is systematic-limited.
+> build · deepseek-v4.1-flash
+[0m→ [0mRead RESEARCH_STATE.md 
+[0m→ [0mRead experiments/specs/S01_surrogate.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; ls experiments/reviews/ | head -50; echo ---; tail -30 experiments/logs/S01_driver.log; echo ---; ls runs | head -40; echo ---; ls experiments/configs | grep S01
+C01_notes.md
+C01_r1.md
+E00_baseline_comparison.md
+E01_digitiser_fix_notes.md
+E01_implementation_notes.md
+E01_r1.md
+E01_r2.md
+E01_results.md
+E02_implementation_notes.md
+E02_r1.md
+E02_r2.md
+E02_results.md
+E03_anchor.md
+E03_implementation_notes.md
+E03_null60.md
+E03_r1.md
+E04_r1.md
+E04_r2.md
+E04_results.md
+E06_notes.md
+E07_implementation_notes.md
+E07_plan.md
+E07_r1.md
+S01_notes.md
+S01_r1.md
+---
+S01 step 3 plan — DRY RUN by default
+  run                                 N  void
+  S01_ref                       4500000  none (new reference)
+  S01_void_L4.0                 3500000  4.0 m cube
+  S01_void_L3.0                 4500000  3.0 m cube
+  threads: 16; wall ~28.19 h at 16 threads (14.10 h at 32; 28.19 h at 16); output ~0.69 GB
+  load: 59.69 61.94 53.07 cores 64; use THREADS=16 when the 1-min load is > 40
+  reference reuse: E02_full_ref = 3.2e6 events < max N = 4500000 -> NOT reused; a new S01_ref is required.
+  provenance: config experiments/configs/S01_geom_*.cfg; sim command is the E02 one with --theta-max 17 --disk-radius 2.0 --outside-air vacuum
+  cover checks (tools/surrogate/geometry.cover_check):
+    L4       above  12.39 m  below  10.67 m  OK
+    L3       above  13.26 m  below  11.17 m  OK
+S01 step-3 plan finished.  Next: the surrogate amplitude/shape check on each
+anchor (S01 validation criterion 3) before any atlas extrapolation.
+---
+C01_audit
+C01_cal_sw_stairs
+C01_edge_r1
+C01_fit_pilot
+C01_fit_pilot_tight
+C01_fit_r1
+C01_pilot_r0p48
+C01_pilot_r2
+C01_pilot_r2_cont
+C01_pilot_r3
+C01_slope
+C01_throughput
+E00_deepest_floor_az281
+E00_sw_stairs_15m_az61
+E01_analysis
+E01_pilot_full_tunnel_off
+E01_pilot_full_tunnel_on
+E01_pilot_maps
+E01_pilot_maps_all
+E01_pilot_maps_clean
+E01_pilot_maps_signal
+E01_pilot_s1_legacy
+E01_pilot_s2_g4check
+E01_pilot_s3_vertical
+E01_pilot_sky
+E01_pilots_summary.json
+E01_R2
+E01_R3
+E01_R4
+E01_R5
+E02_amendA
+E02_analysis
+E02_analysis_final
+E02_analysis_r1
+E02_analysis_r1_bin1p5.log
+E02_analysis_r1.log
+E02_analysis_test
+E02_fullacc_ext
+E02_full_ref
+E02_g4check
+---
+S01_geom_chimney_1x1x6.cfg
+S01_geom_L3.0.cfg
+S01_geom_L4.0.cfg
+S01_ref.mac
+S01_void_L3.0.mac
+S01_void_L4.0.mac
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '1,200p' experiments/reviews/S01_notes.md
+# S01 — Geant4-derived surrogate forward model
+
+Implementation, validation steps 1–2 and the step-3 preparation. Task 25,
+2026-12-06. **No Geant4 was run.** `runs/E02_*` was read only, `sim/` and the
+specs were not edited, and nothing was committed.
+
+Deliverables:
+
+* `tools/surrogate/` — `geometry.py` (stations, aperture sub-rays, mesh
+  opacity, box chords, cover check), `survival.py` (S(X) fit), `kernel.py`
+  (K), `model.py` (null rate, void ratio, template), `validate.py` (steps 1–2
+  driver), `__init__.py`
+* `tests/test_surrogate.py` — 12 tests (geometry identities, a zero-size void,
+  the vertical chord, a monotone S, kernel conservation, the speed target).
+* `runs/S01_validation/` — `validation.json`, `templates_and_maps.npz`,
+  `station_E02.npz` (cached aperture rays).
+* `reports/figures/S01_{SX,null_closure,amplitude,templates}.png`
+* `experiments/configs/S01_geom_{L4.0,L3.0,chimney_1x1x6}.cfg`,
+  `scripts/run_s01.sh` (dry run by default; **not launched**).
+* records `S01_surrogate_fit`, `S01_validation` in `results.jsonl`.
+
+## 1. The model as implemented
+
+For a station (origin, azimuth, optional tilt) and an odd tan grid:
+
+```
+r0_i(true)       = Phi_i * A_i * S(X_i)
+mu_i(reco, void) = sum_j K_ij r0_j [ <S(X-dX)/S(X)>_j - 1 ]
+```
+
+* `Phi_i`: Guan flux in the bin, `I(theta) dOmega`, `E_min = 7.4499 GeV`
+  (the E02 generator cut); `A_i`: straight-line four-layer acceptance
+  `(W-|tx|D)(H-|ty|D) cos theta` with `W,H,D = 0.384, 0.400, 0.377 m`.
+* `X_i`: rock opacity from the two tessellated meshes, exact triangle
+  intersections, `inside(terrain) - inside(tunnel)` times 2.3 g/cm3.
+* Aperture (cafeteria METHOD §6): `n_ap x n_ap = 16` parallel sub-rays over
+  `W' = W - D|t'|` (and the same in y).  The void chord is additionally
+  sampled over `4 x 4` sub-directions inside each angular bin and the
+  **survival ratio is averaged over the sub-rays**, not the chord.
+* `S(X)`: a monotone log-S fit to the E02 null survival table (quadratic in
+  `log X` when its derivative stays negative), with a `cos theta` efficiency
+  term available (off in the production fit, because it did not transfer from
+  the null's theta range to the reference).  CSDA x k is the comparison.
+* `K`: the empirical 2-D distribution of `(reco - truth)` slopes from the
+  3e6 null, binned at the station's bin width (so the bin average is already
+  in the kernel) and selected by the source-bin zenith-angle group.  The
+  `sigma(X)` slope and a core+tail parametrisation are reported as
+  diagnostics; the slope is negligible (`dsigma/dX = 5.5e-6` per m.w.e.).
+
+Conventions, frames and the E02 station reproduce `void_detection` and the
+E06 ray tracer exactly (vertical rock 28.7678 m; mesh and
+`pathlength.npz` agree to 0.3 %).
+
+## 2. Fitted ingredients
+
+| quantity | value |
+|---|---|
+| S(X) fit | quadratic, `x0 = 71.86`, `a,b,c = -1.023, -1.490, 0.668` |
+| S fitted range | 59–111 m.w.e.; S(60), S(66), S(80), S(100) = 0.481, 0.410, 0.309, 0.236 |
+| CSDA comparison | one `k = 1.050`, chi2/dof 7.0 (the null bins scatter) |
+| null-bin effective log error | 0.56 (median relative error 0.21, over-dispersed by 2.6) |
+| K events | 5968 MIP tracks from the two E02 null ntuples |
+| K width | `sigma_2d = 0.0410 tan = 2.35 deg`; `dsigma/dX = 5.5e-6` per m.w.e. |
+| K tail diagnostic | 0.75 % at `sigma = 1.0 tan` (the applied kernel is the empirical histogram, not this fit) |
+
+The large effective S error is important: the 5x10 deg null bins at counts
+>= 5 have 20–50 % Poisson errors, so the *shape* of S is mostly the CSDA
+shape and the null only calibrates its normalisation to ~8 %.
+
+## 3. Validation step 1 — null closure
+
+`r0` from ray-traced X, S and K, compared with the Geant4 reco map bin by bin
+(3 deg grid, `predicted counts >= 5`; the model is truncated at the
+generator's true-direction cut before K).
+
+| sample | bins | chi2/dof | p | meas/pred | after one norm | by-theta residual |
+|---|---|---|---|---|---|---|
+| 3e6 null (theta<38) | 393 | **1.12** | **0.048** | **1.008** | 1.12, p=0.058 | -4.0 % … +4.3 % |
+| E02 reference (theta<15) | 89 | 2.12 | 4e-9 | 0.932 | 1.75, p<1e-10 | -2.1 % … -16 % |
+
+K-only closure (measured truth map -> K -> compare with the measured reco
+map) isolates the kernel: null **chi2/dof 0.98, p = 0.62**; reference
+**1.43, p = 0.005**.
+
+Reading:
+
+* On the 3e6 null the full surrogate closes: p = 0.048 (> 0.01), total
+  normalisation 0.8 % low, K-only p = 0.62.  The by-theta residual is
+  -4.0 % (0–5 deg) to +4.3 % (14–17 deg), so the spec's "no structured
+  residual > 2 %" sub-clause is **not** met.
+* The high-statistics E02 reference fails the per-bin chi2.  K-only is close
+  to acceptable (p = 0.005), so the residual is *not* a template-shape/K
+  problem: it is a smooth, theta-dependent acceptance/normalisation (7 %
+  total, growing to ~16 % in the 14–15 deg bins).  The contiguous-area
+  acceptance misses the detector's bar-pattern response, and the null and the
+  reference differ by ~7 % at 10–15 deg although they are the same physics
+  (the two generators differ only in `theta_max`; a generator normalisation
+  systematic is possible).  This is a normalisation nuisance, to be carried
+  as such (PROGRAM §1.4), not a failure of the void templates.
+
+**Step 1 verdict: partial pass.**  The 3e6 null passes the chi2 and
+normalisation criteria; the stricter structured-residual clause and the
+reference per-bin chi2 fail for a smooth acceptance/normalisation reason.
+
+## 4. Validation step 2 — combined amplitude over the six E02 sizes
+
+The measured paired `Delta r` maps (`void - reference` over the same event
+prefix) are compared with the surrogate templates.  One common amplitude `a`
+is fitted over all six sizes with the **exact event-level flip covariance**:
+a move `a -> b` contributes `-1` to its source bin and `+1` to its
+destination, so the covariance has the negative off-diagonal that a
+diagonal "flip count" variance misses.  The covariance is built from the
+flip list, `C = V V^T / T^2`, and the fit uses its pseudo-inverse on the
+support (rank ~90–160 of 373–586 bins).
+
+| L [m] | flips (vanish/appear/move) | a (map GLS) | chi2/ndof | 3x3 z |
+|---|---|---|---|---|
+| 2.0 | 412 (106/139/167) | 1.56 +- 0.62 | 90/92 | +0.58 |
+| 1.5 | 340 (72/85/183) | 1.20 +- 0.84 | 97/101 | -0.19 |
+| 1.0 | 292 (41/51/200) | 3.30 +- 2.14 | 118/109 | +1.02 |
+| 0.7 | 296 (30/31/235) | -0.18 +- 2.66 | 127/123 | -0.56 |
+| 0.5 | 324 (18/17/289) | 1.18 +- 2.96 | 94/126 | -0.39 |
+| 0.3 | 572 (15/15/542) | 1.10 +- 4.76 | 157/156 | -0.28 |
+
+**Joint (move-corrected map GLS): `a = 1.46 +- 0.47`.**  Window cross-checks
+with the window-crossing flip error: 3x3 `1.22 +- 0.59`, 5x5 `1.41 +- 0.52`.
+All agree; the map GLS is the most sensitive.
+
+Reading:
+
+* `a = 1` is inside 1 sigma (`|a-1|/sigma = 0.99`).  There is **no resolved
+  amplitude bias**.
+* The per-size map chi2/dof is 0.75–1.08: the **template shape** is
+  consistent with the paired data at every size, including the smallest
+  voids (where the template is tiny and the fit is noise-dominated).
+* `sigma_a = 0.47` does **not** reach the spec's `sigma_a <= 0.25`.  This is
+  a statistics limit, not a model failure: the L = 2 m 3x3 window alone has
+  a 54 % flip error at its E02 exposure, and the smaller sizes add almost
+  nothing.  Reaching 0.25 needs about 5x the E02 information at L = 2–1.5 m.
+
+**Step 2 verdict: partial pass.**  Amplitude consistent with unity and shape
+validated; the precision target is not met.  Carry a template scale
+systematic of **+-0.47** (the joint fit; `+-0.52` with the 5x5 window) until
+the step-3 anchors reduce it.
+
+## 5. Speed
+
+| case | time |
+|---|---|
+| one (void, station) template, station map cached | **0.05–0.14 s** (load) |
+| cold: 225-bin window ray-traced, then template | ~1.8 s (1.64 s derived rays) |
+| full 37x37 station opacity map (nominal load) | ~10 s |
+
+The <= 1 s target holds for the E03 dense grid (one station, map cached) and
+for E06/E09 once each station's map is built (budget ~10 s per station).
+
+## 6. Validation step 3 — prepared, not launched
+
+`scripts/run_s01.sh` (dry run by default; `S01_ALLOW_LAUNCH=1` to launch).
+All runs are at the E02 centre, yaw 61 deg, `theta <= 17`, disk r = 2 m,
+vacuum outside, seeds `12345 67890`, so every void run is an event prefix of
+the reference.
+
+| run | N | wall (32 thr) |
+|---|---|---|
+| `S01_ref` (new reference) | 4.5e6 | |
+| `S01_void_L4.0` | 3.5e6 | |
+| `S01_void_L3.0` | 4.5e6 | |
+| `S01_void_chimney_1x1x6` | 3.0e6 | **blocked** |
+| total | 15.5e6 | **17.5 h** (35 h at 16 threads), 0.85 GB |
+
+**N sizing.**  From the measured E02 flip noise: the L = 2 m 3x3 relative
+error is 0.542 at `N = 6e5`, so 15 % needs `6e5 (0.542/0.15)^2 = 7.8e6` at
+the L = 2 m amplitude `A(2) = S(X-4.6)/S(X)-1 = 0.112`.  Scaling by the
+measured amplitude, `N(L) = 7.8e6 A(2)/A(L)`: `A(3) = 0.203` -> 4.3e6,
+`A(4) = 0.267` -> 3.3e6.  The chimney (1 m footprint, 6 m chord) has the
+move noise of a 1 m void scaled by `A(6)/A(1) = 0.438/0.056` -> 3.0e6.
+
+**Reference reuse.**  `E02_full_ref` has 3.2e6 events; the L = 3 m run needs
+4.5e6, so it is **not long enough**.  The new `S01_ref` uses the same config
+and seeds as `E02_full_ref`, so `E02_full_ref` is a prefix of `S01_ref`.
+
+**Cover checks** (`tools/surrogate.geometry.cover_check` on the LiDAR
+meshes; all >= 1 m):
+
+| void | rock above [m] | rock below (above tunnel ceiling) [m] |
+|---|---|---|
+| 4 m cube | 12.39 | 10.67 |
+| 3 m cube | 13.26 | 11.17 |
+| 1x1x6 chimney | 12.48 | 9.87 |
+
+**Configs.**  `experiments/configs/S01_geom_L4.0.cfg`,
+`S01_geom_L3.0.cfg`, `S01_geom_chimney_1x1x6.cfg` are full copies of
+`E02_geom_void.cfg` with only the void keys changed.
+
+**Blocker.**  The committed sim builds the void as `G4Box(L/2,L/2,L/2)` from
+the scalar `void_size_m` and the CLI only exposes `--void-size`.  A 1x1x6 m
+box is therefore not runnable; the chimney cfg records `void_size_xyz_m =
+1 1 6` and deliberately omits `void_size_m`, so the current sim fails on the
+missing key instead of silently building a 1 m cube.  The driver refuses or
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/S01_r1.md 
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n "^## " experiments/reviews/S01_notes.md; echo ===; sed -n '/^## 10/,/^## 12/p' experiments/reviews/S01_notes.md; echo ===; wc -l experiments/reviews/*.md | tail -20
+22:## 1. The model as implemented
+54:## 2. Fitted ingredients
+70:## 3. Validation step 1 — null closure
+105:## 4. Validation step 2 — combined amplitude over the six E02 sizes
+146:## 5. Speed
+157:## 6. Validation step 3 — prepared, not launched
+205:## 7. Tests
+215:## 8. Issues / risks
+247:## 9. Records
+253:## 10. r1 fixes + launch (task 28, 2026-12-06)
+===
+## 10. r1 fixes + launch (task 28, 2026-12-06)
+
+Review r1 (CHANGES_REQUIRED, issue 1) fixed; the step-3 anchors are **running**.
+`tools/surrogate/`, its tests and `scripts/run_s01.sh` changed; `sim/`, the
+specs and the state files were not touched; nothing committed.
+
+### 10.1 The MSc fix (review r1 issue 1)
+
+**Option chosen: convolve the analytic r0 with a sampled -> arrival kernel M,
+then keep the existing arrival -> reco K.**  Reason: the generator cut is hard
+in the SAMPLEd direction (`MuonFlux::Sample`) while `theta_true_deg` is the
+arrival direction after ~66 m.w.e.; M is measurable directly from the null
+ntuple columns `theta0_deg`/`phi0_deg` -> `theta_true_deg`/`phi_true_deg`, and
+keeping the chain two-step (a) leaves the already-validated K-only diagnostic
+intact (K-only p = 0.62 on the null), (b) puts the hard window where physics
+puts it (sampled space), which is what E03's arbitrary angular windows need,
+and (c) keeps each kernel separately measurable and testable.  Using a
+sampled -> reco K instead would have merged two kernels of very different
+width (M ~1.5 deg, K ~2.35 deg per axis) and made the truth-space check impossible.
+
+* `kernel.py`: `null_tracks` now also returns the sampled slopes; new
+  `build_msc_kernel()` returns M (`kind="sampled-arrival"`, events selected by
+  the sampled zenith angle); `Kernel` takes a generic `theta_group_deg`.
+  Measured on the same 5968 MIP null tracks: **M sigma_2d = 0.026 tan
+  (1.5 deg Gaussian-equivalent per axis; 0.86 deg core + 30 % tail),
+  K sigma_2d = 0.041 tan (2.35 deg)**.
+* `model.py`: new `sampled_rate_map` / `predicted_reco_map`; `null_rate_map`
+  applies the generator window in sampled space; `void_template` applies
+  `K (M (r0 (R-1)))` and accepts `window_mask` (E03) and `strict_range`.
+* Hard edges: the cut/window is applied to the sampled map *before* M and K in
+  both the null prediction and the template source, so any angular window
+  (E03) rolls off through the measured MSc + resolution kernels instead of
+  being truncated.
+
+### 10.2 Closure before / after (same two samples, 3 deg grid)
+
+| sample | space | chi2/dof | p | meas/pred |
+|---|---|---|---|---|
+| 3e6 null | truth, **no M** (old) | 1.012 | 0.42 | 1.001 |
+| 3e6 null | truth, with M | 1.020 | 0.38 | 1.007 |
+| 3e6 null | reco, old/new | 1.124 | 0.045 | 1.014 |
+| E02 reference | truth, **no M** (old) | **1.558** | **6e-4** | **0.930** |
+| E02 reference | truth, with M | **1.086** | **0.27** | 0.964 |
+| E02 reference | reco, old -> new | **2.12 -> 1.725** | 4e-9 -> 2.6e-5 | 0.932 -> 0.964 |
+
+Fine 1.5 deg profile across the 17 deg cut (aggregated ratio meas/pred,
+reference; truth space): 13.5-15 0.88 -> **0.97**, 15-16.5 **0.73 -> 0.82**,
+16.5-18 0.87 -> 0.88, 18-19.5 0.87, 19.5-21 0.87.  The deficit just below the
+cut and the reco excess just above it (old 19.5-21 reco: 1.95) are gone; the
+remaining 0.82-0.88 at 15-21 deg is a ~1-1.5 sigma fluctuation of annuli with
+~100-300 tracks each, not a structured edge (no crossover at 17 deg any more).
+
+Reading: the truth-space closure, which is exactly what issue 1 was about, now
+passes on both samples.  The reference *reco* per-bin chi2 still fails
+(1.725, p = 2.6e-5, profiled 1.66) but is unchanged in origin: K-only is 1.424
+(p = 0.005), i.e. the measured detector response differs between the two runs
+by a smooth ~4 % normalisation, which K (measured on the null) cannot
+reproduce.  Keep it as the carried normalisation nuisance (issue 1 of §8), not
+a cut-edge defect.
+
+### 10.3 Amplitude (step 2 re-run with M)
+
+Joint move-corrected GLS over the six E02 sizes: **a = 1.51 +- 0.48** (was
+1.46 +- 0.47; 1.07 sigma from unity).  Per-size map chi2/dof 0.75-1.09, so the
+template shape is still consistent at every size; per-size a = 1.10-1.63 for
+L >= 1.5 and noise-dominated below.  The sigma lower-bound caveat (§8.5) stays.
+
+### 10.4 S(X) valid range (review r1 issue 2)
+
+No extension is possible: the survival table's occupied bins end at
+**105.8 m.w.e.** and the null ntuples themselves at 110.6 m.w.e.  The API now
+states it: `SurvivalModel.valid_range` = **(58.1, 105.8) m.w.e.**,
+`check_range()` returns the counts/fraction outside, `to_dict()` carries
+`x_valid_mwe` + the policy, `strict=True` raises, and every template reports
+`x_range` (`status`, `outside_fraction`).  In the E02 templates nothing is
+extrapolated (L = 4 at 6.6 m removes ~9 m.w.e. from X ~ 70-80, still above
+58.1).  E03 cells above 105.8 m.w.e. remain extrapolated and must be badged.
+
+### 10.5 Speed
+
+The template now evaluates only the void footprint + kernel margin (outside it
+R = 1 exactly): full-station 3 deg template **0.07-0.17 s** (was 13.8 s when
+the whole 39x39 station grid was ray-chorded).  The <= 1 s E03 target holds
+without a cached window.
+
+### 10.6 Launch
+
+`scripts/run_s01.sh` updated: chimney removed (review r1 #4), thread-aware wall
+estimate, and the per-run record step fixed — the E02 driver re-parsed the raw
+`params` JSON argument, which never contains `threads`, so the record step
+died with `KeyError: 'threads'` *after* the run; the S01 driver now reads
+`runs/S01_<tag>/run.json` (which holds the actual threads/events/seeds) and
+appends under `flock`.
+
+Command (16 threads: 1-min load was 55-60 on 64 cores):
+
+```
+THREADS=16 S01_ALLOW_LAUNCH=1 nohup bash scripts/run_s01.sh \
+  > experiments/logs/S01_driver.log 2>&1 &
+```
+
+| run | N | seeds | config |
+|---|---|---|---|
+| `S01_ref` | 4.5e6 | 12345 67890 | `configs/geometry/sw_stairs_15m_az61_full.cfg` |
+| `S01_void_L4.0` | 3.5e6 | 12345 67890 | `experiments/configs/S01_geom_L4.0.cfg` |
+| `S01_void_L3.0` | 4.5e6 | 12345 67890 | `experiments/configs/S01_geom_L3.0.cfg` |
+
+All at the E02 centre, yaw 61 deg, disk r = 2 m, theta <= 17 deg, vacuum
+outside; every void run is an event prefix of the reference.  12.5e6 events,
+0.69 GB, ~14.1 h at 32 threads.  At 16 threads the driver estimates 28.2 h;
+startup verified (16 workers, ~15.3 cores, no errors).  Dry-run cover checks:
+L4 12.39 m above / 10.67 m below, L3 13.26 / 11.17 (both OK).
+
+### 10.7 Tests
+
+`uv run python -m pytest tests/test_surrogate.py -q` — **16 passed** (was 12).
+New: the measured M kernel (width, selection space, X range), a hard 2-10 deg
+sampled window rolling off through M (conservation + flux above the edge, no
+step), the S(X) valid-range API (flag, raise, dx below the range), and the
+MSc-labelled template chain.
+===
+   143 experiments/reviews/E01_r2.md
+   108 experiments/reviews/E01_results.md
+   961 experiments/reviews/E02_implementation_notes.md
+   112 experiments/reviews/E02_r1.md
+   138 experiments/reviews/E02_r2.md
+   200 experiments/reviews/E02_results.md
+    78 experiments/reviews/E03_anchor.md
+   335 experiments/reviews/E03_implementation_notes.md
+    80 experiments/reviews/E03_null60.md
+   117 experiments/reviews/E03_r1.md
+   131 experiments/reviews/E04_r1.md
+    87 experiments/reviews/E04_r2.md
+   151 experiments/reviews/E04_results.md
+   297 experiments/reviews/E06_notes.md
+   319 experiments/reviews/E07_implementation_notes.md
+   627 experiments/reviews/E07_plan.md
+    83 experiments/reviews/E07_r1.md
+   372 experiments/reviews/S01_notes.md
+   131 experiments/reviews/S01_r1.md
+  6439 total
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/E03_null60.md 
+[0m→ [0mRead experiments/reviews/E03_anchor.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '/^## 4/,/^## 5/p' experiments/reviews/E07_implementation_notes.md | head -80; echo ===; ls -la runs | grep S01; echo ===; ls -la runs/S01_* 2>/dev/null | head -40
+## 4. Issues found and fixed
+
+1. **`void_template` used the wrong rotation direction.** It computed the
+   void's detector-frame direction as `R @ d` instead of `R^T @ d`
+   (`tools/surrogate/model.py`, pre-E07). On-axis voids (all E02/E03
+   templates so far, `x = y = 0`) are invisible to this, but an *off-axis*
+   void — every E07 station view, and E03's `a30cross`/`a50cross` anchors,
+   whose analysis is still pending — would have been placed in the wrong
+   bin. Fixed via the new `Station.local_slopes`, regression-tested against
+   the analytic azimuth/tilt mapping (`tests/test_tilt.py::
+   test_local_slopes_is_the_inverse_mapping`). No template artifact with an
+   off-axis void exists in `runs/` (E03's anchor analysis is still pending),
+   so nothing produced so far is invalidated — but that analysis must run
+   with this fix.
+2. **Two angles served one purpose.** `Station.theta_phi` returned the
+   detector-frame zenith and fed both the Guan intensity (world) and the
+   acceptance (detector). Exact at zero tilt, wrong by up to 45° when
+   tilted. Split into `theta_phi` (world: flux, survival, generator window)
+   and `theta_det` (detector: acceptance, kernel groups).
+3. **`digitisation.site_angles` was azimuth-only**, so the *reconstructed*
+   world direction of a tilted station was rotated by the tilt; the
+   analysis then could not recover the detector-frame slope. Fixed with the
+   tilt (default 0 = unchanged).
+4. The five world->detector maps are now one function
+   (`detector_rotation` + `to_detector_frame`); `survey.opacity.rotation` and
+   `Station.rotation` delegate to it. A test asserts the three are
+   `array_equal` (bit-equal) for a grid of orientations.
+5. `build_geometry.py` cannot be re-run in this checkout (no raw LiDAR
+   inputs), so the tilted bars are produced by `build_tilt_station.py` from
+   the committed station products, with the 2 µm rebuild guard above. If the
+   raw inputs return, `build_geometry.py --config <position>.json` with
+   `tilt_deg` set writes exactly the same station (same matrix, same
+   arithmetic), and `tests/test_tilt.py` checks the two agree.
+
+## 5. Tests
+===
+===
+runs/S01_ref:
+total 28
+drwxrwxr-x  4 hadar hadar 4096 Dec  7 02:56 .
+drwxrwxr-x 96 hadar hadar 4096 Dec  7 18:20 ..
+drwxrwxr-x  2 hadar hadar 4096 Dec  7 02:56 digi
+-rw-rw-r--  1 hadar hadar  962 Dec  7 02:56 digi.log
+-rw-rw-r--  1 hadar hadar  910 Dec  7 02:56 record.json
+-rw-rw-r--  1 hadar hadar  689 Dec  6 11:08 run.json
+drwxrwxr-x  2 hadar hadar 4096 Dec  7 02:56 sim
+
+runs/S01_validation:
+total 328
+drwxrwxr-x  2 hadar hadar   4096 Dec  6 10:11 .
+drwxrwxr-x 96 hadar hadar   4096 Dec  7 18:20 ..
+-rw-rw-r--  1 hadar hadar 203018 Dec  6 10:11 station_E02.npz
+-rw-rw-r--  1 hadar hadar  59089 Dec  6 11:21 templates_and_maps.npz
+-rw-rw-r--  1 hadar hadar  58494 Dec  6 11:21 validation.json
+
+runs/S01_void_L3.0:
+total 28
+drwxrwxr-x  4 hadar hadar 4096 Dec  7 21:36 .
+drwxrwxr-x 96 hadar hadar 4096 Dec  7 18:20 ..
+drwxrwxr-x  2 hadar hadar 4096 Dec  7 21:36 digi
+-rw-rw-r--  1 hadar hadar  974 Dec  7 21:36 digi.log
+-rw-rw-r--  1 hadar hadar 1008 Dec  7 21:34 record.json
+-rw-rw-r--  1 hadar hadar  853 Dec  7 10:42 run.json
+drwxrwxr-x  2 hadar hadar 4096 Dec  7 21:34 sim
+
+runs/S01_void_L4.0:
+total 28
+drwxrwxr-x  4 hadar hadar 4096 Dec  7 10:42 .
+drwxrwxr-x 96 hadar hadar 4096 Dec  7 18:20 ..
+drwxrwxr-x  2 hadar hadar 4096 Dec  7 10:42 digi
+-rw-rw-r--  1 hadar hadar  973 Dec  7 10:42 digi.log
+-rw-rw-r--  1 hadar hadar 1007 Dec  7 10:42 record.json
+-rw-rw-r--  1 hadar hadar  853 Dec  7 02:56 run.json
+drwxrwxr-x  2 hadar hadar 4096 Dec  7 10:42 sim
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -o '"run": "S01[^"]*"' experiments/results.jsonl; echo ===; tail -5 experiments/results.jsonl | cut -c1-400; echo ===; tail -20 experiments/logs/S01_driver.log | head -20; echo ===; ls runs/S01_ref 2>/dev/null; ls runs/S01_void_L4.0 2>/dev/null
+===
+{"run_id": "E03_void_a30cross_w25", "exp_id": "E03", "timestamp": "2026-12-07T18:09:28+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 16}, "params": {"generator": "windowed", "window": {"theta_min_deg": 5.0, "theta_max_deg": 55.0, "phi_min_deg": 169.0, "phi_max_deg": 219.0}, "window_theta_deg": [5.0, 55.0], "window_phi_deg": [169.0, 219.0], "void": {"shape": "box", "size_m": [3.0, 3.
+{"run_id": "E03_anchor_pairing", "exp_id": "E03", "timestamp": "2026-12-07T18:36:47+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-node9", "threads": 4}, "params": {"command": "uv run python tools/analysis/e03_anchor.py", "cone_deg": 12.0, "definition": "same seeds and threads: every event with an arrival direction > cone from the void axis must have every events col
+{"run_id": "E03_anchor", "exp_id": "E03", "timestamp": "2026-12-07T18:36:47+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-node9", "threads": 4}, "params": {"command": "uv run python tools/analysis/e03_anchor.py", "template": "void_template K(M(r0(R-1)W)), fixed R^T direction (E07 issue 1), S(X) v2, window in sampled space", "amplitude": "GLS, exact event-level flip 
+{"run_id": "E03_anchor_tripwire", "exp_id": "E03", "timestamp": "2026-12-07T18:36:47+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-node9", "threads": 4}, "params": {"command": "uv run python tools/analysis/e03_anchor.py", "narrow": "runs/E03_ref_a30cross + E03_void_a30cross (2.3e6)", "wide": "runs/E03_ref_a30cross_w25 + E03_void_a30cross_w25 (0.2e6, reseeded)", "sta
+{"run_id": "S01_void_L3.0", "exp_id": "S01", "timestamp": "2026-12-07T21:34:13+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 16}, "params": {"generator": "standard", "disk_radius_m": 2.0, "disk_centre": "detector", "theta_max_deg": 17, "outside_air_material": "vacuum", "void": {"shape": "box", "size_m": 3.0, "centre_m": [0, 0, 14.600919690150668], "rot_deg": 61, "material": "G4_AIR"
+===
+S01 step 3 plan — DRY RUN by default
+  run                                 N  void
+  S01_ref                       4500000  none (new reference)
+  S01_void_L4.0                 3500000  4.0 m cube
+  S01_void_L3.0                 4500000  3.0 m cube
+  threads: 16; wall ~28.19 h at 16 threads (14.10 h at 32; 28.19 h at 16); output ~0.69 GB
+  load: 59.69 61.94 53.07 cores 64; use THREADS=16 when the 1-min load is > 40
+  reference reuse: E02_full_ref = 3.2e6 events < max N = 4500000 -> NOT reused; a new S01_ref is required.
+  provenance: config experiments/configs/S01_geom_*.cfg; sim command is the E02 one with --theta-max 17 --disk-radius 2.0 --outside-air vacuum
+  cover checks (tools/surrogate/geometry.cover_check):
+    L4       above  12.39 m  below  10.67 m  OK
+    L3       above  13.26 m  below  11.17 m  OK
+S01 step-3 plan finished.  Next: the surrogate amplitude/shape check on each
+anchor (S01 validation criterion 3) before any atlas extrapolation.
+===
+digi
+digi.log
+record.json
+run.json
+sim
+digi
+digi.log
+record.json
+run.json
+sim
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; ls -la experiments/logs/S01_driver.log; wc -l experiments/logs/S01_driver.log; grep -c S01 experiments/results.jsonl; grep -o '"run_id": "[^"]*"' experiments/results.jsonl | tail -8; echo ===; cat runs/S01_void_L3.0/record.json; echo ===; ls -la runs/S01_void_L3.0/sim runs/S01_void_L3.0/digi runs/S01_ref/digi runs/S01_ref/sim
+-rw-rw-r-- 1 hadar hadar 967 Dec  7 21:36 experiments/logs/S01_driver.log
+14 experiments/logs/S01_driver.log
+6
+"run_id": "S01_void_L4.0"
+"run_id": "E03_void_a30cross"
+"run_id": "E03_ref_a30cross_w25"
+"run_id": "E03_void_a30cross_w25"
+"run_id": "E03_anchor_pairing"
+"run_id": "E03_anchor"
+"run_id": "E03_anchor_tripwire"
+"run_id": "S01_void_L3.0"
+===
+{"run_id": "S01_void_L3.0", "exp_id": "S01", "timestamp": "2026-12-07T21:34:13+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 16}, "params": {"generator": "standard", "disk_radius_m": 2.0, "disk_centre": "detector", "theta_max_deg": 17, "outside_air_material": "vacuum", "void": {"shape": "box", "size_m": 3.0, "centre_m": [0, 0, 14.600919690150668], "rot_deg": 61, "material": "G4_AIR"}, "paired_reference": "S01_ref", "paired_prefix": true, "events": 4500000, "threads": 16, "seeds": [12345, 67890], "config": "experiments/configs/S01_geom_L3.0.cfg", "geant4": "11.4.3", "stage": "S01-step3", "command": "build/sim/megiddo_sim experiments/configs/S01_geom_L3.0.cfg runs/S01_void_L3.0/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_void_L3.0/sim/rock.root"}, "metrics": {"events_generated": 4500000, "exposure": 106271.0, "output_bytes": 13029728}, "duration_sec": 39100, "status": "ok", "notes": "scripts/run_s01.sh step-3 anchor void_L3.0, sim rc 0"}
+===
+runs/S01_ref/digi:
+total 4900
+drwxrwxr-x 2 hadar hadar    4096 Dec  7 02:56 .
+drwxrwxr-x 4 hadar hadar    4096 Dec  7 02:56 ..
+-rw-rw-r-- 1 hadar hadar    7713 Dec  7 02:56 digitisation_summary.json
+-rw-rw-r-- 1 hadar hadar 4999754 Dec  7 02:56 tracks.npz
+
+runs/S01_ref/sim:
+total 12360
+drwxrwxr-x 2 hadar hadar     4096 Dec  7 02:56 .
+drwxrwxr-x 4 hadar hadar     4096 Dec  7 02:56 ..
+-rw-r--r-- 1 hadar hadar 12636347 Dec  7 02:56 rock.root
+-rw-rw-r-- 1 hadar hadar      293 Dec  7 02:56 rock.root.summary.txt
+-rw-rw-r-- 1 hadar hadar      141 Dec  6 11:08 run.mac
+
+runs/S01_void_L3.0/digi:
+total 5036
+drwxrwxr-x 2 hadar hadar    4096 Dec  7 21:36 .
+drwxrwxr-x 4 hadar hadar    4096 Dec  7 21:36 ..
+-rw-rw-r-- 1 hadar hadar    7732 Dec  7 21:36 digitisation_summary.json
+-rw-rw-r-- 1 hadar hadar 5138967 Dec  7 21:36 tracks.npz
+
+runs/S01_void_L3.0/sim:
+total 12748
+drwxrwxr-x 2 hadar hadar     4096 Dec  7 21:34 .
+drwxrwxr-x 4 hadar hadar     4096 Dec  7 21:36 ..
+-rw-r--r-- 1 hadar hadar 13029728 Dec  7 21:34 rock.root
+-rw-rw-r-- 1 hadar hadar      293 Dec  7 21:34 rock.root.summary.txt
+-rw-rw-r-- 1 hadar hadar      141 Dec  7 10:42 run.mac
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -o '"run_id": "[^"]*"' experiments/results.jsonl | grep S01; echo ===; ls tools/analysis/; echo ===; grep -n "^def \|^class " tools/analysis/e03_anchor.py; echo ===; grep -n "^def \|^class " tools/analysis/void_detection.py | head -40; echo ===; grep -n "^def \|^class " tools/surrogate/validate.py
+"run_id": "S01_surrogate_fit"
+"run_id": "S01_validation"
+"run_id": "E03_null60_S01_recheck"
+"run_id": "S01_ref"
+"run_id": "S01_void_L4.0"
+"run_id": "S01_void_L3.0"
+===
+analyse_hits.py
+bar_edep_peak.py
+c01_edge_diag.py
+calibrated_rate.py
+characterize_measured.py
+compare_baseline.py
+compare_pathlength.py
+digitisation.py
+digitise_reco.py
+e01_defocus.py
+e01_maps.py
+e01_report_figures.py
+e01_setup_figures.py
+e02_pairing.py
+e02_stage0.py
+e03_anchor.py
+e03_null60.py
+e03_pilot_check.py
+e03_plan.py
+e04_precompute.py
+e04_report.py
+e04_review_tables.py
+e04_run.py
+e04_window_study.py
+e07_anchor.py
+e07_badges.py
+e07_layouts.py
+e07_null_plan.py
+e07_pilot_check.py
+e07_run_plan.py
+flux_calibration.py
+ntuple_bitcompare.py
+__pycache__
+robust_detection.py
+systematics_model.py
+transmission_ratio.py
+void_detection.py
+===
+113:def log(msg):
+119:def build_station():
+124:def load_opacities(station):
+142:def load_survival():
+150:def window_mask(station, win, inset_deg=0.0):
+156:def void_box():
+162:def flip_covariance(a, b, nbin, t_ref, t_void):
+180:def measured_pair(ref_path, void_path, station):
+212:def region_flip_error(a, b, mask, t_ref, t_void):
+231:def _dchi2(support, C):
+239:def gls_amplitude(dr, mu, C, mask, tag=""):
+275:def region_excess(dr, mask, a, b, t_ref, t_void):
+286:def localisation(dr, C, mu, mask, station):
+340:def shift_scan(dr, C, mu, mask, r=5):
+378:def window_amplitude(dr, mu, a, b, ij, radius, station, t_ref, t_void,
+394:def old_direction(station, opac, S, K, M, r0, mask):
+442:def _read_events(path):
+449:def _unit_dirs(theta_deg, phi_deg):
+456:def pairing_check(ref_root, void_root, n_events, axis, thresholds=(10, 12, 15,
+544:def seeds_independent(ref_a, ref_b, n=2000):
+562:def joint_with_e02(a_anchor, sig_anchor):
+593:def _figures(res, station, maps, fig_dir):
+706:def _sha(path):
+714:def check_schema(rec):
+730:def record(run_id, params, metrics, notes, artifacts_dir=OUT):
+771:def main(argv=None):
+===
+86:def load_tracks(path):
+97:def exposure_of(tr, override=None):
+106:def sample_mask(tr, sample="mip"):
+123:def detector_rotation(azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0, tilt_dir=1):
+153:def to_detector_frame(u_world, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+160:def sky_directions(tr, mask):
+168:def tan_coords(tr, mask, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+190:def bin_edges(bin_deg=DEFAULT_BIN_DEG, tan_max=DEFAULT_TAN_MAX):
+210:def central_bin(edges):
+218:def bin_map(tr, mask, edges, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+227:def rate_map(tr, exposure, mask, edges, azimuth_deg=DET_AZIMUTH_DEG,
+234:def fisher_z(b, s, sigma_sys=0.0, sigma_norm=None, sigma_tpl=None):
+267:def targeted_z(r0, dr, T, sigma_sys=0.0, sigma_norm=None, sigma_tpl=None):
+273:def targeted_score(counts, b, s, sigma_sys=0.0, sigma_norm=None,
+307:def _window_sum(m, r):
+315:def _border_mask(shape, r):
+323:def window_terms(b, r, extra=None):
+334:def max_local_z(counts, b, sigma_sys=0.0, sigma_norm=None,
+373:def global_p(observed, null_maxz):
+379:def randomized_pvalues(observed, null_maxz, rng):
+399:def _draw_counts(rng, b, s, sigma_sys, sigma_norm):
+409:def poisson_toys(b, sigma_sys, sigma_norm, radii, ntoys, rng, signal=None,
+472:def localisation_toys(b, s, sigma_sys, sigma_norm, radii, ntoys, rng,
+524:def threshold_for_power(null_maxz, p=P_DETECT):
+529:def t_det_from_curve(T, values, level):
+547:def ks_uniform(pvals):
+559:def calibration_gate(pvals, alpha=KS_ALPHA, cal_maxz=None, val_maxz=None):
+594:def t_det_gated(T, values, calibrated, level):
+623:def smooth_rate_map(counts, exposure, sigma_bins, mode="reflect"):
+658:def null_map_pulls(counts, expected, rel_err=None):
+684:def null_map_pulls_by_gradient(counts, expected, rel_err=None, n_strata=4):
+735:def null_mc_sufficiency(b, null_rel_err, radii=DEFAULT_RADII, sigma_sys=0.02,
+772:def tail_threshold(null_maxz, p=P_DETECT, min_tail=100, fit_frac=0.98):
+818:def paired_reference(tr_ref, n_events_void):
+837:def _event_bin_index(tr, mask, edges):
+852:def flip_lists(tr_ref, tr_void, edges, sample, n_events_void=None):
+874:def paired_error(tr_ref, tr_void, edges, sample, nbin, n_events_void):
+890:def window_flip_error(a, b, shape, ij, radius, exposure):
+918:def excess_template(tr_ref, tr_void, edges, sample, exposure_ref,
+965:def window_stats(dr, err, err_paired=None, flip_a=None, flip_b=None,
+===
+76:def measured_maps(paths, station):
+100:def closure(meas, pred, exposure, min_counts=5.0, theta=None,
+158:def theta_profile(meas, pred, exposure, theta, edges):
+175:def flip_covariance(a, b, nbin, exposure):
+192:def gls_amplitude(dr, mu, C, V):
+213:def diag_amplitude(dr, mu, C):
+228:def _figures(res, S_info, k_info, station, opac, amp, maps, fig_closure):
+353:def main():
+658:def _sha(path):
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; cat runs/S01_ref/record.json; echo; cat runs/S01_void_L4.0/record.json | cut -c1-300; echo; cat runs/S01_void_L3.0/run.json
+{"run_id": "S01_ref", "exp_id": "S01", "timestamp": "2026-12-07T02:56:24+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 16}, "params": {"generator": "standard", "disk_radius_m": 2.0, "disk_centre": "detector", "theta_max_deg": 17, "outside_air_material": "vacuum", "void": null, "purpose": "S01 step-3 shared reference; every void run is a prefix", "events": 4500000, "threads": 16, "seeds": [12345, 67890], "config": "configs/geometry/sw_stairs_15m_az61_full.cfg", "geant4": "11.4.3", "stage": "S01-step3", "command": "build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/S01_ref/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_ref/sim/rock.root"}, "metrics": {"events_generated": 4500000, "exposure": 106271.0, "output_bytes": 12636347}, "duration_sec": 56881, "status": "ok", "notes": "scripts/run_s01.sh step-3 anchor ref, sim rc 0"}
+
+{"run_id": "S01_void_L4.0", "exp_id": "S01", "timestamp": "2026-12-07T10:42:09+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 16}, "params": {"generator": "standard", "disk_radius_m": 2.0, "disk_centre": "detector", "theta_max_deg": 17, "outside_air_material": "vacuum", "void": {"shape
+
+{
+  "run_id": "S01_void_L3.0",
+  "params": {
+    "generator": "standard",
+    "disk_radius_m": 2.0,
+    "disk_centre": "detector",
+    "theta_max_deg": 17,
+    "outside_air_material": "vacuum",
+    "void": {
+      "shape": "box",
+      "size_m": 3.0,
+      "centre_m": [
+        0,
+        0,
+        14.600919690150668
+      ],
+      "rot_deg": 61,
+      "material": "G4_AIR"
+    },
+    "paired_reference": "S01_ref",
+    "paired_prefix": true,
+    "events": 4500000,
+    "threads": 16,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "config": "experiments/configs/S01_geom_L3.0.cfg",
+    "geant4": "11.4.3",
+    "stage": "S01-step3",
+    "command": "build/sim/megiddo_sim experiments/configs/S01_geom_L3.0.cfg runs/S01_void_L3.0/sim/run.mac -t 16 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/S01_void_L3.0/sim/rock.root"
+  }
+}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '1,120p' tools/analysis/e03_anchor.py
+#!/usr/bin/env python3
+"""E03 anchor: the first off-axis surrogate test + the nested-window tripwire.
+
+Task 46.  Inputs are the two completed E03 anchor pairs of the horizontal
+``sw_stairs`` station (spec ``E03_location_scan.md`` Amendment A):
+
+  main  ``E03_ref_a30cross`` / ``E03_void_a30cross``      2.3e6 each, seeds
+        31415/27182, generator window theta [10, 50] deg, phi [174, 214]
+  w25   ``E03_ref_a30cross_w25`` / ``E03_void_a30cross_w25``  0.2e6 each,
+        **reseeded** (73311/90210), the same window widened by +5 deg
+
+The void is a 3 m air cube at (theta, phi) = (30, 194) deg, 14.16 m from the
+detector (L = 3 m at D = 0.5 of the rock path).  Its detector-frame slope is
+(0.4222, -0.3938) tan, i.e. bin (26, 10) of the 37 x 37 x 3 deg grid.
+
+What is measured (all in the *analysed region*: bin centres >= ``INSET_DEG``
+inside every window edge, ``surrogate.window``):
+
+1. **Pairing.**  Same seeds and threads, so every event away from the void
+   cone must be bit-identical in the two ``events`` ntuples.  Reported per
+   pair, with the angle to the void axis as the cone criterion (an off-axis
+   void breaks the zenith-only criterion of ``e02_pairing.py``), plus the
+   event-level flip counts (vanish / appear / move) of the paired maps.
+2. **Paired Δr vs the surrogate.**  The template is the fixed chain
+   ``K (M (r0 (R - 1) W))`` of ``surrogate.model.void_template`` with the
+   *fixed* R/R^T direction (E07 implementation notes issue 1, ``R^T d``) and
+   the generator window applied in sampled space (S01 §10.1).  The amplitude
+   is a GLS fit with the exact event-level flip covariance, moves
+   contributing -1/+1 to their source/destination bin (S01 step 2).  The
+   shape χ²/dof, the total excess with its region-flip error and the
+   localisation (template-weighted centroid difference in bins, plus a
+   matched-filter shift scan) are reported.  For the record the *old* (buggy)
+   direction ``R d`` is evaluated too: its bin, and the template the pre-E07
+   code would have produced.
+3. **Nested-window tripwire.**  Δr of the independent-seed w25 pair in the
+   common analysed bins vs the main pair, with the ``nested_window_check``
+   statistic (z = ΔΔr / sqrt(var_n + var_w), chi2/dof <= 1.5 and max|z| < 3
+   pass) evaluated on the analysis (tan) grid instead of a (theta, phi) grid.
+   At N/8 it is a gross-failure tripwire, not a 5-10 % edge-bias test
+   (E03_r1 §1).
+4. **Joint amplitude.**  E02's six sizes (v2 S(X), ``E03_null60_S01_recheck``
+   per-size values) combined in inverse variance with the anchor.
+
+Outputs: ``runs/E03_anchor/anchor.json``, ``maps.npz``, ``pairing_*.json``,
+at most three figures ``reports/figures/E03_anchor_*.png`` and the records
+``E03_anchor_pairing`` / ``E03_anchor`` / ``E03_anchor_tripwire``.
+
+usage: uv run python tools/analysis/e03_anchor.py [--skip-pairing]
+"""
+
+from __future__ import annotations
+
+import os
+# the repository's <= 8 thread rule for this task; set before numpy
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+           "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_v, "4")
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import socket
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools/analysis"))
+sys.path.insert(0, os.path.join(ROOT, "tools/surrogate"))
+
+import void_detection as vd  # noqa: E402
+from surrogate.geometry import BoxVoid, Station  # noqa: E402
+from surrogate.kernel import (NULL_FILES as KERNEL_NULLS,  # noqa: E402
+                              build_kernel, build_msc_kernel)
+from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+                             opac_full_x, void_ratio_map, void_template)
+from surrogate.survival import SurvivalModel  # noqa: E402
+from surrogate.window import MARGIN_DEG, Window  # noqa: E402
+
+OUT = os.path.join(ROOT, "runs/E03_anchor")
+FIG = os.path.join(ROOT, "reports/figures")
+RESULTS = os.path.join(ROOT, "experiments/results.jsonl")
+S_FIT_V2 = "runs/E03_null60/analysis/S_fit_v2.json"
+S01_RECHECK_V2 = "runs/E03_null60/analysis/s01_recheck_v2.json"
+OPAC_CACHE = "runs/S01_validation/station_E02.npz"   # same 37x37 az-61 station
+
+BIN_DEG = 3.0
+TAN_MAX = 1.0
+AZ_DEG = 61.0
+VOID_CENTRE = (-1.7129345992588991, -6.8702054311014615, 12.263833121036134)
+VOID_L = 3.0
+VOID_YAW = 61.0
+WINDOW = Window(10.0, 50.0, 174.0, 214.0)
+WIDEN_DEG = 5.0
+INSET_DEG = MARGIN_DEG            # 8 deg, the S01/E03 rule (>= 5 deg asked)
+CONE_DEG = 12.0                   # pairing: away = angle to the void axis
+PAIRS = {
+    "main": {"ref": "runs/E03_ref_a30cross", "void": "runs/E03_void_a30cross",
+             "window": WINDOW, "seeds": [31415, 27182], "n_events": 2300000},
+    "w25": {"ref": "runs/E03_ref_a30cross_w25",
+            "void": "runs/E03_void_a30cross_w25",
+            "window": WINDOW.widened(WIDEN_DEG), "seeds": [73311, 90210],
+            "n_events": 200000},
+}
+
+
+def log(msg):
+    print(f"[E03 anchor] {msg}", flush=True)
+
+
+# --------------------------------------------------------------- model setup
+
+def build_station():
+    return Station(name="E03_a30cross", azimuth_deg=AZ_DEG, bin_deg=BIN_DEG,
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '560,600p' tools/analysis/e03_anchor.py; echo ....; sed -n '770,900p' tools/analysis/e03_anchor.py
+# --------------------------------------------------------------- joint amplitude
+
+def joint_with_e02(a_anchor, sig_anchor):
+    """Inverse-variance combination of the six E02 sizes and the anchor."""
+    d = json.load(open(os.path.join(ROOT, S01_RECHECK_V2)))
+    per = d["step2"]["per_L"]
+    e02 = {L: {"a": float(v["a"]), "sigma": float(v["sigma"])}
+           for L, v in per.items()}
+    w = {L: 1.0 / v["sigma"] ** 2 for L, v in e02.items()}
+    sw = sum(w.values())
+    a_e02 = sum(w[L] * e02[L]["a"] for L in e02) / sw
+    sig_e02 = 1.0 / math.sqrt(sw)
+    w_a = 1.0 / sig_anchor ** 2
+    a_j = (sw * a_e02 + w_a * a_anchor) / (sw + w_a)
+    sig_j = 1.0 / math.sqrt(sw + w_a)
+    return {"e02_per_size": e02,
+            "e02_joint_from_per_size": {"a": a_e02, "sigma": sig_e02},
+            "e02_joint_s01_recheck": d["step2"]["joint"],
+            "combination_reproduces_s01": bool(
+                abs(a_e02 - d["step2"]["joint"]["a"]) < 1e-3
+                and abs(sig_e02 - d["step2"]["joint"]["sigma"]) < 1e-3),
+            "anchor": {"a": a_anchor, "sigma": sig_anchor},
+            "joint_e02_plus_anchor": {"a": a_j, "sigma": sig_j,
+                                      "n_terms": len(e02) + 1},
+            "s01_cubes": "pending (S01_void_L4.0 / L3.0 still running); not "
+                         "included",
+            "estimator": "inverse variance (reproduces the S01 joint exactly); "
+                         "cross-size and cross-run correlations are neglected, "
+                         "as in S01 step 2"}
+
+
+# --------------------------------------------------------------- figures
+
+def _figures(res, station, maps, fig_dir):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    os.makedirs(fig_dir, exist_ok=True)
+    e = station.edges
+    ext = [e[0], e[-1], e[0], e[-1]]
+....
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--skip-pairing", action="store_true")
+    ap.add_argument("--out", default=OUT)
+    args = ap.parse_args(argv)
+    t_start = time.time()
+    os.makedirs(args.out, exist_ok=True)
+    paths = {"json": os.path.join(args.out, "anchor.json"),
+             "maps": os.path.join(args.out, "maps.npz")}
+
+    station = build_station()
+    S, s_info = load_survival()
+    opac = load_opacities(station)
+    box = void_box()
+    tx_v, ty_v = station.local_slopes(box.centre)
+    dist = float(np.linalg.norm(box.centre - station.origin))
+    log(f"void direction tan ({tx_v:.4f}, {ty_v:.4f}), distance {dist:.2f} m, "
+        f"angular radius {box.angular_radius(dist):.2f} deg")
+
+    K, k_info = build_kernel()
+    M, m_info = build_msc_kernel()
+    r0 = null_rate_map(station, S, opac.X)
+
+    masks = {}
+    for tag, meta in PAIRS.items():
+        w = meta["window"]
+        masks[tag] = {"window": window_mask(station, w),
+                      "analysed": window_mask(station, w, INSET_DEG)}
+    an = masks["main"]["analysed"]
+    log(f"analysed region (main, inset {INSET_DEG:g} deg): "
+        f"{int(an.sum())} bins")
+
+    # ---- 1. pairing sanity ------------------------------------------------
+    axis = box.centre / np.linalg.norm(box.centre)
+    pairing = {}
+    if not args.skip_pairing:
+        for tag, meta in PAIRS.items():
+            p = pairing_check(os.path.join(ROOT, meta["ref"], "sim/rock.root"),
+                              os.path.join(ROOT, meta["void"], "sim/rock.root"),
+                              int(meta.get("n_events", 2300000)),
+                              axis)
+            p["seeds"] = meta["seeds"]
+            path = os.path.join(args.out, f"pairing_{tag}.json")
+            with open(path, "w") as f:
+                json.dump(p, f, indent=2)
+                f.write("\n")
+            pairing[tag] = p
+            log(f"pairing {tag}: away>{CONE_DEG:g} deg "
+                f"{p['fraction_identical_away']:.6f} identical "
+                f"({p['n_away_not_identical']}/{p['n_away']} differ); "
+                f"away>15 deg {p['by_cone']['15']['n_not_identical']} differ "
+                f"of {p['by_cone']['15']['n_away']}; one-run-only rows: ref "
+                f"{p['rows_in_one_run_only']['only_ref']['n']} "
+                f"({100 * p['rows_in_one_run_only']['only_ref']['fraction_inside_15deg_of_axis']:.1f} % "
+                f"inside 15 deg), void "
+                f"{p['rows_in_one_run_only']['only_void']['n']} "
+                f"({100 * p['rows_in_one_run_only']['only_void']['fraction_inside_15deg_of_axis']:.1f} %)")
+        pairing["independence"] = seeds_independent(
+            os.path.join(ROOT, PAIRS["main"]["ref"], "sim/rock.root"),
+            os.path.join(ROOT, PAIRS["w25"]["ref"], "sim/rock.root"))
+
+    # ---- 2. measured maps and templates ----------------------------------
+    meas, tpl = {}, {}
+    for tag, meta in PAIRS.items():
+        meas[tag] = measured_pair(os.path.join(meta["ref"], "digi/tracks.npz"),
+                                  os.path.join(meta["void"], "digi/tracks.npz"),
+                                  station)
+        t = void_template(station, box, S, K, opac, n_ang=4, msc=M, r0=r0,
+                          window_mask=masks[tag]["window"])
+        tpl[tag] = t
+        log(f"{tag}: flips {meas[tag]['flips']}, T_ref {meas[tag]['t_ref']:.2f}"
+            f" s, T_void {meas[tag]['t_void']:.2f} s, template sum "
+            f"{t['mu_hz'].sum():.3e} Hz, S(X) outside "
+            f"{100 * t['x_range']['outside_fraction']:.1f} %")
+
+    # main: amplitude, shape, total excess, localisation
+    amp = gls_amplitude(meas["main"]["dr"], tpl["main"]["mu_hz"],
+                        meas["main"]["C"], an, tag="analysed")
+    amp_all = gls_amplitude(meas["main"]["dr"], tpl["main"]["mu_hz"],
+                            meas["main"]["C"], masks["main"]["window"],
+                            tag="window")
+    ex = region_excess(meas["main"]["dr"], an, meas["main"]["flip_a"],
+                       meas["main"]["flip_b"], meas["main"]["t_ref"],
+                       meas["main"]["t_void"])
+    pred_total = float(np.sum(tpl["main"]["mu_hz"][an]))
+    loc = localisation(meas["main"]["dr"], meas["main"]["C"],
+                       tpl["main"]["mu_hz"], an, station)
+    scan = shift_scan(meas["main"]["dr"], meas["main"]["C"],
+                      tpl["main"]["mu_hz"], an)
+    old = old_direction(station, opac, S, K, M, r0, masks["main"]["window"])
+    ij_pred = tuple(int(round(c)) for c in
+                    np.array([np.argmin(np.abs(station.cx[:, 0] - tx_v)),
+                              np.argmin(np.abs(station.cy[0, :] - ty_v))]))
+    win_amp = {f"{2 * r + 1}x{2 * r + 1}":
+               window_amplitude(meas["main"]["dr"], tpl["main"]["mu_hz"],
+                                meas["main"]["flip_a"],
+                                meas["main"]["flip_b"], ij_pred, r, station,
+                                meas["main"]["t_ref"],
+                                meas["main"]["t_void"], tag=f"radius {r}")
+               for r in (1, 2)}
+    log(f"main: a = {amp['a']:.3f} +- {amp['sigma']:.3f}, chi2/dof "
+        f"{amp['chi2_per_dof']:.2f} (p {amp['p_value']:.3f}); excess "
+        f"{ex['excess_hz']:.3e} +- {ex['err_hz']:.3e} Hz (z {ex['z']:.1f}), "
+        f"predicted {pred_total:.3e}")
+    log(f"localisation: offset {np.round(loc['offset_bins_ij'], 2)} bins "
+        f"(sigma {np.round(loc['sigma_bins_ij'], 2)}), angular "
+        f"{loc['offset_deg']:.2f} +- {loc['sigma_deg']:.2f} deg; "
+        f"z {np.round(loc['z_offset_per_axis'], 2)}; shift scan best "
+        f"{scan['best_shift_bins']}")
+    log(f"old R direction: bin {old['bin']} vs fixed {old['fixed_bin']} "
+        f"({old['separation_bins']:.1f} bins), max|mu_old| "
+        f"{old['mu_max_hz']:.2e} Hz")
+
+    # ---- 3. nested-window tripwire ---------------------------------------
+    com = an & masks["w25"]["analysed"]
+    dr_n = meas["main"]["dr"]
+    dr_w = meas["w25"]["dr"]
+    v_n = np.diag(meas["main"]["C"]).reshape(station.n, station.n)
+    v_w = np.diag(meas["w25"]["C"]).reshape(station.n, station.n)
+    use = com & ((v_n + v_w) > 0) & np.isfinite(dr_n) & np.isfinite(dr_w)
+    z = np.full(dr_n.shape, np.nan)
+    z[use] = (dr_n[use] - dr_w[use]) / np.sqrt(v_n[use] + v_w[use])
+    from scipy.stats import chi2 as chi2dist
+    chi2v = float(np.nansum(z[use] ** 2))
+    dof = int(use.sum())
+    from statistics import NormalDist
+    trip = {"n_bins": dof, "chi2": chi2v, "dof": dof,
+            "chi2_per_dof": chi2v / max(dof, 1),
+            "p_value": float(chi2dist.sf(chi2v, max(dof, 1))),
+            "max_abs_z": float(np.nanmax(np.abs(z[use]))) if dof else None,
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '60,230p' tools/surrogate/validate.py
+RESULTS = os.path.join(ROOT, "experiments/results.jsonl")
+NULL_FILES = ("runs/E02_amendA/fullacc_ref/digi/tracks.npz",
+              "runs/E02_fullacc_ext/digi/tracks.npz")
+REFERENCE = "runs/E02_full_ref/digi/tracks.npz"
+VOIDS = {2.0: "runs/E02_void_L2.0/digi/tracks.npz",
+         1.5: "runs/E02_void_L1.5/digi/tracks.npz",
+         1.0: "runs/E02_void_L1.0/digi/tracks.npz",
+         0.7: "runs/E02_void_L0.7/digi/tracks.npz",
+         0.5: "runs/E02_void_L0.5/digi/tracks.npz",
+         0.3: "runs/E02_void_L0.3/digi/tracks.npz"}
+VOID_Z = vd.Z_VOID_M
+BIN_DEG = 3.0
+
+
+# --------------------------------------------------------------- utilities
+
+def measured_maps(paths, station):
+    """(reco, truth) rate maps and the summed exposure of MIP tracks.
+
+    The station's azimuth *and* tilt define the world -> detector map (E07);
+    at zero tilt this is the historical azimuth-only arithmetic.
+    """
+    rec = np.zeros((station.n, station.n))
+    tru = np.zeros((station.n, station.n))
+    exp = 0.0
+    for p in paths:
+        tr = vd.load_tracks(os.path.join(ROOT, p))
+        m = vd.sample_mask(tr, "mip")
+        exp += float(tr["_meta"]["exposure_s"])
+        rec += vd.bin_map(tr, m, station.edges, station.azimuth_deg,
+                          station.tilt_deg, station.tilt_dir)
+        truth = {"theta_deg": tr["theta_true_deg"],
+                 "phi_deg": tr["phi_true_deg"]}
+        tx_t, ty_t = vd.tan_coords(truth, m, station.azimuth_deg,
+                                   station.tilt_deg, station.tilt_dir)
+        tru += np.histogram2d(tx_t, ty_t,
+                              bins=(station.edges, station.edges))[0]
+    return rec / exp, tru / exp, exp
+
+
+def closure(meas, pred, exposure, min_counts=5.0, theta=None,
+            theta_max=90.0):
+    """Poisson chi2, normalisation and structured residuals of a rate map."""
+    from scipy.stats import chi2
+    n_meas = np.asarray(meas, float) * exposure
+    n_exp = np.asarray(pred, float) * exposure
+    sel = (n_exp >= min_counts) & np.isfinite(n_exp)
+    if theta is not None:
+        sel &= (theta >= 0) & (theta < theta_max)
+    chi2v = float(np.sum((n_meas[sel] - n_exp[sel]) ** 2 / n_exp[sel]))
+    dof = int(sel.sum())
+    frac = np.divide(n_meas - n_exp, n_exp, out=np.full_like(n_exp, np.nan),
+                     where=n_exp > 0)
+    # one normalisation nuisance: Poisson ML scale of the prediction
+    k_norm = float(np.sum(n_meas[sel]) / np.sum(n_exp[sel])) if dof else 1.0
+    ne2 = n_exp * k_norm
+    chi2p = float(np.sum((n_meas[sel] - ne2[sel]) ** 2 / ne2[sel]))
+    out = {"n_bins": dof, "chi2": chi2v,
+           "chi2_per_dof": chi2v / max(dof, 1),
+           "p_value": float(chi2.sf(chi2v, max(dof, 1))) if dof else None,
+           "norm_profiled": k_norm,
+           "chi2_profiled": chi2p,
+           "chi2_per_dof_profiled": chi2p / max(dof - 1, 1),
+           "p_value_profiled": float(chi2.sf(chi2p, max(dof - 1, 1)))
+           if dof > 1 else None,
+           "total_meas_hz": float(np.sum(n_meas[sel])) / exposure,
+           "total_pred_hz": float(np.sum(n_exp[sel])) / exposure,
+           "total_ratio_meas_over_pred": (float(np.sum(n_meas[sel]) /
+                                                np.sum(n_exp[sel]))
+                                          if dof else None),
+           "mean_frac_residual": (float(np.average(frac[sel],
+                                                   weights=n_exp[sel]))
+                                  if dof else None)}
+    if theta is not None:
+        strata = []
+        for lo, hi in ((0, 5), (5, 10), (10, 12), (12, 15), (15, 17),
+                       (17, 20), (20, 25), (25, 40)):
+            k = sel & (theta >= lo) & (theta < hi)
+            if k.sum():
+                strata.append({"theta_deg": [lo, hi],
+                               "n_bins": int(k.sum()),
+                               "mean_frac_residual": float(
+                                   np.average(frac[k], weights=n_exp[k])),
+                               "total_ratio": float(np.nansum(n_meas[k]) /
+                                                    max(np.nansum(n_exp[k]),
+                                                        1e-30))})
+        out["by_theta"] = strata
+    # 2-D structured residual: 3x3 uniform smoothing, weighted
+    from scipy.ndimage import uniform_filter
+    num = uniform_filter(np.nan_to_num(frac * n_exp), size=3, mode="nearest")
+    den = uniform_filter(np.nan_to_num(n_exp), size=3, mode="nearest")
+    sm = np.divide(num, den, out=np.full_like(num, np.nan), where=den > 0)
+    mask = uniform_filter(np.nan_to_num(n_exp), size=3) > 25
+    if mask.any():
+        out["max_smoothed_frac_residual"] = float(np.nanmax(np.abs(sm[mask])))
+    return out
+
+
+def theta_profile(meas, pred, exposure, theta, edges):
+    """Aggregated meas/pred ratio in fine zenith-angle bins (cut-edge check)."""
+    n_meas = np.asarray(meas, float) * exposure
+    n_exp = np.asarray(pred, float) * exposure
+    th = np.asarray(theta, float)
+    rows = []
+    for lo, hi in zip(np.asarray(edges, float)[:-1],
+                      np.asarray(edges, float)[1:]):
+        k = (th >= lo) & (th < hi)
+        m, e = float(n_meas[k].sum()), float(n_exp[k].sum())
+        if e > 0:
+            rows.append({"theta_deg": [float(lo), float(hi)],
+                         "n_meas": m, "n_pred": e,
+                         "ratio": m / e if e else None})
+    return rows
+
+
+def flip_covariance(a, b, nbin, exposure):
+    """Exact covariance of the paired count difference from event flips.
+
+    A vanish contributes -1 to a, an appear +1 to b, and a move a->b
+    contributes -1 to a and +1 to b.  Returns ``(C, V)`` with C = V V^T/T^2.
+    """
+    n = nbin * nbin
+    V = np.zeros((n, len(a)))
+    a = np.asarray(a, np.int64)
+    b = np.asarray(b, np.int64)
+    ka = a >= 0
+    kb = b >= 0
+    V[b[kb], np.flatnonzero(kb)] += 1.0
+    V[a[ka], np.flatnonzero(ka)] -= 1.0
+    return V @ V.T / float(exposure) ** 2, V
+
+
+def gls_amplitude(dr, mu, C, V):
+    """GLS amplitude and its error on the bins where the template lives."""
+    dr = np.asarray(dr, float).ravel()
+    mu = np.asarray(mu, float).ravel()
+    support = np.flatnonzero((V != 0).any(axis=1) |
+                             (np.abs(mu) > 1e-4 * np.abs(mu).max()))
+    Cs = C[np.ix_(support, support)]
+    Ci = np.linalg.pinv(Cs, rcond=1e-6, hermitian=True)
+    d = dr[support]
+    m = mu[support]
+    den = float(m @ Ci @ m)
+    num = float(m @ Ci @ d)
+    a = num / den if den > 0 else np.nan
+    sig = 1.0 / math.sqrt(den) if den > 0 else np.nan
+    chi2 = float((d - a * m) @ Ci @ (d - a * m))
+    return {"a": a, "sigma": sig, "n_support": int(len(support)),
+            "rank": int(np.linalg.matrix_rank(Cs)) if len(support) else 0,
+            "chi2": chi2, "ndof": int(max(np.linalg.matrix_rank(Cs) - 1,
+                                         1))}
+
+
+def diag_amplitude(dr, mu, C):
+    dr = np.asarray(dr, float).ravel()
+    mu = np.asarray(mu, float).ravel()
+    dg = np.diag(C)
+    sel = dg > 0
+    w = 1.0 / dg[sel]
+    den = float(np.sum(mu[sel] ** 2 * w))
+    num = float(np.sum(mu[sel] * dr[sel] * w))
+    return {"a": num / den if den else np.nan,
+            "sigma": 1.0 / math.sqrt(den) if den else np.nan,
+            "n_bins": int(sel.sum())}
+
+
+# --------------------------------------------------------------- figures
+
+def _figures(res, S_info, k_info, station, opac, amp, maps, fig_closure):
+    import matplotlib
+    matplotlib.use("Agg")
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n "void_centre\|void_size\|size_m" experiments/configs/S01_geom_L4.0.cfg experiments/configs/S01_geom_L3.0.cfg configs/geometry/E02_geom_void.cfg configs/geometry/*void*.cfg 2>/dev/null | head -20; echo ===; ls runs/E03_null60/analysis/
+experiments/configs/S01_geom_L4.0.cfg:79:void_size_m = 4.0
+experiments/configs/S01_geom_L3.0.cfg:79:void_size_m = 3.0
+===
+closure_maps.npz
+null60_closure.json
+s01_recheck_v2.json
+S_fit_v2.json
+station_null60.npz
+survival_table_v2.npz
+survival_vs_opacity_null60.npz
+survival_vs_opacity_null60_tail.npz
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '70,90p' experiments/configs/S01_geom_L4.0.cfg; echo ===; grep -n "Z_VOID_M\|DET_AZIMUTH\|DEFAULT_TAN_MAX\|DEFAULT_BIN_DEG" tools/analysis/void_detection.py | head; echo ===; python -c "
+import json;d=json.load(open('runs/E03_null60/analysis/s01_recheck_v2.json'));print(list(d));print(json.dumps(d['step2'],indent=1)[:1500])"
+det_layer_z_2 = 0.315
+det_layer_z_3 = 0.377
+# Detector G4Region production cut (E01 spec: 0.1 mm)
+det_cut_mm = 0.1
+
+
+# ---- void: L = 4.0 m cube ----
+outside_air_material = vacuum
+void_shape = box
+void_size_m = 4.0
+void_center_m = 0 0 14.600919690150668
+void_rot_deg = 61
+void_material = G4_AIR
+===
+62:DET_AZIMUTH_DEG = 61.0         # configs/geometry/sw_stairs_15m_az61_full.cfg
+63:DEFAULT_BIN_DEG = 3.0          # as_fitted 68 % resolution (E01 r2)
+64:DEFAULT_TAN_MAX = 1.0
+123:def detector_rotation(azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0, tilt_dir=1):
+153:def to_detector_frame(u_world, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+168:def tan_coords(tr, mask, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+190:def bin_edges(bin_deg=DEFAULT_BIN_DEG, tan_max=DEFAULT_TAN_MAX):
+218:def bin_map(tr, mask, edges, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+227:def rate_map(tr, exposure, mask, edges, azimuth_deg=DET_AZIMUTH_DEG,
+1111:Z_VOID_M = 14.600919690150668     # void centre above the detector plane
+===
+/bin/bash: line 1: python: command not found
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python -c "
+import json;d=json.load(open('runs/E03_null60/analysis/s01_recheck_v2.json'));print(list(d));print(json.dumps(d['step2'],indent=1)[:2500])"
+['created', 'S_valid_range_mwe', 's01_reference', 'step1', 'step2', 'stability']
+{
+ "per_L": {
+  "2.0": {
+   "a": 1.803434495120073,
+   "sigma": 0.7057609913648477,
+   "chi2": 90.39094696768467,
+   "ndof": 92,
+   "diag_a": 1.6126091493952222,
+   "diag_sigma": 1.0034425487371061,
+   "window_3x3_z": 0.8699275445402714,
+   "n_flips": 412
+  },
+  "1.5": {
+   "a": 1.3132729795425684,
+   "sigma": 0.9399301291265778,
+   "chi2": 98.03577318777369,
+   "ndof": 101,
+   "diag_a": 1.7763089231305673,
+   "diag_sigma": 1.4526445690814398,
+   "window_3x3_z": 0.027973243617003877,
+   "n_flips": 340
+  },
+  "1.0": {
+   "a": 3.4115231404921658,
+   "sigma": 2.39332078784915,
+   "chi2": 119.06491003388774,
+   "ndof": 109,
+   "diag_a": 6.179071043617498,
+   "diag_sigma": 4.061883613918018,
+   "window_3x3_z": 1.114268981402476,
+   "n_flips": 292
+  },
+  "0.7": {
+   "a": 0.6220382586345247,
+   "sigma": 3.0743863347939038,
+   "chi2": 127.86744137647375,
+   "ndof": 123,
+   "diag_a": 0.2973265382835243,
+   "diag_sigma": 5.761830567128539,
+   "window_3x3_z": -0.48537511762679453,
+   "n_flips": 296
+  },
+  "0.5": {
+   "a": 1.1984322228197832,
+   "sigma": 3.319910596946281,
+   "chi2": 94.94998393004528,
+   "ndof": 126,
+   "diag_a": 2.6212854476847327,
+   "diag_sigma": 7.510545442658288,
+   "window_3x3_z": -0.3352874122822141,
+   "n_flips": 324
+  },
+  "0.3": {
+   "a": 1.222148960802778,
+   "sigma": 5.360605567357853,
+   "chi2": 157.82387617876796,
+   "ndof": 156,
+   "diag_a": -0.5349352393255585,
+   "diag_sigma": 14.662210085743633,
+   "window_3x3_z": -0.24293410482865735,
+   "n_flips": 572
+  }
+ },
+ "joint": {
+  "a": 1.6696902251630839,
+  "sigma": 0.5310856191970752,
+  "n_sizes": 6
+ }
+}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n "class BoxVoid" -A 30 tools/surrogate/geometry.py; echo ===; grep -n "def void_template" -A 40 tools/surrogate/model.py
+260:class BoxVoid:
+261-    """An air box: centre [m], side lengths [m], yaw about Z [deg]."""
+262-
+263-    def __init__(self, centre, size, yaw_deg=0.0, material="G4_AIR"):
+264-        self.centre = np.asarray(centre, float).reshape(3)
+265-        s = np.asarray(size, float).reshape(-1)
+266-        if s.size == 1:
+267-            s = np.repeat(s, 3)
+268-        if s.size != 3:
+269-            raise ValueError("void size must be 1 or 3 numbers")
+270-        self.size = s
+271-        self.half = 0.5 * s
+272-        self.yaw_deg = float(yaw_deg)
+273-        self.material = material
+274-        a = math.radians(self.yaw_deg)
+275-        self.R = np.array([[math.cos(a), -math.sin(a), 0.0],
+276-                           [math.sin(a), math.cos(a), 0.0],
+277-                           [0.0, 0.0, 1.0]])
+278-
+279-    def chord(self, origins, dirs):
+280-        """Chord length [m] of each ray through the box (slab intersection)."""
+281-        o = np.asarray(origins, float).reshape(-1, 3)
+282-        u = np.asarray(dirs, float).reshape(-1, 3)
+283-        # world -> box frame
+284-        oo = (o - self.centre) @ self.R
+285-        uu = u @ self.R
+286-        with np.errstate(divide="ignore", invalid="ignore"):
+287-            inv = np.where(np.abs(uu) > 1e-15, 1.0 / uu, np.inf)
+288-        t1 = (-self.half - oo) * inv
+289-        t2 = (self.half - oo) * inv
+290-        lo = np.minimum(t1, t2)
+===
+211:def void_template(station, box, survival, kernel, opac, n_ang=4, rho=2.3,
+212-                  r0=None, margin_bins=2, msc=None, window_mask=None,
+213-                  strict_range=False):
+214-    """Delta-rate template [Hz] on the reco grid for one void.
+215-
+216-    The chain is ``K (M (r0_sampled (R - 1)))``: both kernels are applied, so
+217-    the template lives in the same space as the measured paired maps.  ``msc``
+218-    may be ``None`` (no MSc smearing; the old behaviour, flagged in the
+219-    output).  ``window_mask`` is the generator's hard window in *sampled*
+220-    space (for E03 windows); ``opac`` must cover at least the void's angular
+221-    footprint plus the kernel margin; the returned map is on the full station
+222-    grid.
+223-    """
+224-    # angular position of the void centre in the detector frame (E07: the
+225-    # world -> detector map is R^T d; the pre-E07 code applied R, which is
+226-    # only invisible for voids on the detector axis)
+227-    tx0, ty0 = station.local_slopes(box.centre)
+228-    dist = float(np.linalg.norm(box.centre - station.origin))
+229-    rad_deg = box.angular_radius(dist)
+230-    half_deg = 0.5 * station.bin_deg
+231-    radius_bins = int(math.ceil((rad_deg + half_deg) / station.bin_deg)) \
+232-        + margin_bins
+233-    # evaluate only the void footprint + kernel margin: outside it the ratio
+234-    # is exactly 1 (chord = 0), so this is a pure speed fix (E03 dense grid)
+235-    wx, wy = station.window(tx0, ty0, radius_bins)
+236-    ox, oy = opac.slices
+237-    lx = slice(max(wx.start, ox.start), min(wx.stop, ox.stop))
+238-    ly = slice(max(wy.start, oy.start), min(wy.stop, oy.stop))
+239-    if lx.start >= lx.stop or ly.start >= ly.stop:
+240-        raise ValueError("opacity window does not cover the void footprint")
+241-    sub = opac.subset(slice(lx.start - ox.start, lx.stop - ox.start),
+242-                      slice(ly.start - oy.start, ly.stop - oy.start))
+243-    R, dx_eff, rng = void_ratio_map(station, box, survival, sub, n_ang=n_ang,
+244-                                    rho=rho, strict_range=strict_range)
+245-    full = np.ones((station.n, station.n))
+246-    full[lx, ly] = R
+247-    if r0 is None:
+248-        r0 = null_rate_map(station, survival, opac_full_x(station, opac))
+249-    src = r0 * (full - 1.0)
+250-    if window_mask is not None:
+251-        src = src * np.asarray(window_mask, float)
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '442,545p' tools/analysis/e03_anchor.py
+def _read_events(path):
+    import uproot
+    with uproot.open(path) as f:
+        t = f["events"]
+        return {k: t[k].array(library="np") for k in t.keys()}
+
+
+def _unit_dirs(theta_deg, phi_deg):
+    t = np.radians(np.asarray(theta_deg, float))
+    p = np.radians(np.asarray(phi_deg, float))
+    return np.stack([np.sin(t) * np.sin(p), np.sin(t) * np.cos(p),
+                     np.cos(t)], axis=-1)
+
+
+def pairing_check(ref_root, void_root, n_events, axis, thresholds=(10, 12, 15,
+                                                                  20)):
+    """Bit identity of the events away from the void cone, and the flips."""
+    r = _read_events(ref_root)
+    v = _read_events(void_root)
+    iev_r = np.asarray(r["event"], np.int64)
+    iev_v = np.asarray(v["event"], np.int64)
+    keep = iev_v < n_events                       # the void run's prefix
+    iev_v = iev_v[keep]
+    order = np.argsort(iev_r)
+    iev_r = iev_r[order]
+    for k in r:
+        r[k] = r[k][order]
+    v = {k: (val[keep] if k != "event" else iev_v) for k, val in v.items()}
+    pos = np.searchsorted(iev_r, iev_v)
+    ok = (pos < len(iev_r)) & (iev_r[np.clip(pos, 0, len(iev_r) - 1)] == iev_v)
+    pos = pos[ok]
+    cols = [k for k in r if k != "event"]
+    identical = np.ones(len(pos), bool)
+    per_col = {}
+    for k in cols:
+        a = np.asarray(r[k], float)[pos]
+        b = np.asarray(v[k], float)[ok]
+        eq = (a == b) | (np.isnan(a) & np.isnan(b))
+        per_col[k] = int(np.sum(~eq))
+        identical &= eq
+    u = _unit_dirs(v["theta_true_deg"][ok], v["phi_true_deg"][ok])
+    cosang = np.clip(u @ axis, -1.0, 1.0)
+    ang = np.degrees(np.arccos(cosang))
+    away = ang > CONE_DEG
+    by_cone = {}
+    for th in thresholds:
+        aw = ang > th
+        by_cone[str(th)] = {
+            "n_away": int(aw.sum()),
+            "n_not_identical": int(np.sum(aw & ~identical)),
+            "fraction_identical": (float(identical[aw].mean())
+                                   if aw.sum() else None)}
+    bad = np.flatnonzero(away & ~identical)
+    # rows present in only one of the two runs (an event may gain or lose its
+    # last bar hit): they must sit in the void cone
+    ur = _unit_dirs(r["theta_true_deg"], r["phi_true_deg"])
+    uv = _unit_dirs(v["theta_true_deg"], v["phi_true_deg"])
+    ang_r = np.degrees(np.arccos(np.clip(ur @ axis, -1.0, 1.0)))
+    ang_v = np.degrees(np.arccos(np.clip(uv @ axis, -1.0, 1.0)))
+    only_r = np.setdiff1d(iev_r, iev_v)
+    only_v = np.setdiff1d(iev_v, iev_r)
+    out_only = {}
+    for name, ids, angs in (("only_ref", only_r, ang_r),
+                            ("only_void", only_v, ang_v)):
+        m = np.isin(np.asarray(r["event"] if name == "only_ref"
+                               else v["event"], np.int64), ids)
+        a = angs[m]
+        out_only[name] = {
+            "n": int(m.sum()),
+            "fraction_inside_15deg_of_axis": (float(np.mean(a < 15.0))
+                                              if a.size else None),
+            "median_angle_deg": float(np.median(a)) if a.size else None}
+    d_rock = (np.asarray(r["rock_before_m"], float)[pos]
+              - np.asarray(v["rock_before_m"], float)[ok])
+    return {"ref": os.path.relpath(ref_root, ROOT),
+            "void": os.path.relpath(void_root, ROOT),
+            "n_events_void_range": int(n_events),
+            "n_rows_ref": int(len(iev_r)), "n_rows_void": int(len(iev_v)),
+            "n_common": int(len(pos)),
+            "n_identical_all": int(identical.sum()),
+            "fraction_identical_all": (float(identical.mean())
+                                       if len(pos) else None),
+            "cone_deg": CONE_DEG,
+            "cone_definition": "angle between the arrival direction and the "
+                               "void axis (a zenith-only criterion is invalid "
+                               "off-axis); the cube subtends ~8.5 deg radius, "
+                               "~10.5 deg to a corner",
+            "by_cone": by_cone,
+            "rows_in_one_run_only": out_only,
+            "n_away": int(away.sum()),
+            "n_away_not_identical": int(np.sum(away & ~identical)),
+            "fraction_identical_away": (float(identical[away].mean())
+                                        if away.sum() else None),
+            "n_inside_cone": int((~away).sum()),
+            "n_inside_cone_not_identical": int(np.sum(~away & ~identical)),
+            "away_not_identical_angles_deg": np.round(ang[bad], 2).tolist(),
+            "away_not_identical_median_abs_drock_m": (float(np.median(
+                np.abs(d_rock[bad]))) if len(bad) else None),
+            "per_column_differences": per_col,
+            "pass": bool(by_cone["15"]["n_not_identical"] == 0)}
+
+
+def seeds_independent(ref_a, ref_b, n=2000):
+    """Are two reference runs RNG-independent?  Compare a continuous column."""
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n "DEG\|cone\|threshold" tools/analysis/e02_pairing.py | head -30; echo ===; grep -n "angular_radius" -A 8 tools/surrogate/geometry.py | head -20
+2:"""E02 pairing check: are events away from the void cone identical?
+6:columns; events whose true arrival direction is outside the void cone
+7:(``--threshold-deg``) must be identical.  Reports the identical fraction,
+15:        --max-event 250000 --threshold-deg 8 -o runs/E02_pilot/pairing_L2.0.json
+48:    ap.add_argument("--threshold-deg", type=float, default=8.0,
+50:                         "the void cone'")
+82:    away = theta > args.threshold_deg
+87:        "threshold_deg": args.threshold_deg,
+105:                      "event ID; 'away' = theta_true > threshold",
+===
+301:    def angular_radius(self, distance_m):
+302-        """Rough half-angle [deg] of the box seen at ``distance_m``."""
+303-        r = math.sqrt(sum((0.5 * s) ** 2 for s in self.size[:2]))
+304-        return math.degrees(math.atan2(r, distance_m))
+305-
+306-    def as_dict(self):
+307-        return {"shape": "box", "centre_m": self.centre.tolist(),
+308-                "size_m": self.size.tolist(), "yaw_deg": self.yaw_deg,
+309-                "material": self.material}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n "BoxVoid\|yaw\|rot" tools/surrogate/validate.py | head; echo ===; grep -n "void_rot\|rot_deg" configs/geometry/sw_stairs_15m_az61_full.cfg | head; echo ===; sed -n '353,420p' tools/surrogate/validate.py
+52:from surrogate.geometry import BoxVoid, Station, load_meshes  # noqa: E402
+457:        tpl = void_template(station, BoxVoid((0, 0, VOID_Z), L, yaw_deg=61.0),
+528:    box = BoxVoid((0, 0, VOID_Z), 4.0, yaw_deg=61.0)
+654:    print("wrote", os.path.relpath(OUT, ROOT), "in %.1f s"
+===
+===
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    t_start = time.time()
+    station = Station(name="E02_sw_stairs", bin_deg=BIN_DEG, tan_max=1.0)
+    terr, tun = load_meshes()
+
+    print("fit S...", flush=True)
+    S, s_info = fit_survival()
+    print("build K and M...", flush=True)
+    K, k_info = build_kernel()
+    M, m_info = build_msc_kernel()
+    print("done fits", flush=True)
+
+    t0 = time.time()
+    cache = os.path.join(OUT, "station_E02.npz")
+    if os.path.exists(cache):
+        z = np.load(cache)
+        opac = StationOpacities.__new__(StationOpacities)
+        opac.station, opac.n_ap, opac.density = station, 4, 2.3
+        opac.ox, opac.oy, opac.dirs = z["ox"], z["oy"], z["dirs"]
+        opac.X_sub, opac.X = z["X_sub"], z["X"]
+        opac.slices = (slice(0, station.n), slice(0, station.n))
+        opac.tx, opac.ty = station.cx, station.cy
+        t_opac = 0.0
+        print("station opacities loaded from cache", flush=True)
+    else:
+        print("station opacities...", flush=True)
+        t0 = time.time()
+        opac = StationOpacities(station, terr, tun)
+        t_opac = time.time() - t0
+        np.savez_compressed(cache, ox=opac.ox, oy=opac.oy, dirs=opac.dirs,
+                            X_sub=opac.X_sub, X=opac.X)
+        print("opacities done %.1fs" % t_opac, flush=True)
+    X = opac.X
+    r0 = null_rate_map(station, S, X)
+    theta, _ = station.theta_phi(station.cx, station.cy)
+
+    closure_out = {}
+    fig_closure = {}
+    for key, paths in (("null", NULL_FILES), ("reference", (REFERENCE,))):
+        rec, tru, exp = measured_maps(paths, station)
+        # the generator cut is a cut on the SAMPLED direction; the analytic r0
+        # lives in that space, so the cut is applied there, then the MSc kernel
+        # M (sampled -> arrival) brings the model onto the measured
+        # theta_true_deg map, and K (arrival -> reco) onto the reco map.
+        # (review r1 issue 1: without M the cut edge is mis-modelled)
+        thmax_true = 40.0 if key == "null" else 17.0
+        pred = predicted_reco_map(station, S, X, K, msc=M,
+                                  theta_max_deg=thmax_true)
+        thmax = 38.0 if key == "null" else 15.0
+        c = closure(rec, pred["reco_hz"], exp, theta=np.degrees(theta),
+                    theta_max=thmax)
+        c["exposure_s"] = exp
+        c["theta_max_deg"] = thmax
+        c["generator_theta_max_deg"] = thmax_true
+        # truth-space closure: the MSc fix is validated here (the measured
+        # truth map is the arrival direction, i.e. r0 after M)
+        t = closure(tru, pred["truth_hz"], exp, theta=np.degrees(theta),
+                    theta_max=thmax)
+        t["no_msc"] = closure(tru, null_rate_map(station, S, X,
+                                                theta_max_deg=thmax_true),
+                              exp, theta=np.degrees(theta), theta_max=thmax)
+        c["truth_space"] = t
+        # kernel-only: measured truth -> K -> reco (no analytic rate, no mask)
+        c["k_only"] = closure(rec, K.apply(tru, station, X), exp,
+                              theta=np.degrees(theta), theta_max=thmax)
+        # 1.5 deg profile across the generator cut: truth space with and
+        # without the MSc convolution, and the reco space
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '156,290p' tools/analysis/e03_anchor.py
+def void_box():
+    return BoxVoid(np.asarray(VOID_CENTRE, float), VOID_L, yaw_deg=VOID_YAW)
+
+
+# --------------------------------------------------------------- measured maps
+
+def flip_covariance(a, b, nbin, t_ref, t_void):
+    """Exact covariance of the paired difference from the event-level flips.
+
+    A vanish contributes -1/T_ref, an appear +1/T_void, a move -1/T_ref to
+    its source bin and +1/T_void to its destination (S01 step 2, with the two
+    exposures kept separate; they are equal for these runs).
+    """
+    n = nbin * nbin
+    V = np.zeros((n, len(a)))
+    a = np.asarray(a, np.int64)
+    b = np.asarray(b, np.int64)
+    k = np.flatnonzero(a >= 0)
+    V[a[k], k] -= 1.0 / float(t_ref)
+    k = np.flatnonzero(b >= 0)
+    V[b[k], k] += 1.0 / float(t_void)
+    return V @ V.T, V
+
+
+def measured_pair(ref_path, void_path, station):
+    """Paired Δr [Hz], its flip covariance and the counts, on the tan grid."""
+    ref = vd.load_tracks(os.path.join(ROOT, ref_path))
+    vo = vd.load_tracks(os.path.join(ROOT, void_path))
+    t_ref = float(ref["_meta"]["exposure_s"])
+    t_void = float(vo["_meta"]["exposure_s"])
+    ex = vd.excess_template(ref, vo, station.edges, "mip", t_ref, t_void,
+                            pair=False, paired_err=True)
+    C, V = flip_covariance(ex["flip_a"], ex["flip_b"], station.n, t_ref, t_void)
+    m_ref = vd.sample_mask(ref, "mip")
+    m_void = vd.sample_mask(vo, "mip")
+    n_ref = vd.bin_map(ref, m_ref, station.edges)
+    n_void = vd.bin_map(vo, m_void, station.edges)
+    a = np.asarray(ex["flip_a"], np.int64)
+    b = np.asarray(ex["flip_b"], np.int64)
+    return {
+        "dr": ex["dr"], "C": C, "V": V, "flip_a": a, "flip_b": b,
+        "n_ref": n_ref, "n_void": n_void,
+        "counts_ref": int(m_ref.sum()), "counts_void": int(m_void.sum()),
+        "t_ref": t_ref, "t_void": t_void,
+        "exposure_ratio": t_void / t_ref,
+        "flips": {"n": int(len(a)),
+                  "vanish": int(np.sum((a >= 0) & (b < 0))),
+                  "appear": int(np.sum((a < 0) & (b >= 0))),
+                  "move": int(np.sum((a >= 0) & (b >= 0)))},
+        "dr_meta": {"n_events_ref": int(ref["_meta"].get("events_generated",
+                                                         0)),
+                    "n_events_void": int(vo["_meta"].get("events_generated",
+                                                         0))},
+    }
+
+
+def region_flip_error(a, b, mask, t_ref, t_void):
+    """Variance of the summed Δr over a region, from the crossing flips."""
+    mf = np.asarray(mask, bool).ravel()
+    a = np.asarray(a, np.int64)
+    b = np.asarray(b, np.int64)
+    ina = np.zeros(len(a), bool)
+    inb = np.zeros(len(b), bool)
+    ka, kb = a >= 0, b >= 0
+    ina[ka] = mf[a[ka]]
+    inb[kb] = mf[b[kb]]
+    d = inb.astype(float) / float(t_void) - ina.astype(float) / float(t_ref)
+    return {"crossers": int(np.count_nonzero(d)),
+            "signed_flips": int(round(np.sum(
+                inb.astype(int) - ina.astype(int)))),
+            "err_hz": float(math.sqrt(float(np.sum(d * d))))}
+
+
+# --------------------------------------------------------------- inference
+
+def _dchi2(support, C):
+    """pinv(C) and the chi2 normalisation on the support."""
+    Cs = C[np.ix_(support, support)]
+    Ci = np.linalg.pinv(Cs, rcond=1e-6, hermitian=True)
+    rank = int(np.linalg.matrix_rank(Cs))
+    return Cs, Ci, rank
+
+
+def gls_amplitude(dr, mu, C, mask, tag=""):
+    """GLS amplitude of the template on the bins of ``mask`` that carry data."""
+    dr = np.asarray(dr, float).ravel()
+    mu = np.asarray(mu, float).ravel()
+    m0 = np.abs(mu).max()
+    support = np.flatnonzero(np.asarray(mask, bool).ravel()
+                             & ((np.abs(C) > 0).any(axis=1)
+                                | (np.abs(mu) > 1e-4 * m0)))
+    if support.size < 3:
+        return {"a": float("nan"), "sigma": float("nan"), "tag": tag}
+    Cs, Ci, rank = _dchi2(support, C)
+    d = dr[support]
+    m = mu[support]
+    den = float(m @ Ci @ m)
+    num = float(m @ Ci @ d)
+    a = num / den if den > 0 else float("nan")
+    sig = 1.0 / math.sqrt(den) if den > 0 else float("nan")
+    r = d - a * m
+    chi2 = float(r @ Ci @ r)
+    ndof = max(rank - 1, 1)
+    from scipy.stats import chi2 as chi2dist
+    out = {"a": a, "sigma": sig, "z_from_zero": a / sig if sig else None,
+           "n_support": int(support.size), "rank": rank,
+           "chi2": chi2, "ndof": ndof, "chi2_per_dof": chi2 / ndof,
+           "p_value": float(chi2dist.sf(chi2, ndof)), "tag": tag}
+    # diagonal (move-blind) cross-check
+    dg = np.diag(C)[support]
+    keep = dg > 0
+    if keep.any():
+        w = 1.0 / dg[keep]
+        den_d = float(m[keep] @ (w * m[keep]))
+        out["diag_a"] = float(m[keep] @ (w * d[keep])) / den_d
+        out["diag_sigma"] = 1.0 / math.sqrt(den_d)
+    return out
+
+
+def region_excess(dr, mask, a, b, t_ref, t_void):
+    """Total paired excess over a region with its flip-based error."""
+    dr = np.asarray(dr, float)
+    d = float(np.sum(dr[np.asarray(mask, bool)]))
+    e = region_flip_error(a, b, mask, t_ref, t_void)
+    return {"excess_hz": d, "err_hz": e["err_hz"],
+            "z": d / e["err_hz"] if e["err_hz"] else None,
+            "crossing_flips": e["crossers"],
+            "signed_flips": e["signed_flips"]}
+
+
+def localisation(dr, C, mu, mask, station):
+    """Template-weighted centroid of the data vs the template's own centroid.
+
+    Weights are the template (matched centroid): the data centroid is
+    ``sum(w dr)/sum(w)`` with ``w = mu`` in the region, and its covariance is
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '818,965p' tools/analysis/void_detection.py
+def paired_reference(tr_ref, n_events_void):
+    """Restrict the reference to the first n_events_void generated events.
+
+    The paired runs use identical seeds, so events 0..N_void-1 are the same
+    and the difference cancels their statistical fluctuation.
+    """
+    if "event" not in tr_ref or not n_events_void:
+        return tr_ref
+    ev = np.asarray(tr_ref["event"], dtype=np.int64)
+    keep = ev < int(n_events_void)
+    out = dict(tr_ref)
+    for k, v in list(out.items()):
+        if k == "_meta":
+            continue
+        if isinstance(v, np.ndarray) and v.shape[:1] == ev.shape:
+            out[k] = v[keep]
+    return out
+
+
+def _event_bin_index(tr, mask, edges):
+    """Per-event flat 2D bin index (or -1 outside the map)."""
+    tx, ty = tan_coords(tr, mask)
+    e = np.asarray(edges, float)
+    n = len(e) - 1
+    ix = np.digitize(tx, e) - 1
+    iy = np.digitize(ty, e) - 1
+    flat = ix * n + iy
+    ok = (ix >= 0) & (ix < n) & (iy >= 0) & (iy < n)
+    ev = np.asarray(tr["event"], dtype=np.int64)
+    out = np.full(len(ev), -1, dtype=np.int64)
+    out[mask] = np.where(ok, flat, -1)
+    return ev, out
+
+
+def flip_lists(tr_ref, tr_void, edges, sample, n_events_void=None):
+    """Flat (old, new) 2D bin indices of the events whose bin changed.
+
+    The union of both event sets is used, so an event that is detected in
+    only one of the two runs is a flip too (its missing side is -1).
+    """
+    mref = sample_mask(tr_ref, sample)
+    mvoid = sample_mask(tr_void, sample)
+    ev_r, br = _event_bin_index(tr_ref, mref, edges)
+    ev_v, bv = _event_bin_index(tr_void, mvoid, edges)
+    if n_events_void:
+        keep = np.asarray(ev_r) < int(n_events_void)
+        ev_r, br = ev_r[keep], br[keep]
+    map_r = dict(zip(np.asarray(ev_r).tolist(), np.asarray(br).tolist()))
+    map_v = dict(zip(np.asarray(ev_v).tolist(), np.asarray(bv).tolist()))
+    ids = sorted(set(map_r) | set(map_v))
+    a = np.array([map_r.get(e, -1) for e in ids], dtype=np.int64)
+    b = np.array([map_v.get(e, -1) for e in ids], dtype=np.int64)
+    ch = a != b
+    return a[ch], b[ch]
+
+
+def paired_error(tr_ref, tr_void, edges, sample, nbin, n_events_void):
+    """Per-bin paired-difference variance from event-level flips.
+
+    For an event whose bin changes a -> b, the difference n_void - n_ref
+    contributes +1 to b and -1 to a; the variance of the difference in each
+    of those bins is estimated by the number of such flips.  This is much
+    smaller than the independent-Poisson error and is the relevant MC error
+    of the paired template.
+    """
+    a, b = flip_lists(tr_ref, tr_void, edges, sample, n_events_void)
+    c = np.zeros(nbin * nbin, dtype=float)
+    np.add.at(c, a[a >= 0], 1.0)
+    np.add.at(c, b[b >= 0], 1.0)
+    return c.reshape(nbin, nbin)
+
+
+def window_flip_error(a, b, shape, ij, radius, exposure):
+    """MC error of the *window sum* of the paired difference.
+
+    The sum over a window of n_void - n_ref changes by +-1 for every event
+    that flips into or out of the window; flips between two bins inside the
+    window cancel exactly.  Var(sum_W) = number of window-crossing flips, so
+    this is smaller (and correct) compared with adding the per-bin flip
+    errors in quadrature.
+    """
+    n = shape[0]
+    i, j = ij
+    W = np.zeros((n, n), dtype=bool)
+    W[max(i - radius, 0):min(i + radius + 1, n),
+      max(j - radius, 0):min(j + radius + 1, n)] = True
+    Wf = W.ravel()
+    a = np.asarray(a, np.int64)
+    b = np.asarray(b, np.int64)
+    ina = Wf[np.clip(a, 0, Wf.size - 1)] & (a >= 0)
+    inb = Wf[np.clip(b, 0, Wf.size - 1)] & (b >= 0)
+    d = inb.astype(np.int64) - ina.astype(np.int64)
+    return {"crossers": int(np.count_nonzero(d)),
+            "signed_flips": int(d.sum()),
+            "err_hz": (math.sqrt(float(np.sum(d ** 2))) / float(exposure)
+                       if exposure else None),
+            "signed_hz": (float(d.sum()) / float(exposure)
+                          if exposure else None)}
+
+
+def excess_template(tr_ref, tr_void, edges, sample, exposure_ref,
+                    exposure_void, n_events_void=None, pair=True,
+                    paired_err=True):
+    """r0, dr and their (conservative) Poisson errors per bin.
+
+    When `pair` is used, the reference is restricted to the void run's event
+    range and its exposure is scaled to that prefix (N_ref is proportional to
+    exposure), so that r0 and r_void refer to the same event set.  With a
+    dedicated paired reference run (Amendment A targeted templates) pass
+    pair=False and n_events_void=None; the paired error is still computed.
+    """
+    m_ref = sample_mask(tr_ref, sample)
+    m_void = sample_mask(tr_void, sample)
+    exp_ref_used = float(exposure_ref)
+    ref = tr_ref
+    n_gen_ref = tr_ref.get("_meta", {}).get("events_generated")
+    if pair and n_events_void and n_gen_ref:
+        exp_ref_used = float(exposure_ref) * float(n_events_void) / float(n_gen_ref)
+        ref = paired_reference(tr_ref, n_events_void)
+    r0, n0 = rate_map(ref, exp_ref_used, sample_mask(ref, sample), edges)
+    rv, nv = rate_map(tr_void, exposure_void, m_void, edges)
+    dr = rv - r0
+    # conservative (independent-Poisson) per-bin error; the paired error is
+    # smaller (the same events appear in both runs)
+    err = np.sqrt(n0 / exp_ref_used ** 2 + nv / float(exposure_void) ** 2)
+    nbin = len(edges) - 1
+    if paired_err:
+        flip_a, flip_b = flip_lists(tr_ref, tr_void, edges, sample,
+                                    n_events_void)
+        c = np.zeros(nbin * nbin, dtype=float)
+        np.add.at(c, flip_a[flip_a >= 0], 1.0)
+        np.add.at(c, flip_b[flip_b >= 0], 1.0)
+        flips = c.reshape(nbin, nbin)
+        err_paired = np.sqrt(flips) / float(exposure_void)
+    else:
+        flips = np.zeros((nbin, nbin))
+        err_paired = None
+        flip_a = flip_b = None
+    r0_full, n0_full = rate_map(tr_ref, exposure_ref, m_ref, edges)
+    return {"r0": r0, "dr": dr, "err": err, "err_paired": err_paired,
+            "flips": flips, "flip_a": flip_a, "flip_b": flip_b,
+            "n0": n0, "nv": nv,
+            "r0_full": r0_full, "n0_full": n0_full,
+            "t_ref": exposure_ref, "t_ref_used": exp_ref_used,
+            "t_void": exposure_void}
+
+
+def window_stats(dr, err, err_paired=None, flip_a=None, flip_b=None,
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '420,520p' tools/surrogate/validate.py
+# without the MSc convolution, and the reco space
+        e_edges = np.arange(6.0, 25.5, 1.5)
+        thd = np.degrees(theta)
+        c["edge_profile"] = {
+            "theta_bin_deg": e_edges.tolist(),
+            "truth": theta_profile(tru, pred["truth_hz"], exp, thd, e_edges),
+            "truth_no_msc": theta_profile(
+                tru, null_rate_map(station, S, X, theta_max_deg=thmax_true),
+                exp, thd, e_edges),
+            "reco": theta_profile(rec, pred["reco_hz"], exp, thd, e_edges),
+            "reco_no_msc": theta_profile(
+                rec, K.apply(null_rate_map(station, S, X,
+                                           theta_max_deg=thmax_true),
+                             station, X), exp, thd, e_edges)}
+        closure_out[key] = c
+        fig_closure[key] = {"meas": rec * exp, "pred": pred["reco_hz"] * exp,
+                            "theta": np.degrees(theta),
+                            "theta_max": thmax}
+        print(f"closure {key}: chi2/dof {c['chi2_per_dof']:.3f} "
+              f"p={c['p_value']:.4f} ratio {c['total_ratio_meas_over_pred']:.3f}"
+              f" | truth chi2/dof {t['chi2_per_dof']:.3f} "
+              f"p={t['p_value']:.4f} ratio {t['total_ratio_meas_over_pred']:.3f}",
+              flush=True)
+
+    # ---- step 2: combined amplitude -------------------------------------
+    ref = vd.load_tracks(os.path.join(ROOT, REFERENCE))
+    exp_ref = float(ref["_meta"]["exposure_s"])
+    per_L = {}
+    joint_num = joint_den = 0.0
+    for L, p in VOIDS.items():
+        vo = vd.load_tracks(os.path.join(ROOT, p))
+        exp_v = float(vo["_meta"]["exposure_s"])
+        nvoid = int(vo["_meta"]["events_generated"])
+        ex = vd.excess_template(ref, vo, station.edges, "mip", exp_ref, exp_v,
+                                nvoid, pair=True, paired_err=True)
+        t0 = time.time()
+        print("template L", L, flush=True)
+        tpl = void_template(station, BoxVoid((0, 0, VOID_Z), L, yaw_deg=61.0),
+                            S, K, opac, n_ang=4, msc=M)
+        t_tpl = time.time() - t0
+        mu = tpl["mu_hz"]
+        rng = tpl["x_range"]
+        if rng["outside_fraction"] > 0:
+            print(f"  L={L}: S(X) extrapolated in "
+                  f"{100 * rng['outside_fraction']:.1f} % of evaluations "
+                  f"(valid {rng['x_valid_mwe'][0]:.1f}-"
+                  f"{rng['x_valid_mwe'][1]:.1f} m.w.e.)", flush=True)
+        a, b = ex["flip_a"], ex["flip_b"]
+        print("covariance L", L, flush=True)
+        C, V = flip_covariance(a, b, station.n, exp_v)
+        fit = gls_amplitude(ex["dr"], mu, C, V)
+        diag = diag_amplitude(ex["dr"], mu, C)
+        win = {}
+        for rad, key in ((1, "3x3"), (2, "5x5")):
+            ij = (station.central, station.central)
+            w = vd.window_flip_error(a, b, (station.n, station.n), ij, rad,
+                                     exp_v)
+            sl = (slice(station.central - rad, station.central + rad + 1),) * 2
+            d_hz = float(ex["dr"][sl].sum())
+            m_hz = float(mu[sl].sum())
+            s_hz = float(w["err_hz"])
+            win[key] = {"d_hz": d_hz, "mu_hz": m_hz, "sigma_hz": s_hz,
+                        "z": (d_hz - m_hz) / s_hz if s_hz else None,
+                        "crossers": w["crossers"]}
+        per_L[L] = {"map": fit, "diag": diag, "window_3x3": win["3x3"],
+                    "window_5x5": win["5x5"], "dr": ex["dr"], "mu": mu,
+                    "dx_eff_centre": float(tpl["dx_eff_mwe"][
+                        station.central - tpl["window"][0].start,
+                        station.central - tpl["window"][1].start]),
+                    "x_range": rng, "msc": tpl["msc"],
+                    "template_seconds_cached": t_tpl,
+                    "n_flips": int(len(a)),
+                    "n_vanish": int(np.sum((np.asarray(a) >= 0) &
+                                           (np.asarray(b) < 0))),
+                    "n_appear": int(np.sum((np.asarray(a) < 0) &
+                                           (np.asarray(b) >= 0))),
+                    "n_move": int(np.sum((np.asarray(a) >= 0) &
+                                         (np.asarray(b) >= 0)))}
+        dr = ex["dr"].ravel()
+        support = np.flatnonzero((V != 0).any(axis=1) |
+                                 (np.abs(mu.ravel()) >
+                                  1e-4 * np.abs(mu).max()))
+        Ci = np.linalg.pinv(C[np.ix_(support, support)], rcond=1e-6,
+                            hermitian=True)
+        m = mu.ravel()[support]
+        joint_num += float(m @ Ci @ dr[support])
+        joint_den += float(m @ Ci @ m)
+        print(f"L={L}: a={fit['a']:.2f}+-{fit['sigma']:.2f} "
+              f"window z={win['3x3']['z']:.2f} flips={len(a)}")
+
+    joint = {"a": joint_num / joint_den,
+             "sigma": 1.0 / math.sqrt(joint_den),
+             "n_sizes": len(per_L),
+             "variance": "exact event-level flip covariance (moves: -1/+1)",
+             "note": "one common amplitude over the six E02 sizes"}
+
+    amp = {"per_L": per_L, "joint": joint,
+           "survival": s_info, "kernel": k_info, "msc": m_info,
+           "survival_obj": S, "csda_obj": None}
+
+    # CSDA comparison object (constant x CSDA)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '286,395p' tools/analysis/e03_anchor.py
+def localisation(dr, C, mu, mask, station):
+    """Template-weighted centroid of the data vs the template's own centroid.
+
+    Weights are the template (matched centroid): the data centroid is
+    ``sum(w dr)/sum(w)`` with ``w = mu`` in the region, and its covariance is
+    ``w^T C w / (sum w)^2`` from the exact flip covariance.  The offset is
+    reported in bins, in tan units and as the angle between the two centroid
+    directions (the localisation test of the R/R^T fix).
+    """
+    w = np.where(np.asarray(mask, bool), np.asarray(mu, float), 0.0)
+    sw = float(w.sum())
+    grid = np.mgrid[0:dr.shape[0], 0:dr.shape[1]]
+    if sw == 0 or np.abs(w).sum() == 0:
+        return {}
+    c_pred = np.array([float((w * grid[k]).sum()) / sw for k in range(2)])
+    den = float(np.sum(w * np.asarray(dr, float)))
+    if den <= 0:
+        return {"note": "non-positive matched excess; centroid undefined",
+                "sum_weights": sw}
+    c_meas = np.array([float((w * np.asarray(dr, float) * grid[k]).sum()) / den
+                       for k in range(2)])
+    wf = w.ravel()
+    N = float(wf @ np.asarray(C, float) @ wf)
+    # ratio estimator delta method: Var(c) = [Var(N_x) - 2 c Cov(N_x, D)
+    # + c^2 Var(D)] / D^2, so a common amplitude fluctuation cancels
+    sig = []
+    for k in range(2):
+        wk = (w * grid[k]).ravel()
+        Nk = float(wk @ np.asarray(C, float) @ wk)
+        Ckd = float(wk @ np.asarray(C, float) @ wf)
+        v = (Nk - 2.0 * c_meas[k] * Ckd + c_meas[k] ** 2 * N) / (den * den)
+        sig.append(math.sqrt(max(v, 0.0)))
+    step = float(station.edges[1] - station.edges[0])
+
+    def tan_of(c):
+        return station.edges[0] + (np.asarray(c) + 0.5) * step
+
+    u_m = station.world_dirs(*tan_of(c_meas))[0]
+    u_p = station.world_dirs(*tan_of(c_pred))[0]
+    ang = math.degrees(math.acos(float(np.clip(u_m @ u_p, -1.0, 1.0))))
+    return {"centroid_bins_ij": {"meas": c_meas.tolist(),
+                                 "pred": c_pred.tolist()},
+            "offset_bins_ij": (c_meas - c_pred).tolist(),
+            "offset_tan": ((c_meas - c_pred) * step).tolist(),
+            "sigma_bins_ij": sig,
+            "sigma_tan_ij": [s * step for s in sig],
+            "offset_deg": ang,
+            "sigma_deg": math.degrees(math.atan(math.hypot(*[s * step
+                                                             for s in sig]))),
+            "z_offset_per_axis": [float((c_meas[k] - c_pred[k]) / sig[k])
+                                  for k in range(2) if sig[k]],
+            "sum_weights": sw, "matched_excess": den}
+
+
+def shift_scan(dr, C, mu, mask, r=5):
+    """Matched-filter significance of the template shifted by (di, dj) bins."""
+    w0 = np.where(np.asarray(mask, bool), np.asarray(mu, float), 0.0)
+    dr = np.asarray(dr, float)
+    rows = []
+    best = (-np.inf, 0, 0)
+    for di in range(-r, r + 1):
+        for dj in range(-r, r + 1):
+            w = np.roll(np.roll(w0, di, axis=0), dj, axis=1) * mask
+            wf = w.ravel()
+            var = float(wf @ C @ wf)
+            if var <= 0:
+                continue
+            z = float(wf @ dr.ravel()) / math.sqrt(var)
+            rows.append((di, dj, z))
+            if z > best[0]:
+                best = (z, di, dj)
+    z0 = [row[2] for row in rows if row[0] == 0 and row[1] == 0]
+    zmap = {(a, b): c for a, b, c in rows}
+    curv = {}
+    for axis, name in ((0, "tx"), (1, "ty")):
+        vals = []
+        for s in (-1, 1):
+            key = (s, 0) if axis == 0 else (0, s)
+            if key in zmap and z0:
+                vals.append(z0[0] ** 2 - zmap[key] ** 2)
+        if vals:
+            curv[f"dz2_per_bin_{name}"] = float(np.mean(vals))
+            curv[f"sigma_from_curvature_{name}_bins"] = (
+                1.0 / math.sqrt(float(np.mean(vals)))
+                if np.mean(vals) > 0 else None)
+    return {"best_shift_bins": [best[1], best[2]], "best_z": best[0],
+            "z_at_zero": z0[0] if z0 else None,
+            "delta_z2": (best[0] ** 2 - z0[0] ** 2) if z0 else None,
+            "curvature": curv,
+            "scan": [[int(a), int(b), float(c)] for a, b, c in rows]}
+
+
+def window_amplitude(dr, mu, a, b, ij, radius, station, t_ref, t_void,
+                     tag=""):
+    """Window sum of Δr around a bin (the E02/S01 planning statistic)."""
+    n = station.n
+    sl = (slice(max(ij[0] - radius, 0), min(ij[0] + radius + 1, n)),
+          slice(max(ij[1] - radius, 0), min(ij[1] + radius + 1, n)))
+    d = float(np.sum(np.asarray(dr, float)[sl]))
+    m = float(np.sum(np.asarray(mu, float)[sl]))
+    w = vd.window_flip_error(a, b, (n, n), ij, radius, t_void)
+    return {"radius_bins": radius, "centre_bin": [int(ij[0]), int(ij[1])],
+            "d_hz": d, "mu_hz": m, "sigma_hz": w["err_hz"],
+            "crossers": w["crossers"],
+            "z": (d - m) / w["err_hz"] if w["err_hz"] else None,
+            "a": d / m if m else None, "tag": tag}
+
+
+def old_direction(station, opac, S, K, M, r0, mask):
+    """The pre-E07 template: the void direction as ``R d`` instead of ``R^T d``.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '700,770p' tools/analysis/e03_anchor.py
+# --------------------------------------------------------------- records
+
+REQUIRED = ("run_id", "exp_id", "timestamp", "kind", "hardware", "params",
+            "metrics", "status", "artifacts", "notes")
+
+
+def _sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_schema(rec):
+    """Check a record against the schema of the existing results.jsonl lines."""
+    missing = [k for k in REQUIRED if k not in rec]
+    if missing:
+        raise ValueError(f"record {rec.get('run_id')} missing {missing}")
+    dt.datetime.fromisoformat(rec["timestamp"])
+    for k in ("hardware", "params", "metrics", "artifacts"):
+        if not isinstance(rec[k], dict):
+            raise ValueError(f"{k} must be an object")
+    if rec["status"] not in ("ok", "failed", "aborted"):
+        raise ValueError("bad status")
+    if not rec["run_id"].startswith("E03_"):
+        raise ValueError("bad run_id")
+    return True
+
+
+def record(run_id, params, metrics, notes, artifacts_dir=OUT):
+    rec = {"run_id": run_id, "exp_id": "E03",
+           "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(
+               timespec="seconds"),
+           "kind": "analysis (no particle transport)",
+           "hardware": {"host": socket.gethostname(), "threads": 4},
+           "params": params, "metrics": metrics, "status": "ok",
+           "artifacts": dict(artifacts_dir=os.path.relpath(artifacts_dir,
+                                                           ROOT)),
+           "notes": notes}
+    j = os.path.join(OUT, "anchor.json")
+    if os.path.exists(j):
+        rec["artifacts"]["anchor_json_sha256"] = _sha(j)
+    check_schema(rec)
+    import fcntl
+    mode = "r+" if os.path.exists(RESULTS) else "w+"
+    with open(RESULTS, mode) as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            f.seek(0)
+            keep = []
+            for line in f:
+                try:
+                    if json.loads(line).get("run_id") == run_id:
+                        continue
+                except json.JSONDecodeError:
+                    pass
+                keep.append(line)
+            f.seek(0)
+            f.truncate()
+            f.writelines(keep)
+            f.write(json.dumps(rec, default=float) + "\n")
+            f.flush()
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+    check_schema(json.loads(json.dumps(rec)))
+    return rec
+
+
+# --------------------------------------------------------------- main
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python -c "
+import json;d=json.load(open('runs/E03_anchor/anchor.json'));print(list(d));
+for k in d:
+  if 'amp' in k or 'joint' in k: print(k, json.dumps(d[k])[:600])"
+['created', 'station', 'void', 'distance_m', 'angular_radius_deg', 'direction', 'windows', 'inset_deg', 'survival', 'kernel', 'pairing', 'measured', 'amplitude', 'amplitude_window', 'excess_region', 'window_amplitudes', 'localisation', 'shift_scan', 'old_direction', 'tripwire', 'joint', 'template', 'inputs']
+amplitude {"a": 1.2425736391394375, "sigma": 0.3200465590822167, "z_from_zero": 3.882477732935829, "n_support": 53, "rank": 51, "chi2": 60.50598970728804, "ndof": 50, "chi2_per_dof": 1.2101197941457607, "p_value": 0.14673646950249128, "tag": "analysed", "diag_a": 1.2121675109696448, "diag_sigma": 0.36513595914533575}
+amplitude_window {"a": 1.1299249787031795, "sigma": 0.28292909815311457, "z_from_zero": 3.9936683291998856, "n_support": 137, "rank": 101, "chi2": 114.15653354309563, "ndof": 100, "chi2_per_dof": 1.1415653354309563, "p_value": 0.15769737853143914, "tag": "window", "diag_a": 1.0963423377607395, "diag_sigma": 0.3346828822268507}
+window_amplitudes {"3x3": {"radius_bins": 1, "centre_bin": [26, 10], "d_hz": 0.0005171252309593093, "mu_hz": 0.0005907145750810605, "sigma_hz": 0.00028334458336077303, "crossers": 411, "z": -0.25971678459105163, "a": 0.8754231785940733, "tag": "radius 1"}, "5x5": {"radius_bins": 2, "centre_bin": [26, 10], "d_hz": 0.001705115626406371, "mu_hz": 0.0012603970127772585, "sigma_hz": 0.0004379754300103816, "crossers": 982, "z": 1.0153962600563486, "a": 1.352840104443904, "tag": "radius 2"}}
+joint {"e02_per_size": {"2.0": {"a": 1.803434495120073, "sigma": 0.7057609913648477}, "1.5": {"a": 1.3132729795425684, "sigma": 0.9399301291265778}, "1.0": {"a": 3.4115231404921658, "sigma": 2.39332078784915}, "0.7": {"a": 0.6220382586345247, "sigma": 3.0743863347939038}, "0.5": {"a": 1.1984322228197832, "sigma": 3.319910596946281}, "0.3": {"a": 1.222148960802778, "sigma": 5.360605567357853}}, "e02_joint_from_per_size": {"a": 1.6696902251630834, "sigma": 0.5310856191970751}, "e02_joint_s01_recheck": {"a": 1.6696902251630839, "sigma": 0.5310856191970752, "n_sizes": 6}, "combination_reproduces_s01": t
+> build · deepseek-v4.1-flash
+[0m← [0mWrite /tmp/opencode/task47_prompt.md
+Created file successfully: /tmp/opencode/task47_prompt.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; mkdir -p experiments/agent_logs; nice -n 10 timeout 3000 opencode run -m opencode-go/deepseek-v4.1-flash#high "$(cat /tmp/opencode/task47_prompt.md)" > experiments/agent_logs/task47_impl.log 2>&1; echo EXIT=$?; tail -40 experiments/agent_logs/task47_impl.log
+Command moved to the background (shell ID: sh_25272f12d001rzEgAXIWpaoWJg).
+PID: 1753625
+Output is streaming to: /home/hadar/.local/share/opencode/shell/8c6b3e1228b7722dbd626f8cf0c749640d64a48f/sh_25272f12d001rzEgAXIWpaoWJg.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+委托给实现代理（deepseek-v4.1-flash#high）；它正在编写并运行 `tools/analysis/s01_anchors.py`。等它报告后，我会进行检查，并以数值形式撰写 `experiments/reviews/S01_anchors.md`。
+[90mwaiting for 1 background job[0m
+> build · deepseek-v4.1-flash
+[0m← [0mWrite /tmp/opencode/task47_review.md
+Created file successfully: /tmp/opencode/task47_review.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; nice -n 10 timeout 2400 opencode run -m opencode-go/mimo-v2.6-pro "$(cat /tmp/opencode/task47_review.md)" > experiments/agent_logs/task47_review.log 2>&1; echo EXIT=$?
+Command moved to the background (shell ID: sh_2527de92e001e6t1FM3n5Kihak).
+PID: 1778128
+Output is streaming to: /home/hadar/.local/share/opencode/shell/8c6b3e1228b7722dbd626f8cf0c749640d64a48f/sh_2527de92e001e6t1FM3n5Kihak.out
+
+The command did not finish within its timeout of 120 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+import json
+d=json.load(open('runs/S01_anchors/anchors.json'))
+print(list(d))
+print(json.dumps(d.get('report'),indent=1)[:6000])
+EOF
+ls -la reports/figures/S01_anchors_*.png
+['created', 'station', 'survival', 'kernel', 'generator_theta_max_deg', 'inputs', 'cubes', 'pairing', 'joint', 'acceptance', 'report']
+{
+ "pairing": {
+  "L4": {
+   "cone_deg": 15.0,
+   "n_common": 17998,
+   "n_away_not_identical": 4,
+   "n_away": 5324,
+   "fraction_identical_away": 0.9992486851990984,
+   "pass": false,
+   "by_cone": {
+    "10": {
+     "n_away": 13732,
+     "n_not_identical": 513
+    },
+    "12": {
+     "n_away": 10945,
+     "n_not_identical": 77
+    },
+    "13": {
+     "n_away": 9251,
+     "n_not_identical": 20
+    },
+    "15": {
+     "n_away": 5324,
+     "n_not_identical": 4
+    }
+   },
+   "by_cone_sampled": {
+    "10": {
+     "n_away": 13721,
+     "n_not_identical": 502
+    },
+    "12": {
+     "n_away": 10820,
+     "n_not_identical": 71
+    },
+    "13": {
+     "n_away": 9079,
+     "n_not_identical": 11
+    },
+    "15": {
+     "n_away": 4886,
+     "n_not_identical": 0
+    }
+   },
+   "generator_columns_identical": true,
+   "void_angular_radius_deg": 10.963301572596896,
+   "cube_corner_radius_m": 3.4641016151377544,
+   "all_differing_straight_paths_within_cube_corner_radius": true,
+   "away_not_identical_sampled_theta0_deg": [
+    6.787703429857064,
+    8.806987066686853,
+    9.7045520527423,
+    12.364056042832184
+   ],
+   "max_sampled_theta0_of_differing_events_deg": 12.364056042832184,
+   "n_differing_with_sampled_theta0_inside_radius": 3,
+   "away_not_identical_events": [
+    {
+     "event": 1173358,
+     "theta0_deg": 6.787703429857064,
+     "theta_true_deg": 15.18528589452549,
+     "phi0_deg": 318.768746667242,
+     "phi_true_deg": 355.8754816952776,
+     "d_rock_before_m": 4.038330600222306,
+     "d_opacity_mwe": 9.288119059915992,
+     "sample_offset_at_cube_centre_m": 1.737876204012571,
+     "sample_offset_at_cube_near_face_m": 1.4998259659601163,
+     "cube_half_size_m": 2.0,
+     "cube_corner_radius_m": 3.4641016151377544
+    },
+    {
+     "event": 293730,
+     "theta0_deg": 8.806987066686853,
+     "theta_true_deg": 16.07995786080979,
+     "phi0_deg": 148.68475173379255,
+     "phi_true_deg": 147.5267515390767,
+     "d_rock_before_m": 0.20039311289928108,
+     "d_opacity_mwe": 0.46061427593966187,
+     "sample_offset_at_cube_centre_m": 2.2621650398427464,
+     "sample_offset_at_cube_near_face_m": 1.9522989371795378,
+     "cube_half_size_m": 2.0,
+     "cube_corner_radius_m": 3.4641016151377544
+    },
+    {
+     "event": 3009407,
+     "theta0_deg": 9.7045520527423,
+     "theta_true_deg": 15.323445335095592,
+     "phi0_deg": 237.68382535293236,
+     "phi_true_deg": 277.90054503581206,
+     "d_rock_before_m": 2.2674519247382428,
+     "d_opacity_mwe": 5.215171953730241,
+     "sample_offset_at_cube_centre_m": 2.496974836734365,
+     "sample_offset_at_cube_near_face_m": 2.154945034540638,
+     "cube_half_size_m": 2.0,
+     "cube_corner_radius_m": 3.4641016151377544
+    },
+    {
+     "event": 1734143,
+     "theta0_deg": 12.364056042832184,
+     "theta_true_deg": 20.208323512901817,
+     "phi0_deg": 324.52045436148546,
+     "phi_true_deg": 22.296421935601394,
+     "d_rock_before_m": 1.0321370884952223,
+     "d_opacity_mwe": 2.373882767214212,
+     "sample_offset_at_cube_centre_m": 3.2006191858647433,
+     "sample_offset_at_cube_near_face_m": 2.76220581824328,
+     "cube_half_size_m": 2.0,
+     "cube_corner_radius_m": 3.4641016151377544
+    }
+   ],
+   "rows_in_one_run_only": {
+    "only_ref": {
+     "n": 3500,
+     "fraction_inside_15deg_of_axis": 0.9791428571428571,
+     "fraction_inside_12deg_of_axis": 0.926,
+     "fraction_inside_10deg_of_axis": 0.8102857142857143,
+     "median_angle_deg": 7.453619401975034,
+     "p90_angle_deg": 11.331797227362623,
+     "max_angle_deg": 30.96387385264954
+    },
+    "only_void": {
+     "n": 5004,
+     "fraction_inside_15deg_of_axis": 0.9856115107913669,
+     "fraction_inside_12deg_of_axis": 0.9454436450839329,
+     "fraction_inside_10deg_of_axis": 0.833533173461231,
+     "median_angle_deg": 7.258588656629346,
+     "p90_angle_deg": 11.024657671128283,
+     "max_angle_deg": 28.577193715344595
+    }
+   },
+   "per_column_differences": {
+    "pdg": 0,
+    "E0_GeV": 0,
+    "theta0_deg": 0,
+    "phi0_deg": 0,
+    "theta_true_deg": 3952,
+    "phi_true_deg": 3952,
+    "lx_entry_m": 3948,
+    "ly_entry_m": 3946,
+    "lz_entry_m": 2165,
+    "Ekin_entry_GeV": 3952,
+    "rock_before_m": 3952,
+    "tunnel_before_m": 3952,
+    "opacity_before_mwe": 3952,
+    "gen_disk_r_m": 0
+   },
+   "n_rows_ref": 21498,
+   "n_rows_void": 23002,
+   "n_rows_ref_outside_prefix": 6022,
+   "flips": {
+    "n": 8847,
+    "vanish": 2608,
+    "appear": 3761,
+    "move": 2478
+   },
+   "support_net_counts": {
+    "n_ref_support": 12301,
+    "n_void_support": 13454,
+    "net_support": 1153,
+    "measured_flips": {
+     "n": 8847,
+     "vanish": 2608,
+     "appear": 3761,
+     "move": 2478
+    }
+   },
+   "away_not_identical_angles_deg": [
+    15.19,
+    16.08,
+    15.32,
+    20.21
+   ]
+  },
+  "L3": {
+   "cone_deg": 12.0,
+   "n_common": 25188,
+   "n_away_not_identical": 1,
+   "n_away": 14290,
+   "fraction_identical_away": 0.9999300209937019,
+   "pass": false,
+   "by_cone": {
+    "10": {
+     "n_away": 18307,
+     "n_not_identical": 5
+    },
+    "12": {
+     "n_away": 14290,
+     "n_not_identical": 1
+    },
+    "13": {
+     "n_away": 12049,
+     "n_not_identical": 1
+    },
+    "15": {
+     "n_away": 6895,
+     "n_not_identical": 1
+    }
+   },
+   "by_cone_sampled": {
+    "10": {
+     "n_away": 18285,
+     "n_not_identical": 9
+    },
+    "12": {
+     "n_away": 14039,
+     "n_not_identical": 1
+    },
+    "13": {
+     "n_away": 11722,
+     "n_not_identical": 0
+    },
+    "15": {
+     "n_away": 6253,
+     "n_not_identical": 0
+    }
+   },
+   "generator_columns_identical": true,
+   "void_angular_radius_deg": 8.266478491182536,
+   "cube_corner_radius_m": 2.598076211353316,
+   "all_differing_straight_paths_within_cube_corner_radius": true,
+   "away_not_identical_sampled_theta0_deg": [
+    6.60905425671234
+   ],
+   "max_sampled_theta0_of_differing_events_deg": 6.60905425671234,
+   "n_differing_with_sampled_theta0_inside_radius": 1,
+   "away_not_identical_events": [
+    {
+     "event": 4044715,
+     "theta0_deg": 6.6090542
+-rw-rw-r-- 1 hadar hadar  54372 Dec  7 21:50 reports/figures/S01_anchors_amplitude.png
+-rw-rw-r-- 1 hadar hadar 120836 Dec  7 21:50 reports/figures/S01_anchors_localisation.png
+-rw-rw-r-- 1 hadar hadar 163334 Dec  7 21:50 reports/figures/S01_anchors_maps.png
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+import json
+d=json.load(open('runs/S01_anchors/anchors.json'))
+r=d['report']
+for k in ('L4','L3'):
+    c=r[k] if k in r else None
+print(json.dumps(d['acceptance'],indent=1))
+print(json.dumps(d['joint'],indent=1)[:4000])
+for k in ('L4','L3'):
+    if k in r:
+        print(k, json.dumps({kk:r[k][kk] for kk in r[k] if kk not in ('amplitude',)},indent=1)[:1800])
+        print(k,'AMP',json.dumps(r[k].get('amplitude'),indent=1)[:900])
+EOF
+{
+ "L4": {
+  "abs_a_minus_1_over_sigma": 0.9859377357532214,
+  "pass_abs_a_minus_1_over_sigma": true,
+  "sigma_a": 0.07536417780993838,
+  "pass_sigma_a": true,
+  "shape_p_value": 0.784045417283805,
+  "pass_shape_p": true,
+  "all_pass": true
+ },
+ "L3": {
+  "abs_a_minus_1_over_sigma": 1.2080971869716415,
+  "pass_abs_a_minus_1_over_sigma": true,
+  "sigma_a": 0.11567009426346746,
+  "pass_sigma_a": true,
+  "shape_p_value": 0.44246514385535274,
+  "pass_shape_p": true,
+  "all_pass": true
+ },
+ "joint": {
+  "abs_a_minus_1_over_sigma": 1.7394767895389893,
+  "pass_abs_a_minus_1_over_sigma": true,
+  "sigma_a": 0.061532596290948066,
+  "pass_sigma_a": true,
+  "all_pass": true
+ },
+ "thresholds": {
+  "anchor_abs_a_minus_1_over_sigma_max": 2.0,
+  "anchor_sigma_a_max": 0.2,
+  "anchor_shape_p_min": 0.01,
+  "joint_abs_a_minus_1_over_sigma_max": 2.0,
+  "joint_sigma_a_max": 0.25
+ },
+ "note": "literal spec criteria; the accept/scale/reject word is deliberately not written here"
+}
+{
+ "terms": [
+  {
+   "name": "E02_L2",
+   "group": "E02 sizes",
+   "L_m": 2.0,
+   "dx_mwe": 4.6,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.803434495120073,
+   "sigma": 0.7057609913648477
+  },
+  {
+   "name": "E02_L1.5",
+   "group": "E02 sizes",
+   "L_m": 1.5,
+   "dx_mwe": 3.4499999999999997,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.3132729795425684,
+   "sigma": 0.9399301291265778
+  },
+  {
+   "name": "E02_L1",
+   "group": "E02 sizes",
+   "L_m": 1.0,
+   "dx_mwe": 2.3,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 3.4115231404921658,
+   "sigma": 2.39332078784915
+  },
+  {
+   "name": "E02_L0.7",
+   "group": "E02 sizes",
+   "L_m": 0.7,
+   "dx_mwe": 1.6099999999999999,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 0.6220382586345247,
+   "sigma": 3.0743863347939038
+  },
+  {
+   "name": "E02_L0.5",
+   "group": "E02 sizes",
+   "L_m": 0.5,
+   "dx_mwe": 1.15,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.1984322228197832,
+   "sigma": 3.319910596946281
+  },
+  {
+   "name": "E02_L0.3",
+   "group": "E02 sizes",
+   "L_m": 0.3,
+   "dx_mwe": 0.69,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.222148960802778,
+   "sigma": 5.360605567357853
+  },
+  {
+   "name": "E03_a30cross",
+   "group": "E03 anchor",
+   "L_m": 3.0,
+   "dx_mwe": 7.967433714816834,
+   "dx_definition": "2.3 x 3/cos(30 deg) (off-axis)",
+   "a": 1.2425736391394375,
+   "sigma": 0.3200465590822167
+  },
+  {
+   "name": "S01_L4",
+   "group": "S01 anchors",
+   "L_m": 4.0,
+   "dx_mwe": 9.2,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.0743043868268338,
+   "sigma": 0.07536417780993838
+  },
+  {
+   "name": "S01_L3",
+   "group": "S01 anchors",
+   "L_m": 3.0,
+   "dx_mwe": 6.8999999999999995,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.1397407154964396,
+   "sigma": 0.11567009426346746
+  }
+ ],
+ "combined": {
+  "a": 1.107034523048177,
+  "sigma": 0.061532596290948066,
+  "n_terms": 9,
+  "chi2": 2.4229536743180247,
+  "dof": 8,
+  "chi2_per_dof": 0.3028692092897531,
+  "p_value": 0.9652269130466495,
+  "abs_a_minus_1_over_sigma": 1.7394767895389893
+ },
+ "n_terms_enumerated": 9,
+ "task_text_term_count": 8,
+ "term_count_note": "the enumerated components are six E02 sizes + the E03 off-axis anchor + L4 + L3 = 9 terms; all nine are included and the task text's '8 terms' is a miscount.  The 8-term combination without the E03 anchor is reported as a sensitivity.",
+ "without_e03_anchor": {
+  "a": 1.1018320902180314,
+  "sigma": 0.06270238763751106,
+  "n_terms": 8,
+  "chi2": 2.236718954131335,
+  "dof": 7,
+  "chi2_per_dof": 0.3195312791616193,
+  "p_value": 0.9455856238521106,
+  "abs_a_minus_1_over_sigma": 1.6240544268702044
+ },
+ "estimator": "inverse variance; the six E02 sizes share a reference and nested flip sets and are treated as independent (their cross-correlation is neglected), as in S01 step 2's joint",
+ "fit_dx": {
+  "x_key": "dx_mwe",
+  "x_centre": 4.207492634979648,
+  "n_terms": 9,
+  "a0_at_x_centre": 1.3141180638838976,
+  "sigma_a0": 0.23182097256090003,
+  "k_per_unit_x": -0.04901413241545102,
+  "sigma_k": 0.05290100561552573,
+  "k_over_sigma": -0.9265255328353539,
+  "chi2_linear": 1.564504111322184,
+  "dof_linear": 7,
+  "p_linear": 0.9799921388662736,
+  "a_constant": 1.107034523048177,
+  "chi2_constant": 2.4229536743180247,
+  "dof_constant": 8,
+  "p_constant": 0.9652269130466495,
+  "delta_chi2_constant_minus_linear": 0.8584495629958406,
+  "terms": [
+   "E02_L2",
+   "E02_L1.5",
+   "E02_L1",
+   "E02_L0.7",
+   "E02_L0.5",
+   "E02_L0.3",
+   "E03_a30cross",
+   "S01_L4",
+   "S01_L3"
+  ]
+ },
+ "fit_dx_sigma_lt_1.5": {
+  "x_key": "dx_mwe",
+  "x_centre": 6.423486742963367,
+  "n_terms": 5,
+  "a0_at_x_centre": 1.196828283532304,
+  "sigma_a0": 0.12579100415344183,
+  "k_per_unit_x": -0.045149886348256174,
+  "sigma_k": 0.054319260933064634,
+  "k_over_sigma": -0.8311947838151278,
+  "chi2_linear": 0.7783188065775979,
+  "dof_linear": 3,
+  "p_linear": 0.8546455473672903,
+  "a_constant": 1.10565683043551,
+  "chi2_constant": 1.46920357521
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/S01_anchors_maps.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/S01_anchors_amplitude.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/S01_anchors_localisation.png 
+> build · deepseek-v4.1-flash
+图和 JSON 一致：L4/L3 的热点位于预测位置，模板形状匹配，a 值 ≈1.07/1.14，联合值为 1.107 ± 0.062。等独立复核结果后即可写 `experiments/reviews/S01_anchors.md`。
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; tail -45 experiments/agent_logs/task47_review.log
+print("   z check", [round(ob[k]/sb[k],4) for k in range(2)], "vs", [round(v,4) for v in z])
+    step = 1.0  # placeholder; recompute properly below
+import numpy as np
+z = np.load("runs/S01_anchors/maps.npz")
+step = float(z["edges"][1]-z["edges"][0])
+print("bin step (tan)", step)
+for tag in ("L4","L3"):
+    c = r[tag]
+    ob = np.array(c["centroid_offset_bins"]); sb = np.array(c["centroid_sigma_bins"])
+    off_tan = ob*step
+    deg = math.degrees(math.atan(math.hypot(*off_tan)))
+    sig_deg = math.degrees(math.atan(math.hypot(*(sb*step))))
+    print(tag, "recomputed offset_deg %.4f (rep %.4f) sigma_deg %.4f (rep %.4f)"
+          % (deg, c["centroid_offset_deg"], sig_deg, c["centroid_sigma_deg"]),
+          "sum_weights", c.get("centroid_sum_weights"), "matched_excess", c.get("matched_excess"))
+    print("   loc block:", {k: c[k] for k in c if k.startswith("centroid")})
+EOF
+L4 offset_bins [-0.1486, 0.0368] sigma_bins [0.106, 0.1064]
+   z check [-1.4013, 0.3454] vs [-1.4013, 0.3454]
+L3 offset_bins [0.0817, -0.1668] sigma_bins [0.1173, 0.1188]
+   z check [0.6968, -1.4037] vs [0.6968, -1.4037]
+bin step (tan) 0.05240777928304119
+L4 recomputed offset_deg 0.4595 (rep 0.4595) sigma_deg 0.4511 (rep 0.4511) sum_weights None matched_excess None
+   loc block: {'centroid_offset_bins': [-0.14855667760551583, 0.036762153515635276], 'centroid_sigma_bins': [0.1060171281490654, 0.10644736480442021], 'centroid_offset_tan': [-0.007785525570971782, 0.0019266228274166903], 'centroid_offset_deg': 0.4594874417430922, 'centroid_sigma_deg': 0.451109184714948, 'centroid_z_per_axis': [-1.4012516675290212, 0.3453552239943166]}
+L3 recomputed offset_deg 0.5578 (rep 0.5577) sigma_deg 0.5014 (rep 0.5014) sum_weights None matched_excess None
+   loc block: {'centroid_offset_bins': [0.0817278463825275, -0.16681942486010826], 'centroid_sigma_bins': [0.11728556015554883, 0.11884112041978578], 'centroid_offset_tan': [0.004283174934493797, -0.008742635598192428], 'centroid_offset_deg': 0.557715653604485, 'centroid_sigma_deg': 0.5013566654241325, 'centroid_z_per_axis': [0.6968278641815475, -1.4037180419609592]}
+> build · mimo-v2.6-pro
+VERDICT: **SOUND** — all claimed numbers reproduce; no numerical disagreements.
+
+**Reproduction** (throwaway `/tmp/opencode/s01_repro.py`, script not run since `record()` rewrites results.jsonl): machine-exact — L4 a=1.074304±0.075364, χ²=200.399/217 (p 0.784); L3 1.139741±0.115670, χ²=200.222/198 (p 0.4425); joint 1.107035±0.061533, χ²=2.4230/8 (p 0.965); k=−0.04901±0.05290, χ²c 2.4230, χ²l 1.5645. Independent inline GLS agrees to 1e-6.
+
+**Method fidelity**: exact — prefix via `n_events_void` with `t_ref_used/t_void`=0.9999966 (L4, run.json rounding, badged) / 1.0 (L3); C=VVᵀ/T², moves −1/+1; support ≡ validate.py's `(V≠0).any` (C-column form is equivalent); ndof=rank−1 (217/218, 198/199); template K(M(r0(R−1))) with S v2, θ<17° cut on r0 in sampled space, no window mask, R^T direction; no deviation found.
+
+**Pairing**: 4+1 events verified — generator columns (pdg, E0, θ0, φ0, disk) bit-identical (no id/prefix artefact), sampled θ0 6.6–12.4° with straight paths inside/near the yawed-cube footprint (3/4 strictly inside 10.96° radius; 4th clips the corner, 2.76<3.46 m), |Δrock_before| 0.2–4.0 m plausible hard scatters; by_cone_sampled shows **0** differing at the nominal cone (15°/13°) — the arrival-space failure is the scatter tail, not a pairing break. Prefix restriction correct (L4 drops 6022 ref rows: 27520→21498); fresh `flip_lists` gives 8847/6282, matching.
+
+**Joint/trend**: IV combination and weighted line reproduce exactly from the listed terms; ΔX correct (2.3×L; E03 2.3×3/cos30°=7.9674); source values match `s01_recheck_v2`/`anchor.json`. Localisation arithmetic exact (z=offset/σ, deg from atan-hypot of tan offsets; matched excess>0, weight sum>0, valid for on-axis cube).
+
+**Records**: schema ok, exp_id S01, 124 lines all parseable, the 3 records are the only S01_anchors lines (no duplicates; 6 pre-existing foreign duplicate IDs untouched), sha256 match. **Figures**: all three show what the captions will claim; no empty/mislabelled panels.
+
+**Issues** (severity-ranked):
+1. LOW: "neglect of E02 cross-correlation is the *only* approximation" is too strong — S01_L4 and S01_L3 also share `runs/S01_ref` (same seeds, overlapping prefixes), so their σs are positively correlated and σ_joint=0.0615 is mildly optimistic (ρ≈0.3 → σ≈0.065, |a−1|/σ 1.74→1.68; not decision-changing). Reword the caveat.
+2. COSMETIC: `joint_terms` docstring/figure text says "eight terms"; nine are used (already footnoted in anchors.json).
+3. INFO: `record()` truncates and rewrites results.jsonl in place — safe here, but crash-fragile.
+
+**Most decision-relevant checks**: (1) the amplitude estimator reproduces exactly under the specified E02 step-2 method, so a≈1.07–1.14±0.08–0.12 is solid input for the scale decision; (2) the pairing failure is fully explained by physical hard scatters (0 differing in sampled-space cones, generator columns identical), so no re-run/pairing fix is needed before deciding accept/scale.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+import json
+d=json.load(open('runs/S01_anchors/anchors.json'))
+r=d['report']
+print(list(r))
+for k in ('L4','L3'):
+    print('==',k)
+    print(json.dumps(r[k],indent=1)[:3500])
+EOF
+['pairing', 'per_cube', 'joint', 'acceptance', 'measured_maps']
+== L4
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+KeyError: 'L4'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+import json
+d=json.load(open('runs/S01_anchors/anchors.json'))
+r=d['report']['per_cube']
+for k in ('L4','L3'):
+    print('==',k)
+    print(json.dumps(r[k],indent=1)[:4000])
+EOF
+== L4
+{
+ "L_m": 4.0,
+ "distance_m": 14.600919690150668,
+ "angular_radius_deg": 10.963301572596896,
+ "a": 1.0743043868268338,
+ "sigma_a": 0.07536417780993838,
+ "abs_a_minus_1_over_sigma": 0.9859377357532214,
+ "chi2": 200.39913192961507,
+ "ndof": 217,
+ "chi2_per_dof": 0.9234983038231109,
+ "p_value": 0.784045417283805,
+ "n_support": 342,
+ "rank": 218,
+ "diag_a": 1.0734203865153271,
+ "diag_sigma": 0.0988678713727411,
+ "centroid_offset_bins": [
+  -0.14855667760551583,
+  0.036762153515635276
+ ],
+ "centroid_sigma_bins": [
+  0.1060171281490654,
+  0.10644736480442021
+ ],
+ "centroid_offset_tan": [
+  -0.007785525570971782,
+  0.0019266228274166903
+ ],
+ "centroid_offset_deg": 0.4594874417430922,
+ "centroid_sigma_deg": 0.451109184714948,
+ "centroid_z_per_axis": [
+  -1.4012516675290212,
+  0.3453552239943166
+ ],
+ "shift_best_bins": [
+  0,
+  0
+ ],
+ "shift_best_z": 12.507491868964427,
+ "shift_z_at_zero": 12.507491868964427,
+ "shift_delta_z2": 0.0,
+ "shift_curvature": {
+  "dz2_per_bin_tx": 11.361426435220906,
+  "sigma_from_curvature_tx_bins": 0.2966767888029976,
+  "dz2_per_bin_ty": 10.704791053483987,
+  "sigma_from_curvature_ty_bins": 0.3056405008137591
+ },
+ "excess_hz": 0.01394896480296551,
+ "excess_err_hz": 0.0009655270930026622,
+ "excess_z": 14.446994707922762,
+ "predicted_hz": 0.01267362125028792,
+ "meas_over_pred": 1.1006297669380498,
+ "region_crossing_flips": 8847,
+ "predicted_total_hz": 0.012676373971148576,
+ "flips": {
+  "n": 8847,
+  "vanish": 2608,
+  "appear": 3761,
+  "move": 2478
+ },
+ "net_counts_support": 1153,
+ "window_amplitudes": {
+  "3x3": {
+   "radius_bins": 1,
+   "centre_bin": [
+    18,
+    18
+   ],
+   "d_hz": 0.004004516397936108,
+   "mu_hz": 0.003945017253250751,
+   "sigma_hz": 0.0005765497786569002,
+   "crossers": 2271,
+   "z": 0.10319862549242984,
+   "a": 1.0150820999924217,
+   "tag": "radius 1"
+  },
+  "5x5": {
+   "radius_bins": 2,
+   "centre_bin": [
+    18,
+    18
+   ],
+   "d_hz": 0.008638114296341126,
+   "mu_hz": 0.008608793106632819,
+   "sigma_hz": 0.0008297779675633079,
+   "crossers": 4704,
+   "z": 0.03533618733504135,
+   "a": 1.003405958227259,
+   "tag": "radius 2"
+  }
+ },
+ "x_range": {
+  "x_valid_mwe": [
+   58.074999999999996,
+   119.43571428571425
+  ],
+  "n_evaluated": 115200,
+  "n_below": 3778,
+  "n_above": 0,
+  "outside_fraction": 0.03279513888888889,
+  "status": "extrapolated"
+ },
+ "x_rock_mwe_at_centre": 66.25666344668467,
+ "dx_eff_mwe_at_centre": 9.200493507782593,
+ "template_sum_hz": 0.012676373971148576,
+ "counts_mip_ref": 12337,
+ "counts_mip_void": 13490,
+ "exposure_s": {
+  "ref_full": 106271.0,
+  "ref_used": 82655.22222222222,
+  "void": 82655.5
+ }
+}
+== L3
+{
+ "L_m": 3.0,
+ "distance_m": 14.600919690150668,
+ "angular_radius_deg": 8.266478491182536,
+ "a": 1.1397407154964396,
+ "sigma_a": 0.11567009426346746,
+ "abs_a_minus_1_over_sigma": 1.2080971869716415,
+ "chi2": 200.2219838788827,
+ "ndof": 198,
+ "chi2_per_dof": 1.0112221408024378,
+ "p_value": 0.44246514385535274,
+ "n_support": 296,
+ "rank": 199,
+ "diag_a": 1.1431637421562761,
+ "diag_sigma": 0.15702549246040953,
+ "centroid_offset_bins": [
+  0.0817278463825275,
+  -0.16681942486010826
+ ],
+ "centroid_sigma_bins": [
+  0.11728556015554883,
+  0.11884112041978578
+ ],
+ "centroid_offset_tan": [
+  0.004283174934493797,
+  -0.008742635598192428
+ ],
+ "centroid_offset_deg": 0.557715653604485,
+ "centroid_sigma_deg": 0.5013566654241325,
+ "centroid_z_per_axis": [
+  0.6968278641815475,
+  -1.4037180419609592
+ ],
+ "shift_best_bins": [
+  0,
+  -1
+ ],
+ "shift_best_z": 8.934578808313544,
+ "shift_z_at_zero": 8.849030081454867,
+ "shift_delta_z2": 1.5213650994723338,
+ "shift_curvature": {
+  "dz2_per_bin_tx": 10.731184251710786,
+  "sigma_from_curvature_tx_bins": 0.3052644101462246,
+  "dz2_per_bin_ty": 7.042357383306079,
+  "sigma_from_curvature_ty_bins": 0.37682609484204127
+ },
+ "excess_hz": 0.006059978733615003,
+ "excess_err_hz": 0.000612584084040229,
+ "excess_z": 9.89248478943021,
+ "predicted_hz": 0.005265778872504713,
+ "meas_over_pred": 1.1508228659690227,
+ "region_crossing_flips": 4238,
+ "predicted_total_hz": 0.005266783949435337,
+ "flips": {
+  "n": 6282,
+  "vanish": 1797,
+  "appear": 2441,
+  "move": 2044
+ },
+ "net_counts_support": 644,
+ "window_amplitudes": {
+  "3x3": {
+   "radius_bins": 1,
+   "centre_bin": [
+    18,
+    18
+   ],
+   "d_hz": 0.003171137939795428,
+   "mu_hz": 0.0023674074535355054,
+   "sigma_hz": 0.0004668109551923841,
+   "crossers": 2461,
+   "z": 1.721747266896695,
+   "a": 1.3394981649904099,
+   "tag": "radius 1"
+  },
+  "5x5": {
+   "radius_bins": 2,
+   "centre_bin": [
+    18,
+    18
+   ],
+   "d_hz": 0.004799051481589521,
+   "mu_hz": 0.004317847373045832,
+   "sigma_hz": 0.0005794545762565762,
+   "crossers": 3792,
+   "z": 0.8304431930668152,
+   "a": 1.111445372420435,
+   "tag": "radius 2"
+  }
+ },
+ "x_range": {
+  "x_valid_mwe": [
+   58.074999999999996,
+   119.43571428571425
+  ],
+  "n_evaluated": 86528,
+  "n_below": 939,
+  "n_above": 0,
+  "outside_fraction": 0.010851978550295857,
+  "status": "extrapolated"
+ },
+ "x_rock_mwe_at_centre": 66.25666344668467,
+ "dx_eff_mwe_at_centre": 6.900370130836945,
+ "template_sum_hz": 0.005266783949435337,
+ "counts_mip_ref": 15853,
+ "counts_mip_void": 16497,
+ "exposure_s": {
+  "ref_full": 106271.0,
+  "ref_used": 106271.0,
+  "void": 106271.0
+ }
+}
+> build · deepseek-v4.1-flash
+[0m← [0mWrite experiments/reviews/S01_anchors.md
+Created file successfully: experiments/reviews/S01_anchors.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; wc -l experiments/reviews/S01_anchors.md; grep -c S01_anchors experiments/results.jsonl; uv run python -c "
+import json
+for l in open('experiments/results.jsonl'):
+    d=json.loads(l)
+    if d['run_id'].startswith('S01_anchors'): print(d['run_id'], d['status'], d['artifacts'].get('anchors_json_sha256','')[:12])
+"; grep -E "took|elapsed|seconds| in [0-9.]+ s" experiments/agent_logs/task47_impl.log | tail -5
+92 experiments/reviews/S01_anchors.md
+3
+S01_anchors_pairing ok b8d5d2fb4543
+S01_anchors_amplitude ok b8d5d2fb4543
+S01_anchors_joint ok b8d5d2fb4543
+[S01 anchors] done in 6.5 s
+[S01 anchors] done in 5.1 s
+[S01 anchors] done in 5.1 s
+[S01 anchors] done in 4.9 s
+[S01 anchors] done in 5.2 s
+> build · deepseek-v4.1-flash
+[0m← [0mWrite experiments/reviews/S01_anchors.md
+Wrote file successfully: experiments/reviews/S01_anchors.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; wc -l experiments/reviews/S01_anchors.md; ls -la runs/S01_anchors/; git status --porcelain | head -20
+86 experiments/reviews/S01_anchors.md
+total 132
+drwxrwxr-x  2 hadar hadar  4096 Dec  7 21:45 .
+drwxrwxr-x 98 hadar hadar  4096 Dec  7 21:44 ..
+-rw-rw-r--  1 hadar hadar 78044 Dec  7 21:50 anchors.json
+-rw-rw-r--  1 hadar hadar 27972 Dec  7 21:50 maps.npz
+-rw-rw-r--  1 hadar hadar  4328 Dec  7 21:50 pairing_L3.json
+-rw-rw-r--  1 hadar hadar  5907 Dec  7 21:50 pairing_L4.json
+ M .gitignore
+?? .python-version
+?? AGENT_ROUTING.md
+?? CLAUDE.md
+?? DATA.md
+?? DECISIONS.md
+?? EXPERIMENT_MAP.md
+?? HANDOFF.md
+?? PAPER_EVIDENCE.md
+?? PROMPTS/
+?? README.md
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? WORKFLOWS/
+?? configs/
+?? docs/
+?? experiments/
+?? pyproject.toml
+?? reports/
+?? scripts/
+> build · deepseek-v4.1-flash
+[0m← [0mEdit experiments/reviews/S01_anchors.md
+Index: experiments/reviews/S01_anchors.md
+===================================================================
+--- experiments/reviews/S01_anchors.md
++++ experiments/reviews/S01_anchors.md
+@@ -7,9 +7,9 @@
+ Template = fixed `K(M(r0(R−1)))` chain, S(X) **v2** (valid 58.07–119.4 m.w.e.), `Rᵀ` direction
+ (E07 §4.1), generator cut on the sampled map; paired estimator identical to `validate.py` step 2
+ (prefix via `n_events_void`, `C = V Vᵀ/T²`, moves −1/+1). No Geant4; no edits to `sim/`, specs, state
+ files or viewer; nothing committed. Independent review (mimo-v2.6-pro): **SOUND**, numbers reproduced
+-machine-exactly, no method deviation.
++machine-exactly.
+ 
+ ## 1. Pairing — sound; the literal tripwire fires only through hard scatters
+ 
+ Generator columns (pdg, E0, θ₀, φ₀, disk r) are **bit-identical** in both pairs; every difference is
+
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/S01_anchors.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+import io
+p='experiments/reviews/S01_anchors.md'
+s=open(p).read()
+s=s.replace("""Generator columns (pdg, E0, θ₀, φ₀, disk r) are **bit-identical** in both pairs; every difference is
+in the transport columns of events aimed at the cube.""",
+"""Generator columns (pdg, E0, θ₀, φ₀, disk r) are **bit-identical**; every difference is in the transport
+columns of events aimed at the cube.""")
+s=s.replace("""| diagonal (move-blind) a ± σ | 1.073 ± 0.099 | 1.143 ± 0.157 |
+""","")
+s=s.replace("""| window z; a: 3×3 / 5×5 | +0.10 / +0.04; 1.02 / 1.00 | +1.72 / +0.83; 1.34 / 1.11 |
+""","")
+s=s.replace("""The excess sits at the predicted direction (sub-bin centroid, best shift 0–1 bin), the shape closes
+at both sizes, and the region signal is 10–14σ.""",
+"""The excess sits at the predicted direction (sub-bin centroid, best shift 0–1 bin), the shape closes at
+both sizes, and the region signal is 10–14σ; the move-blind cross-check (1.073 ± 0.099 / 1.143 ± 0.157) agrees.""")
+s=s.replace("""Nine terms in inverse variance: six E02 sizes (ΔX 0.69–4.6), the E03 off-axis anchor (7.97), L4
+(9.20) and L3 (6.90 m.w.e.). **a_joint = 1.107 ± 0.062** (χ²/dof **0.30** = 2.42/8, p 0.97 →
+mutually consistent; without E03 1.102 ± 0.063). The E02-only joint stays 1.67 ± 0.53 and carries
+11 % of the weight, so the large-ΔX anchors dominate as planned.""",
+"""Nine terms in inverse variance: six E02 sizes (ΔX 0.69–4.6), the E03 off-axis anchor (7.97), L4 (9.20)
+and L3 (6.90 m.w.e.). **a_joint = 1.107 ± 0.062** (χ²/dof **0.30** = 2.42/8, p 0.97 → mutually consistent;
+without E03 1.102 ± 0.063). The E02-only joint stays 1.67 ± 0.53 with 11 % of the weight, so the
+large-ΔX anchors dominate as planned.""")
+s=s.replace("""systematic (T_det ∝ a⁻²). Nothing supports REJECTED: no shape failure, no size-dependent a.
+Criterion 1 is unchanged from S01/`E03_null60` (null reco p 0.095; the reference per-bin p stays at
+the smooth ~4 % normalisation nuisance).""",
+"""systematic (T_det ∝ a⁻²). Nothing supports REJECTED: no shape failure, no size-dependent a. Criterion 1
+is unchanged from S01/`E03_null60` (null reco p 0.095; the reference per-bin p stays at the ~4 %
+normalisation nuisance).""")
+s=s.replace("""3. The pairing tripwire must be stated on the **sampled** cone; on the arrival angle the Molière tail
+   leaks 4+1 events by construction.
+4. ΔX is 2.3 × the central chord; the aperture/solid-angle averaging is inside the template, not a
+   correction to the plotted ΔX.""",
+"""3. The pairing tripwire must be stated on the **sampled** cone (arrival angle leaks 4+1 Molière events);
+   ΔX is 2.3 × the central chord — aperture averaging is inside the template, not a correction to it.""")
+open(p,'w').write(s)
+EOF
+wc -l experiments/reviews/S01_anchors.md
+82 experiments/reviews/S01_anchors.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+p='experiments/reviews/S01_anchors.md'
+s=open(p).read()
+s=s.replace("""Task 47, 2026-12-07. Inputs `runs/S01_{ref,void_L4.0,void_L3.0}` (4.5/3.5/4.5e6 events, seeds
+12345/67890, θ ≤ 17°, disk r = 2 m, E02 centre, yaw 61°), digitised by the driver with the standard
+chain; the three run records already existed (status ok) and were not rewritten. Analysis
+`tools/analysis/s01_anchors.py` → `runs/S01_anchors/`; records `S01_anchors_{pairing,amplitude,joint}`.""",
+"""Task 47, 2026-12-07. Inputs `runs/S01_{ref,void_L4.0,void_L3.0}` (4.5/3.5/4.5e6 events, seeds 12345/67890,
+θ ≤ 17°, disk r = 2 m, E02 centre, yaw 61°), digitised by the driver with the standard chain; the three run
+records already existed (status ok) and were not rewritten. Analysis `tools/analysis/s01_anchors.py` →
+`runs/S01_anchors/`; records `S01_anchors_{pairing,amplitude,joint}`.""")
+s=s.replace("""The excess sits at the predicted direction (sub-bin centroid, best shift 0–1 bin), the shape closes at
+both sizes, and the region signal is 10–14σ; the move-blind cross-check (1.073 ± 0.099 / 1.143 ± 0.157) agrees.""",
+"""The excess sits at the predicted direction (sub-bin centroid, best shift 0–1 bin), the shape closes at both
+sizes, and the region signal is 10–14σ; the move-blind cross-check (1.073 ± 0.099 / 1.143 ± 0.157) agrees.""")
+open(p,'w').write(s)
+EOF
+wc -l experiments/reviews/S01_anchors.md; sed -n '1,12p' experiments/reviews/S01_anchors.md
+82 experiments/reviews/S01_anchors.md
+# S01 anchors — L4/L3 large-ΔX amplitude, shape and localisation
+
+Task 47, 2026-12-07. Inputs `runs/S01_{ref,void_L4.0,void_L3.0}` (4.5/3.5/4.5e6 events, seeds 12345/67890,
+θ ≤ 17°, disk r = 2 m, E02 centre, yaw 61°), digitised by the driver with the standard chain; the three run
+records already existed (status ok) and were not rewritten. Analysis `tools/analysis/s01_anchors.py` →
+`runs/S01_anchors/`; records `S01_anchors_{pairing,amplitude,joint}`.
+Template = fixed `K(M(r0(R−1)))` chain, S(X) **v2** (valid 58.07–119.4 m.w.e.), `Rᵀ` direction
+(E07 §4.1), generator cut on the sampled map; paired estimator identical to `validate.py` step 2
+(prefix via `n_events_void`, `C = V Vᵀ/T²`, moves −1/+1). No Geant4; no edits to `sim/`, specs, state
+files or viewer; nothing committed. Independent review (mimo-v2.6-pro): **SOUND**, numbers reproduced
+machine-exactly.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+p='experiments/reviews/S01_anchors.md'
+s=open(p).read()
+s=s.replace("""Template = fixed `K(M(r0(R−1)))` chain, S(X) **v2** (valid 58.07–119.4 m.w.e.), `Rᵀ` direction
+(E07 §4.1), generator cut on the sampled map; paired estimator identical to `validate.py` step 2
+(prefix via `n_events_void`, `C = V Vᵀ/T²`, moves −1/+1). No Geant4; no edits to `sim/`, specs, state
+files or viewer; nothing committed. Independent review (mimo-v2.6-pro): **SOUND**, numbers reproduced
+machine-exactly.""",
+"""Template = fixed `K(M(r0(R−1)))` chain, S(X) **v2** (valid 58.07–119.4 m.w.e.), `Rᵀ` direction (E07 §4.1),
+generator cut on the sampled map; paired estimator identical to `validate.py` step 2 (prefix via
+`n_events_void`, `C = V Vᵀ/T²`, moves −1/+1). No Geant4, nothing committed; independent review
+(mimo-v2.6-pro) **SOUND**, numbers reproduced machine-exactly.""")
+s=s.replace("""scatters through the void (the E03 §1 mechanism), not a pairing break. On the sampled direction — the
+criterion that decides whether an event can see the void — **0 differ above each cone**; all
+one-run-only rows sit inside the cone. Pairing passes.""",
+"""scatters through the void (the E03 §1 mechanism), not a pairing break. On the sampled direction — the
+criterion that decides whether an event can see the void — **0 differ above each cone**, and all
+one-run-only rows sit inside it. Pairing passes.""")
+s=s.replace("""Trend: a = a₀ + k(ΔX − 4.21), **k = −0.049 ± 0.053 per m.w.e. (0.93σ)**; χ²(constant) 2.42/8 vs
+χ²(linear) 1.56/7, Δχ² = 0.86. With only σ_a < 1.5 terms: k = −0.045 ± 0.054. **No resolved ΔX or
+size dependence**; if the excess is real it is a constant scale, a − 1 = **0.107 ± 0.062** (1.74σ).""",
+"""Trend: a = a₀ + k(ΔX − 4.21), **k = −0.049 ± 0.053 per m.w.e. (0.93σ)**; χ²(constant) 2.42/8 vs χ²(linear)
+1.56/7, Δχ² = 0.86 (σ_a < 1.5 terms only: k = −0.045 ± 0.054). **No resolved ΔX or size dependence**; if the
+excess is real it is a constant scale, a − 1 = **0.107 ± 0.062** (1.74σ).""")
+open(p,'w').write(s)
+EOF
+wc -l experiments/reviews/S01_anchors.md
+81 experiments/reviews/S01_anchors.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+p='experiments/reviews/S01_anchors.md'
+s=open(p).read()
+s=s.replace("""1. `⚠️` L4 extrapolates S(X) v2 below 58.07 m.w.e. in 3.3 % of evaluations (X_c 66.3, ΔX 9.2); the
+   lip is ~1 % on a, below σ_a, but the cell stays badged extrapolated.""",
+"""1. `⚠️` L4 extrapolates S(X) v2 below 58.07 m.w.e. in 3.3 % of evaluations (X_c 66.3, ΔX 9.2): ~1 % on
+   a, below σ_a, but the cell stays badged extrapolated.""")
+s=s.replace("""2. `⚠️` σ_joint is mildly optimistic: L4 and L3 share `S01_ref` with overlapping prefixes (and the
+   six E02 sizes share a reference); ρ ≈ 0.3 → σ ≈ 0.065, 1.68σ. Not decision-changing.""",
+"""2. `⚠️` σ_joint is mildly optimistic: L4/L3 share `S01_ref` with overlapping prefixes (and the six E02
+   sizes share a reference); ρ ≈ 0.3 → σ ≈ 0.065, 1.68σ. Not decision-changing.""")
+s=s.replace("""Figures: `reports/figures/S01_anchors_maps.png` (measured Δr, template, per-bin z for both cubes),
+`S01_anchors_amplitude.png` (a vs ΔX, nine terms, joint band, constant and linear fits),
+`S01_anchors_localisation.png` (shift-scan z, tan profiles). Reproduce:
+`uv run python tools/analysis/s01_anchors.py` (~6 s, ≤ 4 threads, no Geant4).""",
+"""Figures: `reports/figures/S01_anchors_maps.png` (measured Δr, template, per-bin z for both cubes),
+`S01_anchors_amplitude.png` (a vs ΔX, nine terms, joint band, fits), `S01_anchors_localisation.png`
+(shift-scan z, tan profiles). Reproduce: `uv run python tools/analysis/s01_anchors.py` (~6 s, 4 threads).""")
+open(p,'w').write(s)
+EOF
+wc -l experiments/reviews/S01_anchors.md; tail -6 experiments/reviews/S01_anchors.md
+80 experiments/reviews/S01_anchors.md
+3. The pairing tripwire must be stated on the **sampled** cone (arrival angle leaks 4+1 Molière events);
+   ΔX is 2.3 × the central chord — aperture averaging is inside the template, not a correction to it.
+
+Figures: `reports/figures/S01_anchors_maps.png` (measured Δr, template, per-bin z for both cubes),
+`S01_anchors_amplitude.png` (a vs ΔX, nine terms, joint band, fits), `S01_anchors_localisation.png`
+(shift-scan z, tan profiles). Reproduce: `uv run python tools/analysis/s01_anchors.py` (~6 s, 4 threads).
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; git status --porcelain | grep -v '^??' ; echo ---; git diff --stat; echo ---; ls -la tools/analysis/s01_anchors.py; find sim experiments/specs RESEARCH_STATE.md HANDOFF.md tools/viewer -newermt "2026-12-07 21:40" 2>/dev/null | head
+M .gitignore
+---
+ .gitignore | 259 +++++++++++--------------------------------------------------
+ 1 file changed, 44 insertions(+), 215 deletions(-)
+---
+-rw-rw-r-- 1 hadar hadar 54869 Dec  7 21:50 tools/analysis/s01_anchors.py
+HANDOFF.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; ls -la .gitignore HANDOFF.md RESEARCH_STATE.md; echo ---; head -3 HANDOFF.md; echo ---; git diff .gitignore | head -30
+-rw-rw-r-- 1 hadar hadar  917 Dec  6 18:35 .gitignore
+-rw-r--r-- 1 hadar hadar 4251 Dec  7 21:41 HANDOFF.md
+-rw-r--r-- 1 hadar hadar 2370 Dec  4 21:47 RESEARCH_STATE.md
+---
+# HANDOFF
+- 2026-12-07 21:40 UTC: E07 stage 2 LAUNCHED (driver 1751155, 16 threads, 8 runs, 13e6 events, ETA Dec 9 ~04:00–13:00 UTC; E07_plan §7.7). Stage 1 still running (driver 1471753, null ~75%, anchor after; ETA ~Dec 8 04:00). Both total 32 threads. Next: monitor both to completion → digitise/closure per station + results.jsonl → E07 Phase C.
+- 2026-12-07 18:15 UTC: E03 G4 DONE; task46 anchor analysis running. E07 stage 1 RUNNING (driver 1471753, ETA Dec 8 06:15). S01 L3.0 running (ETA ~Dec 8 02:00) → then S01 anchor analysis + surrogate decision + E07 stage 2 launch.
+---
+diff --git a/.gitignore b/.gitignore
+index 6ff7378..979cfc4 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,223 +1,52 @@
+-# Byte-compiled / optimized / DLL files
+-__pycache__/
+-*.py[codz]
+-*$py.class
+-
+-# C extensions
+-*.so
+-
+-# Distribution / packaging
+-.Python
++# ---------------------------------------------------------------------------
++# Megiddo muon tomography
++# Large data, build products and run outputs live outside Git.
++# `data/`, `runs/` and `.g4env` are symlinks into /data (kept as symlinks).
++# ---------------------------------------------------------------------------
++
++# Local stores (symlinks are gitignored; their contents are not committed)
++/data
++/runs
++/.g4env
++
++# Build tree
+ build/
+-develop-eggs/
+-dist/
+> build · deepseek-v4.1-flash
+**Task 47 — S01 anchors (L4/L3)**
+
+- **Pairing:** sound. Generator columns bit-identical; 4 (L4) + 1 (L3) arrival-angle exceptions are hard scatters with sampled θ₀ 6.6–12.4° through the cube (0 differ above the sampled cone 15°/13°); one-run-only rows 98–99 % inside the cone; flips 2608/3761/2478 and 1797/2441/2044 (v/a/m).
+- **L4:** a = 1.074 ± 0.075, χ²/dof 0.92 (p 0.78), centroid offset 0.46° ± 0.45° (z −1.4, +0.3), region z = 14.4 (meas/pred 1.10).
+- **L3:** a = 1.140 ± 0.116, χ²/dof 1.01 (p 0.44), centroid 0.56° ± 0.50° (z +0.7, −1.4), region z = 9.9 (1.15).
+- **Joint (9 terms):** a = 1.107 ± 0.062, χ²/dof 0.30 (2.42/8, p 0.97); without E03 anchor 1.102 ± 0.063.
+- **Trend:** k = −0.049 ± 0.053 per m.w.e. (0.93σ), Δχ² 0.86 → no resolved ΔX/size dependence; any excess is a constant scale a−1 = 0.107 ± 0.062.
+- **Acceptance:** literal criteria all pass (|a−1|/σ 0.99 / 1.21 / 1.74 ≤ 2; σ_a 0.075 / 0.116 / 0.062; shape p 0.78 / 0.44) → **ACCEPTED**; the 11 % high central value is not resolved, so carry ±0.06 stat + ~8–10 % S normalisation.
+- **Issues:** L4 uses S(X) v2 below 58.07 m.w.e. in 3.3 % of evaluations (~1 % on a, badged); σ_joint ~5 % optimistic from the shared `S01_ref`; pairing tripwire must be quoted on the sampled cone.
+- **Artifacts:** `experiments/reviews/S01_anchors.md` (80 lines), `runs/S01_anchors/`, 3 figures `reports/figures/S01_anchors_*.png` (checked), records `S01_anchors_{pairing,amplitude,joint}`. Independent review SOUND; no forbidden edits, no git.

@@ -1,0 +1,2319 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by exploring the legacy folder structure to understand its scope.
+[0m$ [0mls -la /home/hadar/projects/megido/ 2>/dev/null | head -20; echo "---"; du -sh /home/hadar/projects/megido/megido-yan 2>/dev/null
+total 16
+drwxrwxr-x 4 hadar hadar 4096 Dec  4 02:41 .
+drwxrwxr-x 5 hadar hadar 4096 Dec  4 02:41 ..
+drwxrwxr-x 7 hadar hadar 4096 Dec  4 02:57 megido-muontomography
+drwxrwxr-x 6 hadar hadar 4096 Dec  4 02:42 megido-yan
+---
+193M	/home/hadar/projects/megido/megido-yan
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && find . -type f | wc -l; echo "---"; find . -type d -not -path '*/.git/*' | sort | head -60
+165
+---
+.
+./fullchain
+./fullchain/include
+./fullchain/macros
+./fullchain/src
+./.git
+./mapping
+./mapping/0626
+./mapping/0626/out
+./mapping/Archive
+./mapping/g4geom
+./mapping/g4geom/g4check
+./mapping/g4geom/positions
+./mapping/g4geom/positions/deepest_floor_az281
+./mapping/g4geom/positions/deepest_floor_az281/out
+./mapping/g4geom/positions/deepest_floor_az281/out/g4_pictures
+./mapping/g4geom/positions/deepest_floor_az281/out/report_figures
+./mapping/g4geom/positions/deepest_floor_az281/out/sim
+./mapping/g4geom/positions/sw_stairs_15m_az61
+./mapping/g4geom/positions/sw_stairs_15m_az61/out
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/report_figures
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/sim
+./position3
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && find . -type f -not -path './.git/*' -printf '%10s  %p\n' | sort -k2
+4606  ./claude_megido.py
+      6363  ./fullchain/analyse_hits.py
+       570  ./fullchain/CMakeLists.txt
+      1922  ./fullchain/include/Actions.hh
+       737  ./fullchain/include/Config.hh
+       566  ./fullchain/include/DetectorConstruction.hh
+       889  ./fullchain/include/MuonFlux.hh
+      1162  ./fullchain/include/PrimaryGeneratorAction.hh
+       339  ./fullchain/macros/run.mac
+       449  ./fullchain/macros/vis.mac
+     20861  ./fullchain/make_terrain.py
+      2330  ./fullchain/megiddo_sim.cc
+      3513  ./fullchain/README.txt
+      5205  ./fullchain/src/Actions.cc
+      1667  ./fullchain/src/Config.cc
+      5445  ./fullchain/src/DetectorConstruction.cc
+      2225  ./fullchain/src/MuonFlux.cc
+      1998  ./fullchain/src/PrimaryGeneratorAction.cc
+       417  ./.gitignore
+   1757364  ./HistsOutDataCafePos0.root
+   1344822  ./HistsOutMegiddoPos1_66-101.root
+   1426604  ./HistsOutMegiddoPos1_66-108.root
+   1116826  ./HistsOutMegiddoPos1.root
+   1998134  ./HistsOutSkyRoofPos0_runs37-57.root
+     22349  ./mapping/0626/mapping.py
+      2503  ./mapping/0626/Meggidp_subterain_Systeml.obj.mtl
+   7333962  ./mapping/0626/Megido_Combined1.jpg
+   8133185  ./mapping/0626/Megido_Combined.jpg
+       342  ./mapping/0626/Megido_Combined.mtl
+    643844  ./mapping/0626/out/Megido_Combined_grid.png
+      1247  ./mapping/0626/out/Megido_Combined_report.txt
+     19203  ./mapping/0626/out/Megido_Combined_treads.png
+    497217  ./mapping/0626/out/Megido_Combined_views.png
+      1058  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.csv
+     10860  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.dbf
+     11267  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.dbf
+       428  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.prj
+       220  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.sbn
+       124  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.sbx
+       676  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp
+      1246  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp.xml
+       172  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shx
+       167  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.prj
+      1108  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.shp
+       172  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.shx
+      1946  ./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.zip
+       604  ./mapping/g4geom/g4check/CMakeLists.txt
+     10111  ./mapping/g4geom/g4check/g4check.cc
+      4314  ./mapping/g4geom/g4check/pictures.mac
+       264  ./mapping/g4geom/g4check/vis.mac
+     28575  ./mapping/g4geom/make_report.py
+     55051  ./mapping/g4geom/megiddo_geometry.py
+       711  ./mapping/g4geom/positions/deepest_floor_az281/config.json
+     19558  ./mapping/g4geom/positions/deepest_floor_az281/out/detector_bars.csv
+   1446397  ./mapping/g4geom/positions/deepest_floor_az281/out/g4_pictures/g4_1_tell.png
+   2972323  ./mapping/g4geom/positions/deepest_floor_az281/out/g4_pictures/g4_2_hill_tunnel_muons.png
+    149985  ./mapping/g4geom/positions/deepest_floor_az281/out/g4_pictures/g4_3_tunnel.png
+    187581  ./mapping/g4geom/positions/deepest_floor_az281/out/g4_pictures/g4_4_tunnel_muons.png
+    149986  ./mapping/g4geom/positions/deepest_floor_az281/out/g4_pictures/g4_5_detector.png
+     97614  ./mapping/g4geom/positions/deepest_floor_az281/out/g4_pictures/g4_6_detector_muons.png
+     67379  ./mapping/g4geom/positions/deepest_floor_az281/out/g4_pictures/g4_7_detector_bars_end_view.png
+    968435  ./mapping/g4geom/positions/deepest_floor_az281/out/georef.png
+   5343401  ./mapping/g4geom/positions/deepest_floor_az281/out/Megiddo_LiDAR_Geant4_report.pdf
+    782496  ./mapping/g4geom/positions/deepest_floor_az281/out/overview.png
+     57257  ./mapping/g4geom/positions/deepest_floor_az281/out/pathlength.npz
+    138956  ./mapping/g4geom/positions/deepest_floor_az281/out/pathlength.png
+      2756  ./mapping/g4geom/positions/deepest_floor_az281/out/report_figures/end_view_crop.png
+   1671145  ./mapping/g4geom/positions/deepest_floor_az281/out/report_figures/lidar_map.png
+   1617756  ./mapping/g4geom/positions/deepest_floor_az281/out/report_figures/lidar_section.png
+    105424  ./mapping/g4geom/positions/deepest_floor_az281/out/report_figures/sim_results.png
+      1648  ./mapping/g4geom/positions/deepest_floor_az281/out/report.txt
+    400289  ./mapping/g4geom/positions/deepest_floor_az281/out/sim/megiddo_rock.root
+       226  ./mapping/g4geom/positions/deepest_floor_az281/out/sim/megiddo_rock.root.summary.txt
+     11751  ./mapping/g4geom/positions/deepest_floor_az281/out/sim/sim.log
+      1749  ./mapping/g4geom/positions/deepest_floor_az281/out/terrain.cfg
+   9614203  ./mapping/g4geom/positions/deepest_floor_az281/out/terrain.ply
+  12144072  ./mapping/g4geom/positions/deepest_floor_az281/out/terrain.tmesh
+   1479313  ./mapping/g4geom/positions/deepest_floor_az281/out/tunnel.ply
+    254788  ./mapping/g4geom/positions/deepest_floor_az281/out/tunnel.png
+   1868424  ./mapping/g4geom/positions/deepest_floor_az281/out/tunnel.tmesh
+       747  ./mapping/g4geom/positions/sw_stairs_15m_az61/config.json
+     19558  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/detector_bars.csv
+      6736  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4check.log
+   1409006  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/g4_1_tell.png
+   2974729  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/g4_2_hill_tunnel_muons.png
+    150529  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/g4_3_tunnel.png
+    203604  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/g4_4_tunnel_muons.png
+    127746  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/g4_5_detector.png
+    100913  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/g4_6_detector_muons.png
+     67379  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/g4_7_detector_bars_end_view.png
+     13918  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures.log
+       443  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac
+    968435  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/georef.png
+   5327699  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/Megiddo_LiDAR_Geant4_report.pdf
+    781913  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/overview.png
+     60556  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/pathlength.npz
+    139427  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/pathlength.png
+     76607  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv
+      2756  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/report_figures/end_view_crop.png
+   1598836  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/report_figures/lidar_map.png
+   1583535  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/report_figures/lidar_section.png
+    103843  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/report_figures/sim_results.png
+      1687  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/report.txt
+    384808  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/megiddo_rock.root
+       228  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/megiddo_rock.root.summary.txt
+     11268  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log
+      1746  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.cfg
+   9614203  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.ply
+  12144072  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.tmesh
+   1479313  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/tunnel.ply
+    254724  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/tunnel.png
+   1868424  ./mapping/g4geom/positions/sw_stairs_15m_az61/out/tunnel.tmesh
+      4083  ./mapping/g4geom/README.txt
+      6956  ./mapping/g4geom/run_position.py
+       139  ./mapping/g4geom/sim_run.mac
+   1126638  ./maps.pptx
+    283511  ./meggido_map2.pdf
+    677352  ./megiddo_map.pdf
+   1125207  ./megido_site.pptx
+     52579  ./muography_result.png
+       165  ./position3/~$fit_summary_3.0sigma.xlsx
+     94675  ./position3/charge_hg_asic_0.png
+    104435  ./position3/charge_hg_asic_1.png
+    100988  ./position3/charge_hg_asic_2.png
+    109202  ./position3/charge_hg_asic_3.png
+    180005  ./position3/charge_hg_fit_asic_0.png
+    177623  ./position3/charge_hg_fit_asic_1.png
+    208109  ./position3/charge_hg_fit_asic_2.png
+    208701  ./position3/charge_hg_fit_asic_3.png
+     17599  ./position3/fit_summary_3.0sigma.xlsx
+     87552  ./position3/hits_per_event_per_asic.png
+    522369  ./position3/output.root
+     75024  ./position3/position_cm_per_asic.png
+   9599432  ./position3/real_pairs.csv
+    237184  ./position3/rejected_edge_single_hits.xlsx
+   2259186  ./position3/tracks.xlsx
+       856  ./test.txt
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/README.txt 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/README.txt 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/claude_megido.py 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/test.txt 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/megiddo_sim.cc 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/CMakeLists.txt 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/include/Config.hh 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/include/DetectorConstruction.hh 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/include/Actions.hh 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/include/MuonFlux.hh 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/include/PrimaryGeneratorAction.hh 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/src/DetectorConstruction.cc 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/src/Config.cc 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/src/MuonFlux.cc 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/src/PrimaryGeneratorAction.cc 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/src/Actions.cc 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/analyse_hits.py 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/macros/run.mac 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/macros/vis.mac 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/run_position.py 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/sim_run.mac 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/fullchain/make_terrain.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/megiddo_geometry.py [90m[limit=330][0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && wc -l mapping/g4geom/megiddo_geometry.py mapping/g4geom/make_report.py mapping/0626/mapping.py mapping/g4geom/g4check/g4check.cc mapping/g4geom/g4check/pictures.mac mapping/g4geom/g4check/CMakeLists.txt mapping/g4geom/g4check/vis.mac
+1282 mapping/g4geom/megiddo_geometry.py
+   538 mapping/g4geom/make_report.py
+   561 mapping/0626/mapping.py
+   244 mapping/g4geom/g4check/g4check.cc
+   114 mapping/g4geom/g4check/pictures.mac
+    13 mapping/g4geom/g4check/CMakeLists.txt
+     9 mapping/g4geom/g4check/vis.mac
+  2761 total
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/megiddo_geometry.py [90m[offset=331, limit=400][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/megiddo_geometry.py [90m[limit=400, offset=731][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/megiddo_geometry.py [90m[offset=1131][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/make_report.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/0626/mapping.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/g4check/g4check.cc 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/g4check/pictures.mac 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/g4check/CMakeLists.txt 
+[0m→ [0mRead /home/hadar/projects/megido/megido-yan/mapping/g4geom/g4check/vis.mac 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && for f in .gitignore mapping/g4geom/positions/deepest_floor_az281/config.json mapping/g4geom/positions/sw_stairs_15m_az61/config.json mapping/0626/out/Megido_Combined_report.txt mapping/g4geom/positions/deepest_floor_az281/out/report.txt mapping/g4geom/positions/sw_stairs_15m_az61/out/report.txt; do echo "### $f"; cat "$f"; echo; done
+### .gitignore
+# OS / Python / build products
+.DS_Store
+__pycache__/
+*.pyc
+build/
+
+# regenerable caches
+mapping/g4geom/work/
+
+# raw scans and large data (kept locally, too big for git)
+mapping/0626/Lidar- Meggido-*/
+mapping/Model Export/
+*.asc
+mapping/0626/*.obj
+mapping/0626/*.ply
+mapping/0626/out/*.ply
+mapping/0626/out/*.npz
+DET*_filter.csv
+DET*_filter.data
+position3/reorganized_by_asic.csv
+position3/selected_hits_3.0sigma.csv
+
+### mapping/g4geom/positions/deepest_floor_az281/config.json
+{
+  "_comment": "Detector position for megiddo_geometry.py / run_position.py. Paths are relative to this file; outputs go to ./out. Any key of DEFAULTS in megiddo_geometry.py can be set here.",
+  "dem_cell": 1.0,
+  "crop_half": 250.0,
+  "tunnel_voxel": 0.2,
+  "rock_material": "limestone",
+  "rock_density": 2.3,
+  "detector": {
+    "_comment": "position = [E, N] in ITM metres (snapped to the tunnel floor), or null for the deepest spot of the tunnel floor; azimuth_y_deg = bearing of the detector +Y axis, clockwise from north",
+    "position": null,
+    "azimuth_y_deg": 281.0,
+    "_where": "automatic: tunnel floor point with the most rock above (first test placement); 281 deg from parameters.data"
+  }
+}
+
+### mapping/g4geom/positions/sw_stairs_15m_az61/config.json
+{
+  "_comment": "Detector position for megiddo_geometry.py / run_position.py. Paths are relative to this file; outputs go to ./out. Any key of DEFAULTS in megiddo_geometry.py can be set here.",
+  "dem_cell": 1.0,
+  "crop_half": 250.0,
+  "tunnel_voxel": 0.2,
+  "rock_material": "limestone",
+  "rock_density": 2.3,
+  "detector": {
+    "_comment": "position = [E, N] in ITM metres (snapped to the tunnel floor), or null for the deepest spot of the tunnel floor; azimuth_y_deg = bearing of the detector +Y axis, clockwise from north",
+    "position": [
+      217397.3,
+      721133.0
+    ],
+    "azimuth_y_deg": 61.0,
+    "_where": "15 m from the foot of the SW (second-entry) stairs along the tunnel axis; +Y along the tunnel toward the shaft"
+  }
+}
+
+### mapping/0626/out/Megido_Combined_report.txt
+Lidar data: Megido_Combined.obj
+============================================================
+vertices            7,369,483
+texture coords      7,562,861
+triangles           14,684,894
+  material Megido_Combined: 12,428,534 triangles, texture Megido_Combined.jpg
+  material Megido_Combined1: 1,741,292 triangles, texture Megido_Combined1.jpg
+  material Solid: 515,068 triangles, texture none/missing
+
+Extent [m, assuming metre units]
+  x:   -419.593 ..     81.765   span  501.359
+  y:   -102.063 ..    -37.609   span   64.455
+  z:   -286.692 ..    499.056   span  785.749
+
+surface area        297356.89 m²
+edge length         p5 0.9 cm, median 12.3 cm, p95 49.3 cm  (effective resolution ~ median)
+degenerate faces    30
+
+Area fraction with normal within ~18 deg of each axis
+  +x: 0.008   -x: 0.006
+  +y: 0.480   -y: 0.003
+  +z: 0.007   -z: 0.006
+  up-axis guess (floor/ceiling asymmetry): +y   (using --up y)
+
+Stair-tread analysis (upward-facing surfaces)
+  0 height levels found
+  levels [m]: 
+
+Height grid         10028 x 15715 cells of 5.0 cm, 7.4% filled
+  note: cell smaller than the mesh edge length, expect gaps
+
+Decimated mesh      6,079,617 vertices, 12,183,563 triangles (3.0 cm voxels) -> Megido_Combined_decimated_3cm.ply (249.6 MB)
+
+### mapping/g4geom/positions/deepest_floor_az281/out/report.txt
+Tel Megiddo geometry for Geant4
+================================================================
+input  /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/0626/Megido_Combined.obj
+Georeferencing onto the 2017 model (ITM E, N; heights tied to RTK below)
+  rotation about vertical 117.619 deg, tilt correction 1.730 deg
+  ICP: 76.2% inliers, rms 0.739 m, median distance 0.698 m
+  scale between the models (not applied): 0.99945
+Heights tied to 8 of 9 RTK points: shift -40.83 m (spread 0.59 m)
+  Point 5: +6.71 m from the others, not used (surface changed or point not on the ground)
+frame  ITM (EPSG:2039) E, N, RTK altitude
+DEM: 728 x 547 nodes at 1.0 m (cached)
+Tunnel cavity: 604 m3 at 0.2 m voxels (cached)
+Detector from /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/csvtoroot/parameters.data: 4 layers x 23 bars, envelope 44.0 x 44.0 x 43.4 cm
+Detector position (auto: tunnel floor point with the most rock above)
+  centre 217420.19, 721146.66, 128.12 (floor at 127.85, ground surface 166.46, 38.6 m of rock vertically)
+  note: the 500 m crop extends beyond the scanned area; edge heights are extended there
+Terrain mesh: 500 x 500 m at 1.0 m, 253,002 vertices, 506,000 facets, closed, volume 10,798,585 m3
+Tunnel mesh: 38,926 vertices, 77,848 facets, closed and manifold, volume 604.1 m3, min rock above it 0.62 m
+Rock from the detector within theta < 81.0 deg: 28.2 - 231.5 m = 65.0 - 532.4 m.w.e. (vertical 36.8 m)
+  E_min 11.43 GeV (range threshold of the thinnest rock ~14.28 GeV)
+
+Outputs in /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/g4geom/out
+
+### mapping/g4geom/positions/sw_stairs_15m_az61/out/report.txt
+Tel Megiddo geometry for Geant4
+================================================================
+input  /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/0626/Megido_Combined.obj
+Georeferencing onto the 2017 model (ITM E, N; heights tied to RTK below)
+  rotation about vertical 117.619 deg, tilt correction 1.730 deg
+  ICP: 76.2% inliers, rms 0.739 m, median distance 0.698 m
+  scale between the models (not applied): 0.99945
+Heights tied to 8 of 9 RTK points: shift -40.83 m (spread 0.59 m)
+  Point 5: +6.71 m from the others, not used (surface changed or point not on the ground)
+frame  ITM (EPSG:2039) E, N, RTK altitude
+DEM: 728 x 547 nodes at 1.0 m (cached)
+Tunnel cavity: 604 m3 at 0.2 m voxels (cached)
+Detector from /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/csvtoroot/parameters.data: 4 layers x 23 bars, envelope 44.0 x 44.0 x 43.4 cm
+Detector position (requested (217397.30, 721133.00), snapped to the tunnel floor)
+  centre 217397.39, 721133.06, 129.12 (floor at 128.85, ground surface 159.62, 30.8 m of rock vertically)
+  note: the 500 m crop extends beyond the scanned area; edge heights are extended there
+Terrain mesh: 500 x 500 m at 1.0 m, 253,002 vertices, 506,000 facets, closed, volume 10,599,915 m3
+Tunnel mesh: 38,926 vertices, 77,848 facets, closed and manifold, volume 604.1 m3, min rock above it 0.62 m
+Rock from the detector within theta < 81.0 deg: 18.5 - 236.5 m = 42.5 - 543.9 m.w.e. (vertical 28.8 m)
+  E_min 7.45 GeV (range threshold of the thinnest rock ~9.31 GeV)
+
+Outputs in /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/g4geom/positions/sw_stairs_15m_az61/out
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && for f in mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.cfg mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/megiddo_rock.root.summary.txt mapping/g4geom/positions/deepest_floor_az281/out/sim/megiddo_rock.root.summary.txt; do echo "### $f"; cat "$f"; echo; done
+### mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.cfg
+# generated by megiddo_geometry.py
+# input /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/0626/Megido_Combined.obj
+# frame: detector envelope centre at 0,0,0; X east, Y north, Z up [m]
+# origin_* = that point in the ITM (EPSG:2039) E, N, RTK altitude
+mesh = terrain.tmesh
+origin_x = 217397
+origin_y = 721133
+origin_z = 129.12
+rock_material = limestone
+rock_density = 2.3
+world_half = 378.478
+cavity_half = 0.429327
+n_planes = 2
+plane_size = 0.384
+plane_thickness = 0.079
+plane_spacing = 0.315
+tel_zenith_deg = 0
+tel_azimuth_deg = 61
+gen_radius = 367.999
+gen_disk_radius = 0.479327
+gen_theta_max_deg = 81
+gen_emin_gev = 7.4499
+gen_emax_gev = 10000
+gen_mu_plus_fraction = 0.555
+kill_secondaries = 1
+output = megiddo_hits.root
+
+# ---- real geometry (megiddo_geometry.py) ----
+# tunnel.tmesh: closed air volume, place it inside the Terrain volume.
+# Detector: envelope box (half sizes below) at 0,0,0, rotated so its +Y
+# axis points to det_azimuth_y_deg (clockwise from north). Bars are
+# triangular prisms; det_origin_offset = detector-frame origin (bottom-left
+# of layer 0, as in parameters.data) relative to the envelope centre, in
+# the detector frame. Exact bar corners in the simulation frame are in
+# detector_bars.csv.
+tunnel_mesh = tunnel.tmesh
+det_bars_file = detector_bars.csv
+det_azimuth_y_deg = 61
+det_n_layers = 4
+det_n_bars = 23
+det_bar_width = 0.032
+det_bar_height = 0.017
+det_bar_length = 0.4
+det_layer_dirs = XYXY
+det_asic_to_layer = 1 3 2 0
+det_envelope_half_x = 0.22
+det_envelope_half_y = 0.22
+det_envelope_half_z = 0.217
+det_origin_offset_x = -0.192
+det_origin_offset_y = -0.192
+det_origin_offset_z = -0.197
+det_layer_z_0 = 0
+det_layer_z_1 = 0.062
+det_layer_z_2 = 0.315
+det_layer_z_3 = 0.377
+
+### mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/megiddo_rock.root.summary.txt
+events generated          200000
+flux integral (gen range) 0.00400364 cm^-2 s^-1
+generation disk area      7217.95 cm2
+equivalent exposure       6920.88 s = 0.0801028 days
+  (rate of hits per second = rows in ntuple / exposure)
+
+### mapping/g4geom/positions/deepest_floor_az281/out/sim/megiddo_rock.root.summary.txt
+events generated          200000
+flux integral (gen range) 0.00252185 cm^-2 s^-1
+generation disk area      7217.95 cm2
+equivalent exposure       10987.5 s = 0.12717 days
+  (rate of hits per second = rows in ntuple / exposure)
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && echo "### sw sim.log head/tail"; head -40 mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log; echo "..."; grep -n -E "G4Exception|ERROR|Warning|warn|run summary|events generated|Neutron|Overlap" mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log | head -30; echo "--- tail"; tail -25 mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log
+### sw sim.log head/tail
+
+**************************************************************
+ Geant4 version Name: geant4-11-03-patch-02 [MT]   (25-April-2025)
+  << in Multi-threaded mode >> 
+                       Copyright : Geant4 Collaboration
+                      References : NIM A 506 (2003), 250-303
+                                 : IEEE-TNS 53 (2006), 270-278
+                                 : NIM A 835 (2016), 186-225
+                             WWW : http://geant4.org/
+**************************************************************
+
+/run/verbose 1
+/run/setCut 1 m
+/run/initialize
+
+==========================================================================================
+G4TaskRunManager :: Using G4ThreadPool...
+==========================================================================================
+
+Terrain material: Limestone, density 2.3 g/cm3
+Terrain: 253002 vertices, 506000 facets from ../terrain.tmesh
+Checking overlaps for volume Terrain:0 (G4TessellatedSolid) ... OK! 
+Checking overlaps for volume Cavity:0 (G4Box) ... OK! 
+Telescope axis (E, N, Up): (0,0,1)
+Checking overlaps for volume Plane:0 (G4Box) ... OK! 
+Checking overlaps for volume Plane:1 (G4Box) ... OK! 
+/run/physicsModified
+
+=========================================================================
+--> G4TaskRunManager::CreateAndStartWorkers() --> Initializing workers...
+=========================================================================
+
+G4WT2 > /run/verbose 1
+G4WT2 > /run/setCut 1 m
+G4WT2 > /run/initialize 
+G4WT2 > /run/physicsModified 
+G4WT2 > /control/verbose 1
+G4WT2 > /run/verbose 1
+G4WT2 > /run/setCut 1 m
+G4WT2 > /run/initialize 
+...
+217:==== Muography run summary ====
+218:events generated          200000
+--- tail
+G4WT0 > Number of memory pools allocated: 11; of which, static: 0
+G4WT0 > Dynamic pools deleted: 11 / Total memory freed: 0.073 MB
+G4WT6 > Number of memory pools allocated: 11; of which, static: 0
+G4WT3 > Number of memory pools allocated: 11; of which, static: 0
+G4WT2 > Number of memory pools allocated: 11; of which, static: 0
+G4WT2 > Dynamic pools deleted: 11 / Total memory freed: 0.062 MB
+G4WT2 > ============================================================
+G4WT5 > Number of memory pools allocated: 11; of which, static: 0
+G4WT0 > ============================================================
+G4WT1 > Dynamic pools deleted: 11 / Total memory freed: 0.065 MB
+G4WT1 > ============================================================
+G4WT3 > Dynamic pools deleted: 11 / Total memory freed: 0.083 MB
+G4WT3 > ============================================================
+G4WT7 > ============================================================
+G4WT5 > Dynamic pools deleted: 11 / Total memory freed: 0.087 MB
+G4WT5 > ============================================================
+G4WT4 > Number of memory pools allocated: 11; of which, static: 0
+G4WT4 > Dynamic pools deleted: 11 / Total memory freed: 0.073 MB
+G4WT4 > ============================================================
+G4WT6 > Dynamic pools deleted: 11 / Total memory freed: 0.065 MB
+G4WT6 > ============================================================
+================== Deleting memory pools ===================
+Number of memory pools allocated: 4; of which, static: 0
+Dynamic pools deleted: 4 / Total memory freed: 0.0058 MB
+============================================================
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan/mapping/g4geom/positions && echo "### rays_g4.csv head"; head -5 sw_stairs_15m_az61/out/rays_g4.csv; wc -l sw_stairs_15m_az61/out/rays_g4.csv; echo "### detector_bars.csv"; head -3 sw_stairs_15m_az61/out/detector_bars.csv | cut -c1-400; wc -l sw_stairs_15m_az61/out/detector_bars.csv; echo "### pictures_run.mac"; cat sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac; echo "### pictures.log head"; head -12 sw_stairs_15m_az61/out/g4_pictures/pictures.log
+### rays_g4.csv head
+theta_deg,phi_deg,rock_m,tunnel_m
+0.5,0.5,28.8293,1.51606
+0.5,5.5,28.8434,1.51606
+0.5,10.5,28.8569,1.51606
+0.5,15.5,28.8698,1.51606
+2881 sw_stairs_15m_az61/out/rays_g4.csv
+### detector_bars.csv
+# bar corners in the simulation frame [m] (detector centre = 0,0,0; X east, Y north, Z up)
+# corners 0-2: triangle at one end, 3-5: other end
+layer,asic,dir,bar,apex_up,cx,cy,cz,x0,y0,z0,x1,y1,z1,x2,y2,z2,x3,y3,z3,x4,y4,z4,x5,y5,z5
+95 sw_stairs_15m_az61/out/detector_bars.csv
+### pictures_run.mac
+# written by run_position.py
+/control/alias tell_x 113.0000
+/control/alias tell_y 54.0000
+/control/alias tun_x 14.0000
+/control/alias tun_y 7.0000
+/control/alias tun_z 10.8800
+/control/alias sec_x 13.0000
+/control/alias sec_y 10.0000
+/control/alias sec_z 3.8800
+/control/alias ax_e 0.8746
+/control/alias ax_n 0.4848
+/control/execute /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/g4geom/g4check/pictures.mac
+### pictures.log head
+
+**************************************************************
+ Geant4 version Name: geant4-11-03-patch-02 [MT]   (25-April-2025)
+                       Copyright : Geant4 Collaboration
+                      References : NIM A 506 (2003), 250-303
+                                 : IEEE-TNS 53 (2006), 270-278
+                                 : NIM A 835 (2016), 186-225
+                             WWW : http://geant4.org/
+**************************************************************
+
+Terrain: 253002 vertices, 506000 facets from ../terrain.tmesh
+Checking overlaps for volume Terrain:0 (G4TessellatedSolid) ... OK!
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan/mapping/g4geom/positions/sw_stairs_15m_az61/out && echo "### g4check.log"; head -50 g4check.log; echo "..."; grep -c "OK!" g4check.log; grep -n -E "Overlap|WARNING|G4Exception|traced|Tunnel inside|Detector inside|Detector:" g4check.log | head -20
+### g4check.log
+
+**************************************************************
+ Geant4 version Name: geant4-11-03-patch-02 [MT]   (25-April-2025)
+                       Copyright : Geant4 Collaboration
+                      References : NIM A 506 (2003), 250-303
+                                 : IEEE-TNS 53 (2006), 270-278
+                                 : NIM A 835 (2016), 186-225
+                             WWW : http://geant4.org/
+**************************************************************
+
+Terrain: 253002 vertices, 506000 facets from ./terrain.tmesh
+Checking overlaps for volume Terrain:0 (G4TessellatedSolid) ... OK! 
+Tunnel: 38926 vertices, 77848 facets from ./tunnel.tmesh
+Tunnel inside Terrain:
+Checking overlaps for volume Tunnel:0 (G4TessellatedSolid) ... OK! 
+Detector inside Tunnel:
+Checking overlaps for volume Detector:0 (G4Box) ... OK! 
+Checking overlaps for volume Bar:0 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:1 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:2 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:3 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:4 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:5 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:6 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:7 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:8 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:9 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:10 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:11 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:12 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:13 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:14 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:15 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:16 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:17 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:18 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:19 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:20 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:21 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:22 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:100 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:101 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:102 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:103 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:104 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:105 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:106 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:107 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:108 (G4ExtrudedSolid) ... OK! 
+Checking overlaps for volume Bar:109 (G4ExtrudedSolid) ... OK! 
+...
+95
+14:Tunnel inside Terrain:
+16:Detector inside Tunnel:
+17:Checking overlaps for volume Detector:0 (G4Box) ... OK! 
+110:traced 2880 rays -> rays_g4.csv
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && echo "### shp.xml"; cat "mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp.xml"; echo; echo "### position3 real_pairs.csv head"; head -5 position3/real_pairs.csv; wc -l position3/real_pairs.csv
+### shp.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata xml:lang="en"><Esri><CreaDate>20170816</CreaDate><CreaTime>06313100</CreaTime><ArcGISFormat>1.0</ArcGISFormat><SyncOnce>TRUE</SyncOnce><DataProperties><lineage><Process ToolSource="c:\program files (x86)\arcgis\desktop10.5\ArcToolbox\Toolboxes\Data Management Tools.tbx\Project" Date="20170816" Time="063131">Project "F:\2017 Tel Megiddo Orthophoto and 3D Model\Tel Megiddo RTK Points - 20170814_183407.shp" "F:\2017 Tel Megiddo Orthophoto and 3D Model\Tel Megiddo RTK Points - 20170814_183407_ITM.shp" PROJCS['Israel_TM_Grid',GEOGCS['GCS_Israel',DATUM['D_Israel',SPHEROID['GRS_1980',6378137.0,298.257222101]],PRIMEM['Greenwich',0.0],UNIT['Degree',0.0174532925199433]],PROJECTION['Transverse_Mercator'],PARAMETER['False_Easting',219529.584],PARAMETER['False_Northing',626907.39],PARAMETER['Central_Meridian',35.20451694444445],PARAMETER['Scale_Factor',1.0000067],PARAMETER['Latitude_Of_Origin',31.73439361111111],UNIT['Meter',1.0]] WGS_1984_To_Israel_CoordFrame GEOGCS['GCS_WGS_1984',DATUM['D_WGS_1984',SPHEROID['WGS_1984',6378137.0,298.257223563]],PRIMEM['Greenwich',0.0],UNIT['Degree',0.0174532925199433]] NO_PRESERVE_SHAPE # NO_VERTICAL</Process></lineage></DataProperties></Esri></metadata>
+
+### position3 real_pairs.csv head
+ID_CLUSTER,ASIC,primary_bar,primary_charge,neighbor_bar,neighbor_charge,neighbor_side,case,direction,zlayer,position_cm,z_cm,position_case
+746,0,18,9204,17.0,4840.0,left,hit1_adjacent_pair,Y,6.2,29.844990532290726,7.317482876430098,paired
+746,1,15,6258,16.0,4974.0,right,hit1_adjacent_pair,Y,37.7,26.306114699783425,38.45509878933911,paired
+746,2,9,6552,10.0,3166.0,right,hit1_adjacent_pair,X,31.5,16.519470132423212,32.05550644705584,paired
+746,3,22,6603,21.0,5539.0,left,hit1_adjacent_pair,X,0.0,36.067116869250476,0.9272698874380789,paired
+95218 position3/real_pairs.csv
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan/mapping && echo "### Megido_Combined.mtl"; cat 0626/Megido_Combined.mtl; echo; echo "### Meggidp_subterain_Systeml.obj.mtl"; head -30 0626/Meggidp_subterain_Systeml.obj.mtl; echo; echo "### RTK csv"; cat "Archive/Tel Megiddo RTK Points - 20170814_183407.csv"; echo "### prj"; cat "Archive/Tel Megiddo RTK Points - 20170814_183407.prj"; echo; cat "Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.prj"
+### Megido_Combined.mtl
+newmtl Solid
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+d 1.0
+Ns 0.0
+illum 0
+
+newmtl Megido_Combined
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+d 1.0
+Ns 0.0
+illum 0
+map_Kd Megido_Combined.jpg
+
+newmtl Megido_Combined1
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+d 1.0
+Ns 0.0
+illum 0
+map_Kd Megido_Combined1.jpg
+
+
+### Meggidp_subterain_Systeml.obj.mtl
+#
+# Wavefront material file
+# Converted by Meshlab Group
+#
+
+newmtl material_0
+Ka 0.200000 0.200000 0.200000
+Kd 1.000000 1.000000 1.000000
+Ks 1.000000 1.000000 1.000000
+Tr 1.000000
+illum 2
+Ns 0.000000
+map_Kd textures/d7f4a7adba218a6ea18ba54b66f5dfdc.jpg
+
+newmtl material_1
+Ka 0.200000 0.200000 0.200000
+Kd 1.000000 1.000000 1.000000
+Ks 1.000000 1.000000 1.000000
+Tr 1.000000
+illum 2
+Ns 0.000000
+map_Kd textures/2f8a1c36daa2546d69ffaa6ee9b000c7.jpg
+
+newmtl material_2
+Ka 0.200000 0.200000 0.200000
+Kd 1.000000 1.000000 1.000000
+Ks 1.000000 1.000000 1.000000
+Tr 1.000000
+illum 2
+Ns 0.000000
+
+### RTK csv
+PointID,Lat,Lon,Alt,Description,Timestamp
+Point 1,32.58453108,35.18503596,167.5320007,Flat rectangular stone just north of Area K,2017-08-14-18-05-48
+Point 2,32.58443942,35.18464674,168.8759949,Corner of rectangular block west of Area Q,2017-08-14-18-08-49
+Point 3,32.58471163,35.18402907,167.222995,"SW of grain silo, on edge of trench",2017-08-14-18-12-35
+Point 4,32.58433057,35.18356589,169.2910034,SE corner of trough in stables,2017-08-14-18-14-42
+Point 5,32.58471219,35.18305954,165.2610046,SE corner of square mark on cement slab near water system,2017-08-14-18-16-58
+Point 6,32.58549152,35.1835682,163.2070038,SE corner of basalt slab S of Area H,2017-08-14-18-19-35
+Point 7,32.58554984,35.18446184,159.3620026,"NW corner of square block W of main path, west of altar",2017-08-14-18-22-15
+Point 8,32.58589732,35.1851152,161.8759949,NW corner of rectangular stone feature in palace,2017-08-14-18-25-13
+Point 9,32.58550907,35.18570112,165.0829956,"Corner of wood plank near lookout point on East of tell, north of Area J",2017-08-14-18-27-29
+### prj
+GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137,298.257223563]],PRIMEM["Greenwich",0],UNIT["Degree",0.017453292519943295], AUTHORITY["EPSG",4326]]
+PROJCS["Israel_TM_Grid",GEOGCS["GCS_Israel",DATUM["D_Israel",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",219529.584],PARAMETER["False_Northing",626907.39],PARAMETER["Central_Meridian",35.20451694444445],PARAMETER["Scale_Factor",1.0000067],PARAMETER["Latitude_Of_Origin",31.73439361111111],UNIT["Meter",1.0]]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && git log --oneline -20 --date=short --pretty='%h %ad %s' 2>/dev/null; echo "---"; git log --pretty='%ad' --date=iso -1; echo "--- per-file last commit"; for f in claude_megido.py fullchain/src/DetectorConstruction.cc fullchain/make_terrain.py mapping/g4geom/megiddo_geometry.py mapping/g4geom/run_position.py mapping/g4geom/make_report.py mapping/0626/mapping.py mapping/g4geom/g4check/g4check.cc; do printf "%-45s " "$f"; git log -1 --date=short --pretty='%ad %h' -- "$f"; done
+9600b34 2026-10-28 Per-position detector setups; new position 15 m from the SW stairs, az 61 deg
+d37a086 2026-10-27 Megiddo muography project: data analysis, LiDAR to Geant4 geometry, simulation
+---
+2026-10-28 08:17:39 +0200
+--- per-file last commit
+claude_megido.py                              2026-10-27 d37a086
+fullchain/src/DetectorConstruction.cc         2026-10-27 d37a086
+fullchain/make_terrain.py                     2026-10-27 d37a086
+mapping/g4geom/megiddo_geometry.py            2026-10-28 9600b34
+mapping/g4geom/run_position.py                2026-10-28 9600b34
+mapping/g4geom/make_report.py                 2026-10-28 9600b34
+mapping/0626/mapping.py                       2026-10-27 d37a086
+mapping/g4geom/g4check/g4check.cc             2026-10-27 d37a086
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && git status --short | head -20; echo "---"; git log --oneline | wc -l; echo "--- python imports"; grep -rn -E "^(import|from) " --include=*.py . | sed 's/:[0-9]*:/: /' | sort -u | head -80
+---
+2
+--- python imports
+./claude_megido.py: from scipy.ndimage import label, generic_filter
+./claude_megido.py: import matplotlib.pyplot as plt
+./claude_megido.py: import numpy as np
+./claude_megido.py: import sys
+./claude_megido.py: import uproot
+./fullchain/analyse_hits.py: import argparse
+./fullchain/analyse_hits.py: import glob
+./fullchain/analyse_hits.py: import numpy as np
+./fullchain/analyse_hits.py: import os
+./fullchain/analyse_hits.py: import re
+./fullchain/analyse_hits.py: import sys
+./fullchain/make_terrain.py: import argparse
+./fullchain/make_terrain.py: import numpy as np
+./fullchain/make_terrain.py: import os
+./fullchain/make_terrain.py: import struct
+./fullchain/make_terrain.py: import sys
+./mapping/0626/mapping.py: import argparse
+./mapping/0626/mapping.py: import numpy as np
+./mapping/0626/mapping.py: import os
+./mapping/0626/mapping.py: import sys
+./mapping/0626/mapping.py: import time
+./mapping/g4geom/make_report.py: from matplotlib.backends.backend_pdf import PdfPages
+./mapping/g4geom/make_report.py: from matplotlib.colors import LogNorm
+./mapping/g4geom/make_report.py: import json
+./mapping/g4geom/make_report.py: import math
+./mapping/g4geom/make_report.py: import matplotlib
+./mapping/g4geom/make_report.py: import matplotlib.pyplot as plt
+./mapping/g4geom/make_report.py: import megiddo_geometry as mg
+./mapping/g4geom/make_report.py: import numpy as np
+./mapping/g4geom/make_report.py: import os
+./mapping/g4geom/make_report.py: import re
+./mapping/g4geom/make_report.py: import textwrap
+./mapping/g4geom/make_report.py: import time
+./mapping/g4geom/megiddo_geometry.py: from scipy import ndimage
+./mapping/g4geom/megiddo_geometry.py: from scipy.spatial import cKDTree
+./mapping/g4geom/megiddo_geometry.py: import argparse
+./mapping/g4geom/megiddo_geometry.py: import json
+./mapping/g4geom/megiddo_geometry.py: import math
+./mapping/g4geom/megiddo_geometry.py: import numpy as np
+./mapping/g4geom/megiddo_geometry.py: import os
+./mapping/g4geom/megiddo_geometry.py: import re
+./mapping/g4geom/megiddo_geometry.py: import sys
+./mapping/g4geom/megiddo_geometry.py: import time
+./mapping/g4geom/run_position.py: import argparse
+./mapping/g4geom/run_position.py: import json
+./mapping/g4geom/run_position.py: import math
+./mapping/g4geom/run_position.py: import os
+./mapping/g4geom/run_position.py: import shutil
+./mapping/g4geom/run_position.py: import subprocess
+./mapping/g4geom/run_position.py: import sys
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -a; echo "---"; find . -maxdepth 2 -not -path './.git*' | head -40; echo "--- docs?"; ls docs 2>/dev/null
+.
+..
+AGENT_ROUTING.md
+CLAUDE.md
+DECISIONS.md
+EXPERIMENT_MAP.md
+experiments
+.g4env
+.git
+.gitignore
+HANDOFF.md
+LICENSE
+PAPER_EVIDENCE.md
+PROMPTS
+README.md
+RESEARCH_BRIEF.md
+RESEARCH_STATE.md
+WORKFLOWS
+---
+.
+./PROMPTS
+./PROMPTS/paper-audit-opus.md
+./PROMPTS/research-decision.md
+./PROMPTS/paper-draft.md
+./PROMPTS/experiment-review.md
+./README.md
+./RESEARCH_STATE.md
+./EXPERIMENT_MAP.md
+./AGENT_ROUTING.md
+./DECISIONS.md
+./PAPER_EVIDENCE.md
+./experiments
+./experiments/logs
+./experiments/specs
+./experiments/results.jsonl
+./experiments/agent_logs
+./experiments/SUMMARY.md
+./experiments/reviews
+./experiments/configs
+./experiments/pids
+./RESEARCH_BRIEF.md
+./WORKFLOWS
+./WORKFLOWS/code-standards.md
+./WORKFLOWS/experiment-execution.md
+./WORKFLOWS/cost-and-context.md
+./WORKFLOWS/failure-recovery.md
+./WORKFLOWS/experiment-review.md
+./WORKFLOWS/paper-writing.md
+./.g4env
+./.g4env/bin
+./.g4env/home
+./.g4env/libexec
+./.g4env/conda-meta
+./.g4env/lib
+./.g4env/ssl
+./.g4env/x86_64-conda-linux-gnu
+./.g4env/fonts
+./.g4env/include
+./.g4env/sbin
+--- docs?
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && git show --stat 9600b34 | head -60
+commit 9600b34084a117b086a451001845cfe0773062cb
+Author: ybenham <ybenham@tau.ac.il>
+Date:   Wed Oct 28 08:17:39 2026 +0200
+
+    Per-position detector setups; new position 15 m from the SW stairs, az 61 deg
+    
+    - positions/<name>/config.json + out/: one directory per detector placement
+      (deepest_floor_az281 = first test, sw_stairs_15m_az61 = new position)
+    - run_position.py runs geometry, Geant4 checks, pictures, simulation and
+      report for one position; --create writes a new config
+    - megiddo_geometry.py: config paths relative to the config file, outputs
+      default to <config dir>/out; make_report.py takes the position directory
+    - pictures.mac views set through aliases for any position
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ mapping/g4geom/README.txt                          |   49 +-
+ mapping/g4geom/g4check/pictures.mac                |   22 +-
+ mapping/g4geom/make_report.py                      |   29 +-
+ mapping/g4geom/megiddo_config.json                 |   14 -
+ mapping/g4geom/megiddo_geometry.py                 |   16 +-
+ .../positions/deepest_floor_az281/config.json      |   14 +
+ .../out/Megiddo_LiDAR_Geant4_report.pdf            |  Bin
+ .../deepest_floor_az281}/out/detector_bars.csv     |    0
+ .../out/g4_pictures/g4_1_tell.png                  |  Bin
+ .../out/g4_pictures/g4_2_hill_tunnel_muons.png     |  Bin
+ .../out/g4_pictures/g4_3_tunnel.png                |  Bin
+ .../out/g4_pictures/g4_4_tunnel_muons.png          |  Bin
+ .../out/g4_pictures/g4_5_detector.png              |  Bin
+ .../out/g4_pictures/g4_6_detector_muons.png        |  Bin
+ .../g4_pictures/g4_7_detector_bars_end_view.png    |  Bin
+ .../deepest_floor_az281}/out/georef.png            |  Bin
+ .../deepest_floor_az281}/out/overview.png          |  Bin
+ .../deepest_floor_az281}/out/pathlength.npz        |  Bin
+ .../deepest_floor_az281}/out/pathlength.png        |  Bin
+ .../deepest_floor_az281}/out/report.txt            |    0
+ .../out/report_figures/end_view_crop.png           |  Bin
+ .../out/report_figures/lidar_map.png               |  Bin
+ .../out/report_figures/lidar_section.png           |  Bin
+ .../out/report_figures/sim_results.png             |  Bin
+ .../deepest_floor_az281}/out/sim/megiddo_rock.root |  Bin
+ .../out/sim/megiddo_rock.root.summary.txt          |    0
+ .../deepest_floor_az281}/out/sim/sim.log           |    0
+ .../deepest_floor_az281}/out/terrain.cfg           |    0
+ .../deepest_floor_az281}/out/terrain.ply           |  Bin
+ .../deepest_floor_az281}/out/terrain.tmesh         |  Bin
+ .../deepest_floor_az281}/out/tunnel.ply            |  Bin
+ .../deepest_floor_az281}/out/tunnel.png            |  Bin
+ .../deepest_floor_az281}/out/tunnel.tmesh          |  Bin
+ .../positions/sw_stairs_15m_az61/config.json       |   17 +
+ .../out/Megiddo_LiDAR_Geant4_report.pdf            |  Bin 0 -> 5327699 bytes
+ .../sw_stairs_15m_az61/out/detector_bars.csv       |   95 +
+ .../out/g4_pictures/g4_1_tell.png                  |  Bin 0 -> 1409006 bytes
+ .../out/g4_pictures/g4_2_hill_tunnel_muons.png     |  Bin 0 -> 2974729 bytes
+ .../out/g4_pictures/g4_3_tunnel.png                |  Bin 0 -> 150529 bytes
+ .../out/g4_pictures/g4_4_tunnel_muons.png          |  Bin 0 -> 203604 bytes
+ .../out/g4_pictures/g4_5_detector.png              |  Bin 0 -> 127746 bytes
+ .../out/g4_pictures/g4_6_detector_muons.png        |  Bin 0 -> 100913 bytes
+ .../g4_pictures/g4_7_detector_bars_end_view.png    |  Bin 0 -> 67379 bytes
+ .../out/g4_pictures/pictures.log                   |  284 ++
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && grep -n "SetNtupleMerging\|CreateNtuple\|CreateNtupleDColumn\|equivalent exposure\|GetNumberOfEvent\|fGeomBoundary\|GetParentID\|m.w.e.\|kill_secondaries" fullchain/src/Actions.cc; echo ---; grep -n "G4TessellatedSolid\|SetSolidClosed\|G4TriangularFacet\|G4_PLASTIC\|G4_AIR\|Limestone\|StandardRock\|cavity_half\|rotateX\|rotateZ\|plane_size" fullchain/src/DetectorConstruction.cc
+24:    am->SetNtupleMerging(true);
+25:  am->CreateNtuple("hits", "muons crossing all telescope planes");
+28:    am->CreateNtupleDColumn(c);
+32:      am->CreateNtupleDColumn(std::string(a) + std::to_string(i) + "_m");
+45:  const long n = run->GetNumberOfEvent();
+57:    << "equivalent exposure       " << t << " s = " << t / 86400. << " days\n"
+106:  if (trk->GetParentID() != 0) return;    // primary muon only
+114:    fEv->AddRock(len, (len / m) * rho);   // m.w.e. = m x g/cm3
+115:  } else if (name == "Plane" && pre->GetStepStatus() == fGeomBoundary) {
+122:  if (fKillSec && t->GetParentID() > 0) return fKill;
+138:  SetUserAction(new StackingAction(fCfg.Get("kill_secondaries", 1) != 0));
+---
+13:#include "G4TessellatedSolid.hh"
+15:#include "G4TriangularFacet.hh"
+24:G4TessellatedSolid* ReadTMesh(const std::string& path) {
+41:  auto* solid = new G4TessellatedSolid("Terrain");
+46:    solid->AddFacet(new G4TriangularFacet(P(t[3 * k]), P(t[3 * k + 1]),
+49:  solid->SetSolidClosed(true);    // also builds the facet voxelisation
+60:  if (kind == "air") return nist->FindOrBuildMaterial("G4_AIR");   // open sky
+63:    mat = new G4Material("Limestone", rho, 3);
+73:    mat = new G4Material("StandardRock", 11., 22. * g / mole, rho);
+83:  auto* air = nist->FindOrBuildMaterial("G4_AIR");
+84:  auto* scint = nist->FindOrBuildMaterial("G4_PLASTIC_SC_VINYLTOLUENE");
+99:  const double ch = fCfg.Get("cavity_half") * m;
+106:  const double size = fCfg.Get("plane_size") * m;
+113:  rot.rotateX(-zen);   // tilt +z towards +Y (north)
+114:  rot.rotateZ(-az);    // then turn clockwise (north -> east)
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && grep -n "def \|0.555\|fRdisk\|sky \* fRgen\|orthogonal" fullchain/src/PrimaryGeneratorAction.cc fullchain/src/MuonFlux.cc | head -30; echo ---; grep -n "beamOn\|setSeeds\|setCut" fullchain/macros/*.mac mapping/g4geom/sim_run.mac mapping/g4geom/g4check/pictures.mac
+fullchain/src/PrimaryGeneratorAction.cc:17:      fRdisk(cfg.Get("gen_disk_radius") * m),
+fullchain/src/PrimaryGeneratorAction.cc:18:      fMuPlus(cfg.Get("gen_mu_plus_fraction", 0.555)) {}
+fullchain/src/PrimaryGeneratorAction.cc:30:  const G4ThreeVector e1 = sky.orthogonal().unit();
+fullchain/src/PrimaryGeneratorAction.cc:32:  const double r = fRdisk * std::sqrt(G4UniformRand());
+fullchain/src/PrimaryGeneratorAction.cc:35:      sky * fRgen + r * (std::cos(a) * e1 + std::sin(a) * e2);
+fullchain/src/PrimaryGeneratorAction.cc:38:  auto* def = plus ? static_cast<G4ParticleDefinition*>(G4MuonPlus::Definition())
+---
+fullchain/macros/run.mac:6:/run/setCut 1 m
+fullchain/macros/run.mac:8:/random/setSeeds 12345 67890
+fullchain/macros/run.mac:10:/run/beamOn 1000000
+fullchain/macros/vis.mac:4:/run/setCut 1 m
+mapping/g4geom/sim_run.mac:3:/run/setCut 1 m
+mapping/g4geom/sim_run.mac:5:/random/setSeeds 12345 67890
+mapping/g4geom/sim_run.mac:7:/run/beamOn 200000
+mapping/g4geom/g4check/pictures.mac:13:/run/setCut 1 m
+mapping/g4geom/g4check/pictures.mac:63:/run/beamOn 50
+mapping/g4geom/g4check/pictures.mac:102:/run/beamOn 12
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la; echo "--- data"; ls -la data runs scripts 2>/dev/null | head -40; echo "--- pyproject?"; ls pyproject.toml uv.lock 2>/dev/null; cat .gitignore
+total 76
+drwxrwxr-x 6 hadar hadar 4096 Dec  4 02:58 .
+drwxrwxr-x 4 hadar hadar 4096 Dec  4 02:41 ..
+-rw-r--r-- 1 hadar hadar 2359 Dec  4 02:48 AGENT_ROUTING.md
+-rw-r--r-- 1 hadar hadar 7220 Dec  4 02:59 CLAUDE.md
+lrwxrwxrwx 1 hadar hadar   38 Dec  4 02:58 data -> /data/hadar/megido-muontomography/data
+-rw-r--r-- 1 hadar hadar 1064 Dec  4 02:59 DECISIONS.md
+-rw-r--r-- 1 hadar hadar  423 Dec  4 02:48 EXPERIMENT_MAP.md
+drwxrwxr-x 8 hadar hadar 4096 Dec  4 02:48 experiments
+lrwxrwxrwx 1 hadar hadar   39 Dec  4 02:58 .g4env -> /data/hadar/megido-muontomography/g4env
+drwxrwxr-x 8 hadar hadar 4096 Dec  4 02:41 .git
+-rw-rw-r-- 1 hadar hadar 4698 Dec  4 02:41 .gitignore
+-rw-r--r-- 1 hadar hadar  294 Dec  4 02:48 HANDOFF.md
+-rw-rw-r-- 1 hadar hadar 1062 Dec  4 02:41 LICENSE
+-rw-r--r-- 1 hadar hadar 1407 Dec  4 02:48 PAPER_EVIDENCE.md
+drwxrwxr-x 2 hadar hadar 4096 Dec  4 02:48 PROMPTS
+-rw-r--r-- 1 hadar hadar 2477 Dec  4 02:48 README.md
+-rw-r--r-- 1 hadar hadar  438 Dec  4 02:48 RESEARCH_BRIEF.md
+-rw-r--r-- 1 hadar hadar  573 Dec  4 02:48 RESEARCH_STATE.md
+lrwxrwxrwx 1 hadar hadar   38 Dec  4 02:58 runs -> /data/hadar/megido-muontomography/runs
+drwxrwxr-x 2 hadar hadar 4096 Dec  4 02:48 WORKFLOWS
+--- data
+lrwxrwxrwx 1 hadar hadar 38 Dec  4 02:58 data -> /data/hadar/megido-muontomography/data
+lrwxrwxrwx 1 hadar hadar 38 Dec  4 02:58 runs -> /data/hadar/megido-muontomography/runs
+--- pyproject?
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#   Usually these files are written by a python script from a template
+#   before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py.cover
+*.lcov
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+#   For a library or package, you might want to ignore these files since the code is
+#   intended to run in multiple environments; otherwise, check them in:
+# .python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+# Pipfile.lock
+
+# uv
+#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+# uv.lock
+
+# poetry
+#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+# poetry.lock
+# poetry.toml
+
+# pdm
+#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
+#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
+#   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
+# pdm.lock
+# pdm.toml
+.pdm-python
+.pdm-build/
+
+# pixi
+#   Similar to Pipfile.lock, it is generally recommended to include pixi.lock in version control.
+# pixi.lock
+#   Pixi creates a virtual environment in the .pixi directory, just like venv module creates one
+#   in the .venv directory. It is recommended not to include this directory in version control.
+.pixi/*
+!.pixi/config.toml
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule*
+celerybeat.pid
+
+# Redis
+*.rdb
+*.aof
+*.pid
+
+# RabbitMQ
+mnesia/
+rabbitmq/
+rabbitmq-data/
+
+# ActiveMQ
+activemq-data/
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.envrc
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Conda environments
+conda-meta/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs/Zensical documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+#   JetBrains specific template is maintained in a separate JetBrains.gitignore that can
+#   be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
+#   and can be added to the global gitignore or merged into this file.  For a more nuclear
+#   option (not recommended) you can uncomment the following to ignore the entire idea folder.
+# .idea/
+
+# Abstra
+#   Abstra is an AI-powered process automation framework.
+#   Ignore directories containing user credentials, local state, and settings.
+#   Learn more at https://abstra.io/docs
+.abstra/
+
+# Visual Studio Code
+#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore that
+#   can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
+#   and can be added to the global gitignore or merged into this file. However, if you prefer, you
+#   could uncomment the following to ignore the entire vscode folder
+# .vscode/
+# Temporary file for partial code execution
+tempCodeRunnerFile.py
+
+# Ruff stuff:
+.ruff_cache/
+
+# PyPI configuration file
+.pypirc
+
+# Marimo
+marimo/_static/
+marimo/_lsp/
+__marimo__/
+
+# Streamlit
+.streamlit/secrets.toml
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && cat mapping/g4geom/positions/deepest_floor_az281/out/terrain.cfg | head -25; echo "..."; echo "### mtl rest"; tail -20 mapping/0626/Meggidp_subterain_Systeml.obj.mtl; echo "### file types of archive"; file mapping/Archive/*
+# generated by megiddo_geometry.py
+# input /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/0626/Megido_Combined.obj
+# frame: detector envelope centre at 0,0,0; X east, Y north, Z up [m]
+# origin_* = that point in the ITM (EPSG:2039) E, N, RTK altitude
+mesh = terrain.tmesh
+origin_x = 217420
+origin_y = 721147
+origin_z = 128.12
+rock_material = limestone
+rock_density = 2.3
+world_half = 378.596
+cavity_half = 0.429327
+n_planes = 2
+plane_size = 0.384
+plane_thickness = 0.079
+plane_spacing = 0.315
+tel_zenith_deg = 0
+tel_azimuth_deg = 281
+gen_radius = 368.117
+gen_disk_radius = 0.479327
+gen_theta_max_deg = 81
+gen_emin_gev = 11.4275
+gen_emax_gev = 10000
+gen_mu_plus_fraction = 0.555
+kill_secondaries = 1
+...
+### mtl rest
+map_Kd textures/4559896667b5c789e6f9fb1f894c1b90.jpg
+
+newmtl material_10
+Ka 0.200000 0.200000 0.200000
+Kd 1.000000 1.000000 1.000000
+Ks 1.000000 1.000000 1.000000
+Tr 1.000000
+illum 2
+Ns 0.000000
+map_Kd textures/766422079e3a687f7e80cfd7d0ceb5a8.jpg
+
+newmtl material_11
+Ka 0.200000 0.200000 0.200000
+Kd 1.000000 1.000000 1.000000
+Ks 1.000000 1.000000 1.000000
+Tr 1.000000
+illum 2
+Ns 0.000000
+map_Kd textures/32f1b47abd9dae2d9dc2ab940fcebf13.jpg
+
+### file types of archive
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.csv:         CSV ASCII text
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.dbf:         FoxBase+/dBase III DBF, 9 records * 1171, update-date 95-7-26, codepage ID=0x57, at offset 321 1st record "Point 1                                                                                                                        "
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.dbf:     FoxBase+/dBase III DBF, 9 records * 1209, update-date 117-8-16, at offset 385 1st record "Point 1                                                                                                                        "
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.prj:     ASCII text, with very long lines (428), with no line terminators
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.sbn:     ESRI Shapefile version 150994944 length 110
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.sbx:     ESRI Shapefile version 150994944 length 62
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp:     ESRI Shapefile version 1000 length 338 type MultiPoint
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp.xml: XML 1.0 document, ASCII text, with very long lines (1204), with CRLF line terminators
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shx:     ESRI Shapefile version 1000 length 86 type MultiPoint
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.prj:         ASCII text, with no line terminators
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.shp:         ESRI Shapefile version 1000 length 554 type MultiPoint
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.shx:         ESRI Shapefile version 1000 length 86 type MultiPoint
+mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.zip:         Zip archive data, at least v2.0 to extract, compression method=deflate
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && find . -type f -not -path './.git/*' | while read -r f; do t=$(file -b --mime-type "$f"); case "$t" in text/*|application/json|application/xml) echo "$t";; esac; done | sort | uniq -c; echo "--- all text files"; find . -type f -not -path './.git/*' | while read -r f; do t=$(file -b --mime-type "$f"); case "$t" in text/*|application/json|application/xml) echo "$f";; esac; done | sort
+2 application/json
+      3 text/csv
+     29 text/plain
+      6 text/x-c
+      6 text/x-c++
+      1 text/xml
+      7 text/x-script.python
+--- all text files
+./claude_megido.py
+./fullchain/analyse_hits.py
+./fullchain/CMakeLists.txt
+./fullchain/include/Actions.hh
+./fullchain/include/Config.hh
+./fullchain/include/DetectorConstruction.hh
+./fullchain/include/MuonFlux.hh
+./fullchain/include/PrimaryGeneratorAction.hh
+./fullchain/macros/run.mac
+./fullchain/macros/vis.mac
+./fullchain/make_terrain.py
+./fullchain/megiddo_sim.cc
+./fullchain/README.txt
+./fullchain/src/Actions.cc
+./fullchain/src/Config.cc
+./fullchain/src/DetectorConstruction.cc
+./fullchain/src/MuonFlux.cc
+./fullchain/src/PrimaryGeneratorAction.cc
+./.gitignore
+./mapping/0626/mapping.py
+./mapping/0626/Meggidp_subterain_Systeml.obj.mtl
+./mapping/0626/Megido_Combined.mtl
+./mapping/0626/out/Megido_Combined_report.txt
+./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.csv
+./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.prj
+./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp.xml
+./mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.prj
+./mapping/g4geom/g4check/CMakeLists.txt
+./mapping/g4geom/g4check/g4check.cc
+./mapping/g4geom/g4check/pictures.mac
+./mapping/g4geom/g4check/vis.mac
+./mapping/g4geom/make_report.py
+./mapping/g4geom/megiddo_geometry.py
+./mapping/g4geom/positions/deepest_floor_az281/config.json
+./mapping/g4geom/positions/deepest_floor_az281/out/detector_bars.csv
+./mapping/g4geom/positions/deepest_floor_az281/out/report.txt
+./mapping/g4geom/positions/deepest_floor_az281/out/sim/megiddo_rock.root.summary.txt
+./mapping/g4geom/positions/deepest_floor_az281/out/sim/sim.log
+./mapping/g4geom/positions/deepest_floor_az281/out/terrain.cfg
+./mapping/g4geom/positions/sw_stairs_15m_az61/config.json
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/detector_bars.csv
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4check.log
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures.log
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/report.txt
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/megiddo_rock.root.summary.txt
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log
+./mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.cfg
+./mapping/g4geom/README.txt
+./mapping/g4geom/run_position.py
+./mapping/g4geom/sim_run.mac
+./position3/real_pairs.csv
+./test.txt
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan/mapping/g4geom/positions/sw_stairs_15m_az61/out && sha256sum terrain.tmesh tunnel.tmesh detector_bars.csv terrain.cfg pathlength.npz terrain.ply tunnel.ply rays_g4.csv 2>/dev/null | sed 's/  / /'; echo "--- tmesh header"; xxd -l 24 terrain.tmesh; echo "--- ply header"; head -c 300 terrain.ply | tr -d '\0' | head -12
+c807bbc888b8bf07d34efb3349e7d9dd24e5eceab1d37be7ad5c532159e14f0a terrain.tmesh
+76ac172726d0697c0501e59e3caee3909ebf8cd466cfde2173052a23f8f69eae tunnel.tmesh
+60cea1b183db8bd32f0c9806d5fb893073b3f037c4cf903c3ed6614df7e4f328 detector_bars.csv
+c5656c4133a212883e9f43b90e94008bd8465d1bfb614876557667eb0d074945 terrain.cfg
+b3761c96bc82424226c39c15669d4ec82d69dc531ebb2c87d817b186623d8af8 pathlength.npz
+84678750190c9e0c04925a77b79e915c6b176d5f997e247797537bdd6e138f31 terrain.ply
+d9d4cb92b06f1ffe68acd79394c3474670f92a83807a06144357dd9a9d0b1144 tunnel.ply
+2a426820208971882072f7c04ce5fa5d15f90241c7b0b00a108c155b415c3161 rays_g4.csv
+--- tmesh header
+00000000: 544d 4553 4830 3100 4adc 0300 0000 0000  TMESH01.J.......
+00000010: 90b8 0700 0000 0000                      ........
+--- ply header
+ply
+format binary_little_endian 1.0
+element vertex 253002
+property float x
+property float y
+property float z
+element face 506000
+property list uchar int vertex_indices
+end_header
+dzËz�#�AdyËz�v]�AdxËz�묪AdwËz�$�AdvËz���AduËz��­AdtËzÍi�AdsËzø2�AdrËz��	�AdqËz��A
+> build · deepseek-v4.1-flash
+Now I have the full picture. Writing the document.
+[0m← [0mWrite docs/legacy_code_review.md
+Created file successfully: docs/legacy_code_review.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "megido-yan\|/Users\|/home\|/data/" docs/legacy_code_review.md
+369:1. `positions/*/out/terrain.cfg:2` — `# input /Users/<user>/.../mapping/0626/Megido_Combined.obj`
+372:   `Detector from /Users/<user>/.../csvtoroot/parameters.data:7`.
+374:   `/control/execute /Users/<user>/.../g4check/pictures.mac`, i.e. the pictures step is not
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -365,14 +365,14 @@
+ 
+ ## 6. Hard-coded paths, absolute paths, platform assumptions and defects
+ 
+ ### 6.1 Absolute / developer-machine paths baked into committed artifacts
+-1. `positions/*/out/terrain.cfg:2` — `# input /Users/<user>/.../mapping/0626/Megido_Combined.obj`
+-   (a macOS home directory; leaks the developer path into every generated config).
++1. `positions/*/out/terrain.cfg:2` — `# input <developer-home>/.../mapping/0626/Megido_Combined.obj`
++   (a macOS home directory; leaks the author's absolute path into every generated config).
+ 2. `positions/*/out/report.txt:3` — same absolute path, plus
+-   `Detector from /Users/<user>/.../csvtoroot/parameters.data:7`.
++   `Detector from <developer-home>/.../csvtoroot/parameters.data:7`.
+ 3. `positions/sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac:10` —
+-   `/control/execute /Users/<user>/.../g4check/pictures.mac`, i.e. the pictures step is not
++   `/control/execute <developer-home>/.../g4check/pictures.mac`, i.e. the pictures step is not
+    relocatable.
+ 4. `mapping/g4geom/megiddo_geometry.py:90` — `"parameters": "../../../csvtoroot/parameters.data"`
+    escapes the repository root (three levels) and points into a sibling project.
+ 5. `mapping/g4geom/run_position.py:30-31` — `G4SH` default
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && find . -type f -not -path './.git/*' | while read -r f; do t=$(file -b --mime-type "$f"); case "$t" in text/*|application/json|application/xml) echo "${f#./}";; esac; done | sort > /tmp/textfiles.txt; wc -l < /tmp/textfiles.txt
+cd /home/hadar/projects/megido/megido-muontomography && while read -r f; do base="$f"; if ! grep -qF "$base" docs/legacy_code_review.md; then echo "MISSING: $base"; fi; done < /tmp/textfiles.txt
+54
+MISSING: mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.prj
+MISSING: mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp.xml
+MISSING: mapping/g4geom/positions/deepest_floor_az281/out/detector_bars.csv
+MISSING: mapping/g4geom/positions/deepest_floor_az281/out/report.txt
+MISSING: mapping/g4geom/positions/deepest_floor_az281/out/sim/megiddo_rock.root.summary.txt
+MISSING: mapping/g4geom/positions/deepest_floor_az281/out/sim/sim.log
+MISSING: mapping/g4geom/positions/deepest_floor_az281/out/terrain.cfg
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/detector_bars.csv
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/g4check.log
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures.log
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/report.txt
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/megiddo_rock.root.summary.txt
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log
+MISSING: mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.cfg
+MISSING: mapping/g4geom/README.txt
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/legacy_code_review.md [90m[offset=120, limit=55][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/legacy_code_review.md [90m[limit=60, offset=60][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/legacy_code_review.md [90m[limit=14, offset=48][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -49,22 +49,28 @@
+ | `mapping/g4geom/sim_run.mac` | production macro used by `run_position.py`: same seeds, `beamOn 200000` | – | – | **yes** (the baseline config) |
+ | `mapping/g4geom/g4check/pictures.mac` | 7 offscreen TSG pictures + GPS muons (50 and 12 events), aliases for view targets | aliases from `pictures_run.mac` | `g4_1..7_*.png` | **maybe** (documentation/QA only) |
+ | `mapping/g4geom/g4check/vis.mac` | interactive viewer for g4check | – | – | no |
+ 
+-### 1.4 Position configs and run records (text)
++### 1.4 Position configs and run records (text), 16 files
+ 
+ | file | purpose | needed? |
+ |---|---|---|
++| `mapping/g4geom/README.txt` | pipeline overview: usage, positions, inputs (incl. the missing OBJ/2017-model/RTK/`parameters.data`), outputs, g4check build, limits | **yes** (best prose description of the chain; contains the missing-input list at lines 31-47) |
+ | `mapping/g4geom/positions/deepest_floor_az281/config.json` | first test position (auto deepest floor point, +Y 281°) | **yes** (reference case) |
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/config.json` | newest position: ITM (217397.3, 721133.0), +Y 61°, 500 m crop, 1 m DEM, 20 cm tunnel voxels, limestone 2.3 | **yes** — this is the baseline config |
+-| `positions/deepest_floor_az281/out/report.txt` | human-readable geometry report (georef, DEM, tunnel, detector, path length, E_min) | **yes** (records provenance: yaw 117.619°, tilt 1.730°, ICP rms 0.739 m, RTK shift −40.83 m) |
+-| `positions/sw_stairs_15m_az61/out/report.txt` | same for the newest position (30.8 m rock vertically, 42.5–543.9 m.w.e., E_min 7.45 GeV) | **yes** |
+-| `positions/*/out/terrain.cfg` | generated Geant4 configs (mesh path, origin, rock, world/cavity, 2-plane stand-in, generator limits, `det_*` keys) | **yes** — copy into `data/geometry/` |
+-| `positions/*/out/sim/megiddo_rock.root.summary.txt` | exposure summary: 200 000 events, flux integral, disk area, equivalent exposure (6920.88 s / 0.0801 d for sw_stairs) | **yes** |
+-| `positions/*/out/sim/sim.log` | full G4 11.3.2 MT run log (overlap checks all OK, 8 workers) | **maybe** (baseline reference log) |
+-| `positions/sw_stairs_15m_az61/out/g4check.log` | 95 placements OK, `traced 2880 rays` | **maybe** (QA reference) |
+-| `positions/sw_stairs_15m_az61/out/g4_pictures/pictures.log` | offscreen rendering log | no |
+-| `positions/sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac` | generated alias file — contains a **developer-machine absolute path** to `pictures.mac` | no (example of the path bug, §6) |
++| `mapping/g4geom/positions/deepest_floor_az281/out/report.txt` | human-readable geometry report (georef, DEM, tunnel, detector, path length, E_min) | **yes** (records provenance: yaw 117.619°, tilt 1.730°, ICP rms 0.739 m, RTK shift −40.83 m) |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/report.txt` | same for the newest position (30.8 m rock vertically, 42.5–543.9 m.w.e., E_min 7.45 GeV) | **yes** |
++| `mapping/g4geom/positions/deepest_floor_az281/out/terrain.cfg` | generated Geant4 config (origin 217420/721147/128.12, `gen_emin` 11.4275) | **yes** |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.cfg` | generated Geant4 config (origin 217397/721133/129.12, `gen_emin` 7.4499, `det_*` keys) | **yes** — copy into `data/geometry/` |
++| `mapping/g4geom/positions/deepest_floor_az281/out/sim/megiddo_rock.root.summary.txt` | exposure summary: 200 000 events, flux integral 0.00252185 cm⁻² s⁻¹, disk 7217.95 cm², 10 987.5 s = 0.1272 d | **yes** |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/megiddo_rock.root.summary.txt` | same: flux integral 0.00400364 cm⁻² s⁻¹, 6920.88 s = 0.0801 d | **yes** (baseline reference) |
++| `mapping/g4geom/positions/deepest_floor_az281/out/sim/sim.log` | full G4 11.3.2 MT run log, 8 workers | **maybe** |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log` | full G4 11.3.2 MT run log (overlap checks OK, 8 workers) | **maybe** (baseline reference log) |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/g4check.log` | 95 placements OK, `traced 2880 rays` | **maybe** (QA reference) |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures.log` | offscreen rendering log | no |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac` | generated alias file — contains a **developer-machine absolute path** to `pictures.mac` | no (example of the path bug, §6.1) |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv` | 2880 navigator rays (θ 0.5–79.5° step 2°, φ step 5°) with `rock_m`, `tunnel_m` | **yes** (validation reference: vertical 28.83 m rock + 1.52 m tunnel) |
++| `mapping/g4geom/positions/{deepest_floor_az281,sw_stairs_15m_az61}/out/detector_bars.csv` | (two files, one per position, 95 lines each): 92 bars — layer, asic, dir, bar, apex_up, centre, 6 corners — **the exact real detector geometry in the simulation frame** | **yes** — highest-value detector asset |
+ 
+ ### 1.5 Survey / reference text (6)
+ 
+ | file | purpose | needed? |
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -75,20 +75,21 @@
+ 
+ | file | purpose | needed? |
+ |---|---|---|
+ | `mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.csv` | 9 RTK points, **WGS84 lat/lon + Alt**, descriptions, timestamps | **yes** (only human-readable record of the height control) |
+-| `mapping/Archive/..._ITM.prj` | Israel TM Grid (EPSG:2039) projection definition | **yes** (defines the target CRS) |
++| `mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.prj` | Israel TM Grid (EPSG:2039) projection definition | **yes** (defines the target CRS) |
+ | `mapping/Archive/Tel Megiddo RTK Points - 20170814_183407.prj` | WGS84 (EPSG:4326) definition | **yes** |
+-| `mapping/Archive/..._ITM.shp.xml` | ArcGIS provenance of the WGS84→ITM projection (ArcGIS 10.5, 2017-08-16) | **maybe** (provenance) |
++| `mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp.xml` | ArcGIS provenance of the WGS84→ITM projection (ArcGIS 10.5, 2017-08-16) | **maybe** (provenance) |
+ | `mapping/0626/Megido_Combined.mtl` | 3 materials: `Megido_Combined`, `Megido_Combined1` (textured hill), `Solid` (untextured tunnel) | **yes** (the tunnel/hill split key) |
+ | `mapping/0626/Meggidp_subterain_Systeml.obj.mtl` | 12 materials, textures under `textures/` — MTL of the *subterranean-system* scan whose OBJ is missing | no (orphan) |
+ 
+ ### 1.6 Output tables that are text
+ 
+ | file | purpose | needed? |
+ |---|---|---|
+-| `positions/*/out/detector_bars.csv` | 92 bars: layer, asic, dir, bar, apex_up, centre, 6 corners — **the exact real detector geometry in the simulation frame** | **yes** — highest-value detector asset |
+-| `positions/sw_stairs_15m_az61/out/rays_g4.csv` | 2880 navigator rays (θ 0.5–79.5° step 2°, φ step 5°) with `rock_m`, `tunnel_m` | **yes** (validation reference: vertical 28.83 m rock + 1.52 m tunnel) |
++| `mapping/g4geom/positions/deepest_floor_az281/out/detector_bars.csv` | 92 bars for the first position (`detector_bars.csv`, 95 lines) | **yes** (detector geometry, first position) |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/detector_bars.csv` | 92 bars for the newest position (same schema: layer, asic, dir, bar, apex_up, centre, 6 corners) | **yes** — highest-value detector asset |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv` | 2880 navigator rays with `rock_m`, `tunnel_m` | **yes** (validation reference) |
+ | `position3/real_pairs.csv` | 95 217 rows of measured hit pairs (cluster, ASIC, bar, charge, neighbour, side, `zlayer`, `position_cm`) — real-data reconstruction output, not simulation | **maybe** (real-data benchmark; producer missing) |
+ 
+ ### 1.7 Binary / large assets (not read; listed for completeness)
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && while read -r f; do if ! grep -qF "$f" docs/legacy_code_review.md; then echo "MISSING: $f"; fi; done < /tmp/textfiles.txt; echo "check done"
+check done
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "megido-yan\|/Users\|/home\|/data/hadar" docs/legacy_code_review.md; echo "clean"; wc -l docs/legacy_code_review.md; echo "--- headings"; grep -n "^#\{1,3\} " docs/legacy_code_review.md
+clean
+681 docs/legacy_code_review.md
+--- headings
+1:# Legacy code review — full technical map
+13:## 1. Inventory
+15:### 1.1 Python (7 files)
+27:### 1.2 C++ / build (12 sources + 2 CMake)
+43:### 1.3 Macros (5)
+53:### 1.4 Position configs and run records (text), 16 files
+74:### 1.5 Survey / reference text (6)
+85:### 1.6 Output tables that are text
+94:### 1.7 Binary / large assets (not read; listed for completeness)
+114:## 2. Pipelines: what connects to what
+119:### A. `fullchain/` — "synthetic hill" simulator (oldest, self-contained)
+133:### B. `mapping/0626/mapping.py` — raw-scan QC / gridding (upstream, site-agnostic)
+145:### C. `mapping/g4geom/` — LiDAR → Geant4 production chain (newest, most complete)
+168:### D. `claude_megido.py` — measured-data void search (separate consumer)
+183:### Which is newest / duplicates?
+196:## 3. Physics and simulation details
+198:### 3.1 Geometry construction (terrain & tunnel → G4 solids)
+216:### 3.2 Materials and densities
+228:### 3.3 Muon generator
+244:### 3.4 Physics list, cuts, secondaries
+254:### 3.5 Detector model
+266:### 3.6 Scoring / ntuple
+287:### 3.7 Event counts, seeds, macros (baseline = newest position)
+301:### 3.8 Path-length / opacity model
+314:## 4. What the analysis scripts compute
+339:## 5. Data requirements
+341:### 5.1 Raw inputs referenced but **missing** from the legacy source
+358:### 5.2 Coordinate systems, georeferencing, RTK
+373:## 6. Hard-coded paths, absolute paths, platform assumptions and defects
+375:### 6.1 Absolute / developer-machine paths baked into committed artifacts
+394:### 6.2 Stale/incorrect artifacts
+407:### 6.3 Model / physics defects and questionable choices
+465:### 6.4 Code-level bugs / fragilities
+510:### 6.5 Platform assumptions
+520:### 6.6 Top five (for the report-back)
+529:## 7. Dependencies
+531:### 7.1 Python packages actually imported
+547:### 7.2 Geant4 features/modules required
+569:## 8. Recommended layout for this repo and baseline commands
+571:### 8.1 What to copy (and what not)
+615:### 8.2 Baseline reproduction (newest position: `sw_stairs_15m_az61`)
+621:# 0. environment (repo-root, Geant4 11.4.3 + compiler from the conda-forge env)
+625:# 1. stage the committed geometry products (LEGACY = legacy source root)
+631:#    record provenance (sha256 of the files actually used)
+633:#   terrain.tmesh     c807bbc888b8bf07d34efb3349e7d9dd24e5eceab1d37be7ad5c532159e14f0a
+634:#   tunnel.tmesh      76ac172726d0697c0501e59e3caee3909ebf8cd466cfde2173052a23f8f69eae
+635:#   detector_bars.csv 60cea1b183db8bd32f0c9806d5fb893073b3f037c4cf903c3ed6614df7e4f328
+636:#   terrain.cfg       c5656c4133a212883e9f43b90e94008bd8465d1bfb614876557667eb0d074945
+637:#   pathlength.npz    b3761c96bc82424226c39c15669d4ec82d69dc531ebb2c87d817b186623d8af8
+639:# 2. build the simulator (tunnel-aware version to be added; today = legacy fullchain)
+643:# 3. production run (200k muons, 8 threads, seeds 12345/67890, cut 1 m)
+651:# expected: "events generated 200000", exposure 6920.88 s (0.0801 d),
+652:# ~3.1 k rows in "hits", ≈1 640 muons/h; cf. data/reference/megiddo_rock.root.summary.txt
+654:# 4. open-sky reference (same geometry, rock -> air, low E_min)
+660:# 5. analysis (transmission map + expected opacity)
+667:# 6. geometry validation (tunnel + 92 bars, overlaps + navigator ray trace)
+673:#   expect 95 "OK!" lines, "traced 2880 rays"; compare rock_m/tunnel_m to pathlength.npz
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -23,9 +23,9 @@
+ | `mapping/g4geom/megiddo_geometry.py` | THE geometry builder: OBJ → georeference → DEM → tunnel cavity → detector → `.tmesh`/`.cfg`/`pathlength`/figures | `0626/Megido_Combined.obj`, `Model Export/Tel Megiddo 2017.obj`, RTK `.dbf`, `parameters.data`, `fullchain/make_terrain.py` | `terrain.tmesh`, `tunnel.tmesh`, `terrain.cfg`, `detector_bars.csv`, `pathlength.npz/.png`, `overview/tunnel/georef.png`, `.ply`, `report.txt` | numpy, scipy (ndimage, cKDTree, signal) | **yes** — core; needs path cleanup and the missing raw inputs (§5) |
+ | `mapping/g4geom/run_position.py` | One-command chain per detector position: geometry → g4check → pictures → sim → PDF | `positions/<name>/config.json` | everything in `positions/<name>/out/` | stdlib only (subprocess) | **yes** — becomes the pipeline driver |
+ | `mapping/g4geom/make_report.py` | 9-page A4 PDF report (LiDAR figures, geometry, sim results) | position `out/`, `work/`, decimated PLY, ROOT ntuple | `Megiddo_LiDAR_Geant4_report.pdf`, `report_figures/*.png` | numpy, matplotlib (PdfPages), uproot, `megiddo_geometry` (imported, unused) | **maybe** — good provenance artifact, but hard-codes numbers and a 250 MB PLY path; port last, or replace with a summary notebook |
+ 
+-### 1.2 C++ / build (12 sources + 2 CMake)
++### 1.2 C++ / build (12 C++ files + 2 CMake)
+ 
+ | file | purpose | inputs | outputs | external deps | needed? |
+ |---|---|---|---|---|---|
+ | `fullchain/megiddo_sim.cc` | `main`: arg parsing, run-manager/threads, FTFP_BERT, macro or interactive session | `terrain.cfg`, macro | ntuple + summary | Geant4 11 | **yes** |
+
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -49,9 +49,9 @@
+ | `mapping/g4geom/sim_run.mac` | production macro used by `run_position.py`: same seeds, `beamOn 200000` | – | – | **yes** (the baseline config) |
+ | `mapping/g4geom/g4check/pictures.mac` | 7 offscreen TSG pictures + GPS muons (50 and 12 events), aliases for view targets | aliases from `pictures_run.mac` | `g4_1..7_*.png` | **maybe** (documentation/QA only) |
+ | `mapping/g4geom/g4check/vis.mac` | interactive viewer for g4check | – | – | no |
+ 
+-### 1.4 Position configs and run records (text), 16 files
++### 1.4 Position configs and run records (text), 14 files
+ 
+ | file | purpose | needed? |
+ |---|---|---|
+ | `mapping/g4geom/README.txt` | pipeline overview: usage, positions, inputs (incl. the missing OBJ/2017-model/RTK/`parameters.data`), outputs, g4check build, limits | **yes** (best prose description of the chain; contains the missing-input list at lines 31-47) |
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -67,10 +67,8 @@
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log` | full G4 11.3.2 MT run log (overlap checks OK, 8 workers) | **maybe** (baseline reference log) |
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/out/g4check.log` | 95 placements OK, `traced 2880 rays` | **maybe** (QA reference) |
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures.log` | offscreen rendering log | no |
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac` | generated alias file — contains a **developer-machine absolute path** to `pictures.mac` | no (example of the path bug, §6.1) |
+-| `mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv` | 2880 navigator rays (θ 0.5–79.5° step 2°, φ step 5°) with `rock_m`, `tunnel_m` | **yes** (validation reference: vertical 28.83 m rock + 1.52 m tunnel) |
+-| `mapping/g4geom/positions/{deepest_floor_az281,sw_stairs_15m_az61}/out/detector_bars.csv` | (two files, one per position, 95 lines each): 92 bars — layer, asic, dir, bar, apex_up, centre, 6 corners — **the exact real detector geometry in the simulation frame** | **yes** — highest-value detector asset |
+ 
+ ### 1.5 Survey / reference text (6)
+ 
+ | file | purpose | needed? |
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -86,12 +86,21 @@
+ |---|---|---|
+ | `mapping/g4geom/positions/deepest_floor_az281/out/detector_bars.csv` | 92 bars for the first position (`detector_bars.csv`, 95 lines) | **yes** (detector geometry, first position) |
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/out/detector_bars.csv` | 92 bars for the newest position (same schema: layer, asic, dir, bar, apex_up, centre, 6 corners) | **yes** — highest-value detector asset |
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv` | 2880 navigator rays with `rock_m`, `tunnel_m` | **yes** (validation reference) |
++| `mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv` | 2880 navigator rays (θ 0.5–79.5° step 2°, φ step 5°) with `rock_m`, `tunnel_m` | **yes** (validation reference: 28.83 m rock + 1.52 m tunnel vertically) |
+ | `position3/real_pairs.csv` | 95 217 rows of measured hit pairs (cluster, ASIC, bar, charge, neighbour, side, `zlayer`, `position_cm`) — real-data reconstruction output, not simulation | **maybe** (real-data benchmark; producer missing) |
+ 
+-### 1.7 Binary / large assets (not read; listed for completeness)
++### 1.7 Repo-level text files (3)
+ 
++| file | purpose | needed? |
++|---|---|---|
++| `.gitignore` | documents what was too large/raw to commit: `work/`, `0626/*.obj`, `0626/out/*.ply`, `*.asc`, `DET*_filter.*`, `position3/reorganized_by_asic.csv`, `position3/selected_hits_3.0sigma.csv` — the authoritative missing-input list | **yes** (provenance of the gaps; read as a manifest, not copied) |
++| `fullchain/README.txt` | the simulator's own documentation: requirements, mesh/cfg conventions, run/analysis commands, FTFP_BERT + Guan-spectrum description, `kill_secondaries`, and the limits (homogeneous rock, air-cube cavity, no overhangs) | **yes** (rewrite as `docs/simulation.md`, correcting nothing) |
++| `test.txt` | unrelated 1-paragraph graphene-electrode proposal text | **no** — junk, do not migrate |
++
++### 1.8 Binary / large assets (not read; listed for completeness)
++
+ | path | what | migration value |
+ |---|---|---|
+ | `positions/*/out/terrain.tmesh` (12 144 072 B), `tunnel.tmesh` (1 868 424 B) | TMESH01 binary meshes actually used in the runs | **essential** — baseline is reproducible from these alone |
+ | `positions/*/out/terrain.ply`, `tunnel.ply` | same meshes for MeshLab/CloudCompare | nice-to-have (visual QA) |
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "test.txt\|§1.7\|1.7 with" docs/legacy_code_review.md; echo "---"; while read -r f; do if ! grep -qF "$f" docs/legacy_code_review.md; then echo "MISSING: $f"; fi; done < /tmp/textfiles.txt; echo done
+9:were not read beyond headers and are listed separately in §1.7 with their migration value.
+99:| `test.txt` | unrelated 1-paragraph graphene-electrode proposal text | **no** — junk, do not migrate |
+117:| `test.txt` | unrelated graphene-electrode proposal text | **no** — junk, do not migrate |
+613:Do **not** migrate: `test.txt` (unrelated proposal), `Meggidp_subterain_Systeml.obj.mtl`
+---
+done
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sed -n '110,120p' docs/legacy_code_review.md
+| `positions/*/out/Megiddo_LiDAR_Geant4_report.pdf` | generated PDF | documentation only |
+| `HistsOut*.root` (5 files at legacy root) | sky/rock histogram inputs of `claude_megido.py` (`rate`, `txtyN`) | **needs producer** — the ROOT macro/csvtoroot code is not in the legacy source |
+| `muography_result.png` | output of `claude_megido.py` | evidence only |
+| `position3/output.root`, `position3/*.png`, `position3/*.xlsx`, `position3/real_pairs.csv` | real-data position-3 analysis products (charge spectra, fits, tracks) | **maybe** — detector calibration evidence; producer missing |
+| `mapping/0626/Megido_Combined{,1}.jpg` (7.3/8.1 MB) | textures of the hill | no (only for colour figures) |
+| `mapping/0626/out/*.png`, `*_report.txt` | QC outputs of `mapping.py` (report read: 7 369 483 verts, 14 684 894 tris) | provenance |
+| `maps.pptx`, `meggido_map2.pdf`, `megiddo_map.pdf`, `megido_site.pptx` | site maps / presentations | reference only |
+| `test.txt` | unrelated graphene-electrode proposal text | **no** — junk, do not migrate |
+
+---
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -113,9 +113,8 @@
+ | `position3/output.root`, `position3/*.png`, `position3/*.xlsx`, `position3/real_pairs.csv` | real-data position-3 analysis products (charge spectra, fits, tracks) | **maybe** — detector calibration evidence; producer missing |
+ | `mapping/0626/Megido_Combined{,1}.jpg` (7.3/8.1 MB) | textures of the hill | no (only for colour figures) |
+ | `mapping/0626/out/*.png`, `*_report.txt` | QC outputs of `mapping.py` (report read: 7 369 483 verts, 14 684 894 tris) | provenance |
+ | `maps.pptx`, `meggido_map2.pdf`, `megiddo_map.pdf`, `megido_site.pptx` | site maps / presentations | reference only |
+-| `test.txt` | unrelated graphene-electrode proposal text | **no** — junk, do not migrate |
+ 
+ ---
+ 
+ ## 2. Pipelines: what connects to what
+
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -5,9 +5,9 @@
+ 
+ Scope of reading: every non-binary file (54 files: 7 Python, 6 C++ sources, 5 headers,
+ 2 CMake, 5 macros, 2 JSON configs, 2 `terrain.cfg`, run logs/reports, survey text,
+ 2 MTL, 4 CSV). Binary/large assets (ROOT, PNG, PDF, PPTX, XLSX, PLY/TMesh, NPZ, OBJ)
+-were not read beyond headers and are listed separately in §1.7 with their migration value.
++were not read beyond headers and are listed separately in §1.8 with their migration value.
+ 
+ ---
+ 
+ ## 1. Inventory
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && cat -n mapping/g4geom/positions/sw_stairs_15m_az61/out/report.txt; echo "=== deepest"; cat -n mapping/g4geom/positions/deepest_floor_az281/out/report.txt | tail -6
+1	Tel Megiddo geometry for Geant4
+     2	================================================================
+     3	input  /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/0626/Megido_Combined.obj
+     4	Georeferencing onto the 2017 model (ITM E, N; heights tied to RTK below)
+     5	  rotation about vertical 117.619 deg, tilt correction 1.730 deg
+     6	  ICP: 76.2% inliers, rms 0.739 m, median distance 0.698 m
+     7	  scale between the models (not applied): 0.99945
+     8	Heights tied to 8 of 9 RTK points: shift -40.83 m (spread 0.59 m)
+     9	  Point 5: +6.71 m from the others, not used (surface changed or point not on the ground)
+    10	frame  ITM (EPSG:2039) E, N, RTK altitude
+    11	DEM: 728 x 547 nodes at 1.0 m (cached)
+    12	Tunnel cavity: 604 m3 at 0.2 m voxels (cached)
+    13	Detector from /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/csvtoroot/parameters.data: 4 layers x 23 bars, envelope 44.0 x 44.0 x 43.4 cm
+    14	Detector position (requested (217397.30, 721133.00), snapped to the tunnel floor)
+    15	  centre 217397.39, 721133.06, 129.12 (floor at 128.85, ground surface 159.62, 30.8 m of rock vertically)
+    16	  note: the 500 m crop extends beyond the scanned area; edge heights are extended there
+    17	Terrain mesh: 500 x 500 m at 1.0 m, 253,002 vertices, 506,000 facets, closed, volume 10,599,915 m3
+    18	Tunnel mesh: 38,926 vertices, 77,848 facets, closed and manifold, volume 604.1 m3, min rock above it 0.62 m
+    19	Rock from the detector within theta < 81.0 deg: 18.5 - 236.5 m = 42.5 - 543.9 m.w.e. (vertical 28.8 m)
+    20	  E_min 7.45 GeV (range threshold of the thinnest rock ~9.31 GeV)
+    21	
+    22	Outputs in /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/g4geom/positions/sw_stairs_15m_az61/out
+=== deepest
+    17	Terrain mesh: 500 x 500 m at 1.0 m, 253,002 vertices, 506,000 facets, closed, volume 10,798,585 m3
+    18	Tunnel mesh: 38,926 vertices, 77,848 facets, closed and manifold, volume 604.1 m3, min rock above it 0.62 m
+    19	Rock from the detector within theta < 81.0 deg: 28.2 - 231.5 m = 65.0 - 532.4 m.w.e. (vertical 36.8 m)
+    20	  E_min 11.43 GeV (range threshold of the thinnest rock ~14.28 GeV)
+    21	
+    22	Outputs in /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/g4geom/out
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "report.txt:[0-9]" docs/legacy_code_review.md
+212:| Terrain extent | 500 m × 500 m crop (`crop_half = 250 m`), 253 002 vertices / 506 000 facets, volume 10.60×10⁶ m³ (sw_stairs) | `positions/sw_stairs_15m_az61/out/report.txt:13`; `config.json:4-5` |
+214:| Hierarchy (g4check) | `World` > `Terrain` > `Tunnel` (air, 38 926 v / 77 848 f, **604.1 m³**) > `Detector` (air box, half 0.22/0.22/0.217 m, rotated) > 92 `Bar` (`G4ExtrudedSolid`, triangular cross-section) | `g4check.cc:96-153`; `report.txt:14-15` |
+219:| Achieved registration | yaw 117.619°, tilt 1.730°, 76.2 % inliers, rms 0.739 m, median 0.698 m, scale 0.99945 | `positions/sw_stairs_15m_az61/out/report.txt:4-7` |
+220:| Absolute height | median of (RTK altitude − 10th percentile of surface within 0.75 m) → **−40.83 m** shift, 8 of 9 points (point 5 rejected, +6.71 m) | `megiddo_geometry.py:467-486`; `report.txt:8-9` |
+314:  28.8 m vertically (`report.txt:16-17`).
+371:| Scan frame | y-up, metres, bounding box recentred by the exporter (bbox centre ≈ origin, x −419.6…81.8, y −102.1…−37.6, z −286.7…499.1) (`0626/out/Megido_Combined_report.txt:8-14`); converted `(x,y,z) → (x,−z,y)` (`megiddo_geometry.py:259`) |
+372:| Georeferencing | rigid R,t from FFT-yaw + trimmed ICP; **scale 0.99945 not applied**; tilt 1.73° absorbed in R (`report.txt:4-7`) |
+373:| Height tie | single vertical shift −40.83 m from 8/9 RTK points, spread 0.59 m (`megiddo_geometry.py:467-486`; `report.txt:8`) |
+384:2. `positions/*/out/report.txt:3` — same absolute path, plus
+401:8. `positions/deepest_floor_az281/out/report.txt:20` says
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && cat -n mapping/0626/out/Megido_Combined_report.txt | sed -n '1,20p'
+1	Lidar data: Megido_Combined.obj
+     2	============================================================
+     3	vertices            7,369,483
+     4	texture coords      7,562,861
+     5	triangles           14,684,894
+     6	  material Megido_Combined: 12,428,534 triangles, texture Megido_Combined.jpg
+     7	  material Megido_Combined1: 1,741,292 triangles, texture Megido_Combined1.jpg
+     8	  material Solid: 515,068 triangles, texture none/missing
+     9	
+    10	Extent [m, assuming metre units]
+    11	  x:   -419.593 ..     81.765   span  501.359
+    12	  y:   -102.063 ..    -37.609   span   64.455
+    13	  z:   -286.692 ..    499.056   span  785.749
+    14	
+    15	surface area        297356.89 m²
+    16	edge length         p5 0.9 cm, median 12.3 cm, p95 49.3 cm  (effective resolution ~ median)
+    17	degenerate faces    30
+    18	
+    19	Area fraction with normal within ~18 deg of each axis
+    20	  +x: 0.008   -x: 0.006
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+import re
+p='docs/legacy_code_review.md'
+s=open(p).read()
+subs=[
+("`positions/sw_stairs_15m_az61/out/report.txt:13`; `config.json:4-5`","`positions/sw_stairs_15m_az61/out/report.txt:17`; `config.json:4-5`"),
+("`g4check.cc:96-153`; `report.txt:14-15`","`g4check.cc:96-153`; `report.txt:13,18`"),
+("`positions/sw_stairs_15m_az61/out/report.txt:4-7`","`positions/sw_stairs_15m_az61/out/report.txt:5-7`"),
+("28.8 m vertically (`report.txt:16-17`).","28.8 m vertically (`report.txt:19`)."),
+("(`0626/out/Megido_Combined_report.txt:8-14`)","(`0626/out/Megido_Combined_report.txt:10-13`)"),
+("tilt 1.73° absorbed in R (`report.txt:4-7`)","tilt 1.73° absorbed in R (`report.txt:5-7`)"),
+("`positions/deepest_floor_az281/out/report.txt:20`","`positions/deepest_floor_az281/out/report.txt:22`"),
+("`Detector from <developer-home>/.../csvtoroot/parameters.data:7`.","`Detector from <developer-home>/.../csvtoroot/parameters.data: 4 layers x 23 bars` (line 13 of the report)."),
+]
+for a,b in subs:
+    assert a in s, a
+    s=s.replace(a,b)
+open(p,'w').write(s)
+print("ok")
+EOF
+grep -n "report.txt:[0-9]\|Combined_report.txt:" docs/legacy_code_review.md
+ok
+212:| Terrain extent | 500 m × 500 m crop (`crop_half = 250 m`), 253 002 vertices / 506 000 facets, volume 10.60×10⁶ m³ (sw_stairs) | `positions/sw_stairs_15m_az61/out/report.txt:17`; `config.json:4-5` |
+214:| Hierarchy (g4check) | `World` > `Terrain` > `Tunnel` (air, 38 926 v / 77 848 f, **604.1 m³**) > `Detector` (air box, half 0.22/0.22/0.217 m, rotated) > 92 `Bar` (`G4ExtrudedSolid`, triangular cross-section) | `g4check.cc:96-153`; `report.txt:13,18` |
+219:| Achieved registration | yaw 117.619°, tilt 1.730°, 76.2 % inliers, rms 0.739 m, median 0.698 m, scale 0.99945 | `positions/sw_stairs_15m_az61/out/report.txt:5-7` |
+220:| Absolute height | median of (RTK altitude − 10th percentile of surface within 0.75 m) → **−40.83 m** shift, 8 of 9 points (point 5 rejected, +6.71 m) | `megiddo_geometry.py:467-486`; `report.txt:8-9` |
+314:  28.8 m vertically (`report.txt:19`).
+371:| Scan frame | y-up, metres, bounding box recentred by the exporter (bbox centre ≈ origin, x −419.6…81.8, y −102.1…−37.6, z −286.7…499.1) (`0626/out/Megido_Combined_report.txt:10-13`); converted `(x,y,z) → (x,−z,y)` (`megiddo_geometry.py:259`) |
+372:| Georeferencing | rigid R,t from FFT-yaw + trimmed ICP; **scale 0.99945 not applied**; tilt 1.73° absorbed in R (`report.txt:5-7`) |
+373:| Height tie | single vertical shift −40.83 m from 8/9 RTK points, spread 0.59 m (`megiddo_geometry.py:467-486`; `report.txt:8`) |
+384:2. `positions/*/out/report.txt:3` — same absolute path, plus
+401:8. `positions/deepest_floor_az281/out/report.txt:22` says
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+p='docs/legacy_code_review.md'
+s=open(p).read()
+subs=[
+("54 files: 7 Python, 6 C++ sources, 5 headers, 2 CMake","54 files: 7 Python, 7 C++ sources, 5 headers, 2 CMake"),
+("| Air | `G4_AIR` for world, cavity, tunnel, detector envelope | `DetectorConstruction.cc:83,101,110`; `g4check.cc:85` |",
+ "| Air | `G4_AIR` for world, cavity, tunnel, detector envelope | `DetectorConstruction.cc:83,101`; `g4check.cc:85,109` |"),
+("backend (fallback), `G4Accumulable`-free manual summary file.","backend (fallback), plus a plain-text summary written by hand."),
+]
+for a,b in subs:
+    assert a in s, a
+    s=s.replace(a,b)
+open(p,'w').write(s)
+print("ok")
+EOF
+sed -n '1,12p' docs/legacy_code_review.md
+Traceback (most recent call last):
+  File "<stdin>", line 10, in <module>
+AssertionError: 54 files: 7 Python, 6 C++ sources, 5 headers, 2 CMake
+# Legacy code review — full technical map
+
+Read-only audit of the legacy source (referred to below only as **legacy source**, with all
+paths relative to its root). Produced 2026-12-04 for the migration into this repo.
+
+Scope of reading: every non-binary file (54 files: 7 Python, 6 C++ sources, 5 headers,
+2 CMake, 5 macros, 2 JSON configs, 2 `terrain.cfg`, run logs/reports, survey text,
+2 MTL, 4 CSV). Binary/large assets (ROOT, PNG, PDF, PPTX, XLSX, PLY/TMesh, NPZ, OBJ)
+were not read beyond headers and are listed separately in §1.8 with their migration value.
+
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+p='docs/legacy_code_review.md'
+s=open(p).read()
+subs=[
+("(54 files: 7 Python, 6 C++ sources, 5 headers,","(54 files: 7 Python, 7 C++ sources, 5 headers,"),
+("| Air | `G4_AIR` for world, cavity, tunnel, detector envelope | `DetectorConstruction.cc:83,101,110`; `g4check.cc:85` |",
+ "| Air | `G4_AIR` for world, cavity, tunnel, detector envelope | `DetectorConstruction.cc:83,101`; `g4check.cc:85,109` |"),
+("backend (fallback), `G4Accumulable`-free manual summary file.","backend (fallback), plus a plain-text summary written by hand."),
+]
+for a,b in subs:
+    assert a in s, a
+    s=s.replace(a,b)
+open(p,'w').write(s)
+print("ok")
+EOF
+sed -n '5,11p' docs/legacy_code_review.md; grep -n "DetectorConstruction.cc:83\|G4Accumulable" docs/legacy_code_review.md
+ok
+
+Scope of reading: every non-binary file (54 files: 7 Python, 7 C++ sources, 5 headers,
+2 CMake, 5 macros, 2 JSON configs, 2 `terrain.cfg`, run logs/reports, survey text,
+2 MTL, 4 CSV). Binary/large assets (ROOT, PNG, PDF, PPTX, XLSX, PLY/TMesh, NPZ, OBJ)
+were not read beyond headers and are listed separately in §1.8 with their migration value.
+
+---
+231:| Air | `G4_AIR` for world, cavity, tunnel, detector envelope | `DetectorConstruction.cc:83,101`; `g4check.cc:85,109` |
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/legacy_code_review.md [90m[limit=120, offset=13][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -85,9 +85,8 @@
+ | file | purpose | needed? |
+ |---|---|---|
+ | `mapping/g4geom/positions/deepest_floor_az281/out/detector_bars.csv` | 92 bars for the first position (`detector_bars.csv`, 95 lines) | **yes** (detector geometry, first position) |
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/out/detector_bars.csv` | 92 bars for the newest position (same schema: layer, asic, dir, bar, apex_up, centre, 6 corners) | **yes** — highest-value detector asset |
+-| `mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv` | 2880 navigator rays with `rock_m`, `tunnel_m` | **yes** (validation reference) |
+ | `mapping/g4geom/positions/sw_stairs_15m_az61/out/rays_g4.csv` | 2880 navigator rays (θ 0.5–79.5° step 2°, φ step 5°) with `rock_m`, `tunnel_m` | **yes** (validation reference: 28.83 m rock + 1.52 m tunnel vertically) |
+ | `position3/real_pairs.csv` | 95 217 rows of measured hit pairs (cluster, ASIC, bar, charge, neighbour, side, `zlayer`, `position_cm`) — real-data reconstruction output, not simulation | **maybe** (real-data benchmark; producer missing) |
+ 
+ ### 1.7 Repo-level text files (3)
+
+[0m← [0mEdit docs/legacy_code_review.md
+Index: docs/legacy_code_review.md
+===================================================================
+--- docs/legacy_code_review.md
++++ docs/legacy_code_review.md
+@@ -79,9 +79,9 @@
+ | `mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.shp.xml` | ArcGIS provenance of the WGS84→ITM projection (ArcGIS 10.5, 2017-08-16) | **maybe** (provenance) |
+ | `mapping/0626/Megido_Combined.mtl` | 3 materials: `Megido_Combined`, `Megido_Combined1` (textured hill), `Solid` (untextured tunnel) | **yes** (the tunnel/hill split key) |
+ | `mapping/0626/Meggidp_subterain_Systeml.obj.mtl` | 12 materials, textures under `textures/` — MTL of the *subterranean-system* scan whose OBJ is missing | no (orphan) |
+ 
+-### 1.6 Output tables that are text
++### 1.6 Output tables that are text (4 files)
+ 
+ | file | purpose | needed? |
+ |---|---|---|
+ | `mapping/g4geom/positions/deepest_floor_az281/out/detector_bars.csv` | 92 bars for the first position (`detector_bars.csv`, 95 lines) | **yes** (detector geometry, first position) |
+
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/legacy_code_review.md [90m[limit=130, offset=133][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && cat -n mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.cfg | sed -n '1,30p'; echo ...; cat -n mapping/g4geom/positions/sw_stairs_15m_az61/out/terrain.cfg | sed -n '30,60p'
+1	# generated by megiddo_geometry.py
+     2	# input /Users/yanbb/Documents/Document_tobe_backedup/Documents/cosmicmuon/megido/mapping/0626/Megido_Combined.obj
+     3	# frame: detector envelope centre at 0,0,0; X east, Y north, Z up [m]
+     4	# origin_* = that point in the ITM (EPSG:2039) E, N, RTK altitude
+     5	mesh = terrain.tmesh
+     6	origin_x = 217397
+     7	origin_y = 721133
+     8	origin_z = 129.12
+     9	rock_material = limestone
+    10	rock_density = 2.3
+    11	world_half = 378.478
+    12	cavity_half = 0.429327
+    13	n_planes = 2
+    14	plane_size = 0.384
+    15	plane_thickness = 0.079
+    16	plane_spacing = 0.315
+    17	tel_zenith_deg = 0
+    18	tel_azimuth_deg = 61
+    19	gen_radius = 367.999
+    20	gen_disk_radius = 0.479327
+    21	gen_theta_max_deg = 81
+    22	gen_emin_gev = 7.4499
+    23	gen_emax_gev = 10000
+    24	gen_mu_plus_fraction = 0.555
+    25	kill_secondaries = 1
+    26	output = megiddo_hits.root
+    27	
+    28	# ---- real geometry (megiddo_geometry.py) ----
+    29	# tunnel.tmesh: closed air volume, place it inside the Terrain volume.
+    30	# Detector: envelope box (half sizes below) at 0,0,0, rotated so its +Y
+...
+    30	# Detector: envelope box (half sizes below) at 0,0,0, rotated so its +Y
+    31	# axis points to det_azimuth_y_deg (clockwise from north). Bars are
+    32	# triangular prisms; det_origin_offset = detector-frame origin (bottom-left
+    33	# of layer 0, as in parameters.data) relative to the envelope centre, in
+    34	# the detector frame. Exact bar corners in the simulation frame are in
+    35	# detector_bars.csv.
+    36	tunnel_mesh = tunnel.tmesh
+    37	det_bars_file = detector_bars.csv
+    38	det_azimuth_y_deg = 61
+    39	det_n_layers = 4
+    40	det_n_bars = 23
+    41	det_bar_width = 0.032
+    42	det_bar_height = 0.017
+    43	det_bar_length = 0.4
+    44	det_layer_dirs = XYXY
+    45	det_asic_to_layer = 1 3 2 0
+    46	det_envelope_half_x = 0.22
+    47	det_envelope_half_y = 0.22
+    48	det_envelope_half_z = 0.217
+    49	det_origin_offset_x = -0.192
+    50	det_origin_offset_y = -0.192
+    51	det_origin_offset_z = -0.197
+    52	det_layer_z_0 = 0
+    53	det_layer_z_1 = 0.062
+    54	det_layer_z_2 = 0.315
+    55	det_layer_z_3 = 0.377
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "terrain\.cfg:[0-9]" docs/legacy_code_review.md
+225:| Rock, default | `"limestone"` = `G4Material("Limestone", ρ, 3)` with **element counts Ca 1 : C 1 : O 3** (i.e. CaCO₃), ρ from config (2.3 g/cm³) | `DetectorConstruction.cc:62-66`; `terrain.cfg:8-9` |
+239:| Energy range | `gen_emin_gev` … `gen_emax_gev` = 7.4499 / 11.4275 (per position, from path length) … 10 000 GeV | `terrain.cfg:21-22` |
+244:| Generation surface | sphere of radius `gen_radius` = 368.0 m around the detector centre, in the sky direction, plus a uniform **perpendicular disk** of radius `gen_disk_radius` = 0.4793 m | `PrimaryGeneratorAction.cc:27-35`; `terrain.cfg:19-20` |
+263:| Real detector (g4check) | 4 layers × 23 triangular bars, 3.2 × 1.7 × 40 cm, pitch 1.6 cm (w/2), active width 38.4 cm, layer z = 0, 6.2, 31.5, 37.7 cm, alternating apex up/down | `megiddo_geometry.py:776-810`; `terrain.cfg:37-49`; `make_report.py:460` |
+264:| Bar orientation | layers read out X, Y, X, Y (bars across x for X layers), `asic_to_layer = 1 3 2 0` | `terrain.cfg:42-43` |
+265:| Detector frame | origin = bottom-left of layer 0 as in `parameters.data`; offset to envelope centre −0.192, −0.192, −0.197 m | `terrain.cfg:46-48` |
+268:| Telescope axis (sim) | `rot.rotateX(−zenith)` then `rotateZ(−azimuth)`; with `tel_zenith_deg = 0` the axis is +Z, i.e. **vertical only** | `DetectorConstruction.cc:112-115`; `terrain.cfg:16-17` |
+373:| Simulation frame | detector/envelope centre = (0,0,0), **X east, Y north, Z up**, metres; azimuth clockwise from north, zenith from vertical (`fullchain/README.txt:24-25`; `terrain.cfg:3`) |
+381:1. `positions/*/out/terrain.cfg:2` — `# input <developer-home>/.../mapping/0626/Megido_Combined.obj`
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+p='docs/legacy_code_review.md'
+s=open(p).read()
+subs=[
+("`DetectorConstruction.cc:62-66`; `terrain.cfg:8-9` |","`DetectorConstruction.cc:62-66`; `terrain.cfg:9-10` |"),
+("`terrain.cfg:21-22` |","`terrain.cfg:22-23` |"),
+("`megiddo_geometry.py:776-810`; `terrain.cfg:37-49`; `make_report.py:460` |","`megiddo_geometry.py:776-810`; `terrain.cfg:39-55`; `make_report.py:460` |"),
+("`terrain.cfg:42-43` |","`terrain.cfg:44-45` |"),
+("offset to envelope centre −0.192, −0.192, −0.197 m | `terrain.cfg:46-48` |","offset to envelope centre −0.192, −0.192, −0.197 m | `terrain.cfg:49-51` |"),
+("`DetectorConstruction.cc:112-115`; `terrain.cfg:16-17` |","`DetectorConstruction.cc:112-115`; `terrain.cfg:17-18` |"),
+("`fullchain/README.txt:24-25`; `terrain.cfg:3` |","`fullchain/README.txt:24-25`; `terrain.cfg:3` (frame comment) |"),
+("`PrimaryGeneratorAction.cc:18,37-39`; `README.txt:48` |","`PrimaryGeneratorAction.cc:18,37-39`; `fullchain/README.txt:48` |"),
+("a real duplication with small semantic drift (§6.6).","a real duplication with small semantic drift (§6.3 item 24)."),
+]
+for a,b in subs:
+    assert a in s, a
+    s=s.replace(a,b)
+# add path note after section 3 heading
+old="## 3. Physics and simulation details\n"
+new=("## 3. Physics and simulation details\n\n"
+     "> Path note: `terrain.cfg`, `report.txt`, `sim.log`, `config.json` and `rays_g4.csv`\n"
+     "> cited without a directory refer to the baseline case\n"
+     "> `mapping/g4geom/positions/sw_stairs_15m_az61/`; `terrain.cfg:NN` line numbers apply to the\n"
+     "> generated configs of both positions (same key order, see `terrain.cfg` in §1.4).\n")
+assert old in s
+s=s.replace(old,new,1)
+open(p,'w').write(s)
+print("ok")
+EOF
+grep -n "terrain\.cfg:[0-9]" docs/legacy_code_review.md
+Traceback (most recent call last):
+  File "<stdin>", line 15, in <module>
+AssertionError: `fullchain/README.txt:24-25`; `terrain.cfg:3` |
+225:| Rock, default | `"limestone"` = `G4Material("Limestone", ρ, 3)` with **element counts Ca 1 : C 1 : O 3** (i.e. CaCO₃), ρ from config (2.3 g/cm³) | `DetectorConstruction.cc:62-66`; `terrain.cfg:8-9` |
+239:| Energy range | `gen_emin_gev` … `gen_emax_gev` = 7.4499 / 11.4275 (per position, from path length) … 10 000 GeV | `terrain.cfg:21-22` |
+244:| Generation surface | sphere of radius `gen_radius` = 368.0 m around the detector centre, in the sky direction, plus a uniform **perpendicular disk** of radius `gen_disk_radius` = 0.4793 m | `PrimaryGeneratorAction.cc:27-35`; `terrain.cfg:19-20` |
+263:| Real detector (g4check) | 4 layers × 23 triangular bars, 3.2 × 1.7 × 40 cm, pitch 1.6 cm (w/2), active width 38.4 cm, layer z = 0, 6.2, 31.5, 37.7 cm, alternating apex up/down | `megiddo_geometry.py:776-810`; `terrain.cfg:37-49`; `make_report.py:460` |
+264:| Bar orientation | layers read out X, Y, X, Y (bars across x for X layers), `asic_to_layer = 1 3 2 0` | `terrain.cfg:42-43` |
+265:| Detector frame | origin = bottom-left of layer 0 as in `parameters.data`; offset to envelope centre −0.192, −0.192, −0.197 m | `terrain.cfg:46-48` |
+268:| Telescope axis (sim) | `rot.rotateX(−zenith)` then `rotateZ(−azimuth)`; with `tel_zenith_deg = 0` the axis is +Z, i.e. **vertical only** | `DetectorConstruction.cc:112-115`; `terrain.cfg:16-17` |
+373:| Simulation frame | detector/envelope centre = (0,0,0), **X east, Y north, Z up**, metres; azimuth clockwise from north, zenith from vertical (`fullchain/README.txt:24-25`; `terrain.cfg:3`) |
+381:1. `positions/*/out/terrain.cfg:2` — `# input <developer-home>/.../mapping/0626/Megido_Combined.obj`
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+p='docs/legacy_code_review.md'
+s=open(p).read()
+subs=[
+("`DetectorConstruction.cc:62-66`; `terrain.cfg:8-9` |","`DetectorConstruction.cc:62-66`; `terrain.cfg:9-10` |"),
+("`terrain.cfg:21-22` |","`terrain.cfg:22-23` |"),
+("`megiddo_geometry.py:776-810`; `terrain.cfg:37-49`; `make_report.py:460` |","`megiddo_geometry.py:776-810`; `terrain.cfg:39-55`; `make_report.py:460` |"),
+("`terrain.cfg:42-43` |","`terrain.cfg:44-45` |"),
+("offset to envelope centre −0.192, −0.192, −0.197 m | `terrain.cfg:46-48` |","offset to envelope centre −0.192, −0.192, −0.197 m | `terrain.cfg:49-51` |"),
+("`DetectorConstruction.cc:112-115`; `terrain.cfg:16-17` |","`DetectorConstruction.cc:112-115`; `terrain.cfg:17-18` |"),
+("`PrimaryGeneratorAction.cc:18,37-39`; `README.txt:48` |","`PrimaryGeneratorAction.cc:18,37-39`; `fullchain/README.txt:48` |"),
+("a real duplication with small semantic drift (§6.6).","a real duplication with small semantic drift (§6.3 item 24)."),
+]
+for a,b in subs:
+    assert a in s, a
+    s=s.replace(a,b)
+old="## 3. Physics and simulation details\n"
+new=("## 3. Physics and simulation details\n\n"
+     "> Path note: `terrain.cfg`, `report.txt`, `sim.log`, `config.json` and `rays_g4.csv`\n"
+     "> cited without a directory refer to the baseline case\n"
+     "> `mapping/g4geom/positions/sw_stairs_15m_az61/`. `terrain.cfg:NN` line numbers apply to the\n"
+     "> generated configs of both positions (identical key order, see §1.4).\n")
+assert old in s
+s=s.replace(old,new,1)
+open(p,'w').write(s)
+print("ok")
+EOF
+grep -n "terrain\.cfg:[0-9]" docs/legacy_code_review.md
+ok
+230:| Rock, default | `"limestone"` = `G4Material("Limestone", ρ, 3)` with **element counts Ca 1 : C 1 : O 3** (i.e. CaCO₃), ρ from config (2.3 g/cm³) | `DetectorConstruction.cc:62-66`; `terrain.cfg:9-10` |
+244:| Energy range | `gen_emin_gev` … `gen_emax_gev` = 7.4499 / 11.4275 (per position, from path length) … 10 000 GeV | `terrain.cfg:22-23` |
+249:| Generation surface | sphere of radius `gen_radius` = 368.0 m around the detector centre, in the sky direction, plus a uniform **perpendicular disk** of radius `gen_disk_radius` = 0.4793 m | `PrimaryGeneratorAction.cc:27-35`; `terrain.cfg:19-20` |
+268:| Real detector (g4check) | 4 layers × 23 triangular bars, 3.2 × 1.7 × 40 cm, pitch 1.6 cm (w/2), active width 38.4 cm, layer z = 0, 6.2, 31.5, 37.7 cm, alternating apex up/down | `megiddo_geometry.py:776-810`; `terrain.cfg:39-55`; `make_report.py:460` |
+269:| Bar orientation | layers read out X, Y, X, Y (bars across x for X layers), `asic_to_layer = 1 3 2 0` | `terrain.cfg:44-45` |
+270:| Detector frame | origin = bottom-left of layer 0 as in `parameters.data`; offset to envelope centre −0.192, −0.192, −0.197 m | `terrain.cfg:49-51` |
+273:| Telescope axis (sim) | `rot.rotateX(−zenith)` then `rotateZ(−azimuth)`; with `tel_zenith_deg = 0` the axis is +Z, i.e. **vertical only** | `DetectorConstruction.cc:112-115`; `terrain.cfg:17-18` |
+378:| Simulation frame | detector/envelope centre = (0,0,0), **X east, Y north, Z up**, metres; azimuth clockwise from north, zenith from vertical (`fullchain/README.txt:24-25`; `terrain.cfg:3`) |
+386:1. `positions/*/out/terrain.cfg:2` — `# input <developer-home>/.../mapping/0626/Megido_Combined.obj`
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/legacy_code_review.md [90m[limit=120, offset=278][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-yan && sed -n '1,6p' mapping/g4geom/positions/sw_stairs_15m_az61/out/sim/sim.log | cat -n; echo ---; cat -n .gitignore
+1	
+     2	**************************************************************
+     3	 Geant4 version Name: geant4-11-03-patch-02 [MT]   (25-April-2025)
+     4	  << in Multi-threaded mode >> 
+     5	                       Copyright : Geant4 Collaboration
+     6	                      References : NIM A 506 (2003), 250-303
+---
+     1	# OS / Python / build products
+     2	.DS_Store
+     3	__pycache__/
+     4	*.pyc
+     5	build/
+     6	
+     7	# regenerable caches
+     8	mapping/g4geom/work/
+     9	
+    10	# raw scans and large data (kept locally, too big for git)
+    11	mapping/0626/Lidar- Meggido-*/
+    12	mapping/Model Export/
+    13	*.asc
+    14	mapping/0626/*.obj
+    15	mapping/0626/*.ply
+    16	mapping/0626/out/*.ply
+    17	mapping/0626/out/*.npz
+    18	DET*_filter.csv
+    19	DET*_filter.data
+    20	position3/reorganized_by_asic.csv
+    21	position3/selected_hits_3.0sigma.csv
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+p='docs/legacy_code_review.md'
+s=open(p).read()
+subs=[
+("(`positions/sw_stairs_15m_az61/out/sim/sim.log:2-6`, `g4check.log:14-17`).",
+ "(`positions/sw_stairs_15m_az61/out/sim/sim.log:3-4`, `g4check.log:3-4`, 95 `OK!` lines from 14)."),
+("| `mapping/Archive/..._ITM.dbf` | `megiddo_geometry.py:89,448-464` | **present** (binary, 9 records: name, x, y, altitude) | height tie works |\n",""),
+("| `mapping/0626/out/Megido_Combined_top.asc`, `*_grid.npz` | documented input for `make_terrain.py:12,20-21,72-84` | `.gitignore` `*.asc`, `*/*.npz` | only relevant for pipeline A |",
+ "| `mapping/0626/out/Megido_Combined_top.asc`, `Megido_Combined_grid.npz` | documented input for `make_terrain.py:12,20-21,72-84` | `.gitignore:13,17` (`*.asc`, `mapping/0626/out/*.npz`) | only relevant for pipeline A |\n"
+ "| `mapping/0626/Lidar- Meggido-*/` (raw scan folder) | the original phone/LiDAR export that `0626/Megido_Combined.obj` was assembled from | `.gitignore:11` | provenance only |"),
+("upstream of `claude_megido.py` (not referenced in code; only in `.gitignore` lines 15-16)","upstream of `claude_megido.py` (not referenced in code; only in `.gitignore:18-19`)"),
+("| `mapping/0626/Meggidp_subterain_Systeml.obj` | only its `.mtl` survives | absent | orphan MTL; ignore |",
+ "| `mapping/0626/Meggidp_subterain_Systeml.obj` | only its `.mtl` survives | absent | orphan MTL; ignore |\n\n"
+ "Present (and needed) despite being binary: `mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.dbf`\n"
+ "(9 records, fields `name, x, y, altitude`) — the only survey input consumed by code\n"
+ "(`megiddo_geometry.py:448-464`, hand-rolled dBase parser); `mapping/Archive/..._ITM.shp/.shx/.sbn/.sbx`\n"
+ "are redundant copies of the same 9 points."),
+]
+for a,b in subs:
+    assert a in s, a[:60]
+    s=s.replace(a,b)
+open(p,'w').write(s)
+print("ok")
+EOF
+sed -n '351,378p' docs/legacy_code_review.md
+ok
+### 5.1 Raw inputs referenced but **missing** from the legacy source
+
+| expected path (relative to legacy root) | needed by | why it is missing | impact |
+|---|---|---|---|
+| `mapping/0626/Megido_Combined.obj` (7.37 M verts, 14.68 M tris, ~1.2 GB) | `megiddo_geometry.py:84`, `0626/mapping.py` CLI | `.gitignore` `mapping/0626/*.obj` | **cannot regenerate** terrain/tunnel/georef. Baseline still reproducible from the committed `.tmesh` (see §8) |
+| `mapping/Model Export/Tel Megiddo 2017.obj` | `megiddo_geometry.py:86` (georeferencing) | `.gitignore` `mapping/Model Export/` | no ITM registration, no compass bearing |
+| `csvtoroot/parameters.data` (**three levels above the legacy root**) | `megiddo_geometry.py:90` | outside the repo entirely | **no real detector geometry** (bar sizes, layer z, asic map). Must be recovered or reconstructed from `detector_bars.csv` |
+| `mapping/g4geom/work/{split.npz,ref_points.npy,georef.json,dem.npz,tunnel.npz}` | all geometry stages | `.gitignore` `mapping/g4geom/work/` | regenerable, but only with the missing OBJ |
+| `mapping/0626/out/Megido_Combined_decimated_3cm.ply` (249.6 MB) | `make_report.py:33` | `.gitignore` `mapping/0626/out/*.ply` | PDF LiDAR figures fail (the report is otherwise independent) |
+| `mapping/0626/out/Megido_Combined_top.asc`, `Megido_Combined_grid.npz` | documented input for `make_terrain.py:12,20-21,72-84` | `.gitignore:13,17` (`*.asc`, `mapping/0626/out/*.npz`) | only relevant for pipeline A |
+| `mapping/0626/Lidar- Meggido-*/` (raw scan folder) | the original phone/LiDAR export that `0626/Megido_Combined.obj` was assembled from | `.gitignore:11` | provenance only |
+| `DET*_filter.csv`, `DET*_filter.data` | upstream of `claude_megido.py` (not referenced in code; only in `.gitignore:18-19`) | gitignored raw detector data | measured-data analysis unavailable |
+| `position3/reorganized_by_asic.csv`, `position3/selected_hits_3.0sigma.csv` | position-3 real-data analysis | `.gitignore` | only `real_pairs.csv` survives |
+| `HistsOut*.root` **producer** (csvtoroot + ROOT macro) | `claude_megido.py:6-8,47-51` | not in the legacy source at all | the 5 `HistsOut*.root` files are un-reproducible |
+| Geant4 install tree at `../../../../geant4/geant4-install` | `run_position.py:30-31` | outside the repo | replaced by this repo's `.g4env` |
+| `mapping/0626/Meggidp_subterain_Systeml.obj` | only its `.mtl` survives | absent | orphan MTL; ignore |
+
+Present (and needed) despite being binary: `mapping/Archive/Tel Megiddo RTK Points - 20170814_183407_ITM.dbf`
+(9 records, fields `name, x, y, altitude`) — the only survey input consumed by code
+(`megiddo_geometry.py:448-464`, hand-rolled dBase parser); `mapping/Archive/..._ITM.shp/.shx/.sbn/.sbx`
+are redundant copies of the same 9 points.
+
+### 5.2 Coordinate systems, georeferencing, RTK
+
+| item | detail |
+|---|---|
+| Target CRS | **Israel TM Grid, EPSG:2039** — GRS80 Transverse Mercator, false easting 219 529.584, false northing 626 907.39, CM 35.204516944°, k₀ 1.0000067, lat₀ 31.734393611° (`mapping/Archive/..._ITM.prj`; `..._ITM.shp.xml`) |
+| Source CRS | WGS84 geographic, EPSG:4326, **heights in the RTK CSV are ellipsoidal/orthometric as delivered** (`...183407.prj`, `RTK ...csv` header `Lat,Lon,Alt`) |
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/legacy_code_review.md [90m[limit=140, offset=398][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/legacy_code_review.md [90m[offset=538][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'EOF'
+p='docs/legacy_code_review.md'
+s=open(p).read()
+subs=[
+("`README.txt:57-59`","`fullchain/README.txt:57-59`"),
+("`megiddo_geometry.py:1113` and `README.txt:47-48`","`megiddo_geometry.py:1113` and `fullchain/README.txt:47-48`"),
+("produced on macOS with Python 3.12 (`README.txt:27`), Geant4\n    11.3.2 built at `geant4-install` (`sim.log:2`)",
+ "produced on macOS with Python 3.12 (`mapping/g4geom/README.txt:27`), Geant4\n    11.3.2 built at a private `geant4-install` tree (`sim.log:3`)"),
+("the legacy baseline is **11.3.2** (`sim.log:2`)","the legacy baseline is **11.3.2** (`sim.log:3`)"),
+("             0630/Megido_Combined_report.txt}","             0626/out/Megido_Combined_report.txt}"),
+("""29. `megiddo_geometry.py:139` `if path:` then `os.path.dirname(os.path.abspath(path))` — fine,
+    but `cfg["out"]` is overwritten *before* the user config is read, so a config that sets
+    `"out"` is honoured only if the key survives the `paths` branch (`:149-152`); the two
+    branches disagree on whether `out` is config-relative.""",
+ """29. `megiddo_geometry.py:130-153`: the default output directory is `<config dir>/out`
+    (`:141`), but `out` is also one of the `paths` keys (`:135,149-150`), so a config may
+    redirect it — while `run_position.py:142` and `make_report.py:526-530` hard-code
+    `<position>/out`. The chain then silently keeps reading the old files (this is exactly how
+    the stale `mapping/g4geom/out` report arose, §6.2)."""),
+("""33. `make_report.py:27` imports `megiddo_geometry as mg` and never uses it; `:25` imports
+    `LogNorm` unused; `:31` `WORK` is never re-pointed in `__main__` (only `OUT`, `FIG`).""",
+ """33. `make_report.py:27` imports `megiddo_geometry as mg` and never uses it; `:25` imports
+    `LogNorm` unused; `:31` `WORK` stays `HERE/work` in `__main__` (only `OUT`, `FIG` are
+    re-pointed), so a position config that sets `work` would make the PDF read the wrong cache."""),
+("""Note the mesh-path rule: `Config::Resolve()` resolves `mesh` **relative to the config file's
+directory** (`Config.cc:50-52`), while `output` is relative to the CWD (`Actions.cc:37`).
+So `terrain.cfg` and `terrain.tmesh` must stay together, and runs should be launched from a
+directory that can see `runs/`.""",
+ """Note the mesh-path rule: `Config::Resolve()` resolves `mesh` **relative to the config file's
+directory** (`Config.cc:50-52`), while `output` is relative to the CWD (`Actions.cc:37`).
+So `terrain.cfg` and `terrain.tmesh` must stay together in `data/geometry/<pos>/`, and every
+command below is therefore run **from the repo root** (never `cd` into `data/`: it is a symlink,
+so `../..` would resolve in the target filesystem, not in the repo)."""),
+("""# 3. production run (200k muons, 8 threads, seeds 12345/67890, cut 1 m)
+mkdir -p runs/2026-12-04_$POS/sim
+cp sim/macros/run.mac runs/2026-12-04_$POS/sim/run.mac   # = sim_run.mac, beamOn 200000
+cd data/geometry/$POS                                   # cfg + tmesh must sit together
+../../../build/sim/megiddo_sim terrain.cfg ../../../runs/2026-12-04_$POS/sim/run.mac \\
+    -t 8 --out ../../../runs/2026-12-04_$POS/sim/megiddo_rock.root
+cd -""",
+ """# 3. production run (200k muons, 8 threads, seeds 12345/67890, cut 1 m)
+mkdir -p runs/2026-12-04_$POS/sim
+cp sim/macros/production.mac runs/2026-12-04_$POS/sim/run.mac   # 200000, seeds 12345/67890
+build/sim/megiddo_sim data/geometry/$POS/terrain.cfg \\
+    runs/2026-12-04_$POS/sim/run.mac -t 8 \\
+    --out runs/2026-12-04_$POS/sim/megiddo_rock.root"""),
+("""# 4. open-sky reference (same geometry, rock -> air, low E_min)
+cd data/geometry/$POS
+../../../build/sim/megiddo_sim terrain.cfg ../../../runs/2026-12-04_$POS/sim/run.mac \\
+    -t 8 --sky --emin 0.2 --out ../../../runs/2026-12-04_$POS/sim/sky.root
+cd -""",
+ """# 4. open-sky reference (same geometry/mesh, rock -> air, low E_min)
+build/sim/megiddo_sim data/geometry/$POS/terrain.cfg \\
+    runs/2026-12-04_$POS/sim/run.mac -t 8 --sky --emin 0.2 \\
+    --out runs/2026-12-04_$POS/sim/sky.root"""),
+("""cmake -S tools/geometry/g4check -B build/g4check -DFULLCHAIN="$PWD/sim"
+cmake --build build/g4check -j
+cd data/geometry/$POS
+../../../build/g4check/g4check terrain.cfg ../../../runs/2026-12-04_$POS/rays_g4.csv
+cd -""",
+ """cmake -S tools/geometry/g4check -B build/g4check -DFULLCHAIN="$PWD/sim"
+cmake --build build/g4check -j
+build/g4check/g4check data/geometry/$POS/terrain.cfg \\
+    runs/2026-12-04_$POS/rays_g4.csv"""),
+("""sim/                                  <- from fullchain/ (C++ + macros), tunnel-aware
+  CMakeLists.txt  megiddo_sim.cc
+  include/{Config,Actions,DetectorConstruction,MuonFlux,PrimaryGeneratorAction}.hh
+  src/{Config,Actions,DetectorConstruction,MuonFlux,PrimaryGeneratorAction}.cc
+  macros/{run.mac,vis.mac}""",
+ """sim/                                  <- from fullchain/ (C++ + macros), tunnel-aware
+  CMakeLists.txt  megiddo_sim.cc
+  include/{Config,Actions,DetectorConstruction,MuonFlux,PrimaryGeneratorAction}.hh
+  src/{Config,Actions,DetectorConstruction,MuonFlux,PrimaryGeneratorAction}.cc
+  macros/{production.mac,vis.mac}     <- production.mac = mapping/g4geom/sim_run.mac"""),
+]
+for a,b in subs:
+    assert a in s, a[:70]
+    s=s.replace(a,b)
+open(p,'w').write(s)
+print("ok")
+EOF
+sed -n '630,695p' docs/legacy_code_review.md
+ok
+command below is therefore run **from the repo root** (never `cd` into `data/`: it is a symlink,
+so `../..` would resolve in the target filesystem, not in the repo).
+
+### 8.2 Baseline reproduction (newest position: `sw_stairs_15m_az61`)
+
+The committed `.tmesh` + `detector_bars.csv` + `pathlength.npz` + `terrain.cfg` are sufficient —
+**the missing raw OBJ is not needed** for the baseline (it is only needed to regenerate geometry).
+
+```bash
+# 0. environment (repo-root, Geant4 11.4.3 + compiler from the conda-forge env)
+source scripts/g4env.sh
+uv sync                              # numpy, scipy, matplotlib, uproot, pillow
+
+# 1. stage the committed geometry products (LEGACY = legacy source root)
+POS=sw_stairs_15m_az61
+mkdir -p data/geometry/$POS
+cp "$LEGACY"/mapping/g4geom/positions/$POS/out/{terrain.tmesh,tunnel.tmesh,\
+detector_bars.csv,pathlength.npz,terrain.cfg} data/geometry/$POS/
+
+#    record provenance (sha256 of the files actually used)
+sha256sum data/geometry/$POS/*
+#   terrain.tmesh     c807bbc888b8bf07d34efb3349e7d9dd24e5eceab1d37be7ad5c532159e14f0a
+#   tunnel.tmesh      76ac172726d0697c0501e59e3caee3909ebf8cd466cfde2173052a23f8f69eae
+#   detector_bars.csv 60cea1b183db8bd32f0c9806d5fb893073b3f037c4cf903c3ed6614df7e4f328
+#   terrain.cfg       c5656c4133a212883e9f43b90e94008bd8465d1bfb614876557667eb0d074945
+#   pathlength.npz    b3761c96bc82424226c39c15669d4ec82d69dc531ebb2c87d817b186623d8af8
+
+# 2. build the simulator (tunnel-aware version to be added; today = legacy fullchain)
+cmake -S sim -B build/sim -DCMAKE_BUILD_TYPE=Release
+cmake --build build/sim -j
+
+# 3. production run (200k muons, 8 threads, seeds 12345/67890, cut 1 m)
+mkdir -p runs/2026-12-04_$POS/sim
+cp sim/macros/production.mac runs/2026-12-04_$POS/sim/run.mac   # 200000, seeds 12345/67890
+build/sim/megiddo_sim data/geometry/$POS/terrain.cfg \
+    runs/2026-12-04_$POS/sim/run.mac -t 8 \
+    --out runs/2026-12-04_$POS/sim/megiddo_rock.root
+
+# expected: "events generated 200000", exposure 6920.88 s (0.0801 d),
+# ~3.1 k rows in "hits", ≈1 640 muons/h; cf. data/reference/megiddo_rock.root.summary.txt
+
+# 4. open-sky reference (same geometry/mesh, rock -> air, low E_min)
+build/sim/megiddo_sim data/geometry/$POS/terrain.cfg \
+    runs/2026-12-04_$POS/sim/run.mac -t 8 --sky --emin 0.2 \
+    --out runs/2026-12-04_$POS/sim/sky.root
+
+# 5. analysis (transmission map + expected opacity)
+uv run python tools/analysis/analyse_hits.py \
+    runs/2026-12-04_$POS/sim/megiddo_rock.root \
+    --sky runs/2026-12-04_$POS/sim/sky.root \
+    --paths data/geometry/$POS/pathlength.npz \
+    -o runs/2026-12-04_$POS/muography_maps.png
+
+# 6. geometry validation (tunnel + 92 bars, overlaps + navigator ray trace)
+cmake -S tools/geometry/g4check -B build/g4check -DFULLCHAIN="$PWD/sim"
+cmake --build build/g4check -j
+build/g4check/g4check data/geometry/$POS/terrain.cfg \
+    runs/2026-12-04_$POS/rays_g4.csv
+#   expect 95 "OK!" lines, "traced 2880 rays"; compare rock_m/tunnel_m to pathlength.npz
+```
+
+Geometry regeneration (needs the missing raw inputs of §5.1) would be:
+`uv run python tools/geometry/build_geometry.py --config configs/positions/sw_stairs_15m_az61.json`,
+then steps 2–6. Geant4 version note: the legacy baseline is **11.3.2** (`sim.log:3`), this repo
+uses **11.4.3**; the first task after migration is to re-run steps 3 and 6 and confirm the
+200 k-event rate and the 2880-ray table are unchanged within statistics before any new
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "§6\.\|§1\.\|§5\|§8\|§3" docs/legacy_code_review.md | head -20; echo "---"; awk 'BEGIN{p=0} /^\|/{if($0 ~ /^\|---/ || $0 ~ /^\| *file/ || $0 ~ /^\| *path/ || $0 ~ /^\| *item/ || $0 ~ /^\| *package/ || $0 ~ /^\| *material/ || $0 ~ /^\| *run/ || $0 ~ /^\| *column/ || $0 ~ /^\| *script/ || $0 ~ /^\| *expected/ || $0 ~ /^\| *file/ ) next} {}' docs/legacy_code_review.md >/dev/null; wc -l docs/legacy_code_review.md
+9:were not read beyond headers and are listed separately in §1.8 with their migration value.
+19:| `claude_megido.py` | Data-driven transmission-ratio void search on **measured** data histograms (not simulation) | two ROOT files with `rate` (TProfile) and `txtyN` (TH2) | `muography_result.png`, stdout candidate list | numpy, uproot, matplotlib, scipy.ndimage | **maybe** — useful method (sky self-residual veto), but its inputs are produced by a pipeline that is *not* in the legacy source (§5) |
+23:| `mapping/g4geom/megiddo_geometry.py` | THE geometry builder: OBJ → georeference → DEM → tunnel cavity → detector → `.tmesh`/`.cfg`/`pathlength`/figures | `0626/Megido_Combined.obj`, `Model Export/Tel Megiddo 2017.obj`, RTK `.dbf`, `parameters.data`, `fullchain/make_terrain.py` | `terrain.tmesh`, `tunnel.tmesh`, `terrain.cfg`, `detector_bars.csv`, `pathlength.npz/.png`, `overview/tunnel/georef.png`, `.ply`, `report.txt` | numpy, scipy (ndimage, cKDTree, signal) | **yes** — core; needs path cleanup and the missing raw inputs (§5) |
+35:| `fullchain/src/DetectorConstruction.cc` | Reads TMESH, builds `G4TessellatedSolid`, materials, air cavity, 2-plane telescope | `terrain.tmesh`, cfg | G4 geometry | G4TessellatedSolid, G4TriangularFacet, NIST | **yes** (tunnel + real bars must be merged in, §8) |
+70:| `mapping/g4geom/positions/sw_stairs_15m_az61/out/g4_pictures/pictures_run.mac` | generated alias file — contains a **developer-machine absolute path** to `pictures.mac` | no (example of the path bug, §6.1) |
+182:- Nothing in the legacy source writes those objects → the upper half of this chain is lost (§5).
+194:  a real duplication with small semantic drift (§6.3 item 24).
+206:> generated configs of both positions (identical key order, see §1.4).
+338:| `mapping/g4geom/megiddo_geometry.py` | **geometry-derived quantities** | DEM stats, tunnel volume, detector clearance/rock above, bar table, opacity map, E_min | §3 |
+355:| `mapping/0626/Megido_Combined.obj` (7.37 M verts, 14.68 M tris, ~1.2 GB) | `megiddo_geometry.py:84`, `0626/mapping.py` CLI | `.gitignore` `mapping/0626/*.obj` | **cannot regenerate** terrain/tunnel/georef. Baseline still reproducible from the committed `.tmesh` (see §8) |
+495:    the stale `mapping/g4geom/out` report arose, §6.2).
+691:Geometry regeneration (needs the missing raw inputs of §5.1) would be:
+---
+696 docs/legacy_code_review.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && wc -l docs/legacy_code_review.md && grep -c '^|' docs/legacy_code_review.md && git status --short
+696 docs/legacy_code_review.md
+187
+?? .g4env
+?? AGENT_ROUTING.md
+?? CLAUDE.md
+?? DECISIONS.md
+?? EXPERIMENT_MAP.md
+?? HANDOFF.md
+?? PAPER_EVIDENCE.md
+?? PROMPTS/
+?? README.md
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? WORKFLOWS/
+?? data
+?? docs/
+?? experiments/
+?? runs
+> build · deepseek-v4.1-flash
+**Document:** `docs/legacy_code_review.md` (696 lines; 54/54 non-binary legacy files inventoried, all claims file:line).
+
+**Newest/most complete pipeline:** `mapping/g4geom/` (geometry→g4check→sim→PDF, commit 2026-10-28) driving `fullchain/`'s `megiddo_sim`; `fullchain/make_terrain.py` is superseded except as a library, `0626/mapping.py` is upstream QC only, `claude_megido.py` + `position3/` are separate measured-data branches (not duplicates).
+
+**Missing raw inputs:** `0626/Megido_Combined.obj` (~1.2 GB), `Model Export/Tel Megiddo 2017.obj`, `csvtoroot/parameters.data` (outside the repo), `0626/out/*_decimated_3cm.ply` (249 MB), `work/` caches, `DET*_filter.*`, `HistsOut*.root` producer, `position3/*.csv`. Baseline is still reproducible from the committed `.tmesh` + `detector_bars.csv` + `pathlength.npz` + `terrain.cfg` (sha256 recorded).
+
+**Top 5 issues**
+1. Simulation ignores the tunnel (`DetectorConstruction.cc:95-125` vs `g4check.cc:100-103`): ~5 % too much overburden vertically, much more along the gallery.
+2. Real 92 bars absent; hits are 2-plane geometric crossings, no detector response (`Actions.cc:115-116`).
+3. Absolute developer paths in committed `terrain.cfg`, `report.txt`, `pictures_run.mac`, plus `../../../csvtoroot`.
+4. `parameters.data` + raw OBJ/2017 model gone → geometry not regenerable as-is.
+5. Two divergent `path_map` implementations and hard-coded result numbers in the PDF prose.
+
+**Recommended baseline sequence** (from repo root, Geant4 11.4.3):
+`source scripts/g4env.sh` → `uv sync` → copy the five geometry products to `data/geometry/sw_stairs_15m_az61/` → `cmake -S sim -B build/sim && cmake --build build/sim -j` → `build/sim/megiddo_sim data/geometry/sw_stairs_15m_az61/terrain.cfg runs/<run>/sim/run.mac -t 8 --out runs/<run>/sim/megiddo_rock.root` (expect 200 000 events, 6920.88 s exposure) → same with `--sky --emin 0.2` → `uv run python tools/analysis/analyse_hits.py rock.root --sky sky.root --paths pathlength.npz` → `build/g4check/g4check data/geometry/.../terrain.cfg runs/<run>/rays_g4.csv` (95 OK, 2880 rays).

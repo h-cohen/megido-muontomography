@@ -1,0 +1,92 @@
+[0m
+> build · glm-5.3
+[0m→ [0mRead DATA.md 
+[0m→ [0mRead DECISIONS.md 
+[0m→ [0mRead docs/measured_data_characterization.md 
+> build · glm-5.3
+[0m✱ [0mGlob "experiments/specs/*" [90m4 matches[0m
+[0m✱ [0mGlob "experiments/reviews/*" [90m9 matches[0m
+> build · glm-5.3
+[0m→ [0mRead experiments/specs/E01_ready_baseline.md 
+> build · glm-5.3
+[0m→ [0mRead experiments/specs/E02_void_resolution.md 
+> build · glm-5.3
+[0m→ [0mRead experiments/reviews/E02_implementation_notes.md 
+> build · glm-5.3
+[0m✱ [0mGlob "sim/src/*" [90m5 matches[0m
+[0m✱ [0mGlob "configs/**/*" [90m4 matches[0m
+[0m✱ [0mGlob "sim/include/*" [90m5 matches[0m
+[0m✱ [0mGlob "tools/analysis/*" [90m15 matches[0m
+> build · glm-5.3
+[0m→ [0mRead sim/src/MuonFlux.cc 
+> build · glm-5.3
+[0m→ [0mRead sim/src/PrimaryGeneratorAction.cc 
+> build · glm-5.3
+[0m→ [0mRead sim/src/Actions.cc 
+> build · glm-5.3
+[0m→ [0mRead sim/src/DetectorConstruction.cc 
+> build · glm-5.3
+[0m→ [0mRead configs/geometry/sw_stairs_15m_az61_full.cfg 
+[0m→ [0mRead sim/src/Config.cc 
+> build · glm-5.3
+[0m✱ [0mGlob "sim/*.cc" [90m1 match[0m
+> build · glm-5.3
+[0m→ [0mRead sim/megiddo_sim.cc 
+> build · glm-5.3
+[0m→ [0mRead scripts/run_e02.sh 
+> build · glm-5.3
+[0m→ [0mRead experiments/reviews/E01_results.md 
+> build · glm-5.3
+[0m→ [0mRead configs/digitisation/position3_v1.yaml 
+[0m→ [0mRead experiments/reviews/E02_r2.md 
+> build · glm-5.3
+[0m→ [0mRead experiments/reviews/E01_r2.md 
+> build · glm-5.3
+[0m→ [0mRead tools/analysis/digitise_reco.py 
+> build · glm-5.3
+[0m→ [0mRead tools/analysis/void_detection.py [90m[limit=200][0m
+> build · glm-5.3
+[0m→ [0mRead sim/include/MuonFlux.hh 
+[0m→ [0mRead runs/E02_void_centre.json 
+[0m✱ [0mGrep "ProductionCut|SetProductionCut|maximumStep|MaximumStep|G4Mag|MagneticField|userLimits|UserLimits|globalCut|1\.*0?\s*m" [90min sim · 11 matches[0m
+> build · glm-5.3
+[0m✱ [0mGrep "Terrain: |Detector bars:|Void: box|Material outside" [90min runs · 40 matches[0m
+> build · glm-5.3
+[0m→ [0mRead sim/macros/production.mac 
+[0m✱ [0mGlob "runs/E02_stage0/r2.0/sim/*" [90m0 matches[0m
+> build · glm-5.3
+[0m$ [0mls runs/E02_stage0/ 2>/dev/null; find runs/E02_stage0 -name "*.summary.txt" | head -5
+r0.5
+r1.0
+r2.0
+r3.0
+run_scan.sh
+scan.out
+stage0.json
+stage0_maps.npz
+runs/E02_stage0/r2.0/sim/rock.root.summary.txt
+runs/E02_stage0/r0.5/sim/rock.root.summary.txt
+runs/E02_stage0/r3.0/sim/rock.root.summary.txt
+runs/E02_stage0/r1.0/sim/rock.root.summary.txt
+> build · glm-5.3
+[0m→ [0mRead runs/E02_stage0/r2.0/sim/rock.root.summary.txt 
+> build · glm-5.3
+[0m→ [0mRead tools/analysis/transmission_ratio.py [90m[limit=40][0m
+> build · glm-5.3
+[0m→ [0mRead configs/positions/sw_stairs_15m_az61.json 
+> build · glm-5.3
+I have everything I need. Writing the evidence report now.
+[0m← [0mWrite docs/sim_chain_evidence.md
+Created file successfully: docs/sim_chain_evidence.md
+> build · glm-5.3
+Written `docs/sim_chain_evidence.md` (read-only audit, every claim file:line).
+
+**Headline facts**
+1. Generator: Guan-2015 modified Gaisser, E 7.4499–10⁴ GeV, θ≤81°, tabulated-CDF (no weights); μ⁺ fraction 0.555; disk ⊥ direction, r=0.479 m (legacy) / 2.0 m (E02) at ~368 m; `gen_radius` 350 m is a world-box fix for the (now-unused) targeted generator.
+2. Exposure: T = N/(Φ·A_disk), Φ=0.00400364 cm⁻²s⁻¹ (θ≤81°); ±5 % = unresolved disk-radius step at Stage-0 pilot statistics.
+3. Calibration: **digitiser only** (6545 ADC/cm, noise, thresholds, sharing, position formulas from `position3`). No flux, density, or efficiency calibration exists; the 6 % (sky residual 0.9414) and 5 % (CSDA A(L)) are systematic floors, not corrections.
+4. G4 11.4.3, FTFP_BERT, cuts 1 m global / 0.1 mm detector region, MT; rock = CaCO₃ 2.3 g/cm³ assumed; outside-air → G4_Galactic in E02; no field, no step limits.
+5. Void: air cube at (0,0,14.601) m, rot 61°, L 0.3–2.0 m; cover ≥1 m checked, g4check chord exact to 7e-5 m, pairing bit-identical.
+6. Reco: 4×23 triangular PVT bars; `as_fitted` resolution 3.05° (68 %); MIP cut Q_tot∈[2,25] kADC, r≤0.5; analysis in odd-centred 3° tan bins with paired same-seed ref + smoothed 3e6 null.
+
+**Gaps vs "real data w.r.t. calibrated flux"**: (1) no absolute flux scale applied — E02 map is raw generator units; (2) no measured dataset is attributable to sw_stairs (position3 ≠ sw_stairs); (3) no sim-vs-measured *map* comparison (only 1-D shape checks in E01); (4) HistsOut producer missing from repo; (5) rock density not calibrated; (6) efficiency not measurable → 1.0; (7) no timing digitisation; (8) 1.6 cm position-phase ambiguity unresolved; (9) ±5 %/6 % floors make blind L≤0.3 m detection impossible at σ_sys ≥ 0.5 % — motivates E03 systematics-cancelling designs.

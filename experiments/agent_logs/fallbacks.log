@@ -1,0 +1,4 @@
+# Record model fallbacks: timestamp | role | original | replacement | reason
+2026-12-04T02:55:06+00:00 | role=implementation(code-review) | original=opencode-go/deepseek-v4.1-flash#high | replacement=claude-sonnet subagent | reason=opencode run --auto denied by Claude Code permission classifier
+2026-12-04T02:56:57+00:00 | role=implementation(code-review) | user directive: OpenCode only; Sonnet subagent stopped; opencode run WITHOUT --auto verified working (smoke test hy4-flash-free read+bash OK)
+2026-12-04T20:10:39+00:00 | role=viewer verification | original=OpenCode | replacement=Claude Opus subagent | reason=explicit user request

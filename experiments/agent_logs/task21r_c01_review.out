@@ -1,0 +1,774 @@
+[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead HANDOFF.md 
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m✱ [0mGlob "RESEARCH_STATE.md" [90m1 match[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/C01_flux_calibration.md 
+[0m→ [0mRead RESEARCH_STATE.md 
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/PROGRAM_void_capability.md 
+[0m→ [0mRead experiments/reviews/C01_notes.md 
+> build · mimo-v2.6-pro
+I'll review C01 as independent reviewer. First, orient on the evidence base and inventory the artifacts.
+[0m✱ [0mGlob "runs/C01_*/**" [90m0 matches[0m
+[0m$ [0mls -la runs/ | grep -i c01; echo ---; ls -la runs/C01_audit runs/C01_fit_pilot 2>/dev/null; echo ---; wc -l tools/analysis/flux_calibration.py tests/test_flux_calibration.py scripts/run_c01.sh docs/measured_data_characterization.md docs/sim_chain_evidence.md experiments/reviews/E01_r2.md 2>/dev/null
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 00:34 C01_audit
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 00:54 C01_fit_pilot
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 01:00 C01_fit_pilot_tight
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 00:54 C01_pilot_r0p48
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 00:50 C01_pilot_r2
+drwxrwxr-x  3 hadar hadar 4096 Dec  6 00:59 C01_pilot_r2_cont
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 00:51 C01_pilot_r3
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 00:38 C01_throughput
+---
+runs/C01_audit:
+total 24
+drwxrwxr-x  2 hadar hadar  4096 Dec  6 00:34 .
+drwxrwxr-x 51 hadar hadar  4096 Dec  6 01:21 ..
+-rw-rw-r--  1 hadar hadar 14951 Dec  6 00:34 measured_audit.json
+
+runs/C01_fit_pilot:
+total 156
+drwxrwxr-x  2 hadar hadar   4096 Dec  6 00:54 .
+drwxrwxr-x 51 hadar hadar   4096 Dec  6 01:21 ..
+-rw-rw-r--  1 hadar hadar 107036 Dec  6 01:04 C01_fit_pilot.png
+-rw-rw-r--  1 hadar hadar  26305 Dec  6 01:04 fit.json
+-rw-rw-r--  1 hadar hadar  10970 Dec  6 01:04 fit_maps.npz
+---
+   643 tools/analysis/flux_calibration.py
+   155 tests/test_flux_calibration.py
+   251 scripts/run_c01.sh
+   437 docs/measured_data_characterization.md
+   231 docs/sim_chain_evidence.md
+   143 experiments/reviews/E01_r2.md
+  1860 total
+> build · mimo-v2.6-pro
+[0m→ [0mRead docs/measured_data_characterization.md 
+> build · mimo-v2.6-pro
+The T03 characterization is key evidence. Now the E01 defocus issue (known generator blocker) and the sim chain evidence:
+[0m→ [0mRead docs/sim_chain_evidence.md 
+[0m→ [0mRead experiments/reviews/E01_r2.md 
+> build · mimo-v2.6-pro
+Now the fitter implementation and the pilot fit output. Reading the code carefully since fit validity is central:
+[0m→ [0mRead tools/analysis/flux_calibration.py 
+> build · mimo-v2.6-pro
+Now the tests and the pilot fit output:
+[0m→ [0mRead tests/test_flux_calibration.py 
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 -c "
+import json
+d = json.load(open('runs/C01_fit_pilot/fit.json'))
+f = d['fit']
+for k in ['k','k_err','dn','dn_err','chi2','ndf','chi2_ndf','p_val','n_bins_used','n_data_used','n_sim_selected','exposure_ratio','rate_measured_hz','rate_sim_hz','rate_ratio_total','rate_ratio_used','t_sim_s','t_meas_s','grad_norm','converged']:
+    print(k, '=', f.get(k))
+print('measured:', {k:v for k,v in d['measured'].items()})
+print('sysb:', json.dumps(d['systematics_rel'], indent=1))
+print('nested_disk:', json.dumps(d['nested_disk'], indent=1)[:600])
+print('azimuth_coef:', f.get('azimuth_coef'), f.get('azimuth_err'))
+"
+k = 1.2737516291447497
+k_err = 0.028588083388429872
+dn = 3.5516854825978332
+dn_err = 0.26734254194163587
+chi2 = 101.2852675874263
+ndf = 80
+chi2_ndf = 1.2660658448428288
+p_val = 0.05427364282062732
+n_bins_used = 84
+n_data_used = 14581898.0
+n_sim_selected = 2078
+exposure_ratio = 5561.2633648764895
+rate_measured_hz = 8.06926434190754
+rate_sim_hz = 6.384416861251075
+rate_ratio_total = 1.2638999797902146
+rate_ratio_used = 1.2685281728454076
+t_sim_s = 325.48
+t_meas_s = 1810080.0
+grad_norm = 1.1368683778145576e-05
+converged = True
+measured: {'path': 'data/measured/HistsOutSkyRoofPos0_runs37-57.root', 'n_events': 14606449.0, 'n_map': 14606014.0, 'live_h': 502.8, 'live_h_profile': 502.8, 'live_h_events': 497.2471138906065, 'rate_mean_hz': 8.1596188918998, 'rate_hz': 8.069504662777335, 'live_tail': 0.011, 'rebin_factor': 5}
+sysb: {
+ "stat": 0.02244400143191582,
+ "selection": 0.011717034815021914,
+ "analysis": 0.004246984847565494,
+ "disk": 0.17618919753769594,
+ "disk_err": 0.10600354098399796,
+ "disk_sigma": 1.954076861819961,
+ "dn_err_abs": 0.26734254194163587,
+ "disk_in_total": false,
+ "total_quadrature": 0.02567214415329826
+}
+nested_disk: {
+ "k": 1.0493303517434034,
+ "k_err": 0.11123273294678486,
+ "k_rel_err": 0.10600354098399796,
+ "dn": 11.612285292513208,
+ "dn_err": 0.9694452183193817,
+ "azimuth_order": 1,
+ "azimuth_coef": [
+  -0.059242868004052804,
+  0.12881002810079575
+ ],
+ "azimuth_err": [
+  0.09425721982136841,
+  0.11009441743999013
+ ],
+ "chi2": 41.404980849188725,
+ "ndf": 40,
+ "chi2_ndf": 1.0351245212297182,
+ "nll": 515.8391938236081,
+ "converged": true,
+ "grad_norm": 1.1368683778145576e-05,
+ "p_val": 0.4091671753814849,
+ "n_bins_used": 44,
+ "n_data_used": 12655607.0,
+ "n_sim_used": 108.0,
+ "mc": "bb",
+ "norm": "all",
+ "
+azimuth_coef: [-0.058148580565634385, 0.053395236857499896] [0.029378232840575638, 0.030717086647602497]
+> build · mimo-v2.6-pro
+Now evidence checks. First inspect pilot outputs and `tracks.npz` schema:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && find runs/C01_pilot_r2 runs/C01_pilot_r0p48 runs/C01_pilot_r3 -type f | head -30 && echo --- && cat runs/C01_pilot_r2/sim/sky.root.summary.txt 2>/dev/null && echo --- && uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r2/digi/tracks.npz')
+for k in sorted(tr.files): print(k, tr[k].shape, tr[k].dtype)
+" 2>&1 | tail -40
+runs/C01_pilot_r2/run.json
+runs/C01_pilot_r2/sim/run.mac
+runs/C01_pilot_r2/sim/sky.root
+runs/C01_pilot_r2/sim/sky.root.summary.txt
+runs/C01_pilot_r2/digi/digitisation_summary.json
+runs/C01_pilot_r2/digi/tracks.npz
+runs/C01_pilot_r0p48/run.json
+runs/C01_pilot_r0p48/sim/run.mac
+runs/C01_pilot_r0p48/sim/sky.root
+runs/C01_pilot_r0p48/sim/sky.root.summary.txt
+runs/C01_pilot_r0p48/digi/digitisation_summary.json
+runs/C01_pilot_r0p48/digi/tracks.npz
+runs/C01_pilot_r3/run.json
+runs/C01_pilot_r3/sim/run.mac
+runs/C01_pilot_r3/sim/sky.root
+runs/C01_pilot_r3/sim/sky.root.summary.txt
+runs/C01_pilot_r3/digi/digitisation_summary.json
+runs/C01_pilot_r3/digi/tracks.npz
+---
+events generated          700000
+flux integral (gen range) 0.0171145 cm^-2 s^-1
+generation disk area      125664 cm2
+generation theta max      81 deg
+generation disk centre    0 0 0 m
+equivalent exposure       325.48 s = 0.00376713 days
+  (rate of hits per second = rows in ntuple / exposure)
+---
+n_phys_L0 (11439,) int8
+n_phys_L1 (11439,) int8
+n_phys_L2 (11439,) int8
+n_phys_L3 (11439,) int8
+no_single_all (11439,) uint8
+opacity_before_mwe (11439,) float32
+pair_ok_L0 (11439,) uint8
+pair_ok_L1 (11439,) uint8
+pair_ok_L2 (11439,) uint8
+pair_ok_L3 (11439,) uint8
+pdg (11439,) float32
+phi0_deg (11439,) float32
+phi_deg (11439,) float32
+phi_true_deg (11439,) float32
+q_tot_L0 (11439,) float32
+q_tot_L1 (11439,) float32
+q_tot_L2 (11439,) float32
+q_tot_L3 (11439,) float32
+r_L0 (11439,) float32
+r_L1 (11439,) float32
+r_L2 (11439,) float32
+r_L3 (11439,) float32
+rock_before_m (11439,) float32
+signal_all (11439,) uint8
+sx (11439,) float32
+sy (11439,) float32
+theta0_deg (11439,) float32
+theta_deg (11439,) float32
+theta_true_deg (11439,) float32
+tunnel_before_m (11439,) float32
+u_true_L0 (11439,) float32
+u_true_L1 (11439,) float32
+u_true_L2 (11439,) float32
+u_true_L3 (11439,) float32
+x_at_z0 (11439,) float32
+x_reco_L0 (11439,) float32
+x_reco_L1 (11439,) float32
+x_reco_L2 (11439,) float32
+x_reco_L3 (11439,) float32
+y_at_z0 (11439,) float32
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r2/digi/tracks.npz')
+print(sorted(tr.files))
+import uproot
+f = uproot.open('runs/C01_pilot_r2/sim/sky.root')
+print(f.keys())
+ev = f['events']
+print(ev.keys())
+print('rows', ev.num_entries)
+" 2>&1 | tail -8
+['E0_GeV', 'Ekin_entry_GeV', 'clean_all', 'event', 'extra_L0', 'extra_L1', 'extra_L2', 'extra_L3', 'gen_disk_r_m', 'has_light_L0', 'has_light_L1', 'has_light_L2', 'has_light_L3', 'has_signal_L0', 'has_signal_L1', 'has_signal_L2', 'has_signal_L3', 'has_track', 'light_all', 'lx_entry_m', 'ly_entry_m', 'meta', 'mip_all', 'mult_L0', 'mult_L1', 'mult_L2', 'mult_L3', 'n_layers', 'n_layers_phys', 'n_layers_primary', 'n_phys_L0', 'n_phys_L1', 'n_phys_L2', 'n_phys_L3', 'no_single_all', 'opacity_before_mwe', 'pair_ok_L0', 'pair_ok_L1', 'pair_ok_L2', 'pair_ok_L3', 'pdg', 'phi0_deg', 'phi_deg', 'phi_true_deg', 'q_tot_L0', 'q_tot_L1', 'q_tot_L2', 'q_tot_L3', 'r_L0', 'r_L1', 'r_L2', 'r_L3', 'rock_before_m', 'signal_all', 'sx', 'sy', 'theta0_deg', 'theta_deg', 'theta_true_deg', 'tunnel_before_m', 'u_true_L0', 'u_true_L1', 'u_true_L2', 'u_true_L3', 'x_at_z0', 'x_reco_L0', 'x_reco_L1', 'x_reco_L2', 'x_reco_L3', 'y_at_z0']
+['events;1', 'bars;1']
+['event', 'pdg', 'E0_GeV', 'theta0_deg', 'phi0_deg', 'theta_true_deg', 'phi_true_deg', 'lx_entry_m', 'ly_entry_m', 'lz_entry_m', 'Ekin_entry_GeV', 'rock_before_m', 'tunnel_before_m', 'opacity_before_mwe', 'gen_disk_r_m']
+rows 11439.0
+> build · mimo-v2.6-pro
+[0m← [0mWrite /tmp/opencode/c01_rev_sim.py
+Created file successfully: /tmp/opencode/c01_rev_sim.py
+> build · mimo-v2.6-pro
+[0m← [0mWrite /tmp/opencode/c01_rev_meas.py
+Created file successfully: /tmp/opencode/c01_rev_meas.py
+> build · mimo-v2.6-pro
+[0m← [0mEdit /tmp/opencode/c01_rev_meas.py
+Index: /tmp/opencode/c01_rev_meas.py
+===================================================================
+--- /tmp/opencode/c01_rev_meas.py
++++ /tmp/opencode/c01_rev_meas.py
+@@ -6,9 +6,11 @@
+ prof = f['rate']
+ cnt = np.asarray(prof.counts(float)); val = np.asarray(prof.values(float))
+ v = val[cnt > 0]
+ print(f"filled bins {len(v)}, mean {v.mean():.4f} Hz, rms {v.std():.4f} ({100*v.std()/v.mean():.2f} %)")
+-chi2 = ((v - v.mean())**2 / (v.mean()/ (cnt[cnt>0]*0.0))).sum() if False else np.nan
++N_per_bin = 14606449/1257
++sig = v.mean()/np.sqrt(N_per_bin)
++chi2 = ((v - v.mean())**2 / sig**2).sum()
+ print(f"min {v.min():.3f} max {v.max():.3f} median {np.median(v):.3f}")
+ print(f"outliers >3% from mean: {np.sum(np.abs(v-v.mean())>0.03*v.mean())} bins")
+ # time ordering gaps: filled bin indices
+ idx = np.where(cnt > 0)[0]
+
+[0m← [0mEdit /tmp/opencode/c01_rev_meas.py
+Index: /tmp/opencode/c01_rev_meas.py
+===================================================================
+--- /tmp/opencode/c01_rev_meas.py
++++ /tmp/opencode/c01_rev_meas.py
+@@ -18,9 +18,9 @@
+ print(f"gaps between filled bins: max {gaps.max()} bins = {gaps.max()*0.4:.1f} h; n gaps>1: {(gaps>1).sum()}")
+ # per-run structure: 21 runs -> look at chunk means
+ chunks = np.array_split(v, 21)
+ print("chunk means (21 runs, Hz):", " ".join(f"{c.mean():.3f}" for c in chunks))
+-print(f"chi2/ndf of constant (using per-bin n from events ~6380/bin): {((v-v.mean())**2).sum()/(v.mean()**2/ (14606449/1257)):.0f}/{len(v)-1}")
++print(f"chi2/ndf of constant vs Poisson (N/bin={N_per_bin:.0f}): {chi2:.0f}/{len(v)-1}")
+ 
+ print()
+ print("=== dT (time since previous event): burst check ===")
+ h = f['dT']; d = np.asarray(h.values(float)); de = np.asarray(h.axes[0].edges(float))
+
+> build · mimo-v2.6-pro
+[0m← [0mEdit /tmp/opencode/c01_rev_sim.py
+Index: /tmp/opencode/c01_rev_sim.py
+===================================================================
+--- /tmp/opencode/c01_rev_sim.py
++++ /tmp/opencode/c01_rev_sim.py
+@@ -46,9 +46,9 @@
+ xc = 0.5*(e[1:]+e[:-1]); X, Y = np.meshgrid(xc, xc)
+ R = np.hypot(X, Y)
+ m = R <= 1.10
+ nd_r = H[m]; r_r = R[m]
+-tx, ty = fc.vd.tan_coords(np.concatenate([tr2, trt]) if False else tr2, m2)
++tx, ty = fc.vd.tan_coords(tr2, m2)
+ tsim = np.hypot(np.concatenate([fc.vd.tan_coords(tr2,m2)[0], fc.vd.tan_coords(trt,mt)[0]]),
+                 np.concatenate([fc.vd.tan_coords(tr2,m2)[1], fc.vd.tan_coords(trt,mt)[1]]))
+ th_sim = np.concatenate([tr2['theta_true_deg'][m2], trt['theta_true_deg'][mt]])
+ tt_meas = np.arctan(r_r)  # bin-centre tan -> theta
+
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "def tan_coords\|def load_tracks\|def exposure_of" tools/analysis/void_detection.py
+86:def load_tracks(path):
+97:def exposure_of(tr, override=None):
+123:def tan_coords(tr, mask, azimuth_deg=DET_AZIMUTH_DEG):
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/c01_rev_meas.py
+=== rate TProfile (0.4 h bins): stability / gaps / bursts ===
+filled bins 1257, mean 8.1569 Hz, rms 0.1517 (1.86 %)
+min 7.698 max 8.656 median 8.149
+outliers >3% from mean: 137 bins
+gaps between filled bins: max 1 bins = 0.4 h; n gaps>1: 0
+chunk means (21 runs, Hz): 8.300 8.413 8.444 8.260 8.173 8.185 8.201 8.169 8.162 8.072 8.007 7.996 7.978 8.009 8.025 8.111 8.172 8.203 8.162 8.135 8.116
+chi2/ndf of constant vs Poisson (N/bin=11620): 5055/1256
+
+=== dT (time since previous event): burst check ===
+entries 14606449 (vs 14606449 events)
+  dT 0-0.01s: obs 0  exp 0  ratio 0.000
+  dT 0.01-0.1s: obs 8092133  exp 991597  ratio 8.161
+  dT 0.1-1s: obs 6509704  exp 785634  ratio 8.286
+  dT 1-5s: obs 4612  exp 508  ratio 9.072
+  dT 5-50s: obs 0  exp 0  ratio 0.000
+  dT 50-500s: obs 0  exp 0  ratio 0.000
+Traceback (most recent call last):
+  File "/tmp/opencode/c01_rev_meas.py", line 34, in <module>
+    print(f"  overflow (dT>500s): {h.member('fOverflow'):.0f}" )
+                                   ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/uproot/model.py", line 582, in member
+    raise uproot.KeyInFileError(
+uproot.exceptions.KeyInFileError: not found: 'fOverflow' because uproot.models.TH.Model_TH1F_v3 has only the following members:
+
+    '@fUniqueID', '@fBits', 'fName', 'fTitle', 'fLineColor', 'fLineStyle', 'fLineWidth', 'fFillColor', 'fFillStyle', 'fMarkerColor', 'fMarkerStyle', 'fMarkerSize', 'fNcells', 'fXaxis', 'fYaxis', 'fZaxis', 'fBarOffset', 'fBarWidth', 'fEntries', 'fTsumw', 'fTsumw2', 'fTsumwx', 'fTsumwx2', 'fMaximum', 'fMinimum', 'fNormFactor', 'fContour', 'fSumw2', 'fOption', 'fFunctions', 'fBufferSize', 'fBuffer', 'fBinStatErrOpt', 'fStatOverflows', 'fN'
+
+in file data/measured/HistsOutSkyRoofPos0_runs37-57.root
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/c01_rev_sim.py
+=== sim pilot: energy of selected mip tracks ===
+r2: n=2078 E0 pct(10,50,90)=[ 0.494  2.38  11.592] frac<0.4=0.074 frac<1=0.247 frac<4=0.655
+      tan s.d.=0.2218 (radial tan mean=0.411)  theta_true med=21.08 mean=21.64
+      E0<0.5 subset: n=213 tan s.d.=0.2158 theta_true mean=21.14
+r0p48: n=7844 E0 pct(10,50,90)=[ 0.527  2.39  11.336] frac<0.4=0.063 frac<1=0.243 frac<4=0.664
+      tan s.d.=0.2242 (radial tan mean=0.412)  theta_true med=21.01 mean=21.62
+      E0<0.5 subset: n=730 tan s.d.=0.2162 theta_true mean=20.44
+
+=== extrapolated E_min truncation (log-slope of dN/dE0 at 0.2-0.6 GeV, r0p48) ===
+local slope dlogN/dlogE = 0.08 in 0.2-0.5 GeV
+N(0.12-0.2)/N(>0.2) ~ 0.042 (assuming same slope and that muons >=0.12 GeV can cross)
+N(0.15-0.2)/N(>0.2) ~ 0.024
+counts per bin [234 262 234 261 226 261]
+
+=== true-theta shape: sim selected vs measured marginal ===
+measured radial tan s.d. (weighted, |tan|<1.10) = 0.1938
+sim selected tan s.d. (pooled)                 = 0.2237
+sim TRUE theta s.d. [deg]                      = 10.377
+sim RECO theta s.d. [deg]                      = 10.397
+measured theta s.d. [deg] (bin centres)        = 10.415 weighted
+measured theta weighted s.d. = 9.422
+
+=== radial profile of data/model from pilot fit_maps (20x20) ===
+C01_fit_pilot
+  0.0:nan  0.1:0.99  0.2:nan  0.3:0.98  0.4:0.92  0.5:1.04  0.6:nan  0.7:1.10  0.8:1.25  0.9:0.49  1.0:0.41
+C01_fit_pilot_tight
+  0.0:nan  0.1:0.99  0.2:nan  0.3:0.96  0.4:1.07  0.5:1.03  0.6:nan  0.7:1.05  0.8:1.11  0.9:0.61  1.0:0.48
+
+=== sim cluster Q_tot vs measured MIP (vertical, cos>0.97) ===
+sim cluster Q_tot (all layers, cos>0.97): n=10704 median=10086 mode~10086 p16-84=[ 8996. 12501.]
+  frac Q_tot>14000 (1.26xMIP) = 0.080   frac>17000 = 0.023
+> build · mimo-v2.6-pro
+Excellent — the radial residual shows edge structure. Now the decisive radial profile (untilted vs tilted), the sim's noise-fake share in `mip`, and the measured multiplicity/charge tails:
+[0m← [0mWrite /tmp/opencode/c01_rev_radial.py
+Created file successfully: /tmp/opencode/c01_rev_radial.py
+[0m← [0mEdit /tmp/opencode/c01_rev_meas.py
+Index: /tmp/opencode/c01_rev_meas.py
+===================================================================
+--- /tmp/opencode/c01_rev_meas.py
++++ /tmp/opencode/c01_rev_meas.py
+@@ -30,9 +30,9 @@
+ exp = n*0.05*np.exp(-c/mean_dt)  # bin width 0.05 s
+ for lo, hi in [(0,0.01),(0.01,0.1),(0.1,1),(1,5),(5,50),(50,500)]:
+     s = (c>=lo)&(c<hi)
+     print(f"  dT {lo}-{hi}s: obs {d[s].sum():.0f}  exp {exp[s].sum():.0f}  ratio {d[s].sum()/max(exp[s].sum(),1):.3f}")
+-print(f"  overflow (dT>500s): {h.member('fOverflow'):.0f}" )
++print(f"  in-10000-bins sum check: {d.sum():.0f}")
+ 
+ print()
+ print("=== multiplicity (flagged channels per event per layer) ===")
+ for i in range(4):
+
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/c01_rev_meas.py 2>&1 | tail -45
+avg = avg_as_array = np.multiply(a, wgt,
+=== rate TProfile (0.4 h bins): stability / gaps / bursts ===
+filled bins 1257, mean 8.1569 Hz, rms 0.1517 (1.86 %)
+min 7.698 max 8.656 median 8.149
+outliers >3% from mean: 137 bins
+gaps between filled bins: max 1 bins = 0.4 h; n gaps>1: 0
+chunk means (21 runs, Hz): 8.300 8.413 8.444 8.260 8.173 8.185 8.201 8.169 8.162 8.072 8.007 7.996 7.978 8.009 8.025 8.111 8.172 8.203 8.162 8.135 8.116
+chi2/ndf of constant vs Poisson (N/bin=11620): 5055/1256
+
+=== dT (time since previous event): burst check ===
+entries 14606449 (vs 14606449 events)
+  dT 0-0.01s: obs 0  exp 0  ratio 0.000
+  dT 0.01-0.1s: obs 8092133  exp 991597  ratio 8.161
+  dT 0.1-1s: obs 6509704  exp 785634  ratio 8.286
+  dT 1-5s: obs 4612  exp 508  ratio 9.072
+  dT 5-50s: obs 0  exp 0  ratio 0.000
+  dT 50-500s: obs 0  exp 0  ratio 0.000
+  in-10000-bins sum check: 14606449
+
+=== multiplicity (flagged channels per event per layer) ===
+L0: mean nan P(1)=0.000 P(2)=0.317 P(>=3)=0.683 P(>=6)=0.00000
+L1: mean nan P(1)=0.000 P(2)=0.281 P(>=3)=0.719 P(>=6)=0.00000
+L2: mean nan P(1)=0.000 P(2)=0.318 P(>=3)=0.682 P(>=6)=0.00000
+L3: mean nan P(1)=0.000 P(2)=0.352 P(>=3)=0.648 P(>=6)=0.00000
+
+=== flagged-hit charge (ADCHit) and all-channel charge (ADCAllHits) ===
+ADCHit_ASIC0: total 2.73e+07  pct(1,5,16,50,84,95,99) ADC = [ 3257  3571  4245  6501  9123 11317 12285]
+ADCAllHits_ASIC0: total 4.67e+08  pct(1,5,16,50,84,95,99) ADC = [2093 2137 2165 2207 2277 5087 9357]
+ADCNoHit_ASIC0: total 4.4e+08  pct(1,5,16,50,84,95,99) ADC = [2093 2137 2163 2203 2263 2363 4837]
+  ADCHit_ASIC0 0-3000: 0.15 %
+  ADCHit_ASIC0 3000-4500: 19.90 %
+  ADCHit_ASIC0 4500-8000: 51.40 %
+  ADCHit_ASIC0 8000-11000: 22.66 %
+  ADCHit_ASIC0 11000-12400: 5.66 %
+  ADCHit_ASIC0 12400-20000: 0.23 %
+
+=== angles: Polar angle marginal, pile-up at 0, altaz support ===
+Polar angle: mean nan deg, s.d. nan
+  first bin [0,0.25): 0 vs neighbour 2 (0.00x)
+  |a|>43deg: 2724
+Traceback (most recent call last):
+  File "/tmp/opencode/c01_rev_meas.py", line 67, in <module>
+    print(f"altaz: sum {A.sum():.0f}, frac at |alt|>43: {A[np.abs(np.linspace(-89.5,89.5,180))>43].sum()/A.sum():.5f}")
+                                                         ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 0; size of axis is 182 but size of corresponding boolean axis is 180
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/c01_rev_radial.py 2>&1 | tail -75
+/tmp/opencode/c01_rev_radial.py:57: RuntimeWarning: divide by zero encountered in scalar divide
+  print(f"  tx [{lo:+.1f},{hi:+.1f}): data/sim = {d_/m0:.3f}  (n_data {d_:.0f})")
+/tmp/opencode/c01_rev_radial.py:57: RuntimeWarning: invalid value encountered in scalar divide
+  print(f"  tx [{lo:+.1f},{hi:+.1f}): data/sim = {d_/m0:.3f}  (n_data {d_:.0f})")
+=== sim sample composition: real vs noise-fake in the mip selection ===
+r2: has_track=6768  mip=2078  signal=2038 fake_frac_of_mip=0.019
+      mip tracks with all-4 physical layers: 2078 (1.000)
+      tan s.d.: mip 0.2218  |  signal-only 0.2218  fake nan
+r0p48: has_track=24821  mip=7844  signal=7638 fake_frac_of_mip=0.026
+      mip tracks with all-4 physical layers: 7844 (1.000)
+      tan s.d.: mip 0.2242  |  signal-only 0.2232  fake 0.2514
+
+=== 100x100 pooled radial profile: data/sim, untilted and with fitted tilt ===
+ r_lo  data/sim     data/tilted   n_data    n_sim   eff_dn_local
+ 0.00     1.719      1.012     222289 129312.4   -1734.13
+ 0.05     1.766      1.047     645498 365601.5   -202.69
+ 0.10     1.637      0.989    1291541 788805.8   -63.60
+ 0.15     1.572      0.976    1423178 905186.9   -30.00
+ 0.20     1.458      0.935    1318008 904011.4   -15.27
+ 0.25     1.456      0.971    1465003 1006285.7   -10.30
+ 0.30     1.358      0.954    1681522 1237872.5    -6.10
+ 0.35     1.418      1.057    1172024 826423.9    -5.31
+ 0.40     1.256      0.989    1071676 853462.0    -2.74
+ 0.45     1.190      0.999     983781 826423.9    -1.71
+ 0.50     1.115      1.009     983474 881675.6    -0.90
+ 0.55     1.025      1.006     606145 591310.4    -0.17
+ 0.60     0.957      1.009     454391 474929.3     0.27
+ 0.65     0.861      0.980     366467 425555.4     0.80
+ 0.70     0.661      0.819     330909 500791.7     1.96
+ 0.75     0.607      0.826     159192 262151.5     2.12
+ 0.80     0.395      0.583      81207 205724.3     3.58
+ 0.85     0.361      0.578      48774 135190.3     3.59
+ 0.90     0.143      0.249      20048 139892.5     6.28
+ 0.95     0.112      0.215       9339  83465.3     6.56
+ 1.00     0.061      0.127       3773  62305.1     7.81
+ 1.05     0.045      0.102        845  18809.1     8.08
+ 1.10     0.026      0.065        640  24686.9     8.93
+ 1.15     0.003      0.007         15   5877.8    13.77
+
+=== per-axis edge profile (data/sim, untilted): marginal in tx ===
+  tx [-2.0,-1.2): data/sim = inf  (n_data 4)
+  tx [-1.2,-0.9): data/sim = 0.078  (n_data 1748)
+  tx [-0.9,-0.6): data/sim = 0.628  (n_data 291584)
+  tx [-0.6,-0.3): data/sim = 1.065  (n_data 1991251)
+  tx [-0.3,+0.3): data/sim = 1.404  (n_data 9975852)
+  tx [+0.3,+0.6): data/sim = 1.171  (n_data 2040665)
+  tx [+0.6,+0.9): data/sim = 0.705  (n_data 302594)
+  tx [+0.9,+1.2): data/sim = 0.076  (n_data 2316)
+  tx [+1.2,+2.0): data/sim = nan  (n_data 0)
+
+=== azimuth profile (data/sim untilted, r<1.1) ===
+  phi  -180.. -150: 1.272
+  phi  -150.. -120: 1.210
+  phi  -120..  -90: 1.210
+  phi   -90..  -60: 1.158
+  phi   -60..  -30: 1.251
+  phi   -30..   +0: 1.204
+  phi    +0..  +30: 1.283
+  phi   +30..  +60: 1.321
+  phi   +60..  +90: 1.257
+  phi   +90.. +120: 1.283
+  phi  +120.. +150: 1.294
+  phi  +150.. +180: 1.345
+
+=== central pile-up effect: fit with and without |tan|<0.02 centre bins ===
+  radius_min=0.03: k=1.3192+-0.0146 dn=+5.573+-0.130 chi2/ndf=1.28 (vs k=1.3160 dn=+5.547 chi2/ndf=1.28)
+  radius_min=0.06: k=1.3192+-0.0146 dn=+5.573+-0.130 chi2/ndf=1.28 (vs k=1.3160 dn=+5.547 chi2/ndf=1.28)
+> build · mimo-v2.6-pro
+Major finding: the data/sim ratio falls from 1.75 (zenith) to 0.14 (edge). Now discriminate flux-shape vs position-selection with per-layer position marginals and edge-bar behavior:
+[0m← [0mWrite /tmp/opencode/c01_rev_edge.py
+Created file successfully: /tmp/opencode/c01_rev_edge.py
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/c01_rev_edge.py 2>&1 | tail -40
+=== per-layer hit-position marginals: measured vs sim (normalised) ===
+L0: L1=0.5440  frac at array edge (|x|<1.6 or >35.2 cm): meas 0.0835 sim 0.0781  mean meas 19.14 sim 19.11
+Traceback (most recent call last):
+  File "/tmp/opencode/c01_rev_edge.py", line 20, in <module>
+    xs = np.concatenate([tr2[lab[i]][m2], trt[lab[i]][mt]])
+                         ~~~^^^^^^^^
+KeyError: 'y_reco_L1'
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python -c "
+import numpy as np
+tr = np.load('runs/C01_pilot_r2/digi/tracks.npz')
+print([k for k in sorted(tr.files) if 'reco' in k or k.startswith('y') or k.startswith('x')])
+"
+['x_at_z0', 'x_reco_L0', 'x_reco_L1', 'x_reco_L2', 'x_reco_L3', 'y_at_z0']
+> build · mimo-v2.6-pro
+[0m← [0mEdit /tmp/opencode/c01_rev_edge.py
+Index: /tmp/opencode/c01_rev_edge.py
+===================================================================
+--- /tmp/opencode/c01_rev_edge.py
++++ /tmp/opencode/c01_rev_edge.py
+@@ -11,17 +11,21 @@
+ import uproot
+ f = uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+ 
+ print("=== per-layer hit-position marginals: measured vs sim (normalised) ===")
+-lab = {0: 'x_reco_L0', 1: 'y_reco_L1', 2: 'x_reco_L2', 3: 'y_reco_L3'}
++lab = {0: 'x_reco_L0', 1: 'x_reco_L1', 2: 'x_reco_L2', 3: 'x_reco_L3'}
+ edges = np.linspace(-15, 75, 721)
++coarse = np.linspace(-15, 75, 57)  # 1.6 cm bins
+ for i in range(4):
+     h = f[f'Hit Position cm Layer{i}']
+     vm = np.asarray(h.values(flow=False), float)
+     xs = np.concatenate([tr2[lab[i]][m2], trt[lab[i]][mt]])
+     hs, _ = np.histogram(xs, bins=edges)
+     hm = vm / vm.sum(); hs = hs / hs.sum()
+     l1 = np.abs(hm - hs).sum()
++    hc1, _ = np.histogram(xs, bins=coarse)
++    vc1, _ = np.histogram(0.5*(edges[1:]+edges[:-1]), bins=coarse, weights=vm)
++    l1c = np.abs(vc1/vc1.sum() - hc1/hc1.sum()).sum()
+     # edge fractions: within 1.6 cm of the two ends of the 36.8 cm array (0..36.8)
+     ce = 0.5*(edges[1:]+edges[:-1])
+     em = vm[(ce < 1.6) | (ce > 35.2)].sum()/vm.sum()
+     es = hs[(ce < 1.6) | (ce > 35.2)].sum()/hs.sum()
+
+[0m← [0mEdit /tmp/opencode/c01_rev_edge.py
+Index: /tmp/opencode/c01_rev_edge.py
+===================================================================
+--- /tmp/opencode/c01_rev_edge.py
++++ /tmp/opencode/c01_rev_edge.py
+@@ -29,9 +29,9 @@
+     ce = 0.5*(edges[1:]+edges[:-1])
+     em = vm[(ce < 1.6) | (ce > 35.2)].sum()/vm.sum()
+     es = hs[(ce < 1.6) | (ce > 35.2)].sum()/hs.sum()
+     # full support width at 0.1% of peak
+-    print(f"L{i}: L1={l1:.4f}  frac at array edge (|x|<1.6 or >35.2 cm): meas {em:.4f} sim {es:.4f}  "
++    print(f"L{i}: L1(fine)={l1:.4f} L1(1.6cm)={l1c:.4f}  frac at array edge (|x|<1.6 or >35.2 cm): meas {em:.4f} sim {es:.4f}  "
+           f"mean meas {np.average(ce,weights=vm):.2f} sim {np.average(ce,weights=hs):.2f}")
+ 
+ print()
+ print("=== per-bar occupancy: edge bars 0/22 deficit ===")
+
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/c01_rev_edge.py 2>&1 | tail -35
+=== per-layer hit-position marginals: measured vs sim (normalised) ===
+L0: L1(fine)=0.5440 L1(1.6cm)=0.0825  frac at array edge (|x|<1.6 or >35.2 cm): meas 0.0835 sim 0.0781  mean meas 19.14 sim 19.11
+L1: L1(fine)=0.5147 L1(1.6cm)=0.0777  frac at array edge (|x|<1.6 or >35.2 cm): meas 0.0603 sim 0.0615  mean meas 19.40 sim 19.11
+L2: L1(fine)=0.5345 L1(1.6cm)=0.0461  frac at array edge (|x|<1.6 or >35.2 cm): meas 0.0625 sim 0.0554  mean meas 19.22 sim 19.05
+L3: L1(fine)=0.5307 L1(1.6cm)=0.0756  frac at array edge (|x|<1.6 or >35.2 cm): meas 0.0997 sim 0.0926  mean meas 19.15 sim 18.93
+
+=== per-bar occupancy: edge bars 0/22 deficit ===
+L0: meas bars 0/22 = 0.0351/0.0345, inner mean 0.0449; sim 0/22 = 0.0001/0.0621, inner mean 0.0445
+L2: meas bars 0/22 = 0.0236/0.0242, inner mean 0.0464; sim 0/22 = 0.0000/0.0400, inner mean 0.0462
+L1: meas bars 0/22 = 0.0238/0.0277, inner mean 0.0464; sim 0/22 = 0.0001/0.0505, inner mean 0.0460
+L3: meas bars 0/22 = 0.0359/0.0353, inner mean 0.0450; sim 0/22 = 0.0001/0.0590, inner mean 0.0438
+
+=== per-bar charge of winning cluster vs measured flagged-hit charge ===
+sim flagged bars (>=3 kADC): n=14393 pct(1,5,16,50,84,95,99) = [ 3084  3409  4334  7191 10612 12500 12500]
+  (measured ADCHit: [3257 3571 4245 6501 9123 11317 12285])
+  sim frac>11000 = 0.137 (measured 0.059)
+  sim frac<4500  = 0.181 (measured 0.201)
+sim Q_tot pct(5,50,95) = [ 8907. 11113. 16844.] (measured position3: 9757/11127/13468 at 16-84)
+
+=== fit robustness matrix: binning x sim sample ===
+  r2     20x20: k=1.2738+-0.0286  dn=+3.552+-0.267  chi2/ndf=101.3/80 = 1.27  (used 84 bins)
+  r2     100x100: k=1.1695+-0.0264  dn=+11.665+-0.240  chi2/ndf=801.9/929 = 0.86  (used 933 bins)
+  pooled 20x20: k=1.2607+-0.0131  dn=+3.510+-0.131  chi2/ndf=164.3/84 = 1.96  (used 88 bins)
+  pooled 100x100: k=1.3160+-0.0144  dn=+5.547+-0.129  chi2/ndf=2014.2/1570 = 1.28  (used 1574 bins)
+> build · mimo-v2.6-pro
+The edge structure is the key discriminator. One more measured-file check — is the angular edge azimuth-dependent (roof obstruction) or symmetric (analysis/detector effect)? Plus run the tests:
+[0m← [0mWrite /tmp/opencode/c01_rev_az.py
+Created file successfully: /tmp/opencode/c01_rev_az.py
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && timeout 300 uv run pytest tests/test_flux_calibration.py -q -x 2>&1 | tail -6
+.........                                                                [100%]
+9 passed in 2.78s
+> build · mimo-v2.6-pro
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python /tmp/opencode/c01_rev_az.py
+=== altaz (180x180, [−90,90]^2): altitude edge vs azimuth sector ===
+sum 14606031; x range -90.0..90.0, y -90.0..90.0
+x-marginal s.d.: 15.306  y-marginal s.d.: 15.224
+  x [ -90, -60): total         6  y-q99 +14.50  y-q99.9 +14.50
+  x [ -60, -30): total    354951  y-q99 +35.50  y-q99.9 +40.50
+  x [ -30,  +0): total   6807654  y-q99 +33.50  y-q99.9 +39.50
+  x [  +0, +30): total   7075119  y-q99 +33.50  y-q99.9 +39.50
+  x [ +30, +60): total    368297  y-q99 +35.50  y-q99.9 +40.50
+  x [ +60, +90): total         4  y-q99 +15.50  y-q99.9 +15.50
+
+=== measured map: azimuthal symmetry of the radial profile (does the edge cut differ in phi?) ===
+  phi  -180.. -135: n  1680715  outer/inner (0.7-1.1 vs <0.5) = 0.0907
+  phi  -135..  -90: n  1919231  outer/inner (0.7-1.1 vs <0.5) = 0.0729
+  phi   -90..  -45: n  1691201  outer/inner (0.7-1.1 vs <0.5) = 0.0780
+  phi   -45..   +0: n  1871454  outer/inner (0.7-1.1 vs <0.5) = 0.0697
+  phi    +0..  +45: n  1681295  outer/inner (0.7-1.1 vs <0.5) = 0.0771
+  phi   +45..  +90: n  2018394  outer/inner (0.7-1.1 vs <0.5) = 0.0699
+  phi   +90.. +135: n  1812397  outer/inner (0.7-1.1 vs <0.5) = 0.0762
+  phi  +135.. +180: n  1931327  outer/inner (0.7-1.1 vs <0.5) = 0.0839
+> build · mimo-v2.6-pro
+The generator's sampling measure is a prime suspect for a systematic tilt. Targeted check of `MuonFlux.cc` (as the E01 reviewer did):
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat sim/src/MuonFlux.cc && sed -n 1,60p sim/src/PrimaryGeneratorAction.cc
+#include "MuonFlux.hh"
+#include "Randomize.hh"
+#include <algorithm>
+#include <cmath>
+
+double MuonFlux::Intensity(double E, double c) {
+  // effective cos(theta) accounting for Earth curvature
+  const double P1 = 0.102573, P2 = -0.068287, P3 = 0.958633,
+               P4 = 0.0407253, P5 = 0.817285;
+  c = std::max(c, 1e-6);
+  const double cs = std::sqrt((c * c + P1 * P1 + P2 * std::pow(c, P3) +
+                               P4 * std::pow(c, P5)) /
+                              (1. + P1 * P1 + P2 + P4));
+  const double a = E * (1. + 3.64 / (E * std::pow(cs, 1.29)));
+  return 0.14 * std::pow(a, -2.7) *
+         (1. / (1. + 1.1 * E * cs / 115.) + 0.054 / (1. + 1.1 * E * cs / 850.));
+}
+
+MuonFlux::MuonFlux(double thetaMaxDeg, double eMin, double eMax, int nT,
+                   int nE) {
+  const double tmax = thetaMaxDeg * M_PI / 180.;
+  const double l0 = std::log(eMin), l1 = std::log(eMax);
+  fTheta.resize(nT + 1);
+  fLogE.resize(nE + 1);
+  for (int i = 0; i <= nT; ++i) fTheta[i] = tmax * i / nT;
+  for (int j = 0; j <= nE; ++j) fLogE[j] = l0 + (l1 - l0) * j / nE;
+  fCdf.assign(static_cast<size_t>(nT) * nE, 0.);
+  double sum = 0;
+  for (int i = 0; i < nT; ++i) {
+    const double t = 0.5 * (fTheta[i] + fTheta[i + 1]);
+    const double dOmega = 2. * M_PI * (std::cos(fTheta[i]) - std::cos(fTheta[i + 1]));
+    for (int j = 0; j < nE; ++j) {
+      const double e0 = std::exp(fLogE[j]), e1 = std::exp(fLogE[j + 1]);
+      const double em = std::sqrt(e0 * e1);
+      sum += Intensity(em, std::cos(t)) * (e1 - e0) * dOmega;
+      fCdf[static_cast<size_t>(i) * nE + j] = sum;
+    }
+  }
+  fTotal = sum;
+  for (auto& x : fCdf) x /= sum;
+}
+
+void MuonFlux::Sample(double& theta, double& eGeV) const {
+  const int nE = static_cast<int>(fLogE.size()) - 1;
+  const double r = G4UniformRand();
+  const size_t k = std::lower_bound(fCdf.begin(), fCdf.end(), r) - fCdf.begin();
+  const int i = static_cast<int>(k / nE), j = static_cast<int>(k % nE);
+  // within the cell: uniform in cos(theta) (solid angle), uniform in log E
+  const double c0 = std::cos(fTheta[i]), c1 = std::cos(fTheta[i + 1]);
+  theta = std::acos(c0 + (c1 - c0) * G4UniformRand());
+  eGeV = std::exp(fLogE[j] + (fLogE[j + 1] - fLogE[j]) * G4UniformRand());
+}
+#include "PrimaryGeneratorAction.hh"
+#include "Config.hh"
+
+#include "G4Event.hh"
+#include "G4Exception.hh"
+#include "G4MuonMinus.hh"
+#include "G4MuonPlus.hh"
+#include "G4ParticleGun.hh"
+#include "G4SystemOfUnits.hh"
+#include "Randomize.hh"
+#include <cmath>
+#include <sstream>
+
+PrimaryGeneratorAction::PrimaryGeneratorAction(const Config& cfg)
+    : fGun(new G4ParticleGun(1)),
+      fFlux(cfg.Get("gen_theta_max_deg"), cfg.Get("gen_emin_gev"),
+            cfg.Get("gen_emax_gev")),
+      fRgen(cfg.Get("gen_radius") * m),
+      fRdisk(cfg.Get("gen_disk_radius") * m),
+      fMuPlus(cfg.Get("gen_mu_plus_fraction", 0.555)) {
+  // optional disk centre (E02 Amendment A targeted generator); the default
+  // 0 0 0 reproduces the E00/E01 start point exactly.
+  if (cfg.Has("gen_disk_center_m")) {
+    std::istringstream cs(cfg.GetString("gen_disk_center_m"));
+    double cx = 0, cy = 0, cz = 0;
+    if (!(cs >> cx >> cy >> cz))
+      G4Exception("PrimaryGeneratorAction", "gen001", FatalException,
+                  "gen_disk_center_m must be three numbers 'x y z' [m]");
+    fC = G4ThreeVector(cx * m, cy * m, cz * m);
+  }
+}
+
+PrimaryGeneratorAction::~PrimaryGeneratorAction() { delete fGun; }
+
+void PrimaryGeneratorAction::GeneratePrimaries(G4Event* evt) {
+  double theta, eGeV;
+  fFlux.Sample(theta, eGeV);
+  const double phi = 2. * M_PI * G4UniformRand();
+  // unit vector towards the sky (where the muon comes from)
+  const G4ThreeVector sky(std::sin(theta) * std::sin(phi),
+                          std::sin(theta) * std::cos(phi), std::cos(theta));
+  const G4ThreeVector u = -sky;                       // momentum direction
+  const G4ThreeVector e1 = sky.orthogonal().unit();
+  const G4ThreeVector e2 = sky.cross(e1).unit();
+  const double r = fRdisk * std::sqrt(G4UniformRand());
+  const double a = 2. * M_PI * G4UniformRand();
+  // start point: on the generation sphere of radius gen_radius about the
+  // disk centre, offset r in the plane perpendicular to the direction.  With
+  // the centre at the origin this is the original E00/E01 expression; with a
+  // centre it is the same construction moved there (the line through the
+  // offset point is extended back along the direction to the sphere).
+  const G4ThreeVector start =
+      fC + sky * fRgen + r * (std::cos(a) * e1 + std::sin(a) * e2);
+
+  const bool plus = G4UniformRand() < fMuPlus;
+  auto* def = plus ? static_cast<G4ParticleDefinition*>(G4MuonPlus::Definition())
+                   : static_cast<G4ParticleDefinition*>(G4MuonMinus::Definition());
+  const double mass = def->GetPDGMass();
+  const double eTot = std::max(eGeV * GeV, mass * 1.0001);
+  fGun->SetParticleDefinition(def);
+> build · mimo-v2.6-pro
+Two final checks: the clean-region fit matrix (quantifies model misspecification) and the run records:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -c C01 experiments/results.jsonl; grep C01 experiments/results.jsonl | tail -4 | cut -c1-220
+4
+{"run_id": "C01_pilot_r2", "exp_id": "C01", "timestamp": "2026-12-06T00:50:13+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 8}, "params": {"generator": "standard-open-sky", "outside_air_material": "vacuum"
+{"run_id": "C01_pilot_r3", "exp_id": "C01", "timestamp": "2026-12-06T00:51:36+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 8}, "params": {"generator": "standard-open-sky", "outside_air_material": "vacuum"
+{"run_id": "C01_pilot_r0p48", "exp_id": "C01", "timestamp": "2026-12-06T00:54:41+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 8}, "params": {"generator": "standard-open-sky", "outside_air_material": "vacu
+{"run_id": "E06_survey", "exp_id": "E06", "timestamp": "2026-12-06T01:27:10Z", "finished": "2026-12-06T01:27:10Z", "kind": "geometry-only station survey (no particle transport)", "hardware": {"host": "hpc-node9", "thread
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF' 2>&1 | tail -15
+import numpy as np, sys
+sys.path.insert(0, 'tools/analysis')
+import flux_calibration as fc
+tr2 = fc.load_sim('runs/C01_pilot_r2/digi/tracks.npz'); m2 = fc.sim_selection(tr2) > 0
+trt = fc.load_sim('runs/C01_pilot_r0p48/digi/tracks.npz'); mt = fc.sim_selection(trt) > 0
+meas = fc.load_measured(); H = meas['H']; e = meas['edges']
+T = meas['live_h']*3600.0
+print("radius_max  k(20x20,r2)   dn      | k(100x100,pooled)  dn     chi2/ndf")
+for rmax in (0.5, 0.6, 0.7, 0.8, 1.1):
+    row = []
+    for bn, (tr, m) in ((20, (tr2, m2)), (100, (None, None))):
+        if bn == 20:
+            ns = fc.tan_map(tr2, m2, e); w = T/tr2['_exposure_s']
+        else:
+            ns = fc.tan_map(tr2, m2, e) + fc.tan_map(trt, mt, e)
+            w = T/(tr2['_exposure_s']+trt['_exposure_s'])
+        f = 100//bn
+        nd = H.reshape(bn, f, bn, f).sum((1,3)); nsb = ns.reshape(bn, f, bn, f).sum((1,3))
+        ee = e[::f]; xc = 0.5*(ee[1:]+ee[:-1]); X, Y = np.meshgrid(xc, xc); R = np.hypot(X, Y)
+        cos_t, phi = fc.geometry_grid(ee)
+        used = (nd >= 10) & (nsb > 0) & (R <= rmax)
+        res = fc.fit_map(nd, nsb, w, cos_t, phi, azorder=1, mc='bb', used=used)
+        row.append((res['k'], res['k_err'], res['dn'], res['dn_err'], res['chi2_ndf'], res['n_bins_used']))
+    print(f"  {rmax:.1f}     {row[0][0]:.4f}+-{row[0][1]:.4f} {row[0][2]:+6.2f}+-{row[0][3]:.2f}  |  {row[1][0]:.4f}+-{row[1][1]:.4f} {row[1][2]:+6.2f}+-{row[1][3]:.2f}  {row[1][4]:.2f} ({row[1][5]} bins)")
+EOF
+radius_max  k(20x20,r2)   dn      | k(100x100,pooled)  dn     chi2/ndf
+  0.5     1.1944+-0.0511  +4.68+-1.11  |  1.3342+-0.0219  +2.46+-0.37  1.39 (484 bins)
+  0.6     1.2668+-0.0307  +3.29+-0.50  |  1.3287+-0.0149  +2.55+-0.24  1.40 (714 bins)
+  0.7     1.2668+-0.0307  +3.29+-0.50  |  1.3071+-0.0129  +3.09+-0.18  1.32 (939 bins)
+  0.8     1.2757+-0.0283  +3.06+-0.33  |  1.2909+-0.0127  +3.95+-0.15  1.25 (1206 bins)
+  1.1     1.2738+-0.0286  +3.55+-0.27  |  1.3160+-0.0144  +5.55+-0.13  1.28 (1574 bins)
+> build · mimo-v2.6-pro
+All evidence is in. Writing the review:
+[0m← [0mWrite experiments/reviews/C01_r1.md
+Created file successfully: experiments/reviews/C01_r1.md
+> build · mimo-v2.6-pro
+`experiments/reviews/C01_r1.md` written. Summary:
+
+**VERDICT: CHANGES_REQUIRED** — fit machinery, comparability and live time are sound (9/9 tests, `mip_all` bit-identical), but the one-tilt model is misspecified: pooled pilot statistics give χ²/ndf = 1.96 at 20×20, and k spans 1.19–1.33, Δn 2.5–5.6 across binning × radius-cut (quoted ±0.033/±0.27 miss the model term).
+
+Ranked hypotheses:
+1. **Selection/acceptance mismatch at large angle** (dominant): data/sim falls 1.75 (zenith) → 0.14 (42°), azimuth-symmetric edge; measured bars 0/22 −22…−25 % (edge-bar single-hit deletion), flag cut 3.0–3.4 kADC + 3-bar light spread; per-layer positions match sim → geometry is fine, slopes are not. Most of Δn is this, not the flux.
+2. **Guan low-E (partial)**: E_min truncation ≤ 4 % (spectrum flat below 0.5 GeV); the interior still needs +75 % at zenith and Δn ≈ +4 — too large for Guan's accuracy, so flux error alone is unlikely.
+3. **Soft/non-muon ≤ 15 % of the excess, none of the tilt**: data fall *below* the muon sim beyond 33° (an additive steep component is mathematically excluded); charge tail softer than sim (5.9 % vs 13.7 % > 11 kADC), `dT` Poisson-clean, multiplicity normal. No e± Geant4 test needed.
+4. Noise-fakes/efficiency: small (mip = 100 % 4-physical-layer). 5. Live time: excluded (0.99 three-way); rate modulates 1.86 % rms — pressure correlation impossible from the file `[NEEDS INPUT]` logbook.
+
+**Recommendation (c)**, amended: deliver the transferable detector product (digitiser, selection, acceptance-vs-angle, validated at |tan| ≤ 0.6–0.7); keep the >10 GeV flux normalisation as a ±10–15 % literature nuisance prior; report k_sky(1–4 GeV) = 1.27 ± 0.03 ± 0.05 with a soft bound ≤ 15 % as an energy-specific number **not** applied underground; withhold Δn until the edge is resolved.
+Minimum next step (no Geant4): measured-only edge diagnostic (XYTop/XYBot slope marginals, deletion share vs |tan|) + re-digitise pilots at the matched flag cut with edge-bar deletion, then clean-region refit; amend the spec's unaffordable "MC ≤ ½ data error" rule and rebalance the full run to the tight disk (2.4–4 M events suffice) before launch.

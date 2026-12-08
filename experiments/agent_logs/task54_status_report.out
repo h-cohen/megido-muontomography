@@ -1,0 +1,4512 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead WORKFLOWS/code-standards.md 
+[0m$ [0mls; echo ---; cat AGENT_ROUTING.md 2>/dev/null | head -40; echo ---; ls docs experiments runs tools scripts tests 2>/dev/null
+AGENT_ROUTING.md
+build
+CLAUDE.md
+configs
+data
+DATA.md
+DECISIONS.md
+docs
+EXPERIMENT_MAP.md
+experiments
+HANDOFF.md
+LICENSE
+PAPER_EVIDENCE.md
+PROMPTS
+pyproject.toml
+README.md
+reports
+RESEARCH_BRIEF.md
+RESEARCH_STATE.md
+runs
+scripts
+sim
+tests
+tools
+uv.lock
+WORKFLOWS
+---
+# Agent routing — verify model IDs before use
+
+Use the least expensive capable model. Model IDs/availability change; verify live provider catalogs. Do not leave placeholders active or invent model names.
+
+| Role | Primary | Fallback 1 | Fallback 2 | Effort guidance |
+|---|---|---|---|---|
+| Implementation | `opencode-go/deepseek-v4.1-flash#high` | `opencode-go/glm-5.3-flash#high` | `opencode-go/minimax-m3.1-flash#high` | low/simple; high default for small DS experiments |
+| Independent review | `opencode-go/mimo-v2.6-pro` | `opencode-go/glm-5.3#high` | `opencode-go/qwen4-max#high` | default effort; high for critical correctness |
+| Debugging | `opencode-go/glm-5.3#high` | `opencode-go/mimo-v2.6-pro` | `opencode-go/deepseek-v4-pro#high` | start with focused evidence; escalate only after it |
+| Ops/launch/monitor | `opencode-go/glm-5.3-flash#low` | `opencode-go/mimo-v2.6-flash` | `opencode-go/deepseek-v4.1-flash#low` | low |
+| Log/result parsing | `opencode/hy4-flash-free` | `opencode-go/mimo-v2.6-flash` | `opencode-go/qwen3.8-flash#low` | low |
+| Plot/report | `opencode-go/mimo-v2.6-flash` | `opencode-go/qwen3.8-flash#low` | `opencode-go/deepseek-v4.1-flash#low` | low/medium |
+| Paper first draft/edit | Claude Sonnet (economical) | `[NEEDS INPUT]` | — | medium drafting; low editing |
+| Scientific audit | Opus / premium model (only when justified) | user-approved alternative | — | high, focused single pass |
+
+Model IDs use opencode format `provider/model#variant` (`opencode run -m ...`). Note: `hy4-flash-free` is under provider `opencode/`, not `opencode-go/`.
+
+## Policy
+- Premium interactive subscription usage is reserved for scientific decisions and focused final audit; routine work goes to agents/economical models/API credits.
+- No automatic premium fallback or effort escalation. Ask the user before escalating.
+- Prefer one worker; add independent reviewer only at meaningful gate. No nested agents unless approved.
+- Parallelize only independent deliverables. Keep output compact.
+- Reviewer different model family from implementer when practical.
+- Log fallbacks: timestamp, role, original, replacement, reason in `experiments/agent_logs/fallbacks.log`.
+
+Verified on: 2026-12-04 | catalog/source: `opencode models` (opencode v2.4.4); every listed model returned a reply to a trivial `opencode run -m <id>` smoke test.
+---
+docs:
+legacy_code_review.md
+measured_data_characterization.md
+reference
+sim_chain_evidence.md
+SIMULATION_METHOD.md
+
+experiments:
+agent_logs
+configs
+logs
+pids
+results.jsonl
+reviews
+specs
+SUMMARY.md
+
+runs:
+C01_audit
+C01_cal_sw_stairs
+C01_detector_params
+C01_edge_r1
+C01_fit_pilot
+C01_fit_pilot_tight
+C01_fit_r1
+C01_pilot_r0p48
+C01_pilot_r2
+C01_pilot_r2_cont
+C01_pilot_r3
+C01_slope
+C01_throughput
+E00_deepest_floor_az281
+E00_sw_stairs_15m_az61
+E01_analysis
+E01_pilot_full_tunnel_off
+E01_pilot_full_tunnel_on
+E01_pilot_maps
+E01_pilot_maps_all
+E01_pilot_maps_clean
+E01_pilot_maps_signal
+E01_pilot_s1_legacy
+E01_pilot_s2_g4check
+E01_pilot_s3_vertical
+E01_pilot_sky
+E01_pilots_summary.json
+E01_R2
+E01_R3
+E01_R4
+E01_R5
+E02_amendA
+E02_analysis
+E02_analysis_final
+E02_analysis_r1
+E02_analysis_r1_bin1p5.log
+E02_analysis_r1.log
+E02_analysis_test
+E02_fullacc_ext
+E02_full_ref
+E02_g4check
+E02_pairtest
+E02_pilot
+E02_pilot_sky_vac
+E02_pilot_timing_vac
+E02_plan_dryrun.txt
+E02_smoke
+E02_smoke_cover
+E02_stage0
+E02_stage0_sky
+E02_stage0_test
+E02_stage0_test2
+E02_void_centre.json
+E02_void_L0.3
+E02_void_L0.5
+E02_void_L0.7
+E02_void_L1.0
+E02_void_L1.5
+E02_void_L2.0
+E03_anchor
+E03_atlas
+E03_bit_new
+E03_bit_old
+E03_bittest
+E03_g4check
+E03_null60
+E03_pilot
+E03_pilot_full
+E03_pilot_narrow
+E03_pilot_wide
+E03_plan
+E03_ref_a30cross
+E03_ref_a30cross_w25
+E03_smoke_a30cross
+E03_smoke_a30up
+E03_smoke_a50cross
+E03_smoke_a50up
+E03_void_a30cross
+E03_void_a30cross_w25
+E04_k2
+E04_main
+E04_main_r1
+E04_registered.json
+E04_registered_r1_20261206T1643Z.json
+E04_systematics
+E04_systematics_r1
+E04_window_r1
+E06_survey
+E07_anchor
+E07_bittest
+E07_g4check
+E07_layouts
+E07_null_sw_stairs_15m_az61
+E07_null_T00_along_t0
+E07_null_T00_along_t45p
+E07_null_T01_across_t45m
+E07_null_T03_along_t0
+E07_null_T06_along_t0
+E07_null_T10_along_t45m
+E07_null_T13_along_t45m
+E07_pilot_null_t45
+E07_pilot_t45
+E07_rebase
+E07_smoke
+E07_stations
+E07_void_anchor_sw_stairs_15m_az61
+E07_void_anchor_T00_along_t45p
+S01_anchors
+S01_ref
+S01_validation
+S01_void_L3.0
+S01_void_L4.0
+T03_measured
+
+scripts:
+g4env.sh
+launch_run.sh
+run_c01.sh
+run_e01.sh
+run_e02.sh
+run_e03.sh
+run_e04_main.sh
+run_e04_r1.sh
+run_e07.sh
+run_s01.sh
+
+tests:
+conftest.py
+__pycache__
+test_calibrated_rate.py
+test_digitisation.py
+test_e07_layouts.py
+test_e07_r1.py
+test_flux_calibration.py
+test_flux_calibration_slope.py
+test_robust_detection.py
+test_surrogate.py
+test_survey_coverage.py
+test_survey.py
+test_systematics_model.py
+test_tilt.py
+test_void_detection.py
+test_window.py
+
+tools:
+analysis
+geometry
+make_setup_report.py
+surrogate
+survey
+viewer
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/SIMULATION_METHOD.md 
+[0m→ [0mRead experiments/results.jsonl 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/E02_results.md 
+[0m$ [0mls docs/reference reports experiments/reviews | head -60; echo ---; ls runs/E02_analysis_final runs/S01_anchors runs/E03_atlas runs/E04_main runs/E04_main_r1 runs/E07_layouts 2>/dev/null
+docs/reference:
+cafeteria_two_view_METHOD.md
+detector
+
+experiments/reviews:
+C01_detector_params.md
+C01_notes.md
+C01_r1.md
+E00_baseline_comparison.md
+E01_digitiser_fix_notes.md
+E01_implementation_notes.md
+E01_r1.md
+E01_r2.md
+E01_results.md
+E02_implementation_notes.md
+E02_r1.md
+E02_r2.md
+E02_results.md
+E03_anchor.md
+E03_atlas_r1.md
+E03_implementation_notes.md
+E03_null60.md
+E03_r1.md
+E03_results.md
+E04_r1.md
+E04_r2.md
+E04_results.md
+E06_notes.md
+E07_implementation_notes.md
+E07_plan.md
+E07_r1.md
+S01_anchors.md
+S01_notes.md
+S01_r1.md
+
+reports:
+E02_results.pdf
+figures
+PROGRAM_void_capability.pdf
+scene_viewer.html
+setup_report.html
+setup_report.md
+SIMULATION_METHOD.pdf
+---
+runs/E02_analysis_final:
+analysis_records.py
+backfill_records.py
+bin1p5_known
+bin1p5_known.log
+bin1p5_propagated
+bin1p5_propagated.log
+bin3p0_known
+bin3p0_known.log
+bin3p0_known_norm15
+bin3p0_known_norm15all
+bin3p0_known_norm15all.log
+bin3p0_known_norm15.log
+bin3p0_propagated
+bin3p0_propagated.log
+crosscheck.json
+make_report_tables.py
+min_detectable_L.json
+null_mc_share.json
+__pycache__
+records_backfill.jsonl
+report_assets.py
+report_r3.py
+report_tables.md
+rerun3p0.log
+rerun3p0.sh
+run_analysis.sh
+run_norm15_targeted.log
+run_norm15_targeted.sh
+run_secondary.log
+run_secondary.sh
+sanity.json
+sanity.py
+summary
+surrogate_inputs
+T_det_table.csv
+T_det_table.json
+
+runs/E03_atlas:
+checks.json
+configs.json
+e03_atlas.csv
+logs
+nulls_hi.json
+nulls.json
+q1.npz
+q2.json
+q3.npz
+r0.npz
+rows.json
+schema.json
+templates.npz
+
+runs/E04_main:
+E04_d1l10.json
+E04_d1l10_nullz.npz
+E04_d1l1.json
+E04_d1l1_nullz.npz
+E04_d1l3.json
+E04_d1l3_nullz.npz
+E04_d3l10.json
+E04_d3l10_nullz.npz
+E04_d3l1.json
+E04_d3l1_nullz.npz
+E04_d3l3.json
+E04_d3l3_nullz.npz
+E04_d5l10.json
+E04_d5l10_nullz.npz
+E04_d5l1.json
+E04_d5l1_nullz.npz
+E04_d5l3.json
+E04_d5l3_nullz.npz
+E04_none.json
+E04_none_nullz.npz
+E04_smooth.json
+E04_smooth_nullz.npz
+summary
+
+runs/E04_main_r1:
+E04_d1l10.json
+E04_d1l10_nullz.npz
+E04_d1l1.json
+E04_d1l1_nullz.npz
+E04_d1l3.json
+E04_d1l3_nullz.npz
+E04_d3l10.json
+E04_d3l10_nullz.npz
+E04_d3l1.json
+E04_d3l1_nullz.npz
+E04_d3l3.json
+E04_d3l3_nullz.npz
+E04_d5l10.json
+E04_d5l10_nullz.npz
+E04_d5l1.json
+E04_d5l1_nullz.npz
+E04_d5l3.json
+E04_d5l3_nullz.npz
+E04_none.json
+E04_none_nullz.npz
+E04_smooth.json
+E04_smooth_nullz.npz
+summary
+
+runs/E07_layouts:
+layouts.json
+null_plan.json
+overburden.json
+prep.npz
+run_plan.json
+task42_positions.json
+
+runs/S01_anchors:
+anchors.json
+maps.npz
+pairing_L3.json
+pairing_L4.json
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/S01_anchors.md 
+[0m→ [0mRead experiments/reviews/E03_atlas_r1.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/E04_results.md 
+[0m→ [0mRead experiments/reviews/E03_results.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/C01_detector_params.md 
+[0m→ [0mRead experiments/reviews/C01_notes.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/E07_plan.md 
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; head -3 runs/E03_atlas/e03_atlas.csv; echo ---; cat runs/E03_atlas/schema.json; echo ---; python3 -c "
+import json;d=json.load(open('runs/E07_layouts/layouts.json'));print(type(d), list(d)[:20] if isinstance(d,dict) else len(d))"
+config_id,alpha_deg,phi_deg,d_frac,D_m,X_centre_mwe,L_m,T_d,channel,variant,metric,value,unit,value_lo,value_hi,status,badge,viewer_safe
+0,0.0,0.0,0.47870550407148876,14.600919690150668,66.25666344668467,0.3,30.0,q1,bp_d1l3,Z,0.09125249540136471,sigma,,,ok,in-range;msc:ok,False
+0,0.0,0.0,0.47870550407148876,14.600919690150668,66.25666344668467,0.3,90.0,q1,bp_d1l3,Z,0.15209318073906908,sigma,,,ok,in-range;msc:ok,False
+---
+{
+ "file": "runs/E03_atlas/e03_atlas.csv",
+ "format": "long: one row per config x exposure x metric",
+ "columns": {
+  "config_id": "0 = E02 cross-check cell; 1.. the atlas grid",
+  "alpha_deg": "void zenith angle (detector frame = world, horizontal)",
+  "phi_deg": "site-frame azimuth (from north to east); alpha=0 is azimuth-free and stored once at phi=0",
+  "d_frac": "D / D_rock along the direction",
+  "D_m": "detector -> void-centre distance [m]",
+  "X_centre_mwe": "aperture-mean rock opacity at the void direction",
+  "L_m": "void side length [m] (cube, yaw 61 deg)",
+  "T_d": "exposure [d]; empty for T_det / L_min rows",
+  "channel": "q1 targeted | q2 blind | q3 localisation",
+  "variant": "bp_d1l3 / bp_none / flat_{0,1,2,5,floor} / bp_<scenario>",
+  "metric": "Z, T_det_3sigma, T_det_5sigma, power, power_analytic, power_opt, power_analytic_opt, L_min_3sigma, L_min_50, L_min_50_opt, L_min_90, sigma_ang, D_ambiguity",
+  "value": "metric value",
+  "unit": "sigma | s | prob | m | deg",
+  "value_lo": "lower edge of the 68 % bootstrap interval of value (Q2 L_min_50/L_min_90 rows of the headline, E02-null, flat and representative-subset scenarios only: 400 binomial resamples of the 100-150 signal toys, L cells independent so the interval is mildly conservative); empty otherwise",
+  "value_hi": "upper edge of the same 68 % bootstrap interval",
+  "status": "ok / nr / not reached / not calibrated / subset",
+  "badge": "S(X) v2 range, MSc-kernel edge, footprint clipping",
+  "viewer_safe": "true only for rows cleared for the user-facing viewer by review r1: Q1 at alpha <= 30 deg (targeted atlas, validated acceptance), Q3 sigma_ang/D_ambiguity for a detected void (LOS wall + CRLB caveat), and the config-0 E02 cross-check at L > 0.5 m. false for every Q2 row (blind reach/threshold = linearisation-limited conservative branch, not a reach claim), every alpha >= 40 deg Q1/Q2 cell (badged lower limits), and the config-0 L <= 0.5 m cross-check (MC-limited in E02). The rate/acceptance-vs-alpha panel (H1) is viewer-safe but lives in the results text, not in this table"
+ },
+ "conventions": {
+  "Z": "Asimov median significance of the matched filter (E04 b')",
+  "power": "P(global max-Z >= threshold at 3 sigma global, KS-gated toys); threshold from nulls.json (headline, subset and flat rows overridden by the N = 2e4 rows of nulls_hi.json, with 68 %/90 % bootstrap intervals)",
+  "power_analytic": "Gaussian Phi(Z_top - threshold): a lower bound that ignores the look-elsewhere gain",
+  "L_min": "smallest L with Z >= 3 (q1) or power >= 0.5/0.9 (q2), log-L interpolation inside the grid; bracket in status",
+  "opt": "flux x 1.637 (optimistic sky-scaled bracket), evaluated at T' = 1.637 T (exact, see results)"
+ },
+ "n_rows": 76234
+}
+---
+<class 'dict'> ['experiment', 'stage', 'spec', 'inputs', 'metric', 'layouts', 'search_evidence', 'threshold_sensitivity']
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; echo '== min_detectable_L'; cat runs/E02_analysis_final/min_detectable_L.json | head -80; echo; echo '== T_det_table head'; head -5 runs/E02_analysis_final/T_det_table.csv; echo '== ls summary'; ls runs/E02_analysis_final/summary; echo '== anchors'; python3 -c "
+import json;d=json.load(open('runs/S01_anchors/anchors.json'));print(json.dumps(d,indent=1)[:3000])"
+== min_detectable_L
+{
+ "expected_targeted_0_nominal": {
+  "7 d": {
+   "detectable": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "min_L_m": 1.5,
+   "bracket_m": [
+    1.0,
+    1.5
+   ]
+  },
+  "30 d": {
+   "detectable": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "min_L_m": 1.5,
+   "bracket_m": [
+    1.0,
+    1.5
+   ]
+  },
+  "90 d": {
+   "detectable": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "min_L_m": 1.0,
+   "bracket_m": [
+    0.7,
+    1.0
+   ]
+  },
+  "1 yr": {
+   "detectable": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "min_L_m": 0.7,
+   "bracket_m": [
+    0.5,
+    0.7
+   ]
+  }
+ },
+ "expected_blind_0_nominal": {
+  "7 d": {
+   "detectable": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "min_L_m": 2.0,
+   "bracket_m": [
+    1.5,
+    2.0
+   ]
+  },
+  "30 d": {
+
+== T_det_table head
+family,channel,level,sigma_sys,null_treatment,L_m,bin_deg,mc_limited,template_rel_mc,T_det_nominal_s,T_det_optimistic_s,blind_threshold,blind_threshold_toys_above,status
+expected,targeted,Z3,0,known,2.0,3.0,False,0.027668785496302712,120695.74162904451,73739.98579269894,None,None,
+expected,targeted,Z5,0,known,2.0,3.0,False,0.027668785496302712,340954.183063954,208308.56396218555,None,None,
+expected,targeted,Z3,0,known,1.5,3.0,False,0.04086783775877402,575332.8901195347,351504.02632993675,None,None,
+expected,targeted,Z5,0,known,1.5,3.0,False,0.04086783775877402,1665329.3531110035,1017445.6959384447,None,None,
+== ls summary
+bin3p0_known.void_detection.json
+bin3p0_propagated.void_detection.json
+crosscheck.json
+min_detectable_L.json
+null_mc_share.json
+sanity.json
+T_det_table.csv
+T_det_table.json
+== anchors
+{
+ "created": "2026-12-07T21:50:40+00:00",
+ "station": {
+  "name": "E02",
+  "origin_m": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "azimuth_deg": 61.0,
+  "tilt_deg": 0.0,
+  "tilt_dir": 1,
+  "bin_deg": 3.0,
+  "tan_max": 1.0,
+  "n_bins": 37,
+  "central_bin": 18
+ },
+ "survival": {
+  "version": "v2",
+  "x_valid_mwe": [
+   58.074999999999996,
+   119.43571428571425
+  ],
+  "params": {
+   "x0": 71.55032337395822,
+   "a": -0.988290336055878,
+   "b": -1.3874581104532646,
+   "g": 0.0,
+   "ct0": 0.9238795325112867,
+   "c": 0.36130014281805334
+  },
+  "source": "runs/E03_null60/analysis/S_fit_v2.json"
+ },
+ "kernel": {
+  "K": 2.3516066618268914,
+  "M": 0.8593722436446809
+ },
+ "generator_theta_max_deg": 17.0,
+ "inputs": {
+  "reference": "runs/S01_ref",
+  "s_fit": "runs/E03_null60/analysis/S_fit_v2.json",
+  "opacities": "runs/S01_validation/station_E02.npz",
+  "e03_anchor": "runs/E03_anchor/anchor.json",
+  "e02_per_size": "runs/E03_null60/analysis/s01_recheck_v2.json",
+  "kernels": [
+   "runs/E02_amendA/fullacc_ref/digi/tracks.npz",
+   "runs/E02_fullacc_ext/digi/tracks.npz"
+  ]
+ },
+ "cubes": {
+  "L4": {
+   "L_m": 4.0,
+   "cfg": "experiments/configs/S01_geom_L4.0.cfg",
+   "cfg_void": {
+    "shape": "box",
+    "size_m": 4.0,
+    "center_m": [
+     0.0,
+     0.0,
+     14.600919690150668
+    ],
+    "rot_deg": 61.0
+   },
+   "box": {
+    "shape": "box",
+    "centre_m": [
+     0.0,
+     0.0,
+     14.600919690150668
+    ],
+    "size_m": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "yaw_deg": 61.0,
+    "material": "G4_AIR"
+   },
+   "distance_m": 14.600919690150668,
+   "angular_radius_deg": 10.963301572596896,
+   "direction_tan": [
+    0.0,
+    0.0
+   ],
+   "direction_theta_phi_deg": [
+    0.0,
+    61.0
+   ],
+   "amplitude": {
+    "a": 1.0743043868268338,
+    "sigma": 0.07536417780993838,
+    "z_from_zero": 14.254841199702755,
+    "n_support": 342,
+    "rank": 218,
+    "chi2": 200.39913192961507,
+    "ndof": 217,
+    "chi2_per_dof": 0.9234983038231109,
+    "p_value": 0.784045417283805,
+    "tag": "all bins",
+    "diag_a": 1.0734203865153271,
+    "diag_sigma": 0.0988678713727411
+   },
+   "excess_region": {
+    "excess_hz": 0.01394896480296551,
+    "err_hz": 0.0009655270930026622,
+    "z": 14.446994707922762,
+    "crossing_flips": 8847,
+    "signed_flips": 1153,
+    "predicted_hz": 0.01267362125028792,
+    "ratio_meas_over_pred": 1.1006297669380498,
+    "n_bins": 342
+   },
+   "predicted_total_hz": 0.012676373971148576,
+   "localisation": {
+    "centroid_bins_ij": {
+     "meas": [
+      17.812244576593812,
+      17.7888992794172
+     ],
+     "pred": [
+      17.96080125419933,
+      17.752137125901566
+     ]
+    },
+    "offset_bins_ij": [
+     -0.14855667760551583,
+     0.036762153515635276
+    ],
+    "offset_tan": [
+     -0.007785525570971782,
+     0.0019266228274166903
+    ],
+    "sigma_bins_ij": [
+     0.1060171281490654,
+     0.10644736480442021
+    ],
+    "sigma_tan_ij": [
+     0.005556122252258113,
+     0.005578669999931421
+    ],
+    "offset_deg": 0.4594874417430922,
+    "sigma_deg":
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;d=json.load(open('runs/S01_anchors/anchors.json'))
+print(list(d))
+print(json.dumps({k:v for k,v in d.items() if k not in ('cubes','station','survival','kernel','inputs')},indent=1)[:4000])"
+['created', 'station', 'survival', 'kernel', 'generator_theta_max_deg', 'inputs', 'cubes', 'pairing', 'joint', 'acceptance', 'report']
+{
+ "created": "2026-12-07T21:50:40+00:00",
+ "generator_theta_max_deg": 17.0,
+ "pairing": {
+  "L4": {
+   "ref": "runs/S01_ref/sim/rock.root",
+   "void": "runs/S01_void_L4.0/sim/rock.root",
+   "n_events_void": 3500000,
+   "n_rows_ref": 21498,
+   "n_rows_void": 23002,
+   "n_rows_ref_outside_prefix": 6022,
+   "n_common": 17998,
+   "n_identical_all": 14046,
+   "fraction_identical_all": 0.7804200466718524,
+   "cone_deg": 15.0,
+   "cone_definition": "angle between the arrival direction (theta_true_deg, phi_true_deg) and the void axis (0, 0, 1); the cube is on the detector axis",
+   "by_cone": {
+    "10": {
+     "n_away": 13732,
+     "n_not_identical": 513,
+     "fraction_identical": 0.9626420040780659
+    },
+    "12": {
+     "n_away": 10945,
+     "n_not_identical": 77,
+     "fraction_identical": 0.992964824120603
+    },
+    "13": {
+     "n_away": 9251,
+     "n_not_identical": 20,
+     "fraction_identical": 0.9978380715598314
+    },
+    "15": {
+     "n_away": 5324,
+     "n_not_identical": 4,
+     "fraction_identical": 0.9992486851990984
+    }
+   },
+   "by_cone_sampled": {
+    "10": {
+     "n_away": 13721,
+     "n_not_identical": 502,
+     "fraction_identical": 0.9634137453538372
+    },
+    "12": {
+     "n_away": 10820,
+     "n_not_identical": 71,
+     "fraction_identical": 0.993438077634011
+    },
+    "13": {
+     "n_away": 9079,
+     "n_not_identical": 11,
+     "fraction_identical": 0.9987884128207952
+    },
+    "15": {
+     "n_away": 4886,
+     "n_not_identical": 0,
+     "fraction_identical": 1.0
+    }
+   },
+   "generator_columns_identical": true,
+   "generator_columns": [
+    "pdg",
+    "E0_GeV",
+    "theta0_deg",
+    "phi0_deg",
+    "gen_disk_r_m"
+   ],
+   "away_not_identical_events": [
+    {
+     "event": 1173358,
+     "theta0_deg": 6.787703429857064,
+     "theta_true_deg": 15.18528589452549,
+     "phi0_deg": 318.768746667242,
+     "phi_true_deg": 355.8754816952776,
+     "d_rock_before_m": 4.038330600222306,
+     "d_opacity_mwe": 9.288119059915992,
+     "sample_offset_at_cube_centre_m": 1.737876204012571,
+     "sample_offset_at_cube_near_face_m": 1.4998259659601163,
+     "cube_half_size_m": 2.0,
+     "cube_corner_radius_m": 3.4641016151377544
+    },
+    {
+     "event": 293730,
+     "theta0_deg": 8.806987066686853,
+     "theta_true_deg": 16.07995786080979,
+     "phi0_deg": 148.68475173379255,
+     "phi_true_deg": 147.5267515390767,
+     "d_rock_before_m": 0.20039311289928108,
+     "d_opacity_mwe": 0.46061427593966187,
+     "sample_offset_at_cube_centre_m": 2.2621650398427464,
+     "sample_offset_at_cube_near_face_m": 1.9522989371795378,
+     "cube_half_size_m": 2.0,
+     "cube_corner_radius_m": 3.4641016151377544
+    },
+    {
+     "event": 3009407,
+     "theta0_deg": 9.7045520527423,
+     "theta_true_deg": 15.323445335095592,
+     "phi0_deg": 237.68382535293236,
+     "phi_true_deg": 277.90054503581206,
+     "d_rock_before_m": 2.2674519247382428,
+     "d_opacity_mwe": 5.215171953730241,
+     "sample_offset_at_cube_centre_m": 2.496974836734365,
+     "sample_offset_at_cube_near_face_m": 2.154945034540638,
+     "cube_half_size_m": 2.0,
+     "cube_corner_radius_m": 3.4641016151377544
+    },
+    {
+     "event": 1734143,
+     "theta0_deg": 12.364056042832184,
+     "theta_true_deg": 20.208323512901817,
+     "phi0_deg": 324.52045436148546,
+     "phi_true_deg": 22.296421935601394,
+     "d_rock_before_m": 1.0321370884952223,
+     "d_opacity_mwe": 2.373882767214212,
+     "sample_offset_at_cube_centre_m": 3.2006191858647433,
+     "sample_offset_at_cube_near_face_m": 2.76220581824328,
+     "cube_half_size_m": 2.0,
+     "cube_corner_radius_m": 3.4641016151377544
+    }
+   ],
+   "outside_prefix_definition": "reference rows with event >= n_events_void cannot be paired and are excluded from every set",
+   "rows_in_one_run_only": {
+    "only_ref": {
+     "n": 3500,
+     "fraction_inside_15deg_of_axis": 0.9791428571428571,
+     "fraction_inside_12deg_of_axis": 0.926,
+     "fraction_inside_10deg_of_axis": 0.8102857142857143,
+     "median_angle_deg": 7.
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;d=json.load(open('runs/E03_null60/analysis/s01_recheck_v2.json'));print(json.dumps(d,indent=1)[:3000])"
+{
+ "created": "2026-12-07T02:45:24+00:00",
+ "S_valid_range_mwe": [
+  58.074999999999996,
+  119.43571428571425
+ ],
+ "s01_reference": {
+  "null_reco_chi2_per_dof": 1.124,
+  "null_reco_p": 0.045,
+  "null_reco_ratio": 1.014,
+  "null_truth_chi2_per_dof": 1.02,
+  "null_truth_p": 0.38,
+  "null_truth_ratio": 1.007,
+  "reference_reco_chi2_per_dof": 1.725,
+  "reference_reco_p": 2.6e-05,
+  "reference_reco_ratio": 0.964,
+  "reference_truth_chi2_per_dof": 1.086,
+  "reference_truth_p": 0.27,
+  "joint_a": 1.513,
+  "joint_sigma_a": 0.481
+ },
+ "step1": {
+  "null": {
+   "reco": {
+    "n_bins": 400,
+    "chi2_per_dof": 1.0939619725003518,
+    "p_value": 0.09463542032695464,
+    "total_ratio_meas_over_pred": 0.9972811259857361,
+    "norm_profiled": 0.9972811259857361
+   },
+   "truth": {
+    "n_bins": 399,
+    "chi2_per_dof": 1.0000936290389424,
+    "p_value": 0.4900574656012189,
+    "total_ratio_meas_over_pred": 0.9886880423190145,
+    "norm_profiled": 0.9886880423190145
+   },
+   "exposure_s": 14213.68
+  },
+  "reference": {
+   "reco": {
+    "n_bins": 89,
+    "chi2_per_dof": 1.8598552188224498,
+    "p_value": 1.5611297237711974e-06,
+    "total_ratio_meas_over_pred": 0.9469377037214258,
+    "norm_profiled": 0.9469377037214258
+   },
+   "truth": {
+    "n_bins": 89,
+    "chi2_per_dof": 1.25321967136138,
+    "p_value": 0.0533101660734147,
+    "total_ratio_meas_over_pred": 0.9475039478881193,
+    "norm_profiled": 0.9475039478881193
+   },
+   "exposure_s": 75570.7
+  }
+ },
+ "step2": {
+  "per_L": {
+   "2.0": {
+    "a": 1.803434495120073,
+    "sigma": 0.7057609913648477,
+    "chi2": 90.39094696768467,
+    "ndof": 92,
+    "diag_a": 1.6126091493952222,
+    "diag_sigma": 1.0034425487371061,
+    "window_3x3_z": 0.8699275445402714,
+    "n_flips": 412
+   },
+   "1.5": {
+    "a": 1.3132729795425684,
+    "sigma": 0.9399301291265778,
+    "chi2": 98.03577318777369,
+    "ndof": 101,
+    "diag_a": 1.7763089231305673,
+    "diag_sigma": 1.4526445690814398,
+    "window_3x3_z": 0.027973243617003877,
+    "n_flips": 340
+   },
+   "1.0": {
+    "a": 3.4115231404921658,
+    "sigma": 2.39332078784915,
+    "chi2": 119.06491003388774,
+    "ndof": 109,
+    "diag_a": 6.179071043617498,
+    "diag_sigma": 4.061883613918018,
+    "window_3x3_z": 1.114268981402476,
+    "n_flips": 292
+   },
+   "0.7": {
+    "a": 0.6220382586345247,
+    "sigma": 3.0743863347939038,
+    "chi2": 127.86744137647375,
+    "ndof": 123,
+    "diag_a": 0.2973265382835243,
+    "diag_sigma": 5.761830567128539,
+    "window_3x3_z": -0.48537511762679453,
+    "n_flips": 296
+   },
+   "0.5": {
+    "a": 1.1984322228197832,
+    "sigma": 3.319910596946281,
+    "chi2": 94.94998393004528,
+    "ndof": 126,
+    "diag_a": 2.6212854476847327,
+    "diag_sigma": 7.510545442658288,
+    "window_3x3_z": -0.3352874122822141,
+    "n_flips": 324
+   },
+   "0.3": {
+    "a": 1.222148960802778,
+    "sigma": 5.360605567357853,
+    "chi2": 157.82387617876796,
+    "ndof": 156,
+    "diag_a": -0.5349352393255585,
+    "diag_sigma": 14.662210085743633,
+    "window_3x3_z": -
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;d=json.load(open('runs/S01_anchors/anchors.json'))
+print(json.dumps(d['joint'],indent=1)[:2500]); print('ACC',json.dumps(d['acceptance'],indent=1)[:1500])"
+echo '=== e03 anchor'
+python3 -c "
+import json;d=json.load(open('runs/E03_anchor/anchor.json'));print(json.dumps(d,indent=1)[:2000])"
+{
+ "terms": [
+  {
+   "name": "E02_L2",
+   "group": "E02 sizes",
+   "L_m": 2.0,
+   "dx_mwe": 4.6,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.803434495120073,
+   "sigma": 0.7057609913648477
+  },
+  {
+   "name": "E02_L1.5",
+   "group": "E02 sizes",
+   "L_m": 1.5,
+   "dx_mwe": 3.4499999999999997,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.3132729795425684,
+   "sigma": 0.9399301291265778
+  },
+  {
+   "name": "E02_L1",
+   "group": "E02 sizes",
+   "L_m": 1.0,
+   "dx_mwe": 2.3,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 3.4115231404921658,
+   "sigma": 2.39332078784915
+  },
+  {
+   "name": "E02_L0.7",
+   "group": "E02 sizes",
+   "L_m": 0.7,
+   "dx_mwe": 1.6099999999999999,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 0.6220382586345247,
+   "sigma": 3.0743863347939038
+  },
+  {
+   "name": "E02_L0.5",
+   "group": "E02 sizes",
+   "L_m": 0.5,
+   "dx_mwe": 1.15,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.1984322228197832,
+   "sigma": 3.319910596946281
+  },
+  {
+   "name": "E02_L0.3",
+   "group": "E02 sizes",
+   "L_m": 0.3,
+   "dx_mwe": 0.69,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.222148960802778,
+   "sigma": 5.360605567357853
+  },
+  {
+   "name": "E03_a30cross",
+   "group": "E03 anchor",
+   "L_m": 3.0,
+   "dx_mwe": 7.967433714816834,
+   "dx_definition": "2.3 x 3/cos(30 deg) (off-axis)",
+   "a": 1.2425736391394375,
+   "sigma": 0.3200465590822167
+  },
+  {
+   "name": "S01_L4",
+   "group": "S01 anchors",
+   "L_m": 4.0,
+   "dx_mwe": 9.2,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.0743043868268338,
+   "sigma": 0.07536417780993838
+  },
+  {
+   "name": "S01_L3",
+   "group": "S01 anchors",
+   "L_m": 3.0,
+   "dx_mwe": 6.8999999999999995,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.1397407154964396,
+   "sigma": 0.11567009426346746
+  }
+ ],
+ "combined": {
+  "a": 1.107034523048177,
+  "sigma": 0.061532596290948066,
+  "n_terms": 9,
+  "chi2": 2.4229536743180247,
+  "dof": 8,
+  "chi2_per_dof": 0.3028692092897531,
+  "p_value": 0.9652269130466495,
+  "abs_a_minus_1_over_sigma": 1.7394767895389893
+ },
+ "n_terms_enumerated": 9,
+ "task_text_term_count": 8,
+ "term_count_note": "the enumerated components are six E02 sizes + the E03 off-axis anchor + L4 + L3 = 9 terms; all nine are included and the task text's '8 terms' is a miscount.  The 8-term combination without the E03 anchor is reported as a sensitivity.",
+ "without_e03_anchor": {
+  "a": 1.1018320902180314,
+  "sigma": 0.06270238763751106,
+  "n_terms
+ACC {
+ "L4": {
+  "abs_a_minus_1_over_sigma": 0.9859377357532214,
+  "pass_abs_a_minus_1_over_sigma": true,
+  "sigma_a": 0.07536417780993838,
+  "pass_sigma_a": true,
+  "shape_p_value": 0.784045417283805,
+  "pass_shape_p": true,
+  "all_pass": true
+ },
+ "L3": {
+  "abs_a_minus_1_over_sigma": 1.2080971869716415,
+  "pass_abs_a_minus_1_over_sigma": true,
+  "sigma_a": 0.11567009426346746,
+  "pass_sigma_a": true,
+  "shape_p_value": 0.44246514385535274,
+  "pass_shape_p": true,
+  "all_pass": true
+ },
+ "joint": {
+  "abs_a_minus_1_over_sigma": 1.7394767895389893,
+  "pass_abs_a_minus_1_over_sigma": true,
+  "sigma_a": 0.061532596290948066,
+  "pass_sigma_a": true,
+  "all_pass": true
+ },
+ "thresholds": {
+  "anchor_abs_a_minus_1_over_sigma_max": 2.0,
+  "anchor_sigma_a_max": 0.2,
+  "anchor_shape_p_min": 0.01,
+  "joint_abs_a_minus_1_over_sigma_max": 2.0,
+  "joint_sigma_a_max": 0.25
+ },
+ "note": "literal spec criteria; the accept/scale/reject word is deliberately not written here"
+}
+=== e03 anchor
+{
+ "created": "2026-12-07T18:36:45+00:00",
+ "station": {
+  "name": "E03_a30cross",
+  "origin_m": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "azimuth_deg": 61.0,
+  "tilt_deg": 0.0,
+  "tilt_dir": 1,
+  "bin_deg": 3.0,
+  "tan_max": 1.0,
+  "n_bins": 37,
+  "central_bin": 18
+ },
+ "void": {
+  "shape": "box",
+  "centre_m": [
+   -1.7129345992588991,
+   -6.8702054311014615,
+   12.263833121036134
+  ],
+  "size_m": [
+   3.0,
+   3.0,
+   3.0
+  ],
+  "yaw_deg": 61.0,
+  "material": "G4_AIR"
+ },
+ "distance_m": 14.16105470745372,
+ "angular_radius_deg": 8.519535918191252,
+ "direction": {
+  "tan": [
+   0.4222472565026572,
+   -0.39375193676896664
+  ],
+  "theta_phi_deg": [
+   29.999999999999993,
+   194.0
+  ],
+  "bin": [
+   26,
+   10
+  ]
+ },
+ "windows": {
+  "main": {
+   "window": {
+    "theta_min_deg": 10.0,
+    "theta_max_deg": 50.0,
+    "phi_min_deg": 174.0,
+    "phi_max_deg": 214.0
+   },
+   "window_bins": 165,
+   "analysed_bins": 53,
+   "seeds": [
+    31415,
+    27182
+   ]
+  },
+  "w25": {
+   "window": {
+    "theta_min_deg": 5.0,
+    "theta_max_deg": 55.0,
+    "phi_min_deg": 169.0,
+    "phi_max_deg": 219.0
+   },
+   "window_bins": 217,
+   "analysed_bins": 119,
+   "seeds": [
+    73311,
+    90210
+   ]
+  }
+ },
+ "inset_deg": 8.0,
+ "survival": {
+  "version": "v2",
+  "x_valid_mwe": [
+   58.074999999999996,
+   119.43571428571425
+  ],
+  "params": {
+   "x0": 71.55032337395822,
+   "a": -0.988290336055878,
+   "b": -1.3874581104532646,
+   "g": 0.0,
+   "ct0": 0.9238795325112867,
+   "c": 0.36130014281805334
+  },
+  "source": "runs/E03_null60/analysis/S_fit_v2.json"
+ },
+ "kernel": {
+  "K": 2.3516066618268914,
+  "M": 0.8593722436446809
+ },
+ "pairing": {
+  "main": {
+   "ref": "runs/E03_ref_a30cross/sim/rock.root",
+   "void": "runs/E03_void_a30cross/sim/rock.root",
+   "n_events_void_range": 2300000,
+   "n_rows_ref": 17794,
+   "n_rows_void": 18533,
+   "n_common": 15499,
+   "n_identical_all": 12415,
+   "fraction_identical_all": 0.8010194206077812,
+   "cone_deg": 12.0,
+   "cone_definition": "angle between the arrival direc
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import csv, collections
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+print(len(rows))
+c=collections.Counter((r['channel'],r['metric'],r['variant']) for r in rows)
+for k,v in sorted(c.items()): print(k,v)
+print('--- config0 L_min rows')
+for r in rows:
+    if r['config_id']=='0' and r['metric'] in ('L_min_3sigma','L_min_50','L_min_90') and r['variant'] in ('bp_d1l3','bp_none','flat_0'):
+        print({k:r[k] for k in ('alpha_deg','d_frac','T_d','channel','variant','metric','value','unit','value_lo','value_hi','status','badge','viewer_safe')})
+EOF
+76234
+('q1', 'L_min_3sigma', 'bp_d1l3') 372
+('q1', 'L_min_3sigma', 'bp_none') 372
+('q1', 'L_min_3sigma', 'flat_0') 372
+('q1', 'L_min_3sigma', 'flat_1') 372
+('q1', 'L_min_3sigma', 'flat_2') 372
+('q1', 'L_min_3sigma', 'flat_5') 372
+('q1', 'L_min_3sigma', 'flat_floor') 372
+('q1', 'L_min_3sigma_opt', 'bp_d1l3') 372
+('q1', 'L_min_3sigma_opt', 'bp_none') 372
+('q1', 'L_min_3sigma_opt', 'flat_0') 372
+('q1', 'L_min_3sigma_opt', 'flat_1') 372
+('q1', 'L_min_3sigma_opt', 'flat_2') 372
+('q1', 'L_min_3sigma_opt', 'flat_5') 372
+('q1', 'L_min_3sigma_opt', 'flat_floor') 372
+('q1', 'T_det_3sigma', 'bp_d1l3') 868
+('q1', 'T_det_3sigma', 'bp_d1l3_a1107') 868
+('q1', 'T_det_3sigma', 'bp_none') 868
+('q1', 'T_det_3sigma', 'flat_0') 868
+('q1', 'T_det_3sigma', 'flat_1') 868
+('q1', 'T_det_3sigma', 'flat_2') 868
+('q1', 'T_det_3sigma', 'flat_5') 868
+('q1', 'T_det_3sigma', 'flat_floor') 868
+('q1', 'T_det_5sigma', 'bp_d1l3') 868
+('q1', 'T_det_5sigma', 'bp_none') 868
+('q1', 'T_det_5sigma', 'flat_0') 868
+('q1', 'T_det_5sigma', 'flat_1') 868
+('q1', 'T_det_5sigma', 'flat_2') 868
+('q1', 'T_det_5sigma', 'flat_5') 868
+('q1', 'T_det_5sigma', 'flat_floor') 868
+('q1', 'Z', 'bp_d1l3') 2604
+('q1', 'Z', 'bp_none') 2604
+('q1', 'Z', 'flat_0') 2604
+('q1', 'Z', 'flat_1') 2604
+('q1', 'Z', 'flat_2') 2604
+('q1', 'Z', 'flat_5') 2604
+('q1', 'Z', 'flat_floor') 2604
+('q2', 'L_min_50', 'bp_d1l3') 372
+('q2', 'L_min_50', 'bp_d1l3_mn') 372
+('q2', 'L_min_50', 'flat_0') 372
+('q2', 'L_min_50', 'flat_1') 372
+('q2', 'L_min_50', 'flat_2') 372
+('q2', 'L_min_50', 'flat_5') 372
+('q2', 'L_min_50', 'flat_floor') 372
+('q2', 'L_min_50_opt', 'bp_d1l3') 372
+('q2', 'L_min_50_opt', 'flat_0') 372
+('q2', 'L_min_50_opt', 'flat_1') 372
+('q2', 'L_min_50_opt', 'flat_2') 372
+('q2', 'L_min_50_opt', 'flat_5') 372
+('q2', 'L_min_50_opt', 'flat_floor') 372
+('q2', 'L_min_90', 'bp_d1l3') 372
+('q2', 'L_min_90', 'flat_0') 372
+('q2', 'L_min_90', 'flat_1') 372
+('q2', 'L_min_90', 'flat_2') 372
+('q2', 'L_min_90', 'flat_5') 372
+('q2', 'L_min_90', 'flat_floor') 372
+('q2', 'power', 'bp_d1l1') 630
+('q2', 'power', 'bp_d1l10') 630
+('q2', 'power', 'bp_d1l3') 2604
+('q2', 'power', 'bp_d1l3_mn') 630
+('q2', 'power', 'bp_d3l1') 630
+('q2', 'power', 'bp_d3l10') 630
+('q2', 'power', 'bp_d3l3') 630
+('q2', 'power', 'bp_d5l1') 630
+('q2', 'power', 'bp_d5l10') 630
+('q2', 'power', 'bp_d5l3') 630
+('q2', 'power', 'bp_none') 630
+('q2', 'power', 'bp_smooth') 630
+('q2', 'power', 'flat_0') 2604
+('q2', 'power', 'flat_1') 2604
+('q2', 'power', 'flat_2') 2604
+('q2', 'power', 'flat_5') 2604
+('q2', 'power', 'flat_floor') 2604
+('q2', 'power_analytic', 'bp_d1l3') 2604
+('q2', 'power_analytic', 'bp_d1l3_mn') 630
+('q2', 'power_analytic_opt', 'bp_d1l3') 2604
+('q2', 'power_analytic_opt', 'bp_d1l3_mn') 630
+('q2', 'power_opt', 'bp_d1l3') 2604
+('q2', 'power_opt', 'bp_d1l3_mn') 630
+('q3', 'D_ambiguity', 'bp_d1l3') 82
+('q3', 'sigma_ang', 'bp_d1l3') 372
+--- config0 L_min rows
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '30.0', 'channel': 'q1', 'variant': 'bp_d1l3', 'metric': 'L_min_3sigma', 'value': '1.4179068822101535', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '30.0', 'channel': 'q1', 'variant': 'bp_none', 'metric': 'L_min_3sigma', 'value': '1.1814244811636216', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '30.0', 'channel': 'q1', 'variant': 'flat_0', 'metric': 'L_min_3sigma', 'value': '1.1814244811636216', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '30.0', 'channel': 'q2', 'variant': 'bp_d1l3', 'metric': 'L_min_50', 'value': '2.435922215418397', 'unit': 'm', 'value_lo': '2.42888558426539', 'value_hi': '2.442788233398691', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<2', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '30.0', 'channel': 'q2', 'variant': 'bp_d1l3', 'metric': 'L_min_90', 'value': '2.877595111388014', 'unit': 'm', 'value_lo': '2.8759306893733645', 'value_hi': '2.879215473590361', 'status': 'ok', 'badge': 'in-range;at L=3', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '30.0', 'channel': 'q2', 'variant': 'flat_0', 'metric': 'L_min_50', 'value': '1.305718365015904', 'unit': 'm', 'value_lo': '1.2884187516294856', 'value_hi': '1.3304787083002991', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '30.0', 'channel': 'q2', 'variant': 'flat_0', 'metric': 'L_min_90', 'value': '1.7740758693654972', 'unit': 'm', 'value_lo': '1.7320508075688772', 'value_hi': '1.8047166218519382', 'status': 'ok', 'badge': 'in-range;at L=3', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '90.0', 'channel': 'q1', 'variant': 'bp_d1l3', 'metric': 'L_min_3sigma', 'value': '1.1688296959120228', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '90.0', 'channel': 'q1', 'variant': 'bp_none', 'metric': 'L_min_3sigma', 'value': '1.014895172479114', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '90.0', 'channel': 'q1', 'variant': 'flat_0', 'metric': 'L_min_3sigma', 'value': '1.014895172479114', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '90.0', 'channel': 'q2', 'variant': 'bp_d1l3', 'metric': 'L_min_50', 'value': '2.3381288008499608', 'unit': 'm', 'value_lo': '2.318455925783007', 'value_hi': '2.361186838222985', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<2', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '90.0', 'channel': 'q2', 'variant': 'bp_d1l3', 'metric': 'L_min_90', 'value': '2.854109887460218', 'unit': 'm', 'value_lo': '2.8480358535571786', 'value_hi': '2.8586304112294156', 'status': 'ok', 'badge': 'in-range;at L=3', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '90.0', 'channel': 'q2', 'variant': 'flat_0', 'metric': 'L_min_50', 'value': '1.222239400695377', 'unit': 'm', 'value_lo': '1.2196880813019289', 'value_hi': '1.224744871391589', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '90.0', 'channel': 'q2', 'variant': 'flat_0', 'metric': 'L_min_90', 'value': '1.4398069420542212', 'unit': 'm', 'value_lo': '1.4392053449550628', 'value_hi': '1.440396751188327', 'status': 'ok', 'badge': 'in-range;at L=3', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '365.25', 'channel': 'q1', 'variant': 'bp_d1l3', 'metric': 'L_min_3sigma', 'value': '1.0283729946043092', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<1', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '365.25', 'channel': 'q1', 'variant': 'bp_none', 'metric': 'L_min_3sigma', 'value': '0.7346681478040623', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<0.7', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '365.25', 'channel': 'q1', 'variant': 'flat_0', 'metric': 'L_min_3sigma', 'value': '0.7346681478040624', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<0.7', 'viewer_safe': 'True'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '365.25', 'channel': 'q2', 'variant': 'bp_d1l3', 'metric': 'L_min_50', 'value': 'nan', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'nr', 'badge': 'in-range;at L=3', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '365.25', 'channel': 'q2', 'variant': 'bp_d1l3', 'metric': 'L_min_90', 'value': 'nan', 'unit': 'm', 'value_lo': '', 'value_hi': '', 'status': 'nr', 'badge': 'in-range;at L=3', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '365.25', 'channel': 'q2', 'variant': 'flat_0', 'metric': 'L_min_50', 'value': '0.9045525947344312', 'unit': 'm', 'value_lo': '0.8879040017426006', 'value_hi': '0.9214011087040265', 'status': 'ok', 'badge': 'in-range;at L=3;bracket<0.7', 'viewer_safe': 'False'}
+{'alpha_deg': '0.0', 'd_frac': '0.47870550407148876', 'T_d': '365.25', 'channel': 'q2', 'variant': 'flat_0', 'metric': 'L_min_90', 'value': '1.3214865297048424', 'unit': 'm', 'value_lo': '1.2977813348135063', 'value_hi': '1.3443087544818537', 'status': 'ok', 'badge': 'in-range;at L=3', 'viewer_safe': 'False'}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n 1,60p configs/geometry/sw_stairs_15m_az61_full.cfg
+# E01 full-geometry config: terrain + tunnel + detector envelope + 92 real bars.
+# Committed overlay of data/geometry/sw_stairs_15m_az61/terrain_full.cfg (same
+# keys); mesh paths are relative to this file (Config::Resolve) and point into
+# the gitignored data/ symlink, so the repository holds the authoritative copy.
+# geometry_mode = legacy reproduces the E00 baseline; full = E01.
+# frame: detector envelope centre at 0,0,0; X east, Y north, Z up [m]
+# origin_* = that point in the ITM (EPSG:2039) E, N, RTK altitude
+geometry_mode = full
+tunnel = on
+mesh = ../../data/geometry/sw_stairs_15m_az61/terrain.tmesh
+tunnel_mesh = ../../data/geometry/sw_stairs_15m_az61/tunnel.tmesh
+det_bars_file = ../../data/geometry/sw_stairs_15m_az61/detector_bars.csv
+origin_x = 217397
+origin_y = 721133
+origin_z = 129.12
+rock_material = limestone
+rock_density = 2.3
+world_half = 378.478
+# legacy telescope keys: unused in full mode except n_planes (ntuple width)
+cavity_half = 0.429327
+n_planes = 2
+plane_size = 0.384
+plane_thickness = 0.079
+plane_spacing = 0.315
+tel_zenith_deg = 0
+tel_azimuth_deg = 61
+gen_radius = 367.999
+gen_disk_radius = 0.479327
+gen_theta_max_deg = 81
+gen_emin_gev = 7.4499
+gen_emax_gev = 10000
+gen_mu_plus_fraction = 0.555
+# secondaries: full mode keeps those created inside the detector G4Region,
+# kills all others (StackingAction); kill_secondaries stays for legacy mode
+kill_secondaries = 1
+output = megiddo_hits.root
+
+# ---- real detector (from megiddo_geometry.py via detector_bars.csv) ----
+# Detector: envelope box (half sizes below) at 0,0,0, rotated so its +Y axis
+# points to det_azimuth_y_deg (clockwise from north). The 92 bars are built
+# with the exact g4check construction and validated against the CSV corners.
+det_azimuth_y_deg = 61
+det_n_layers = 4
+det_n_bars = 23
+det_bar_width = 0.032
+det_bar_height = 0.017
+det_bar_length = 0.4
+det_layer_dirs = XYXY
+det_asic_to_layer = 1 3 2 0
+det_envelope_half_x = 0.22
+det_envelope_half_y = 0.22
+det_envelope_half_z = 0.217
+det_origin_offset_x = -0.192
+det_origin_offset_y = -0.192
+det_origin_offset_z = -0.197
+det_layer_z_0 = 0
+det_layer_z_1 = 0.062
+det_layer_z_2 = 0.315
+det_layer_z_3 = 0.377
+# Detector G4Region production cut (E01 spec: 0.1 mm)
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -rn "2.3\|density" configs/geometry/sw_stairs_15m_az61_full.cfg | head; echo ---; grep -rln "rock_density\|density_g" configs experiments/configs | head; echo ---; ls configs/geometry | head
+7:# origin_* = that point in the ITM (EPSG:2039) E, N, RTK altitude
+17:rock_density = 2.3
+20:cavity_half = 0.429327
+---
+configs/positions/deepest_floor_az281.json
+configs/positions/sw_stairs_15m_az61.json
+configs/geometry/sw_stairs_15m_az61_full.cfg
+experiments/configs/E07_T00_along_t0.json
+experiments/configs/E07_T13_along_t45m.json
+experiments/configs/E03_geom_cube_L3.cfg
+experiments/configs/S01_geom_chimney_1x1x6.cfg
+experiments/configs/E03_geom_chimney_1x1x6.cfg
+experiments/configs/E07_geom_void_anchor_sw_stairs_15m_az61.cfg
+experiments/configs/E07_T01_across_t45m.json
+---
+sw_stairs_15m_az61_full.cfg
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; ls runs/E07_null_sw_stairs_15m_az61 runs/E07_void_anchor_sw_stairs_15m_az61 runs/E07_null_T00_along_t45p 2>/dev/null; echo ---; cat runs/E07_null_sw_stairs_15m_az61/run.json 2>/dev/null | head -40; echo ---; ls runs/E07_null_sw_stairs_15m_az61/sim 2>/dev/null
+runs/E07_null_sw_stairs_15m_az61:
+sim
+
+runs/E07_null_T00_along_t45p:
+sim
+
+runs/E07_void_anchor_sw_stairs_15m_az61:
+sim
+---
+---
+rock.root
+rock.root.meta.json
+rock.root.summary.txt
+run.mac
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -rn "0.15\|norm15\|normalis" runs/E04_systematics_r1/*.json 2>/dev/null | head; ls runs/E04_systematics_r1 | head; echo ---; ls runs/E04_systematics | head
+runs/E04_systematics_r1/precompute_first_pass.json:28:  "sigma_norm": 0.15,
+runs/E04_systematics_r1/precompute_first_pass.json:36:      "het_rms_at_3pct": 0.01155618831172841,
+runs/E04_systematics_r1/precompute.json:28:  "sigma_norm": 0.15,
+runs/E04_systematics_r1/precompute.json:36:      "het_rms_at_3pct": 0.01155618831172841,
+runs/E04_systematics_r1/precompute.json:47:      "gp_resid_sd_per_bin_at_3pct": 0.00035629364301081553,
+common.npz
+grf_ell10.npz
+grf_ell1.npz
+grf_ell3.npz
+precompute_first_pass.json
+precompute.json
+precompute.log
+station_E02_A.npz
+station_E02.npz
+---
+common.npz
+grf_ell10.npz
+grf_ell1.npz
+grf_ell3.npz
+nuisance_budget.json
+precompute.json
+station_E02_A.npz
+station_E02.npz
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;d=json.load(open('runs/E07_layouts/null_plan.json'));print(list(d)); print(json.dumps(d,indent=1)[:1200])"
+['experiment', 'stage', 'spec', 'layouts', 'generator', 'cost', 'stations', 'totals_strict', 'plan_spec_N_3e6', 'recommended']
+{
+ "experiment": "E07",
+ "stage": "Phase B null plan (dry run)",
+ "spec": "experiments/specs/E07_multistation.md",
+ "layouts": "runs/E07_layouts/layouts.json",
+ "generator": {
+  "disk_radius_m": 0.479327,
+  "disk_area_cm2": 7217.946501238759,
+  "window": "site-frame (theta, phi) rectangle containing every accepted bin + 1 bin (3 deg) margin",
+  "normalisation": "p_bin = rate_bin / (Phi_window * A_disk); tracks_bin = N p_bin",
+  "tracks_per_bin_target": 50.0,
+  "N_floor": 3000000.0,
+  "rate_floor_hz": 1e-06
+ },
+ "cost": {
+  "ms_per_event_8_threads": 21.666666666666668,
+  "ms_per_event_at_plan_threads": 5.416666666666667,
+  "threads": 32,
+  "bytes_per_event": 55.0,
+  "source": "pilot runs/E07_pilot_null_t45/timing.json",
+  "pilot": {
+   "tag": "E07_pilot_null_t45",
+   "wall_sec": 65,
+   "events": 3000,
+   "bytes": 130764,
+   "ms_per_event_8_threads": 21.666666666666668,
+   "threads": 8,
+   "note": "rock geometry, window theta 0-81 deg, phi full"
+  }
+ },
+ "stations": [
+  {
+   "station_id": "sw_stairs_15m_az61",
+   "centre_local_m": [
+    0.3,
+    0.0,
+    0.0
+   ],
+   "itm": [
+    217397.3,
+    721133.0
+   ],
+   "azimuth_y_deg": 61.0,
+   "tilt_deg": 0.0,
+   "tilt_dir": 1,
+   "window":
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;print(json.dumps(json.load(open('runs/E04_systematics_r1/precompute.json')),indent=1)[:1800])"; echo ---; python3 -c "
+import json;print(json.dumps(json.load(open('runs/E04_systematics/nuisance_budget.json')),indent=1)[:1200])"
+{
+ "created": "2026-12-06T16:43:19+00:00",
+ "grid": {
+  "n_bins": 37,
+  "bin_deg": 3.0,
+  "tan_max": 0.9695439167362624,
+  "azimuth_deg": 61.0,
+  "central_bin": 18
+ },
+ "n_field": 200,
+ "n_ind_gp": 512,
+ "gp_target": 0.999,
+ "lidar_target": 0.999,
+ "ell": [
+  1.0,
+  3.0,
+  10.0
+ ],
+ "ell_units": "m",
+ "aperture_subrays": 16,
+ "vox_shape": [
+  201,
+  201,
+  103
+ ],
+ "vox_dx_m": 0.5,
+ "sigma_dgamma": 0.05,
+ "sigma_norm": 0.15,
+ "sigma_drho_g_cm3": 0.2,
+ "lidar_amp_m": 0.2,
+ "lidar_len_m": 5.0,
+ "groups": {
+  "1": {
+   "het_rms_per_unit_delta": 0.3852062770576137,
+   "het_rms_at_1pct": 0.003852062770576137,
+   "het_rms_at_3pct": 0.01155618831172841,
+   "het_rms_at_5pct": 0.019260313852880684,
+   "het_p99_at_3pct": 0.033691300354851975,
+   "het_centre_rms_at_1pct": 0.003968984336564147,
+   "gp_rank": 488,
+   "gp_captured": 0.9990223797560086,
+   "gp_target": 0.999,
+   "gp_n_ind": 512,
+   "gp_sd_mode1": 4.535061285588903,
+   "gp_total_sd": 14.381596930155215,
+   "gp_resid_sd_norm_at_3pct": 0.01349004692881178,
+   "gp_resid_sd_per_bin_at_3pct": 0.00035629364301081553,
+   "lidar_rank": 128,
+   "lidar_captured": 0.9990398185278707,
+   "lidar_resid_sd_norm": 0.013038586127432616,
+   "lidar_resid_sd_per_bin": 0.000327915115397747,
+   "residual_sd_median": 0.011881239933680935,
+   "residual_sd_p99": 0.016910221933661644,
+   "residual_sd_note": "truncated #4+#5 diagonal, fractional rate; the large values sit in bins with no expected counts (excluded by the b >= 1 mask)",
+   "seconds": 0.4
+  },
+  "3": {
+   "het_rms_per_unit_delta": 0.6749783068146628,
+   "het_rms_at_1pct": 0.006749783068146628,
+   "het_rms_at_3pct": 0.02024934920443988,
+   "het_rms_at_5pct": 0.03374891534073314,
+   "het_p99_at_3pct": 0.0582187926112642,
+   "het_centre_rms_at_1pct": 0.006722678190238204,
+   "gp_rank"
+---
+{
+ "norm": {
+  "sigma": 0.15,
+  "rel_rms_masked": 0.0,
+  "rel_max_masked": 0.15
+ },
+ "dgamma": {
+  "sigma": 0.19659486621801275,
+  "rel_rms_masked": 0.010404427638186942,
+  "rel_max_masked": 0.19298847592921664
+ },
+ "drho": {
+  "sigma": 0.16341657543551635,
+  "rel_rms_masked": 0.026554646596915026,
+  "rel_max_masked": 0.1568748766420037
+ },
+ "lidar0": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.004124043099953937,
+  "rel_max_masked": 0.018304923573622785
+ },
+ "lidar1": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0036469404047933004,
+  "rel_max_masked": 0.013070286398085098
+ },
+ "lidar2": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.003157442235456315,
+  "rel_max_masked": 0.009300601147697167
+ },
+ "lidar3": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0028287690619031077,
+  "rel_max_masked": 0.008752198365520665
+ },
+ "lidar4": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0026853535898188315,
+  "rel_max_masked": 0.007843632286189745
+ },
+ "lidar5": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.002427267199897561,
+  "rel_max_masked": 0.007661032241169171
+ },
+ "lidar6": {
+  "sigma": 1.0,
+  "rel_rms_masked": 0.0022062982896794703,
+  "rel_max_masked": 0.0064083173697566725
+ },
+ "lidar7": {
+  "sigma": 1.0,
+  "rel_rms_
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/E06_notes.md [90m[limit=60][0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; for d in runs/E07_null_sw_stairs_15m_az61 runs/E07_void_anchor_sw_stairs_15m_az61 runs/E07_null_T00_along_t45p runs/E07_null_T03_along_t0; do echo "== $d"; cat $d/sim/rock.root.meta.json 2>/dev/null | head -20; tail -5 $d/sim/rock.root.summary.txt 2>/dev/null; done
+== runs/E07_null_sw_stairs_15m_az61
+{
+  "generator": "guan2015-modified-gaisser",
+  "window": {"theta_min_deg": 0, "theta_max_deg": 57, "phi_min_deg": 0, "phi_max_deg": 360, "is_default": true},
+  "phi_window_cm2_s": 0.00292323733119,
+  "energy_range_gev": [7.4499, 10000],
+  "disk_radius_m": 0.479327,
+  "disk_area_cm2": 7217.94650124,
+  "events": 2000000,
+  "exposure_s": 94787.760093
+}
+  (rate of hits per second = rows in ntuple / exposure)
+generator window theta    [0, 57] deg
+generator window phi      [0, 360] deg (site frame, from north towards east)
+flux integral (window)    0.00292324 cm^-2 s^-1
+exposure basis            N / (Phi_window * A_disk), A_disk = pi r^2
+== runs/E07_void_anchor_sw_stairs_15m_az61
+{
+  "generator": "guan2015-modified-gaisser",
+  "window": {"theta_min_deg": 0, "theta_max_deg": 57, "phi_min_deg": 0, "phi_max_deg": 360, "is_default": true},
+  "phi_window_cm2_s": 0.00292323733119,
+  "energy_range_gev": [7.4499, 10000],
+  "disk_radius_m": 0.479327,
+  "disk_area_cm2": 7217.94650124,
+  "events": 2000000,
+  "exposure_s": 94787.760093
+}
+  (rate of hits per second = rows in ntuple / exposure)
+generator window theta    [0, 57] deg
+generator window phi      [0, 360] deg (site frame, from north towards east)
+flux integral (window)    0.00292324 cm^-2 s^-1
+exposure basis            N / (Phi_window * A_disk), A_disk = pi r^2
+== runs/E07_null_T00_along_t45p
+{
+  "generator": "guan2015-modified-gaisser",
+  "window": {"theta_min_deg": 0, "theta_max_deg": 81, "phi_min_deg": 0, "phi_max_deg": 360, "is_default": true},
+  "phi_window_cm2_s": 0.00400364092714,
+  "energy_range_gev": [7.4499, 10000],
+  "disk_radius_m": 0.479327,
+  "disk_area_cm2": 7217.94650124,
+  "events": 2000000,
+  "exposure_s": 69208.7836764
+}
+  (rate of hits per second = rows in ntuple / exposure)
+generator window theta    [0, 81] deg
+generator window phi      [0, 360] deg (site frame, from north towards east)
+flux integral (window)    0.00400364 cm^-2 s^-1
+exposure basis            N / (Phi_window * A_disk), A_disk = pi r^2
+== runs/E07_null_T03_along_t0
+{
+  "generator": "guan2015-modified-gaisser",
+  "window": {"theta_min_deg": 0, "theta_max_deg": 60, "phi_min_deg": 0, "phi_max_deg": 360, "is_default": true},
+  "phi_window_cm2_s": 0.00312341997156,
+  "energy_range_gev": [7.4499, 10000],
+  "disk_radius_m": 0.479327,
+  "disk_area_cm2": 7217.94650124,
+  "events": 1000000,
+  "exposure_s": 44356.3659974
+}
+  (rate of hits per second = rows in ntuple / exposure)
+generator window theta    [0, 60] deg
+generator window phi      [0, 360] deg (site frame, from north towards east)
+flux integral (window)    0.00312342 cm^-2 s^-1
+exposure basis            N / (Phi_window * A_disk), A_disk = pi r^2
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; ls runs | grep E07_ ; echo ---; ls experiments/pids | tail; echo ---; ls runs/E07_null_T13_along_t45m/sim runs/E07_null_T10_along_t45m/sim runs/E07_null_T01_across_t45m/sim runs/E07_null_T06_along_t0/sim runs/E07_null_T00_along_t0/sim 2>/dev/null
+E07_anchor
+E07_bittest
+E07_g4check
+E07_layouts
+E07_null_sw_stairs_15m_az61
+E07_null_T00_along_t0
+E07_null_T00_along_t45p
+E07_null_T01_across_t45m
+E07_null_T03_along_t0
+E07_null_T06_along_t0
+E07_null_T10_along_t45m
+E07_null_T13_along_t45m
+E07_pilot_null_t45
+E07_pilot_t45
+E07_rebase
+E07_smoke
+E07_stations
+E07_void_anchor_sw_stairs_15m_az61
+E07_void_anchor_T00_along_t45p
+---
+E07_void_anchor_T00_along_t45p.pid
+setup_g4env.pid
+task47_agent.pid
+task48_agent.pid
+task49_agent.pid
+task50r_agent.pid
+task51_agent.pid
+task52_agent.pid
+task53_agent.pid
+task54_agent.pid
+---
+runs/E07_null_T00_along_t0/sim:
+rock.root
+rock.root.meta.json
+rock.root.summary.txt
+run.mac
+
+runs/E07_null_T01_across_t45m/sim:
+rock.root
+rock.root.meta.json
+rock.root.summary.txt
+run.mac
+
+runs/E07_null_T06_along_t0/sim:
+rock.root
+rock.root.meta.json
+rock.root.summary.txt
+run.mac
+
+runs/E07_null_T10_along_t45m/sim:
+rock.root
+rock.root.meta.json
+rock.root.summary.txt
+run.mac
+
+runs/E07_null_T13_along_t45m/sim:
+rock.root
+rock.root.meta.json
+rock.root.summary.txt
+run.mac
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;d=json.load(open('runs/E07_layouts/run_plan.json'));print(list(d));print(json.dumps(d,indent=1)[:2000])"
+['experiment', 'stage', 'spec', 'review', 'role', 'runs', 'stages', 'totals', 'cost_source', 'seeds', 'anchor']
+{
+ "experiment": "E07",
+ "stage": "Phase B run list (Amendment A)",
+ "spec": "experiments/specs/E07_multistation.md (Amendment A)",
+ "review": "experiments/reviews/E07_r1.md",
+ "role": "closure only: per-station validation of r0 (frame, rebase, window, overburden) + per-station K/M and the normalisation k; the reference map is the surrogate r0 (E07_r1 PI decision)",
+ "runs": [
+  {
+   "order": 1,
+   "stage": 1,
+   "tag": "E07_null_sw_stairs_15m_az61",
+   "kind": "null",
+   "station": "sw_stairs_15m_az61",
+   "N": 2000000,
+   "seeds": [
+    20261206,
+    31011
+   ],
+   "hours": 3.0092592592592595,
+   "GB": 0.11,
+   "window": {
+    "theta_min_deg": 0.0,
+    "theta_max_deg": 57.0,
+    "phi_min_deg": 0.0,
+    "phi_max_deg": 360.0
+   },
+   "cfg": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+   "void_cfg": null,
+   "gate": {
+    "rebase": {
+     "status": "committed",
+     "pass": true
+    },
+    "g4check": {
+     "status": "pass",
+     "pass": true,
+     "overlaps": 95,
+     "overlaps_bad": 0,
+     "bar_corner_um": 0.615366,
+     "corner_fan": {
+      "n_in": 552,
+      "n_probe": 552,
+      "n_out_bad": 0
+     },
+     "chord_fan": true,
+     "record": "runs/E07_g4check/stations.json"
+    },
+    "overburden": {
+     "status": "present",
+     "badge": "S-EXTRAPOLATED",
+     "x_mwe": [
+      49.74834186978556,
+      140.8718971438819
+     ],
+     "median_mwe": 69.65883019189172,
+     "n_below_valid": 10,
+     "n_above_valid": 150
+    }
+   },
+   "launchable": true
+  },
+  {
+   "order": 2,
+   "stage": 1,
+   "tag": "E07_void_anchor_sw_stairs_15m_az61",
+   "kind": "void_anchor",
+   "station": "sw_stairs_15m_az61",
+   "N": 2000000,
+   "seeds": [
+    20261206,
+    31011
+   ],
+   "hours": 3.0092592592592595,
+   "GB": 0.11,
+   "window": {
+    "theta_min_deg": 0.0,
+    "theta_max_deg": 57.0,
+    "phi_min_deg": 0.0,
+    "phi_max_deg": 360.0
+   },
+   "cfg": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+   "void_cfg": "experiments/configs/E07_geom_void_anchor_sw_stairs_15m_az61.cfg
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import json,glob,os
+plan=json.load(open('runs/E07_layouts/run_plan.json'))
+for r in plan['runs']:
+    p=f"runs/{r['tag']}/sim/rock.root.meta.json"
+    ev=None
+    if os.path.exists(p):
+        ev=json.load(open(p)).get('events')
+    print(r['order'],r['tag'],r['N'],ev, 'OK' if ev==r['N'] else 'PARTIAL/MISSING')
+EOF
+1 E07_null_sw_stairs_15m_az61 2000000 2000000 OK
+2 E07_void_anchor_sw_stairs_15m_az61 2000000 2000000 OK
+3 E07_null_T00_along_t45p 2000000 2000000 OK
+4 E07_void_anchor_T00_along_t45p 2000000 2000000 OK
+5 E07_null_T13_along_t45m 2000000 2000000 OK
+6 E07_null_T10_along_t45m 2000000 2000000 OK
+7 E07_null_T01_across_t45m 2000000 2000000 OK
+8 E07_null_T03_along_t0 1000000 1000000 OK
+9 E07_null_T06_along_t0 1000000 1000000 OK
+10 E07_null_T00_along_t0 1000000 1000000 OK
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; ls runs/E04_main_r1/summary; echo ---; ls runs/C01_slope; echo ---; python3 - <<'EOF'
+import json,glob
+for p in glob.glob('runs/E04_main_r1/*.json')[:3]:
+    print(p, list(json.load(open(p)))[:20])
+EOF
+E04_review_tables.md
+E04_summary.json
+E04_tables.md
+---
+fit_clean50_matched
+fit_clean50_unmatched
+fit_full50_matched
+make_profiles.py
+profiles.json
+slope_checks.json
+slope_checks.py
+---
+runs/E04_main_r1/E04_d1l1.json ['scenario', 'params', 'order', 'T_s', 'T_label', 'blind', 'targeted', 'sigma_res', 'seconds', 'registered', 'meta']
+runs/E04_main_r1/E04_d3l10.json ['scenario', 'params', 'order', 'T_s', 'T_label', 'blind', 'targeted', 'sigma_res', 'seconds', 'registered', 'meta']
+runs/E04_main_r1/E04_d5l1.json ['scenario', 'params', 'order', 'T_s', 'T_label', 'blind', 'targeted', 'sigma_res', 'seconds', 'registered', 'meta']
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;d=json.load(open('runs/C01_slope/slope_checks.json'));print(json.dumps(d,indent=1)[:1500])"; echo ---; ls runs/E06_survey; python3 -c "
+import json;d=json.load(open('runs/E06_survey/survey_summary.json'));print(json.dumps(d,indent=1)[:1500])"
+{
+ "inputs": {
+  "measured": "data/measured/HistsOutSkyRoofPos0_runs37-57.root",
+  "sim": "runs/C01_pilot_r0p48/digi_r1full/tracks.npz",
+  "z_pair_cm": 31.5,
+  "z_outer_cm": 37.7,
+  "w_span_cm": 35.25,
+  "quantum_cm": 0.4
+ },
+ "marginals": {
+  "data": {
+   "tx": {
+    "edge_deg2": {
+     "edge": 0.9630450268430939,
+     "edge_err": 0.020340488716848105,
+     "sigma": 0.004000000000000001,
+     "sigma_err": 0.023476334661815246,
+     "chi2": 9463.869703853226,
+     "dof": 68,
+     "window": [
+      0.75,
+      1.12
+     ],
+     "poly_deg": 2,
+     "counts_in_window": 64783.0
+    },
+    "edge_deg1": {
+     "edge": 0.9648336319889812,
+     "edge_err": 0.01627203118340482,
+     "sigma": 0.004000000000000001,
+     "sigma_err": 0.0226007708364771,
+     "chi2": 9624.002743388824,
+     "dof": 69,
+     "window": [
+      0.75,
+      1.12
+     ],
+     "poly_deg": 1,
+     "counts_in_window": 64783.0
+    },
+    "support": 0.9575,
+    "last_bins": [
+     {
+      "lo": 0.85,
+      "hi": 0.9,
+      "counts": 7706.0
+     },
+     {
+      "lo": 0.9,
+      "hi": 0.9500000000000001,
+      "counts": 2991.0
+     },
+     {
+      "lo": 0.9500000000000001,
+      "hi": 1.0,
+      "counts": 481.0
+     },
+     {
+      "lo": 1.0,
+      "hi": 1.05,
+      "counts": 0.0
+     },
+     {
+      "lo": 1.0500000000000003,
+      "hi": 1.1000000000000003,
+      "counts": 0.0
+     },
+     {
+      "lo": 1.1,
+      "hi": 1.1500000000000001,
+      "counts": 0.0
+     }
+    ],
+    "total": 7443413.0,
+    "sd": 0.284739242
+---
+candidates.json
+coverage
+opacity
+run.log
+survey_summary.json
+validation.json
+{
+ "experiment": "E06",
+ "spec": "experiments/specs/E06_station_survey.md",
+ "generated": "2026-12-06T01:27:08Z",
+ "config": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+ "n_candidates": 142,
+ "n_positions": 16,
+ "centreline_length_m": 64.51219330881989,
+ "spacing_m": 5.0,
+ "sky_bins": {
+  "theta_max_deg": 81.0,
+  "step_deg": 3.0,
+  "n_theta": 27,
+  "n_phi": 120
+ },
+ "survival": {
+  "model": "csda_shape x geant4_correction",
+  "k_x_mwe": [
+   59.32410354938574,
+   61.04431642213008,
+   63.74537348241953,
+   69.34393990027974,
+   79.9011267709344,
+   95.60995175935048
+  ],
+  "k": [
+   0.9948294615191093,
+   0.9819961773568839,
+   1.009772426748468,
+   0.9832162977114272,
+   1.0132889020681484,
+   1.0642569419047212
+  ],
+  "k_err": [
+   0.023854300948215792,
+   0.02596675137208848,
+   0.02248958432129268,
+   0.028621908231916494,
+   0.027734965285976437,
+   0.01848048669265856
+  ],
+  "x_max_data_mwe": 104.9689579569504,
+  "source_run": "/home/hadar/projects/megido/megido-muontomography/runs/E02_fullacc_ext",
+  "n_survival_bins": 192,
+  "theta_max_deg": 40.0
+ },
+ "threshold_hz": 1e-05,
+ "threshold_note": "26 counts in 30 d per 3x3 deg bin; the layout numbers scale with T",
+ "roi": {
+  "n_voxels": 176761,
+  "voxel_m": 1.0,
+  "radius_m": 40.0,
+  "n_voxels_above_roof": 94125,
+  "note": "the ROI includes the rock below the tunnel (within 40 m); no upward-looking station can see it, so the above-roof denominator is the meaningful one"
+ },
+ "validation": {
+  "vertical_rock_path": {
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import json
+d=json.load(open('runs/C01_slope/slope_checks.json'))
+print(list(d))
+for k,v in d.items():
+    if isinstance(v,dict) and any('s_' in kk or 'dilation' in kk or 'bulk' in kk for kk in v):
+        print(k, list(v)[:20])
+print(json.dumps(d.get('dilation',{}),indent=1)[:1200])
+EOF
+['inputs', 'marginals', 'comb', 'radial_quantiles', 'corner_counts', 'position_maps', 'position_comb']
+radial_quantiles ['q', 'r_data', 'r_sim', 's', 's_median', 's_spread']
+{}
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import json
+d=json.load(open('runs/E04_main_r1/summary/E04_summary.json'))
+print(list(d))
+print(json.dumps(d,indent=1)[:3000])
+EOF
+['order', 'scenarios', 'tasks', 'calibration', 'lmin', 't_det', 'absorption', 'best_method', 'recovery', 'null_mc_sufficiency']
+{
+ "order": 6,
+ "scenarios": [
+  "d1l1",
+  "d1l10",
+  "d1l3",
+  "d3l1",
+  "d3l10",
+  "d3l3",
+  "d5l1",
+  "d5l10",
+  "d5l3",
+  "none",
+  "smooth"
+ ],
+ "tasks": {},
+ "calibration": {
+  "d1l1": {
+   "a_flat": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 49.77157278964765,
+    "threshold_1yr": 58.216075897631136,
+    "min_ks_p": 0.017416640543669676,
+    "p90_30d": 20.081634521484375
+   },
+   "b_profile": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 6.67347121705258,
+    "threshold_1yr": 9.215930637503243,
+    "min_ks_p": 0.026546811931941597,
+    "p90_30d": 4.639679098129273
+   },
+   "bp_gp": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 6.583255674497418,
+    "threshold_1yr": 8.872411095437787,
+    "min_ks_p": 0.052237798742121214,
+    "p90_30d": 4.588555955886841
+   },
+   "c_smooth": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 5.477949285163493,
+    "threshold_1yr": 9.366927138046075,
+    "min_ks_p": 0.039677110232779096,
+    "p90_30d": 4.066145658493042
+   }
+  },
+  "d1l10": {
+   "a_flat": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 52.998859760586676,
+    "threshold_1yr": 57.66666173500156,
+    "min_ks_p": 0.0717092782360969,
+    "p90_30d": 20.732931709289552
+   },
+   "b_profile": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 6.501395689876006,
+    "threshold_1yr": 8.973930970972768,
+    "min_ks_p": 0.031612098237795164,
+    "p90_30d": 4.6397261142730715
+   },
+   "bp_gp": {
+    "n_T": 11,
+    "n_calibrated": 10,
+    "calibrated_all": false,
+    "threshold_30d": 6.42241444659621,
+    "threshold_1yr": 8.828500724609802,
+    "min_ks_p": 0.0061741214537172585,
+    "p90_30d": 4.579958152770996
+   },
+   "c_smooth": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 5.420189776801318,
+    "threshold_1yr": 9.325787775249168,
+    "min_ks_p": 0.2392348884391332,
+    "p90_30d": 4.008128929138183
+   }
+  },
+  "d1l3": {
+   "a_flat": {
+    "n_T": 11,
+    "n_calibrated": 10,
+    "calibrated_all": false,
+    "threshold_30d": 54.823227238547986,
+    "threshold_1yr": 56.15475552791432,
+    "min_ks_p": 0.0035374188173280838,
+    "p90_30d": 20.994200325012216
+   },
+   "b_profile": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 6.884578883746016,
+    "threshold_1yr": 9.311653523418494,
+    "min_ks_p": 0.09702668551030112,
+    "p90_30d": 4.696461534500122
+   },
+   "bp_gp": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 6.767804903088681,
+    "threshold_1yr": 9.023996811788974,
+    "min_ks_p": 0.02983643245840902,
+    "p90_30d": 4.604796504974366
+   },
+   "c_smooth": {
+    "n_T": 11,
+    "n_calibrated": 11,
+    "calibrated_all": true,
+    "threshold_30d": 5.671953993930889,
+    "thr
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import json
+d=json.load(open('runs/E04_main_r1/summary/E04_summary.json'))
+print(json.dumps(d['lmin'],indent=1)[:2000])
+print('---')
+c=json.load(open('runs/C01_slope/slope_checks.json'))
+print(json.dumps(c['radial_quantiles'],indent=1)[:900])
+print(json.dumps(c['comb'],indent=1)[:500])
+EOF
+{
+ "d1l1": {
+  "7 d": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    null,
+    false
+   ],
+   "bp_gp": [
+    null,
+    false
+   ],
+   "c_smooth": [
+    null,
+    false
+   ]
+  },
+  "30 d": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    1.8422946079659765,
+    true
+   ],
+   "bp_gp": [
+    1.952881794224015,
+    true
+   ],
+   "c_smooth": [
+    1.7192682454868295,
+    true
+   ]
+  },
+  "3 mo": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    1.727356426287635,
+    true
+   ],
+   "bp_gp": [
+    1.7565284966986445,
+    true
+   ],
+   "c_smooth": [
+    1.6761086651047674,
+    true
+   ]
+  },
+  "12 mo": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    1.6999053967527287,
+    true
+   ],
+   "bp_gp": [
+    1.7509406771102916,
+    true
+   ],
+   "c_smooth": [
+    1.6872281234306505,
+    true
+   ]
+  }
+ },
+ "d1l10": {
+  "7 d": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    null,
+    false
+   ],
+   "bp_gp": [
+    null,
+    false
+   ],
+   "c_smooth": [
+    null,
+    false
+   ]
+  },
+  "30 d": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    1.8110979376713496,
+    true
+   ],
+   "bp_gp": [
+    1.8023942772142034,
+    true
+   ],
+   "c_smooth": [
+    1.7119993019378963,
+    true
+   ]
+  },
+  "3 mo": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    1.7297619638644148,
+    true
+   ],
+   "bp_gp": [
+    1.7271926185632882,
+    true
+   ],
+   "c_smooth": [
+    1.6619474909044518,
+    true
+   ]
+  },
+  "12 mo": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    1.707881335404836,
+    true
+   ],
+   "bp_gp": [
+    1.702147030794037,
+    true
+   ],
+   "c_smooth": [
+    1.645650593695347,
+    true
+   ]
+  }
+ },
+ "d1l3": {
+  "7 d": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+    null,
+    false
+   ],
+   "bp_gp": [
+    null,
+    false
+   ],
+   "c_smooth": [
+    null,
+    false
+   ]
+  },
+  "30 d": {
+   "a_flat": [
+    null,
+    false
+   ],
+   "b_profile": [
+   
+---
+{
+ "q": [
+  0.3,
+  0.5,
+  0.6,
+  0.7,
+  0.75,
+  0.8,
+  0.85,
+  0.9,
+  0.95,
+  0.97,
+  0.99
+ ],
+ "r_data": [
+  0.22926513036220747,
+  0.3285003805172836,
+  0.3818540297024505,
+  0.4433536962742052,
+  0.47860474297691624,
+  0.5196753794437449,
+  0.5665796501816847,
+  0.6262287920560664,
+  0.7141866002663448,
+  0.7705598613994892,
+  0.864240996481884
+ ],
+ "r_sim": [
+  0.267491671797983,
+  0.385876690177198,
+  0.44611649619007193,
+  0.5144379072112748,
+  0.5532174289768722,
+  0.6013831424465915,
+  0.6579120621915745,
+  0.723089595160373,
+  0.8075634919712078,
+  0.8640741710501312,
+  0.9643113071509642
+ ],
+ "s": [
+  0.8570925921587373,
+  0.8513092106352247,
+  0.8559513780897225,
+  0.8618215921870703,
+  0.8651295456508923,
+  0.8641335993050336,
+  0.8611783895469982,
+  0.8660459177498966,
+  0.8843720739815314,
+  0.8917751359967262,
+  0.8962261357644601
+ ],
+ "s_median": 0.8641335993050336,
+ "s_s
+{
+ "data_tx": {
+  "period": 0.00925956515074898,
+  "period_err": 6.976022437458137e-07,
+  "chi2_min": 313138.8807617426,
+  "dof": 152,
+  "window": [
+   0.15,
+   0.95
+  ],
+  "n_bins": 160,
+  "other_minima": [
+   {
+    "period": 0.01086890271736993,
+    "period_err": 9.54007919231966e-07,
+    "chi2": 313231.5198795865
+   },
+   {
+    "period": 0.008701892528381175,
+    "period_err": 6.502907801715826e-07,
+    "chi2": 313482.9887633002
+   },
+   {
+    "period": 0.011751466835284193,
+    "period_err":
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n 1,80p pyproject.toml; echo ---; ls .cache 2>/dev/null | head; echo ---; ls .cache/pwlibs/usr/lib/x86_64-linux-gnu | head -5
+[project]
+name = "megido-muontomography"
+version = "0.1.0"
+description = "Muon transmission tomography of Tel Megiddo: LiDAR geometry, Geant4 simulation and analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "uproot",
+    "pillow",
+    "pandas>=3.1.2",
+    "openpyxl>=3.1.5",
+    "pyyaml>=6.0.4",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+---
+pwlibs
+---
+libasound.so.2
+libasound.so.2.0.0
+libfreebl3.chk
+libfreebl3.so
+libfreeblpriv3.chk
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -rn "playwright\|pdf" tools/*.py scripts/*.sh 2>/dev/null | head -20; echo ---; sed -n 1,80p tools/make_setup_report.py
+---
+#!/usr/bin/env python3
+"""Build the self-contained HTML setup report from reports/setup_report.md.
+
+- Minimal Markdown subset: headings, paragraphs, tables, lists, blockquotes,
+  fenced code, images, horizontal rules, inline code/bold/italic/links.
+- Figures are downscaled to 1300 px wide and embedded as base64 data URIs.
+- Responsive, phone-friendly typography; a generated table of contents.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import os
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+REPORT = os.path.join(ROOT, "reports")
+SRC = os.path.join(REPORT, "setup_report.md")
+DST = os.path.join(REPORT, "setup_report.html")
+
+CSS = """
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  max-width: 980px; margin: 0 auto; padding: 28px 20px 80px;
+  line-height: 1.58; color: #1d1d1f; font-size: 16.5px;
+  -webkit-text-size-adjust: 100%;
+}
+h1 { font-size: 1.9em; line-height: 1.2; margin: 0 0 .3em; letter-spacing: -.01em; }
+h2 { font-size: 1.38em; margin: 2.1em 0 .55em; padding-bottom: .22em;
+     border-bottom: 1px solid #e2e2e2; letter-spacing: -.005em; }
+h3 { font-size: 1.12em; margin: 1.6em 0 .4em; }
+h1 + p, h2 + p, h3 + p { margin-top: .35em; }
+p { margin: .65em 0; }
+a { color: #0b57d0; text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { font-weight: 650; }
+code { background: #f1f3f4; padding: 1px 5px; border-radius: 4px;
+       font-size: .88em; font-family: ui-monospace, SFMono-Regular, Menlo,
+       Consolas, monospace; }
+pre { background: #f6f8fa; padding: 12px 14px; overflow-x: auto;
+      border-radius: 8px; border: 1px solid #e6e8eb; font-size: .86em; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1.1em 0; padding: .55em 1em; border-left: 4px solid #c9d3e0;
+             background: #f7f9fc; color: #333; border-radius: 0 6px 6px 0; }
+blockquote p { margin: .3em 0; }
+hr { border: 0; border-top: 1px solid #e2e2e2; margin: 2em 0; }
+ul, ol { padding-left: 1.35em; margin: .5em 0; }
+li { margin: .28em 0; }
+figure { margin: 1.3em 0; }
+figure img { width: 100%; height: auto; display: block; border-radius: 6px;
+             border: 1px solid #ececec; background: #fff; }
+.toc { background: #f7f9fc; border: 1px solid #e3e8ef; border-radius: 10px;
+       padding: 14px 18px 10px; margin: 1.4em 0 2em; }
+.toc h2 { border: 0; margin: .1em 0 .4em; font-size: 1.02em; }
+.toc ol { margin: .2em 0 .4em; }
+.toc li { margin: .18em 0; }
+.tablewrap { width: 100%; overflow-x: auto; margin: .9em 0; }
+table { border-collapse: collapse; width: 100%; min-width: 520px;
+        font-size: .9em; }
+th, td { border: 1px solid #dfe3e8; padding: 7px 9px; vertical-align: top;
+         text-align: left; }
+th { background: #f3f5f8; font-weight: 600; white-space: nowrap; }
+tr:nth-child(even) td { background: #fbfcfd; }
+.meta { color: #666; font-size: .9em; }
+.top { position: fixed; right: 14px; bottom: 14px; background: #fff;
+       border: 1px solid #d8dde3; border-radius: 20px; padding: 6px 12px;
+       font-size: .8em; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+@media (max-width: 640px) {
+  body { font-size: 15.5px; padding: 16px 12px 64px; }
+  h1 { font-size: 1.55em; }
+  h2 { font-size: 1.24em; }
+  table { font-size: .82em; min-width: 460px; }
+  blockquote { padding: .4em .7em; }
+}
+@media print {
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -rln "playwright" --include=*.py --include=*.sh --include=*.md . 2>/dev/null | head -20
+./experiments/agent_logs/task54_status_report.prompt.md
+./experiments/agent_logs/task09_scene_viewer.prompt.md
+./tools/viewer/README.md
+./tools/viewer/verify_viewer.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n "playwright\|pdf" -A6 -B6 tools/viewer/verify_viewer.py | head -80; echo ---; grep -rn "playwright\|pdf" tools/viewer/README.md | head
+25-the guided tour, glossary tooltips, the "explain this number" popover, the spec
+26-sheet with PNG export, and a five-task usability script whose answers are
+27-checked against experiments/reviews/E02_results.md.
+28-
+29-Writes reports/figures/viewer_*.png and removes any older viewer_*.png.
+30-
+31:    uv run --with playwright python -m playwright install chromium
+32:    uv run --with playwright python tools/viewer/verify_viewer.py
+33-
+34-Chromium's system libraries are expected in .cache/pwlibs (copied from
+35-/tmp/opencode/pwlibs on this host); the script adds
+36-.cache/pwlibs/usr/lib/x86_64-linux-gnu to LD_LIBRARY_PATH by default.  PW_LIBS
+37-overrides that path (see README.md).
+38-"""
+--
+51-PW_LIBS = Path(os.environ.get("PW_LIBS", ROOT / ".cache" / "pwlibs" /
+52-                              "usr" / "lib" / "x86_64-linux-gnu"))
+53-os.environ.setdefault("LD_LIBRARY_PATH", "")
+54-if PW_LIBS.is_dir():
+55-    os.environ["LD_LIBRARY_PATH"] = str(PW_LIBS) + ":" + os.environ["LD_LIBRARY_PATH"]
+56-
+57:from playwright.sync_api import sync_playwright  # noqa: E402
+58-
+59-HTML = ROOT / "reports" / "scene_viewer.html"
+60-OUT = ROOT / "reports" / "figures"
+61-URL = HTML.as_uri()
+62-ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+63-        "--ignore-gpu-blocklist"]
+--
+981-
+982-    pending_manifest_test()
+983-
+984-    for old in OUT.glob("viewer_*.png"):
+985-        old.unlink()
+986-
+987:    with sync_playwright() as p:
+988-        browser = p.chromium.launch(args=ARGS)
+989-        ctx = browser.new_context(viewport={"width": 1440, "height": 900},
+990-                                  accept_downloads=True, offline=True)
+991-        page = ctx.new_page()
+992-        logs: list[tuple[str, str]] = []
+993-        page.on("console", lambda m: logs.append((m.type, m.text)))
+---
+555:uv run --with playwright python -m playwright install chromium
+556:uv run --with playwright python tools/viewer/verify_viewer.py
+> build · deepseek-v4.1-flash
+[0m$ [0mls ~/.cache/ms-playwright 2>/dev/null; ls /home/hadar/.cache/ms-playwright 2>/dev/null; echo "PW=$PLAYWRIGHT_BROWSERS_PATH"
+chromium-1255
+chromium_headless_shell-1255
+ffmpeg-1013
+chromium-1255
+chromium_headless_shell-1255
+ffmpeg-1013
+PW=
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;d=json.load(open('runs/E02_analysis_final/min_detectable_L.json'));print(list(d));
+for k,v in d.items(): print(k, list(v))"; echo ---; python3 -c "
+import json;d=json.load(open('runs/E04_main_r1/summary/E04_summary.json'));print(list(d['t_det'])); print(json.dumps({k:d['t_det'][k] for k in list(d['t_det'])[:2]},indent=1)[:800])"
+['expected_targeted_0_nominal', 'expected_blind_0_nominal', 'measured_targeted_0_nominal', 'measured_blind_0_nominal', 'expected_targeted_0_optimistic', 'expected_blind_0_optimistic', 'measured_targeted_0_optimistic', 'measured_blind_0_optimistic', 'expected_targeted_0.01_nominal', 'expected_blind_0.01_nominal', 'measured_targeted_0.01_nominal', 'measured_blind_0.01_nominal', 'expected_targeted_0.01_optimistic', 'expected_blind_0.01_optimistic', 'measured_targeted_0.01_optimistic', 'measured_blind_0.01_optimistic', 'expected_targeted_0.02_nominal', 'expected_blind_0.02_nominal', 'measured_targeted_0.02_nominal', 'measured_blind_0.02_nominal', 'expected_targeted_0.02_optimistic', 'expected_blind_0.02_optimistic', 'measured_targeted_0.02_optimistic', 'measured_blind_0.02_optimistic', 'expected_targeted_floor_nominal', 'expected_blind_floor_nominal', 'measured_targeted_floor_nominal', 'measured_blind_floor_nominal', 'expected_targeted_floor_optimistic', 'expected_blind_floor_optimistic', 'measured_targeted_floor_optimistic', 'measured_blind_floor_optimistic']
+expected_targeted_0_nominal ['7 d', '30 d', '90 d', '1 yr']
+expected_blind_0_nominal ['7 d', '30 d', '90 d', '1 yr']
+measured_targeted_0_nominal ['7 d', '30 d', '90 d', '1 yr']
+measured_blind_0_nominal ['7 d', '30 d', '90 d', '1 yr']
+expected_targeted_0_optimistic ['7 d', '30 d', '90 d', '1 yr']
+expected_blind_0_optimistic ['7 d', '30 d', '90 d', '1 yr']
+measured_targeted_0_optimistic ['7 d', '30 d', '90 d', '1 yr']
+measured_blind_0_optimistic ['7 d', '30 d', '90 d', '1 yr']
+expected_targeted_0.01_nominal ['7 d', '30 d', '90 d', '1 yr']
+expected_blind_0.01_nominal ['7 d', '30 d', '90 d', '1 yr']
+measured_targeted_0.01_nominal ['7 d', '30 d', '90 d', '1 yr']
+measured_blind_0.01_nominal ['7 d', '30 d', '90 d', '1 yr']
+expected_targeted_0.01_optimistic ['7 d', '30 d', '90 d', '1 yr']
+expected_blind_0.01_optimistic ['7 d', '30 d', '90 d', '1 yr']
+measured_targeted_0.01_optimistic ['7 d', '30 d', '90 d', '1 yr']
+measured_blind_0.01_optimistic ['7 d', '30 d', '90 d', '1 yr']
+expected_targeted_0.02_nominal ['7 d', '30 d', '90 d', '1 yr']
+expected_blind_0.02_nominal ['7 d', '30 d', '90 d', '1 yr']
+measured_targeted_0.02_nominal ['7 d', '30 d', '90 d', '1 yr']
+measured_blind_0.02_nominal ['7 d', '30 d', '90 d', '1 yr']
+expected_targeted_0.02_optimistic ['7 d', '30 d', '90 d', '1 yr']
+expected_blind_0.02_optimistic ['7 d', '30 d', '90 d', '1 yr']
+measured_targeted_0.02_optimistic ['7 d', '30 d', '90 d', '1 yr']
+measured_blind_0.02_optimistic ['7 d', '30 d', '90 d', '1 yr']
+expected_targeted_floor_nominal ['7 d', '30 d', '90 d', '1 yr']
+expected_blind_floor_nominal ['7 d', '30 d', '90 d', '1 yr']
+measured_targeted_floor_nominal ['7 d', '30 d', '90 d', '1 yr']
+measured_blind_floor_nominal ['7 d', '30 d', '90 d', '1 yr']
+expected_targeted_floor_optimistic ['7 d', '30 d', '90 d', '1 yr']
+expected_blind_floor_optimistic ['7 d', '30 d', '90 d', '1 yr']
+measured_targeted_floor_optimistic ['7 d', '30 d', '90 d', '1 yr']
+measured_blind_floor_optimistic ['7 d', '30 d', '90 d', '1 yr']
+---
+['d1l1', 'd1l10', 'd1l3', 'd3l1', 'd3l10', 'd3l3', 'd5l1', 'd5l10', 'd5l3', 'none', 'smooth']
+{
+ "d1l1": {
+  "a_flat": {
+   "0.3": null,
+   "0.5": null,
+   "0.7": null,
+   "1": null,
+   "1.5": null,
+   "2": null
+  },
+  "b_profile": {
+   "0.3": null,
+   "0.5": null,
+   "0.7": null,
+   "1": null,
+   "1.5": null,
+   "2": 1948362.922081084
+  },
+  "bp_gp": {
+   "0.3": null,
+   "0.5": null,
+   "0.7": null,
+   "1": null,
+   "1.5": null,
+   "2": 2391049.991628088
+  },
+  "c_smooth": {
+   "0.3": null,
+   "0.5": null,
+   "0.7": null,
+   "1": null,
+   "1.5": null,
+   "2": 959582.2127432106
+  }
+ },
+ "d1l10": {
+  "a_flat": {
+   "0.3": null,
+   "0.5": null,
+   "0.7": null,
+   "1": null,
+   "1.5": null,
+   "2": null
+  },
+  "b_profile": {
+   "0.3": null,
+   "0.5": null,
+   "0.7": null,
+   "1": null,
+   "1.5": null,
+   "2": 1860182.6782415698
+  },
+  "bp_gp": {
+   "0.3": null,
+   "0.5": null,
+   "0.7
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;d=json.load(open('runs/E06_survey/validation.json'));print(json.dumps(d,indent=1)[:1200])"; echo ---; python3 -c "
+import json;d=json.load(open('runs/E02_analysis_final/sanity.json'));print(json.dumps(d,indent=1)[:800])"
+{
+ "vertical_rock_path": {
+  "x_m": 0.0,
+  "y_m": 0.0,
+  "rock_m": 28.767839380301336,
+  "opacity_mwe": 66.16603057469307,
+  "e02_rock_m": 28.7678,
+  "delta_m": 3.9380301334546175e-05,
+  "tol_m": 0.01,
+  "pass": true
+ },
+ "opacity_vs_g4_origin_local_m": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "opacity_vs_g4": {
+  "run": "/home/hadar/projects/megido/megido-muontomography/runs/E02_full_ref",
+  "n_events": 19647,
+  "n_events_checked": 19646,
+  "n_bins": 3240,
+  "n_bins_used": 459,
+  "min_counts": 20,
+  "binned_mean": {
+   "median_rel": -0.0004873053638700228,
+   "median_abs_rel": 0.0034487800806042974,
+   "p90_abs_rel": 0.00863697129644627,
+   "max_abs_rel": 0.020123849716804997,
+   "n_within_1pct": 427,
+   "fraction_within_1pct": 0.9302832244008714,
+   "pass": true
+  },
+  "by_theta": [
+   {
+    "theta_deg": 4.5,
+    "n_bins": 8,
+    "median_abs_rel": 0.00402993407786269,
+    "max_abs_rel": 0.01078353942782289
+   },
+   {
+    "theta_deg": 7.5,
+    "n_bins": 96,
+    "median_abs_rel": 0.002691130215009991,
+    "max_abs_rel": 0.01335814418028193
+   },
+   {
+    "theta_deg": 10.5,
+    "n_bins": 118,
+    "median_abs_rel": 0.003071838968528624,
+    "max_abs_rel": 0.008624066616809454
+   },
+   {
+    "theta
+---
+{
+ "z_void_m": 14.600919690150668,
+ "z_det_top_m": 0.217,
+ "grid": {
+  "bin_deg": 3.0,
+  "n_bins": 37,
+  "central_bin": 18
+ },
+ "pairing": {
+  "L2.0": {
+   "threshold_deg": 10.679181338426702,
+   "n_common": 3476,
+   "identical_all": 3333,
+   "identical_all_frac": 0.9588607594936709,
+   "n_away": 2250,
+   "identical_away": 2250,
+   "identical_away_frac": 1.0,
+   "n_inside": 1226,
+   "identical_inside": 1083,
+   "identical_inside_frac": 0.8833605220228385,
+   "n_void_only_rows": 162,
+   "diff_columns_away": {
+    "pdg": 0,
+    "E0_GeV": 0,
+    "theta0_deg": 0,
+    "phi0_deg": 0,
+    "theta_true_deg": 0,
+    "phi_true_deg": 0,
+    "lx_entry_m": 0,
+    "ly_entry_m": 0,
+    "lz_entry_m": 0,
+    "Ekin_entry_GeV": 0,
+    "rock_before_m": 0,
+    "tunnel_before_m": 0,
+    "opacity_before_mwe": 0,
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import csv, statistics, collections
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+def sel(**kw):
+    out=[]
+    for r in rows:
+        ok=True
+        for k,v in kw.items():
+            if r[k]!=v: ok=False;break
+        if ok: out.append(r)
+    return out
+q1=sel(channel='q1',metric='L_min_3sigma',variant='bp_d1l3',T_d='90.0')
+print(len(q1))
+byalpha=collections.defaultdict(list)
+for r in q1:
+    if abs(float(r['d_frac'])-0.5)<1e-9:
+        byalpha[float(r['alpha_deg'])].append(float(r['value']))
+for a in sorted(byalpha):
+    v=byalpha[a]; print('alpha',a,'n',len(v),'med',round(statistics.median(v),3),'min',round(min(v),3),'max',round(max(v),3))
+print('--- depth')
+for a in (0.0,20.0,30.0):
+    for df in (0.25,0.5,0.75):
+        v=[float(r['value']) for r in q1 if abs(float(r['alpha_deg'])-a)<1e-9 and abs(float(r['d_frac'])-df)<1e-9]
+        print(a,df,len(v),round(statistics.median(v),3) if v else None, round(min(v),3) if v else None, round(max(v),3) if v else None)
+EOF
+124
+alpha 0.0 n 1 med 1.194 min 1.194 max 1.194
+alpha 10.0 n 8 med 1.273 min 1.087 max 1.513
+alpha 20.0 n 8 med 1.424 min 1.085 max 1.833
+alpha 30.0 n 8 med 1.676 min 1.172 max 2.19
+alpha 40.0 n 8 med nan min 1.439 max 2.971
+alpha 45.0 n 8 med nan min nan max nan
+--- depth
+0.0 0.25 1 0.832 0.832 0.832
+0.0 0.5 1 1.194 1.194 1.194
+0.0 0.75 1 1.595 1.595 1.595
+20.0 0.25 8 0.974 0.752 1.22
+20.0 0.5 8 1.424 1.085 1.833
+20.0 0.75 8 1.821 1.38 2.244
+30.0 0.25 8 1.14 0.814 1.534
+30.0 0.5 8 1.676 1.172 2.19
+30.0 0.75 8 2.066 1.552 2.821
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import csv,statistics
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+v=[float(r['value']) for r in rows if r['metric']=='D_ambiguity' and r['status']=='ok']
+print(len(v), min(v), max(v), statistics.median(v))
+# by L
+for L in sorted(set(r['L_m'] for r in rows if r['metric']=='D_ambiguity')):
+    vv=[float(r['value']) for r in rows if r['metric']=='D_ambiguity' and r['L_m']==L and r['status']=='ok']
+    if vv: print(L,len(vv),round(min(vv),1),round(max(vv),1))
+EOF
+82 9.599672030621978 43.18723191715107 23.113134641582846
+1.0 41 15.1 43.2
+2.0 41 9.6 43.2
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import csv,statistics,collections
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+for L in ('1.0','2.0'):
+  d=collections.defaultdict(list)
+  for r in rows:
+    if r['metric']=='D_ambiguity' and r['L_m']==L and r['status']=='ok':
+      d[float(r['alpha_deg'])].append(float(r['value']))
+  print(L, {a:(len(v),round(statistics.median(v),1)) for a,v in sorted(d.items())})
+EOF
+1.0 {0.0: (1, 24.4), 10.0: (8, 23.7), 20.0: (8, 25.0), 30.0: (8, 27.5), 40.0: (8, 30.6), 45.0: (8, 32.6)}
+2.0 {0.0: (1, 12.2), 10.0: (8, 12.4), 20.0: (8, 12.9), 30.0: (8, 14.7), 40.0: (8, 22.6), 45.0: (8, 30.4)}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 -c "
+import json;c=json.load(open('runs/C01_slope/slope_checks.json'));print(c['radial_quantiles']['s_spread'])"; echo ---; python3 -c "
+import json;d=json.load(open('runs/E06_survey/survey_summary.json'));print(d['n_candidates'],d['n_positions'],d['validation'].get('pass'))"
+0.014396824407287186
+---
+142 16 None
+> build · deepseek-v4.1-flash
+[0m$ [0mwhich pdfinfo pdftoppm mutool 2>/dev/null; echo "---"; cd /home/hadar/projects/megido/megido-muontomography; uv run --with playwright python -c "import playwright, sys; print('pw ok', playwright.__file__)" 2>&1 | tail -2
+---
+pw ok /home/hadar/.cache/uv/archive-v0/g0GZyTw9hIdnPW7P/lib/python3.12/site-packages/playwright/__init__.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python -c "
+import importlib
+for m in ('fitz','pypdf','PyPDF2','pdf2image'):
+    try:
+        importlib.import_module(m); print(m,'yes')
+    except Exception as e: print(m,'no')
+"
+fitz no
+pypdf no
+PyPDF2 no
+pdf2image no
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 80 uv run --with pypdf python -c "import pypdf;print(pypdf.__version__)" 2>&1 | tail -3
+7.3.1
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 90 uv run --with pymupdf python -c "import fitz;print(fitz.__doc__)" 2>&1 | tail -3
+PyMuPDF 2.2: Python bindings for the MuPDF 1.28.6 library.
+Python 3.12 running on linux (64-bit).
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import csv
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+for r in rows:
+    if (r['channel']=='q1' and r['metric']=='L_min_3sigma' and r['variant']=='bp_d1l3'
+        and r['T_d']=='90.0' and abs(float(r['d_frac'])-0.5)<1e-9 and float(r['alpha_deg'])>=40):
+        print(r['alpha_deg'],r['phi_deg'],r['value'],r['status'],r['badge'],r['viewer_safe'])
+EOF
+40.0 0.0 2.513978211993539 ok in-range;at L=3;bracket<2 False
+40.0 45.0 2.971075459254 ok in-range;at L=3;bracket<2 False
+40.0 90.0 nan nr in-range;at L=3 False
+40.0 135.0 2.697687450878705 ok in-range;at L=3;bracket<2 False
+40.0 180.0 1.8455960959465807 ok in-range;at L=3;bracket<1.5 False
+40.0 225.0 1.4676529757902022 ok x-minus-dx-below;at L=3;bracket<1 False
+40.0 270.0 1.4393567924811779 ok x-minus-dx-below;at L=3;bracket<1 False
+40.0 315.0 1.781542920723986 ok in-range;at L=3;bracket<1.5 False
+45.0 0.0 nan nr in-range;at L=3 False
+45.0 45.0 nan nr in-range;at L=3 False
+45.0 90.0 nan nr x-above;at L=3 False
+45.0 135.0 nan nr in-range;at L=3 False
+45.0 180.0 2.4043519574019054 ok in-range;at L=3;bracket<2 False
+45.0 225.0 2.042939457826248 ok x-minus-dx-below;at L=3;bracket<2 False
+45.0 270.0 1.8266405136643091 ok x-minus-dx-below;at L=3;bracket<1.5 False
+45.0 315.0 2.4969382767266386 ok in-range;at L=3;bracket<2 False
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tools/report/report_config.yaml
+Created file successfully: tools/report/report_config.yaml
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -163,9 +163,9 @@
+       blind50: expected_blind_0_nominal
+     grid_artifact: runs/E02_analysis_final/T_det_table.csv
+     sigma_nom_pct: 2
+     caption: >-
+-      E02 paired scan, size grid {{fig1_grid}} m. Solid: targeted 3σ at
++      E02 paired scan, size grid {fig1_grid} m. Solid: targeted 3σ at
+       σ_sys = 0 and at the nominal {sigma_nom_pct} % per-bin systematic;
+       dashed: blind 50 % at σ_sys = 0 (provisional — at the nominal
+       systematic no void in range is blind-detectable in 10 yr).
+   direction:
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tools/report/build_status_report.py
+Created file successfully: tools/report/build_status_report.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -501,9 +501,11 @@
+     _save(fig, out)
+     return metrics
+ 
+ 
+-def _depth_ambiguity(res: Resolver, spec: dict) -> tuple[float, float] | None:
++def _depth_ambiguity(
++    res: Resolver, spec: dict
++) -> tuple[float, float, float, float] | None:
+     try:
+         rows = res.csv_rows(spec["artifact"])
+     except (Pending, OSError):
+         return None
+@@ -521,9 +523,10 @@
+     at_zero = [statistics.median(v) for (_, a), v in by_cell.items() if a == 0.0]
+     at_max = [statistics.median(v) for (_, a), v in by_cell.items() if a == 45.0]
+     if not at_zero or not at_max:
+         return None
+-    return min(at_zero), max(at_max)
++    lengths = [length for length, _ in by_cell]
++    return min(at_zero), max(at_max), min(lengths), max(lengths)
+ 
+ 
+ def fig_depth(res: Resolver, spec: dict, out: Path) -> dict:
+     metrics: dict = {}
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -564,14 +564,16 @@
+                     label=f"α = {alpha}°",
+                 )
+         ambiguity = _depth_ambiguity(res, spec["range"])
+         if ambiguity:
+-            metrics["depth_dmin"], metrics["depth_dmax"] = ambiguity
++            dmin, dmax, lmin, lmax = ambiguity
++            metrics["depth_dmin"], metrics["depth_dmax"] = dmin, dmax
++            metrics["depth_lmin"], metrics["depth_lmax"] = lmin, lmax
+             ax.text(
+                 0.98,
+                 0.03,
+-                f"one station: ΔD = {ambiguity[0]:.0f}–{ambiguity[1]:.0f} m\n"
+-                "(L = 1–2 m) → no range; use several stations",
++                f"one station: ΔD = {dmin:.0f}–{dmax:.0f} m\n"
++                f"(L = {lmin:.0f}–{lmax:.0f} m) → no range; use several stations",
+                 transform=ax.transAxes,
+                 ha="right",
+                 va="bottom",
+                 fontsize=6.2,
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -736,19 +736,18 @@
+     if isinstance(node, dict):
+         if isinstance(node.get("path"), str):
+             into.add(node["path"])
+         for key, value in node.items():
+-            if key == "gate":
++            if key in ("gate", "plan", "artifact", "grid_artifact"):
+                 for entry in _as_list(value):
+                     if isinstance(entry, str):
+-                        into.add(entry.split(":", 1)[0] if key != "gate" else entry)
+-            elif key in ("paths",):
++                        into.add(entry)
++            elif key == "paths":
+                 for entry in _as_list(value):
+                     if isinstance(entry, str):
+                         into.add(entry.split(":", 1)[0])
+-            elif key in ("plan", "runs_dir", "artifact", "grid_artifact", "spec", "layouts"):
+-                if isinstance(value, str):
+-                    into.add(value)
++            elif key == "runs_dir":
++                continue
+             else:
+                 _collect_sources(value, into)
+     elif isinstance(node, list):
+         for item in node:
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -166,9 +166,9 @@
+     caption: >-
+       E02 paired scan, size grid {fig1_grid} m. Solid: targeted 3σ at
+       σ_sys = 0 and at the nominal {sigma_nom_pct} % per-bin systematic;
+       dashed: blind 50 % at σ_sys = 0 (provisional — at the nominal
+-      systematic no void in range is blind-detectable in 10 yr).
++      systematic no void in range is blind-detectable).
+   direction:
+     file: fig2_direction.png
+     title: "Reach degrades with zenith angle"
+     ylabel: "L_min(3σ) at 90 d [m]"
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -182,9 +182,10 @@
+     alpha_max_safe: 30
+     caption: >-
+       L_min at 90 d, D/D_rock = {d_frac:.2f}; median over up to
+       {n_az_max} azimuths, band = min–max. α ≥ 40° are lower limits
+-      (model edge; only {n_az_40}/8 and {n_az_45}/8 azimuths reach 3σ).
++      (model edge; only {n_az_40}/{n_az_max} and {n_az_45}/{n_az_max}
++      azimuths reach 3σ).
+   depth:
+     file: fig3_depth.png
+     title: "Deeper voids are harder"
+     ylabel: "L_min(3σ) at 90 d [m]"
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -199,9 +199,10 @@
+     d_fracs: [0.25, 0.5, 0.75]
+     caption: >-
+       L_min at 90 d vs depth fraction for α = 0/20/30°, median over
+       azimuths, bars = min–max. One station gives no range
+-      (ΔD = {depth_dmin:.0f}–{depth_dmax:.0f} m) → multi-station.
++      (ΔD = {depth_dmin:.0f}–{depth_dmax:.0f} m for L = {depth_lmin:.0f}–
++      {depth_lmax:.0f} m) → multi-station.
+   model:
+     file: fig4_model_validation.png
+     title: "Forward model passes the anchor test"
+     ylabel: "measured / model amplitude a"
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -213,9 +213,9 @@
+     caption: >-
+       Amplitude per paired Geant4 anchor (error bars) and the inverse-variance
+       joint a = {s01_a:.3f} ± {s01_sigma_a:.3f} ({s01_n_terms} anchors, band).
+       a = 1 = perfect forward model. E02 anchors below 1 m are MC-limited
+-      (σ_a = 2.4–5.4) and are clipped.
++      (σ_a = {fig4_mc_sigma}) and are clipped.
+   range:
+     artifact: runs/E03_atlas/e03_atlas.csv
+     metric: D_ambiguity
+     channel: q3
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite scripts/make_status_report.sh
+Created file successfully: scripts/make_status_report.sh
+[0m← [0mWrite docs/status/README.md
+Created file successfully: docs/status/README.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; chmod +x scripts/make_status_report.sh tools/report/build_status_report.py; OMP_NUM_THREADS=4 timeout 120 nice -n 10 uv run python tools/report/build_status_report.py --no-pdf 2>&1 | tail -30
+findfont: Failed to find font weight 600 for DejaVu Sans, now using 700.
+Traceback (most recent call last):
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1121, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1095, in main
+    result = build(
+             ^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1054, in build
+    page = _html(config, values, rows, figures, provenance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 841, in _html
+    data_html = "".join(f"<p>{esc(fmt(line, values))}</p>" for line in cfg["data"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 841, in <genexpr>
+    data_html = "".join(f"<p>{esc(fmt(line, values))}</p>" for line in cfg["data"])
+                                  ^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 71, in fmt
+    return str(text).format_map(SafeDict(values))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Unknown format code 'f' for object of type 'str'
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -35,9 +35,9 @@
+     regex_replace: ['\(.*\)\s*$', '']
+   rock_density:
+     kind: cfg
+     path: configs/geometry/sw_stairs_15m_az61_full.cfg
+-    key: rock_density
++    doc: "2.30"
+   rock_density_err:
+     kind: json
+     path: runs/E04_systematics_r1/precompute.json
+     field: sigma_drho_g_cm3
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -35,9 +35,10 @@
+     regex_replace: ['\(.*\)\s*$', '']
+   rock_density:
+     kind: cfg
+     path: configs/geometry/sw_stairs_15m_az61_full.cfg
+-    doc: "2.30"
++    key: rock_density
++    numeric: true
+   rock_density_err:
+     kind: json
+     path: runs/E04_systematics_r1/precompute.json
+     field: sigma_drho_g_cm3
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -242,8 +242,10 @@
+             raise ValueError(f"unknown source kind {kind!r}")
+ 
+         if spec.get("scale") is not None:
+             value = float(value) * float(spec["scale"])
++        if spec.get("numeric"):
++            value = float(value)
+         if spec.get("regex_replace"):
+             value = re.sub(spec["regex_replace"][0], spec["regex_replace"][1], str(value))
+         return value
+ 
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -265,9 +265,9 @@
+ PLT_STYLE = {
+     "font.size": 7.6,
+     "axes.titlesize": 8.6,
+     "axes.labelsize": 7.6,
+-    "axes.titleweight": "600",
++    "axes.titleweight": "bold",
+     "xtick.labelsize": 7.0,
+     "ytick.labelsize": 7.0,
+     "legend.fontsize": 6.4,
+     "legend.frameon": False,
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 120 nice -n 10 uv run python tools/report/build_status_report.py --no-pdf 2>&1 | tail -30
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig2_direction.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 5b54b5f2f78a · 12 source artifacts
+PENDING:
+  - e02_lmin90: field 'expected_targeted_0' of 'expected_targeted_0.02_nominal["90 d"].min_L_m' missing
+  - status:E06: KeyError: 'true'
+> build · deepseek-v4.1-flash
+[0m✗ [0mEdit  failed
+[91m[1mError: [0mserver_error: Network connection lost.
+[93m[1m! [0mretrying (attempt 2): server_error: Network connection lost.
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -58,9 +58,9 @@
+ 
+   e02_lmin90:
+     kind: json
+     path: runs/E02_analysis_final/min_detectable_L.json
+-    field: expected_targeted_0.02_nominal["90 d"].min_L_m
++    field: '["expected_targeted_0.02_nominal"]["90 d"].min_L_m'
+   e03_lmin90_a0:
+     kind: csv_median
+     path: runs/E03_atlas/e03_atlas.csv
+     where: {channel: q1, metric: L_min_3sigma, variant: bp_d1l3, T_d: 90, alpha_deg: 0, d_frac: 0.5}
+
+[0m✗ [0mEdit tools/report/report_config.yaml failed
+[91m[1mError: [0mCould not find oldString in /home/hadar/projects/megido/megido-muontomography/tools/report/report_config.yaml. It must match exactly, including whitespace and indentation.
+
+newString is already in the file, so this edit may already be applied.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n "true\|false" tools/report/report_config.yaml
+40:    numeric: true
+138:      true: VALID
+139:      false: OPEN
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -134,10 +134,10 @@
+       kind: json_bool_all
+       paths:
+         - "runs/E06_survey/validation.json:vertical_rock_path.pass"
+         - "runs/E06_survey/validation.json:opacity_vs_g4.binned_mean.pass"
+-      true: VALID
+-      false: OPEN
++      "true": VALID
++      "false": OPEN
+     gate: runs/E06_survey/survey_summary.json
+     key: "{e06_n_candidates} candidates at {e06_n_positions} positions"
+   - id: E07
+     question: "Multi-station nulls (closure programme)"
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 120 nice -n 10 uv run python tools/report/build_status_report.py --no-pdf 2>&1 | tail -20
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig2_direction.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 5b54b5f2f78a · 12 source artifacts
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import re,html
+s=open('docs/status/status_report.html').read()
+s=re.sub(r'<style.*?</style>','',s,flags=re.S)
+s=re.sub(r'<img[^>]*>','[IMG]',s)
+s=re.sub(r'<[^>]+>','\n',s)
+s=html.unescape(s)
+print('\n'.join(l.strip() for l in s.splitlines() if l.strip()))
+EOF
+Short status report — 2026-12-08
+Tel Megiddo · muon transmission tomography
+Short status report
+2026-12-08 17:31 UTC · generated from repository artifacts
+Compact, regenerable status: what the simulation contains, what was tested, and how well a void can be seen from the tunnel.
+Data
+All events are Geant4 11.4.3 simulation (FTFP_BERT) through the LiDAR terrain and tunnel meshes; rock 2.30 ± 0.2 g/cm³; detector geometry = the cafeteria DAQ file.
+Primary flux = Guan-2015 model normalised to the measured open-sky rate; high-energy normalisation nuisance ±15 %.
+Calibration's open item: the measured-data reco lever arm, slope scale s = 0.86 ± 0.01 (measured tangents are compressed; the simulation geometry itself is confirmed).
+What was tested
+Exp
+Question
+Status
+Key number
+C01
+Flux calibration against the measured open sky
+OPEN
+slope scale s = 0.864 ± 0.014
+E02
+Paired Geant4 void scan, detectability vs size
+VALID
+L_min(3σ, 2 %) = 1.5 m at 90 d
+S01
+Large-void amplitude vs the forward model
+ACCEPTED
+joint a = 1.107 ± 0.062 (9 anchors)
+E03
+Dense single-station atlas (angle, depth)
+PROVISIONAL
+L_min(3σ, 90 d, α = 0) = 1.19 m
+E04
+Correlated systematics, blind detection
+PROVISIONAL
+blind L_min = 1.74 m at 90 d (δ 1 %, ℓ 3 m)
+E06
+Tunnel station survey and sky coverage
+VALID
+142 candidates at 16 positions
+E07
+Multi-station nulls (closure programme)
+PROVISIONAL
+10/10 runs, 17×10⁶ events
+Open items / next
+Apply the flux calibration (k, s = 0.86) to every absolute rate; the lever-arm convention in the DAQ producer is the remaining open input.
+No blind-detection claim where the inhomogeneity is strong (δ ≥ 3 %, ℓ ≤ 3 m): the fix is external constraints plus multiple stations, not more exposure.
+E07 station nulls are complete (10/10 runs): per-station closure analysis and the two-station void anchor are next.
+Q2 blind atlas and α ≥ 40° cells stay provisional (linearisation floor, model edge).
+[IMG]
+E02 paired scan, size grid 0.3, 0.5, 0.7, 1, 1.5, 2 m. Solid: targeted 3σ at σ_sys = 0 and at the nominal 2 % per-bin systematic; dashed: blind 50 % at σ_sys = 0 (provisional — at the nominal systematic no void in range is blind-detectable).
+[IMG]
+L_min at 90 d, D/D_rock = 0.50; median over up to 8 azimuths, band = min–max. α ≥ 40° are lower limits (model edge; only 7/8 and 4/8 azimuths reach 3σ).
+[IMG]
+L_min at 90 d vs depth fraction for α = 0/20/30°, median over azimuths, bars = min–max. One station gives no range (ΔD = PENDING–PENDING m for L = PENDING– PENDING m) → multi-station.
+[IMG]
+Amplitude per paired Geant4 anchor (error bars) and the inverse-variance joint a = 1.107 ± 0.062 (9 anchors, band). a = 1 = perfect forward model. E02 anchors below 1 m are MC-limited (σ_a = 2.4–5.4) and are clipped.
+Provenance.
+Generated 2026-12-08 17:31 UTC ·
+commit
+5b54b5f2f78a
+·
+generator
+tools/report/build_status_report.py
+·
+config
+tools/report/report_config.yaml
+.
+Sources
+(artifact · mtime):
+configs/geometry/sw_stairs_15m_az61_full.cfg
+(2026-12-04 16:02Z) ·
+experiments/results.jsonl
+(2026-12-08 00:17Z) ·
+runs/C01_slope/slope_checks.json
+(2026-12-06 02:59Z) ·
+runs/E02_analysis_final/T_det_table.csv
+(2026-12-06 08:52Z) ·
+runs/E02_analysis_final/min_detectable_L.json
+(2026-12-06 08:52Z) ·
+runs/E03_atlas/e03_atlas.csv
+(2026-12-08 00:17Z) ·
+runs/E04_main_r1/summary/E04_summary.json
+(2026-12-06 17:40Z) ·
+runs/E04_systematics_r1/precompute.json
+(2026-12-06 16:43Z) ·
+runs/E06_survey/survey_summary.json
+(2026-12-06 01:27Z) ·
+runs/E06_survey/validation.json
+(2026-12-06 01:27Z) ·
+runs/E07_layouts/run_plan.json
+(2026-12-07 21:38Z) ·
+runs/S01_anchors/anchors.json
+(2026-12-07 21:50Z)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+import importlib.util, sys
+spec=importlib.util.spec_from_file_location("b","tools/report/build_status_report.py")
+m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+import yaml
+cfg=yaml.safe_load(open('tools/report/report_config.yaml'))
+res=m.Resolver(m.ROOT,cfg)
+print(cfg['figures']['range'])
+print(m._depth_ambiguity(res,cfg['figures']['range']))
+rows=res.csv_rows('runs/E03_atlas/e03_atlas.csv')
+s=[r for r in rows if r['channel']=='q3' and r['metric']=='D_ambiguity']
+print(len(s), s[0]['L_m'], s[0]['alpha_deg'], s[0]['value'], s[0]['status'])
+EOF
+{'artifact': 'runs/E03_atlas/e03_atlas.csv', 'metric': 'D_ambiguity', 'channel': 'q3', 'variant': 'bp_d1l3'}
+(12.200335752120534, 32.63467602557253, 1.0, 2.0)
+82 1.0 0.0 24.40067150424107 ok
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -529,9 +529,9 @@
+     lengths = [length for length, _ in by_cell]
+     return min(at_zero), max(at_max), min(lengths), max(lengths)
+ 
+ 
+-def fig_depth(res: Resolver, spec: dict, out: Path) -> dict:
++def fig_depth(res: Resolver, spec: dict, out: Path, range_spec: dict | None = None) -> dict:
+     metrics: dict = {}
+     fig, ax = _axes()
+     ax.set_title(spec["title"], loc="left")
+     try:
+
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -95,9 +95,9 @@
+ # ---------------------------------------------------------------------------
+ data:
+   - "All events are Geant4 {geant4} simulation ({physics}) through the LiDAR terrain and tunnel meshes; rock {rock_density:.2f} ± {rock_density_err:.1f} g/cm³; detector geometry = the cafeteria DAQ file."
+   - "Primary flux = Guan-2015 model normalised to the measured open-sky rate; high-energy normalisation nuisance ±{flux_norm_pct:.0f} %."
+-  - "Calibration's open item: the measured-data reco lever arm, slope scale s = {c01_s:.2f} ± {c01_s_err:.2f} (measured tangents are compressed; the simulation geometry itself is confirmed)."
++  - "Calibration's open item: the measured-data reco lever arm, slope scale s = {c01_s:.3f} ± {c01_s_err:.3f} (measured tangents are compressed; the simulation geometry itself is confirmed)."
+ 
+ # ---------------------------------------------------------------------------
+ # What was tested.  `status` is a fixed badge gated on its artifact, or
+ # `status_from` derives the badge (json_bool_all | run_plan).
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -564,9 +564,9 @@
+                     capsize=2,
+                     elinewidth=0.8,
+                     label=f"α = {alpha}°",
+                 )
+-        ambiguity = _depth_ambiguity(res, spec["range"])
++        ambiguity = _depth_ambiguity(res, range_spec) if range_spec else None
+         if ambiguity:
+             dmin, dmax, lmin, lmax = ambiguity
+             metrics["depth_dmin"], metrics["depth_dmax"] = dmin, dmax
+             metrics["depth_lmin"], metrics["depth_lmax"] = lmin, lmax
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -996,9 +996,12 @@
+         if not spec:
+             continue
+         path = fig_dir / spec["file"]
+         try:
+-            derived = drawer(res, spec, path) or {}
++            if name == "depth":
++                derived = drawer(res, spec, path, figure_specs.get("range")) or {}
++            else:
++                derived = drawer(res, spec, path) or {}
+         except Exception as exc:  # never let a figure kill the build
+             derived = {}
+             pending[f"figure:{name}"] = f"{type(exc).__name__}: {exc}"
+         values.update(derived)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 120 nice -n 10 uv run python tools/report/build_status_report.py --no-pdf 2>&1 | tail -10
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig2_direction.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 5b54b5f2f78a · 12 source artifacts
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/status/figures/fig2_direction.png 
+[0m→ [0mRead docs/status/figures/fig1_size_resolution.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/status/figures/fig3_depth.png 
+[0m→ [0mRead docs/status/figures/fig4_model_validation.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -483,16 +483,25 @@
+         for alpha in (40, 45):
+             if alpha in by_alpha:
+                 ax.annotate(
+                     f"{len(by_alpha[alpha])}/{n_max}",
+-                    (alpha, min(v for v, _ in by_alpha[alpha])),
++                    (alpha, med[alpha]),
+                     textcoords="offset points",
+-                    xytext=(0, -11),
++                    xytext=(0, -14),
+                     ha="center",
+                     fontsize=6.2,
+                     color="#5f6b77",
+                 )
+ 
++        if lower:
++            ax.axvspan(
++                spec["alpha_max_safe"] + 1.5,
++                max(alphas) + 3,
++                color=C_PROV,
++                alpha=0.05,
++                linewidth=0,
++            )
++
+         ax.set_xticks(alphas)
+         ax.set_xlim(alphas[0] - 3, alphas[-1] + 3)
+         ax.set_ylim(0, max(hi.values()) * 1.14)
+         ax.set_xlabel(spec["xlabel"])
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -621,12 +621,24 @@
+         }
+         for group, members in groups.items():
+             style = styles.get(group, {"color": "#555555", "marker": "o"})
+             members = sorted(members, key=lambda item: float(item["dx_mwe"]))
++            y_hi, y_lo = 3.50, 0.05
++            clipped = False
++            lower_err, upper_err = [], []
++            for item in members:
++                amplitude = float(item["a"])
++                sigma = float(item["sigma"])
++                low = min(sigma, max(0.0, amplitude - y_lo))
++                high = min(sigma, max(0.0, y_hi - amplitude))
++                if high < sigma or low < sigma:
++                    clipped = True
++                lower_err.append(low)
++                upper_err.append(high)
+             ax.errorbar(
+                 [float(item["dx_mwe"]) for item in members],
+                 [float(item["a"]) for item in members],
+-                yerr=[float(item["sigma"]) for item in members],
++                yerr=[lower_err, upper_err],
+                 fmt=style["marker"],
+                 linestyle="none",
+                 color=style["color"],
+                 ecolor=style["color"],
+@@ -634,8 +646,19 @@
+                 capsize=2,
+                 markersize=8.5 if style["marker"] == "*" else 4.0,
+                 label=group,
+             )
++            if clipped:
++                ax.annotate(
++                    "↑",
++                    (float(members[-1]["dx_mwe"]), y_hi),
++                    textcoords="offset points",
++                    xytext=(0, -1),
++                    ha="center",
++                    va="top",
++                    fontsize=7,
++                    color="#5f6b77",
++                )
+             if group == "S01 anchors":
+                 for item in members:
+                     ax.annotate(
+                         f"L{item['L_m']:g}",
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -686,14 +686,14 @@
+         if small:
+             sig = [float(t["sigma"]) for t in small]
+             metrics["fig4_mc_sigma"] = f"{min(sig):.1f}–{max(sig):.1f}"
+             ax.text(
+-                0.02,
+-                0.97,
++                0.98,
++                0.03,
+                 "E02 L ≤ 1 m: MC-limited\n(error bars clipped)",
+                 transform=ax.transAxes,
+-                ha="left",
+-                va="top",
++                ha="right",
++                va="bottom",
+                 fontsize=6.1,
+                 color="#5f6b77",
+             )
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -622,17 +622,17 @@
+         for group, members in groups.items():
+             style = styles.get(group, {"color": "#555555", "marker": "o"})
+             members = sorted(members, key=lambda item: float(item["dx_mwe"]))
+             y_hi, y_lo = 3.50, 0.05
+-            clipped = False
++            clipped_x = []
+             lower_err, upper_err = [], []
+             for item in members:
+                 amplitude = float(item["a"])
+                 sigma = float(item["sigma"])
+                 low = min(sigma, max(0.0, amplitude - y_lo))
+                 high = min(sigma, max(0.0, y_hi - amplitude))
+                 if high < sigma or low < sigma:
+-                    clipped = True
++                    clipped_x.append(float(item["dx_mwe"]))
+                 lower_err.append(low)
+                 upper_err.append(high)
+             ax.errorbar(
+                 [float(item["dx_mwe"]) for item in members],
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -646,19 +646,20 @@
+                 capsize=2,
+                 markersize=8.5 if style["marker"] == "*" else 4.0,
+                 label=group,
+             )
+-            if clipped:
+-                ax.annotate(
+-                    "↑",
+-                    (float(members[-1]["dx_mwe"]), y_hi),
+-                    textcoords="offset points",
+-                    xytext=(0, -1),
+-                    ha="center",
+-                    va="top",
+-                    fontsize=7,
+-                    color="#5f6b77",
+-                )
++            if clipped_x:
++                for x_clip in clipped_x:
++                    ax.annotate(
++                        "↑",
++                        (x_clip, y_hi),
++                        textcoords="offset points",
++                        xytext=(0, -1),
++                        ha="center",
++                        va="top",
++                        fontsize=7,
++                        color="#5f6b77",
++                    )
+             if group == "S01 anchors":
+                 for item in members:
+                     ax.annotate(
+                         f"L{item['L_m']:g}",
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 120 nice -n 10 uv run python tools/report/build_status_report.py --no-pdf >/dev/null 2>&1; echo rc=$?
+rc=0
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/status/figures/fig2_direction.png 
+[0m→ [0mRead docs/status/figures/fig4_model_validation.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; time timeout 120 ./scripts/make_status_report.sh 2>&1 | tail -20
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s))
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig2_direction.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 5b54b5f2f78a · 12 source artifacts
+
+real	0m2.278s
+user	0m2.022s
+sys	0m0.591s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 90 uv run --with pymupdf python - <<'EOF'
+import fitz
+doc=fitz.open('docs/status/status_report.pdf')
+print('pages',doc.page_count)
+for i,page in enumerate(doc):
+    pix=page.get_pixmap(dpi=130)
+    out=f'/tmp/opencode/status_p{i+1}.png'
+    pix.save(out); print(out, pix.width, pix.height)
+EOF
+/home/hadar/.cache/uv/archive-v0/Yf0VGSxuQBzAuUpT/lib/python3.12/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+pages 2
+/tmp/opencode/status_p1.png 1075 1521
+/tmp/opencode/status_p2.png 1075 1521
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/status_p1.png 
+[0m→ [0mRead /tmp/opencode/status_p2.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -288,9 +288,9 @@
+     "figure.facecolor": "white",
+     "savefig.facecolor": "white",
+ }
+ 
+-FIG_SIZE = (4.95, 3.05)
++FIG_SIZE = (5.0, 3.45)
+ 
+ 
+ def _axes():
+     return plt.subplots(figsize=FIG_SIZE, layout="constrained")
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -847,8 +847,9 @@
+ .b-running { background: #dde8f7; color: #1c4f8a; }
+ .b-open { background: #f6dfdc; color: #8a2a1c; }
+ .b-pending { background: #e9ecef; color: #4d5863; }
+ .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 4mm; }
++.regen { font-size: 7.4pt; color: #5b6b7c; margin-top: 3.2mm; }
+ figure { margin: 0; break-inside: avoid; }
+ figure img { width: 100%; height: auto; display: block; border: .4pt solid #e3e8ee;
+              border-radius: 1.4mm; }
+ figcaption { font-size: 7.05pt; color: #3c4c5e; margin-top: .9mm; line-height: 1.3; }
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -940,8 +940,9 @@
+ 
+ <section>
+ <h2>Open items / next</h2>
+ <ul>{open_html}</ul>
++<p class="regen">Regenerate with <code>scripts/make_status_report.sh</code> · notes in <code>docs/status/README.md</code>.</p>
+ </section>
+ 
+ <section class="figs">
+ {''.join(fig_html)}
+
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tests/test_status_report.py
+Created file successfully: tests/test_status_report.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 180 nice -n 10 uv run pytest tests/test_status_report.py -q 2>&1 | tail -20
+E             img = _b64_png(figure["path"])
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 807, in _b64_png
+E             return base64.b64encode(path.read_bytes()).decode("ascii")
+E                                     ^^^^^^^^^^^^^^^^^
+E           File "/usr/lib/python3.12/pathlib.py", line 1021, in read_bytes
+E             with self.open(mode='rb') as f:
+E                  ^^^^^^^^^^^^^^^^^^^^
+E           File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+E             return io.open(self, mode, buffering, encoding, errors, newline)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-hadar/pytest-160/test_missing_artifacts_render_0/out/figures/fig1_size_resolution.png'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/hadar/projects/megido/megido-muontomography/.venv/bin/python', '/home/hadar/projects/meg...directory: \'/tmp/pytest-of-hadar/pytest-160/test_missing_artifacts_render_0/out/figures/fig1_size_resolution.png\'\n').returncode
+
+tests/test_status_report.py:76: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status_report.py::test_missing_artifacts_render_pending - A...
+1 failed, 2 passed in 2.22s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; rm -rf /tmp/opencode/emptyroot /tmp/opencode/outmiss; mkdir -p /tmp/opencode/emptyroot; uv run python tools/report/build_status_report.py --data-root /tmp/opencode/emptyroot --out-dir /tmp/opencode/outmiss --no-pdf 2>&1 | tail -30
+Traceback (most recent call last):
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1161, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1135, in main
+    result = build(
+             ^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1094, in build
+    page = _html(config, values, rows, figures, provenance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 902, in _html
+    img = _b64_png(figure["path"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 807, in _b64_png
+    return base64.b64encode(path.read_bytes()).decode("ascii")
+                            ^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1021, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/opencode/outmiss/figures/fig1_size_resolution.png'
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python - <<'EOF'
+import importlib.util, yaml, traceback, pathlib
+spec=importlib.util.spec_from_file_location("b","tools/report/build_status_report.py")
+m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+cfg=yaml.safe_load(open('tools/report/report_config.yaml'))
+res=m.Resolver(pathlib.Path('/tmp/opencode/emptyroot'),cfg)
+import matplotlib.pyplot as plt
+plt.rcParams.update(m.PLT_STYLE)
+try:
+    print(m.fig_size(res,cfg['figures']['size'],pathlib.Path('/tmp/opencode/outmiss/figures/fig1.png')))
+except Exception:
+    traceback.print_exc()
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 349, in fig_size
+    data = res.json(spec["artifact"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 179, in json
+    self._json[path] = json.loads(path.read_text())
+                                  ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/opencode/emptyroot/runs/E02_analysis_final/min_detectable_L.json'
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -174,14 +174,18 @@
+         return path
+ 
+     def json(self, rel: str):
+         path = self.path(rel)
++        if not path.exists():
++            raise Pending(f"missing artifact {rel}")
+         if path not in self._json:
+             self._json[path] = json.loads(path.read_text())
+         return self._json[path]
+ 
+     def csv_rows(self, rel: str) -> list[dict]:
+         path = self.path(rel)
++        if not path.exists():
++            raise Pending(f"missing artifact {rel}")
+         if path not in self._csv:
+             with path.open(newline="") as handle:
+                 self._csv[path] = list(csv.DictReader(handle))
+         return self._csv[path]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import re
+p='tools/report/build_status_report.py'
+s=open(p).read()
+s=s.replace("except (Pending, KeyError, TypeError, ValueError) as exc:", "except (Pending, OSError, KeyError, TypeError, ValueError) as exc:")
+open(p,'w').write(s)
+print(s.count("except (Pending, OSError, KeyError, TypeError, ValueError)"))
+EOF
+4
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 180 nice -n 10 uv run pytest tests/test_status_report.py -q 2>&1 | tail -15
+...                                                                      [100%]
+3 passed in 2.34s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; time timeout 120 ./scripts/make_status_report.sh 2>&1 | tail -10
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s))
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig2_direction.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 5b54b5f2f78a · 12 source artifacts
+
+real	0m2.061s
+user	0m2.076s
+sys	0m0.468s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 90 uv run --with pymupdf python - <<'EOF' 2>/dev/null
+import pymupdf
+doc=pymupdf.open('docs/status/status_report.pdf')
+print('pages',doc.page_count)
+for i,page in enumerate(doc):
+    pix=page.get_pixmap(dpi=130); out=f'/tmp/opencode/status2_p{i+1}.png'; pix.save(out); print(out, pix.width,pix.height)
+EOF
+pages 2
+/tmp/opencode/status2_p1.png 1075 1521
+/tmp/opencode/status2_p2.png 1075 1521
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/status2_p1.png 
+[0m→ [0mRead /tmp/opencode/status2_p2.png 
+> build · deepseek-v4.1-flash
+[0m✗ [0mEdit tools/report/build_status_report.py failed
+[91m[1mError: [0mNo changes to apply: oldString and newString are identical.
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -866,9 +866,9 @@
+ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 6.6pt; background: #f2f5f8; padding: 0 .7mm; border-radius: .8mm; }
+ @page { size: A4; margin: 9mm 11mm 9mm; }
+ @media print {
+-  .figs { break-before: page; page-break-before: always; }
++  .figs-page2 { break-before: page; page-break-before: always; }
+   body { padding: 0; }
+ }
+ """
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -941,18 +941,22 @@
+ <h2>What was tested</h2>
+ {table_html}
+ </section>
+ 
++<section class="figs">
++{''.join(fig_html[:2])}
++</section>
++
++<section class="figs figs-page2">
++{''.join(fig_html[2:])}
++</section>
++
+ <section>
+ <h2>Open items / next</h2>
+ <ul>{open_html}</ul>
+ <p class="regen">Regenerate with <code>scripts/make_status_report.sh</code> · notes in <code>docs/status/README.md</code>.</p>
+ </section>
+ 
+-<section class="figs">
+-{''.join(fig_html)}
+-</section>
+-
+ <footer>
+ <b>Provenance.</b> Generated {esc(generated['long'])} ·
+ commit <code>{esc(provenance['commit'])}</code> ·
+ generator <code>tools/report/build_status_report.py</code> ·
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 120 ./scripts/make_status_report.sh 2>&1 | head -3; timeout 90 uv run --with pymupdf python - <<'EOF' 2>/dev/null
+import pymupdf
+doc=pymupdf.open('docs/status/status_report.pdf')
+print('pages',doc.page_count)
+for i,page in enumerate(doc):
+    pix=page.get_pixmap(dpi=120); out=f'/tmp/opencode/status3_p{i+1}.png'; pix.save(out); print(out)
+EOF
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s))
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+pages 2
+/tmp/opencode/status3_p1.png
+/tmp/opencode/status3_p2.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/status3_p1.png 
+[0m→ [0mRead /tmp/opencode/status3_p2.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -941,22 +941,18 @@
+ <h2>What was tested</h2>
+ {table_html}
+ </section>
+ 
+-<section class="figs">
+-{''.join(fig_html[:2])}
+-</section>
+-
+-<section class="figs figs-page2">
+-{''.join(fig_html[2:])}
+-</section>
+-
+ <section>
+ <h2>Open items / next</h2>
+ <ul>{open_html}</ul>
+ <p class="regen">Regenerate with <code>scripts/make_status_report.sh</code> · notes in <code>docs/status/README.md</code>.</p>
+ </section>
+ 
++<section class="figs figs-page2">
++{''.join(fig_html)}
++</section>
++
+ <footer>
+ <b>Provenance.</b> Generated {esc(generated['long'])} ·
+ commit <code>{esc(provenance['commit'])}</code> ·
+ generator <code>tools/report/build_status_report.py</code> ·
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -292,9 +292,9 @@
+     "figure.facecolor": "white",
+     "savefig.facecolor": "white",
+ }
+ 
+-FIG_SIZE = (5.0, 3.45)
++FIG_SIZE = (5.2, 4.0)
+ 
+ 
+ def _axes():
+     return plt.subplots(figsize=FIG_SIZE, layout="constrained")
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 120 ./scripts/make_status_report.sh 2>&1 | head -3; timeout 90 uv run --with pymupdf python - <<'EOF' 2>/dev/null
+import pymupdf
+doc=pymupdf.open('docs/status/status_report.pdf')
+print('pages',doc.page_count)
+for i,page in enumerate(doc):
+    pix=page.get_pixmap(dpi=120); out=f'/tmp/opencode/status4_p{i+1}.png'; pix.save(out); print(out)
+EOF
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s))
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+pages 2
+/tmp/opencode/status4_p1.png
+/tmp/opencode/status4_p2.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/status4_p2.png 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/status4_p1.png 
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; ls -la docs/status docs/status/figures docs/status/archive; echo ---; git status --short
+docs/status:
+total 528
+drwxrwxr-x 4 hadar hadar   4096 Dec  8 17:32 .
+drwxrwxr-x 4 hadar hadar   4096 Dec  8 17:30 ..
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 17:32 archive
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 17:30 figures
+-rw-rw-r-- 1 hadar hadar   1674 Dec  8 17:30 README.md
+-rw-rw-r-- 1 hadar hadar 275781 Dec  8 17:34 status_report.html
+-rw-rw-r-- 1 hadar hadar 239149 Dec  8 17:34 status_report.pdf
+
+docs/status/archive:
+total 516
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 17:32 .
+drwxrwxr-x 4 hadar hadar   4096 Dec  8 17:32 ..
+-rw-rw-r-- 1 hadar hadar 275781 Dec  8 17:34 status_2026-12-08.html
+-rw-rw-r-- 1 hadar hadar 239149 Dec  8 17:34 status_2026-12-08.pdf
+
+docs/status/figures:
+total 212
+drwxrwxr-x 2 hadar hadar  4096 Dec  8 17:30 .
+drwxrwxr-x 4 hadar hadar  4096 Dec  8 17:32 ..
+-rw-rw-r-- 1 hadar hadar 46212 Dec  8 17:34 fig1_size_resolution.png
+-rw-rw-r-- 1 hadar hadar 47271 Dec  8 17:34 fig2_direction.png
+-rw-rw-r-- 1 hadar hadar 55440 Dec  8 17:34 fig3_depth.png
+-rw-rw-r-- 1 hadar hadar 51518 Dec  8 17:34 fig4_model_validation.png
+---
+ M .gitignore
+?? .python-version
+?? AGENT_ROUTING.md
+?? CLAUDE.md
+?? DATA.md
+?? DECISIONS.md
+?? EXPERIMENT_MAP.md
+?? HANDOFF.md
+?? PAPER_EVIDENCE.md
+?? PROMPTS/
+?? README.md
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? WORKFLOWS/
+?? configs/
+?? docs/
+?? experiments/
+?? pyproject.toml
+?? reports/
+?? scripts/
+?? sim/
+?? tests/
+?? tools/
+?? uv.lock
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 90 uv run --with playwright python - <<'EOF'
+import os
+from pathlib import Path
+libs=Path('.cache/pwlibs/usr/lib/x86_64-linux-gnu').resolve()
+os.environ['LD_LIBRARY_PATH']=str(libs)+':'+os.environ.get('LD_LIBRARY_PATH','')
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1200,'height':900})
+    pg.goto(Path('docs/status/status_report.html').resolve().as_uri())
+    pg.screenshot(path='/tmp/opencode/status_html.png', full_page=True)
+    print(pg.title())
+    b.close()
+EOF
+Short status report — 2026-12-08
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 180 nice -n 10 uv run pytest tests/test_status_report.py -q 2>&1 | tail -5
+...                                                                      [100%]
+3 passed in 2.33s
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/status_html.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -172,20 +172,27 @@
+             if age_days > float(max_age):
+                 raise Pending(f"stale artifact {rel} ({age_days:.0f} d old)")
+         return path
+ 
+-    def json(self, rel: str):
++    def _ensure(self, rel: str) -> Path:
++        """Existence plus the default staleness rule (figures bypass `resolve`)."""
+         path = self.path(rel)
+         if not path.exists():
+             raise Pending(f"missing artifact {rel}")
++        if self._default_max_age is not None:
++            age_days = (self.now - path.stat().st_mtime) / 86400.0
++            if age_days > float(self._default_max_age):
++                raise Pending(f"stale artifact {rel} ({age_days:.0f} d old)")
++        return path
++
++    def json(self, rel: str):
++        path = self._ensure(rel)
+         if path not in self._json:
+             self._json[path] = json.loads(path.read_text())
+         return self._json[path]
+ 
+     def csv_rows(self, rel: str) -> list[dict]:
+-        path = self.path(rel)
+-        if not path.exists():
+-            raise Pending(f"missing artifact {rel}")
++        path = self._ensure(rel)
+         if path not in self._csv:
+             with path.open(newline="") as handle:
+                 self._csv[path] = list(csv.DictReader(handle))
+         return self._csv[path]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 180 nice -n 10 uv run pytest tests/test_status_report.py -q 2>&1 | tail -4; timeout 120 ./scripts/make_status_report.sh 2>&1 | head -3
+...                                                                      [100%]
+3 passed in 2.25s
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s))
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -424,9 +424,9 @@
+     return selected
+ 
+ 
+ def fig_direction(res: Resolver, spec: dict, out: Path) -> dict:
+-    metrics = {"d_frac": spec["d_frac"]}
++    metrics = {"d_frac": spec["d_frac"], "exposure_d": spec["exposure_d"]}
+     fig, ax = _axes()
+     ax.set_title(spec["title"], loc="left")
+     try:
+         rows = _e03_rows(res, spec)
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -466,8 +466,9 @@
+                 color=C_STAT,
+                 label="median (solid = viewer-safe)",
+             )
+         if lower:
++            metrics["alpha_edge"] = min(lower)
+             ax.plot(
+                 lower,
+                 [med[a] for a in lower],
+                 "--o",
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -551,8 +551,12 @@
+     return min(at_zero), max(at_max), min(lengths), max(lengths)
+ 
+ 
+ def fig_depth(res: Resolver, spec: dict, out: Path, range_spec: dict | None = None) -> dict:
++    metrics = {
++        "exposure_d": spec["exposure_d"],
++        "alpha_list": "/".join(f"{value:g}" for value in spec["alphas"]),
++    }
+     metrics: dict = {}
+     fig, ax = _axes()
+     ax.set_title(spec["title"], loc="left")
+     try:
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n '/^def fig_depth/,/^    fig, ax/p' tools/report/build_status_report.py
+def fig_depth(res: Resolver, spec: dict, out: Path, range_spec: dict | None = None) -> dict:
+    metrics = {
+        "exposure_d": spec["exposure_d"],
+        "alpha_list": "/".join(f"{value:g}" for value in spec["alphas"]),
+    }
+    metrics: dict = {}
+    fig, ax = _axes()
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -555,9 +555,8 @@
+     metrics = {
+         "exposure_d": spec["exposure_d"],
+         "alpha_list": "/".join(f"{value:g}" for value in spec["alphas"]),
+     }
+-    metrics: dict = {}
+     fig, ax = _axes()
+     ax.set_title(spec["title"], loc="left")
+     try:
+         rows = _e03_rows(res, spec)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -516,9 +516,9 @@
+         ax.set_xticks(alphas)
+         ax.set_xlim(alphas[0] - 3, alphas[-1] + 3)
+         ax.set_ylim(0, max(hi.values()) * 1.14)
+         ax.set_xlabel(spec["xlabel"])
+-        ax.set_ylabel(spec["ylabel"])
++        ax.set_ylabel(fmt(spec["ylabel"], metrics))
+         ax.legend(loc="upper left", handlelength=2.1)
+     except (Pending, OSError, KeyError, TypeError, ValueError) as exc:
+         _pending(ax, f"{spec['artifact']} — {exc}")
+     _save(fig, out)
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -607,9 +607,9 @@
+                 bbox={"boxstyle": "round,pad=0.35", "fc": "#f4f7fa", "ec": "#d5dde5", "lw": 0.5},
+             )
+         ax.set_xticks(spec["d_fracs"])
+         ax.set_xlabel(spec["xlabel"])
+-        ax.set_ylabel(spec["ylabel"])
++        ax.set_ylabel(fmt(spec["ylabel"], metrics))
+         ax.set_ylim(0, None)
+         ax.legend(loc="upper left")
+     except (Pending, OSError, KeyError, TypeError, ValueError) as exc:
+         _pending(ax, f"{spec['artifact']} — {exc}")
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+import re
+p='tools/report/report_config.yaml'
+s=open(p).read()
+s=s.replace('    ylabel: "L_min(3σ) at 90 d [m]"', '    ylabel: "L_min(3σ) at {exposure_d:.0f} d [m]"')
+s=s.replace('''      L_min at 90 d, D/D_rock = {d_frac:.2f}; median over up to
+      {n_az_max} azimuths, band = min–max. α ≥ 40° are lower limits
+      (model edge; only {n_az_40}/{n_az_max} and {n_az_45}/{n_az_max}
+      azimuths reach 3σ).''','''      L_min at {exposure_d:.0f} d, D/D_rock = {d_frac:.2f}; median over up
+      to {n_az_max} azimuths, band = min–max. α ≥ {alpha_edge}° are lower
+      limits (model edge; only {n_az_40}/{n_az_max} and
+      {n_az_45}/{n_az_max} azimuths reach 3σ).''')
+s=s.replace('''      L_min at 90 d vs depth fraction for α = 0/20/30°, median over
+      azimuths, bars = min–max. One station gives no range''','''      L_min at {exposure_d:.0f} d vs depth fraction for α = {alpha_list}°,
+      median over azimuths, bars = min–max. One station gives no range''')
+open(p,'w').write(s)
+EOF
+grep -n "ylabel\|L_min at" tools/report/report_config.yaml
+158:    ylabel: "smallest detectable void L_min [m]"
+175:    ylabel: "L_min(3σ) at {exposure_d:.0f} d [m]"
+185:      L_min at {exposure_d:.0f} d, D/D_rock = {d_frac:.2f}; median over up
+192:    ylabel: "L_min(3σ) at {exposure_d:.0f} d [m]"
+202:      L_min at {exposure_d:.0f} d vs depth fraction for α = {alpha_list}°,
+209:    ylabel: "measured / model amplitude a"
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 120 ./scripts/make_status_report.sh 2>&1 | tail -4; python3 - <<'EOF'
+import re,html
+s=open('docs/status/status_report.html').read()
+print('PENDING count', s.count('PENDING'))
+for t in re.findall(r'<figcaption>(.*?)</figcaption>',s,flags=re.S):
+    print('-',html.unescape(re.sub('<[^>]+>','',t)).strip())
+EOF
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig2_direction.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 5b54b5f2f78a · 12 source artifacts
+PENDING count 0
+- E02 paired scan, size grid 0.3, 0.5, 0.7, 1, 1.5, 2 m. Solid: targeted 3σ at σ_sys = 0 and at the nominal 2 % per-bin systematic; dashed: blind 50 % at σ_sys = 0 (provisional — at the nominal systematic no void in range is blind-detectable).
+- L_min at 90 d, D/D_rock = 0.50; median over up to 8 azimuths, band = min–max. α ≥ 40.0° are lower limits (model edge; only 7/8 and 4/8 azimuths reach 3σ).
+- L_min at 90 d vs depth fraction for α = 0/20/30°, median over azimuths, bars = min–max. One station gives no range (ΔD = 12–33 m for L = 1– 2 m) → multi-station.
+- Amplitude per paired Geant4 anchor (error bars) and the inverse-variance joint a = 1.107 ± 0.062 (9 anchors, band). a = 1 = perfect forward model. E02 anchors below 1 m are MC-limited (σ_a = 2.4–5.4) and are clipped.
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; python3 - <<'EOF'
+p='tools/report/report_config.yaml'
+s=open(p).read()
+s=s.replace('α ≥ {alpha_edge}° are lower', 'α ≥ {alpha_edge:.0f}° are lower')
+s=s.replace('''      (ΔD = {depth_dmin:.0f}–{depth_dmax:.0f} m for L = {depth_lmin:.0f}–
+      {depth_lmax:.0f} m) → multi-station.''','''      (ΔD = {depth_dmin:.0f}–{depth_dmax:.0f} m for
+      L = {depth_lmin:.0f}–{depth_lmax:.0f} m) → multi-station.''')
+open(p,'w').write(s)
+EOF
+timeout 120 ./scripts/make_status_report.sh >/tmp/opencode/build.log 2>&1; tail -3 /tmp/opencode/build.log; python3 -c "
+import re,html
+s=open('docs/status/status_report.html').read()
+print('PENDING',s.count('PENDING'))
+for t in re.findall(r'<figcaption>(.*?)</figcaption>',s,flags=re.S)[1:3]:
+ print('-',html.unescape(re.sub('<[^>]+>','',t)).strip())"
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 5b54b5f2f78a · 12 source artifacts
+PENDING 0
+- L_min at 90 d, D/D_rock = 0.50; median over up to 8 azimuths, band = min–max. α ≥ 40° are lower limits (model edge; only 7/8 and 4/8 azimuths reach 3σ).
+- L_min at 90 d vs depth fraction for α = 0/20/30°, median over azimuths, bars = min–max. One station gives no range (ΔD = 12–33 m for L = 1–2 m) → multi-station.
+> build · deepseek-v4.1-flash
+[0m→ [0mRead docs/status/figures/fig3_depth.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -o "PDF.*page(s)" /tmp/opencode/build.log; ls -l docs/status/archive docs/status/figures | tail -8; echo ---; find tools/report scripts/make_status_report.sh docs/status tests/test_status_report.py -type f -newermt "2026-12-08 16:00" | sort
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s)
+-rw-rw-r-- 1 hadar hadar 239147 Dec  8 17:36 status_2026-12-08.pdf
+
+docs/status/figures:
+total 204
+-rw-rw-r-- 1 hadar hadar 46212 Dec  8 17:36 fig1_size_resolution.png
+-rw-rw-r-- 1 hadar hadar 47271 Dec  8 17:36 fig2_direction.png
+-rw-rw-r-- 1 hadar hadar 55440 Dec  8 17:36 fig3_depth.png
+-rw-rw-r-- 1 hadar hadar 51518 Dec  8 17:36 fig4_model_validation.png
+---
+docs/status/archive/status_2026-12-08.html
+docs/status/archive/status_2026-12-08.pdf
+docs/status/figures/fig1_size_resolution.png
+docs/status/figures/fig2_direction.png
+docs/status/figures/fig3_depth.png
+docs/status/figures/fig4_model_validation.png
+docs/status/README.md
+docs/status/status_report.html
+docs/status/status_report.pdf
+scripts/make_status_report.sh
+tests/test_status_report.py
+tools/report/build_status_report.py
+tools/report/__pycache__/build_status_report.cpython-312.pyc
+tools/report/report_config.yaml
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; rm -rf tools/report/__pycache__; rm -rf docs/status/figures docs/status/archive docs/status/status_report.html docs/status/status_report.pdf; timeout 120 ./scripts/make_status_report.sh 2>&1 | tail -9; echo ---; python3 -c "
+import re;d=open('docs/status/status_report.pdf','rb').read();print('pages',len(re.findall(rb'/Type\s*/Page(?![s])',d)),'bytes',len(d))"; ls docs/status
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s))
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig2_direction.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 5b54b5f2f78a · 12 source artifacts
+---
+pages 2 bytes 239147
+archive
+figures
+README.md
+status_report.html
+status_report.pdf
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 90 uv run --with pymupdf python - <<'EOF' 2>/dev/null
+import pymupdf
+doc=pymupdf.open('docs/status/status_report.pdf')
+pix=doc[1].get_pixmap(dpi=120); pix.save('/tmp/opencode/final_p2.png')
+print(doc.page_count)
+EOF
+2
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; OMP_NUM_THREADS=4 timeout 180 nice -n 10 uv run pytest tests/test_status_report.py -q 2>&1 | tail -4; rm -rf tools/report/__pycache__ tests/__pycache__/.pytest_cache 2>/dev/null; ls tools/report
+...                                                                      [100%]
+3 passed in 2.28s
+build_status_report.py
+report_config.yaml
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/final_p2.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; uv run python -m py_compile tools/report/build_status_report.py tests/test_status_report.py && echo compile-ok; grep -n 'spec\["range"\]\|metrics: dict = {}' tools/report/build_status_report.py; wc -l tools/report/build_status_report.py tools/report/report_config.yaml tests/test_status_report.py
+compile-ok
+621:    metrics: dict = {}
+ 1176 tools/report/build_status_report.py
+  235 tools/report/report_config.yaml
+  104 tests/test_status_report.py
+ 1515 total
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n '^def \|^class \|^# ---' tools/report/build_status_report.py
+45:# ---------------------------------------------------------------------------
+47:# ---------------------------------------------------------------------------
+50:class Pending(Exception):
+54:class _PendingFmt:
+65:class SafeDict(dict):
+70:def fmt(text: str, values: dict) -> str:
+74:# ---------------------------------------------------------------------------
+76:# ---------------------------------------------------------------------------
+79:def _parts(path: str) -> list[str]:
+108:def _dotted(obj, path: str):
+119:def _match(cell, target) -> bool:
+129:def _finite(value) -> bool:
+136:def _exposure_days(label: str) -> float:
+150:class Resolver:
+264:# ---------------------------------------------------------------------------
+266:# ---------------------------------------------------------------------------
+306:def _axes():
+310:def _pending(ax, message: str) -> None:
+341:def _save(fig, path: Path) -> None:
+346:def fig_size(res: Resolver, spec: dict, out: Path) -> dict:
+409:def _e03_rows(res: Resolver, spec: dict) -> list[dict]:
+427:def fig_direction(res: Resolver, spec: dict, out: Path) -> dict:
+528:def _depth_ambiguity(
+554:def fig_depth(res: Resolver, spec: dict, out: Path, range_spec: dict | None = None) -> dict:
+620:def fig_model(res: Resolver, spec: dict, out: Path) -> dict:
+727:# ---------------------------------------------------------------------------
+729:# ---------------------------------------------------------------------------
+732:def _as_list(value) -> list:
+738:def _status(row: dict, res: Resolver, values: dict) -> str:
+785:def _collect_sources(node, into: set[str]) -> None:
+807:def _git_commit() -> str:
+821:def _b64_png(path: Path) -> str:
+887:def _html(cfg: dict, values: dict, rows: list[dict], figures: list[dict],
+978:def _render_pdf(html_path: Path, pdf_path: Path) -> None:
+1000:def _pdf_pages(path: Path) -> int:
+1008:def build(
+1136:def main(argv: list[str] | None = None) -> int:
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; ls -l scripts/make_status_report.sh; head -1 scripts/make_status_report.sh; bash -n scripts/make_status_report.sh && echo syntax-ok
+-rwxrwxr-x 1 hadar hadar 1035 Dec  8 17:30 scripts/make_status_report.sh
+#!/usr/bin/env bash
+syntax-ok
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -445,10 +445,10 @@
+         alphas = sorted(by_alpha)
+         med = {a: statistics.median(v for v, _ in by_alpha[a]) for a in alphas}
+         lo = {a: min(v for v, _ in by_alpha[a]) for a in alphas}
+         hi = {a: max(v for v, _ in by_alpha[a]) for a in alphas}
+-        safe = [a for a in alphas if a <= spec["alpha_max_safe"]]
+-        lower = [a for a in alphas if a > spec["alpha_max_safe"]]
++        safe = [a for a in alphas if all(flag for _, flag in by_alpha[a])]
++        lower = [a for a in alphas if not all(flag for _, flag in by_alpha[a])]
+ 
+         if safe:
+             ax.fill_between(
+                 safe,
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -568,8 +568,9 @@
+                     float(row["value"])
+                     for row in rows
+                     if abs(float(row["alpha_deg"]) - alpha) < 1e-6
+                     and abs(float(row["d_frac"]) - d_frac) < 1e-6
++                    and row.get("viewer_safe") == "True"
+                     and _finite(row.get("value"))
+                 ]
+                 if not values:
+                     continue
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 120 ./scripts/make_status_report.sh 2>&1 | grep -E "PDF|commit|PENDING"; OMP_NUM_THREADS=4 timeout 180 nice -n 10 uv run pytest tests/test_status_report.py -q 2>&1 | tail -2; rm -rf tools/report/__pycache__
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s))
+commit 5b54b5f2f78a · 12 source artifacts
+...                                                                      [100%]
+3 passed in 2.40s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; find . -path ./.git -prune -o -path ./data -prune -o -path ./runs -prune -o -type f -newermt "2026-12-08 17:00" -print | sort | head -40; echo ---; ls -l pyproject.toml uv.lock
+./docs/status/archive/status_2026-12-08.html
+./docs/status/archive/status_2026-12-08.pdf
+./docs/status/figures/fig1_size_resolution.png
+./docs/status/figures/fig2_direction.png
+./docs/status/figures/fig3_depth.png
+./docs/status/figures/fig4_model_validation.png
+./docs/status/README.md
+./docs/status/status_report.html
+./docs/status/status_report.pdf
+./experiments/agent_logs/task54_status_report.out
+./experiments/agent_logs/task54_status_report.prompt.md
+./experiments/pids/task54_agent.pid
+./.pytest_cache/v/cache/lastfailed
+./.pytest_cache/v/cache/nodeids
+./scripts/make_status_report.sh
+./tests/__pycache__/test_status_report.cpython-312.pyc
+./tests/__pycache__/test_status_report.cpython-312-pytest-9.2.0.pyc
+./tests/test_status_report.py
+./tools/report/build_status_report.py
+./tools/report/report_config.yaml
+---
+-rw-rw-r-- 1 hadar hadar    477 Dec  4 15:35 pyproject.toml
+-rw-rw-r-- 1 hadar hadar 411603 Dec  4 15:35 uv.lock
+> build · deepseek-v4.1-flash
+Removed the stray bytecode files. Final state verified:
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; rm -f tests/__pycache__/test_status_report*.pyc; ls docs/status docs/status/archive docs/status/figures | tr '\n' ' '; echo; grep -o "pages\",doc.page_count" /dev/null 2>/dev/null; python3 -c "
+import re;d=open('docs/status/status_report.pdf','rb').read();print('pdf pages:',len(re.findall(rb'/Type\s*/Page(?![s])',d)))"
+docs/status: archive figures README.md status_report.html status_report.pdf  docs/status/archive: status_2026-12-08.html status_2026-12-08.pdf  docs/status/figures: fig1_size_resolution.png fig2_direction.png fig3_depth.png fig4_model_validation.png 
+pdf pages: 2
+> build · deepseek-v4.1-flash
+Command: `scripts/make_status_report.sh` (uv + Playwright, ~2 s; `--no-pdf` for HTML only).
+Outputs: `docs/status/status_report.{html,pdf}`, `docs/status/figures/fig{1..4}_*.png`, dated archive `docs/status/archive/status_2026-12-08.{html,pdf}`, plus `docs/status/README.md`.
+PDF: 2 A4 pages; HTML self-contained (base64 figures, no external refs, opens offline).
+Figures: L_min vs exposure (targeted 3σ solid, blind 50 % dashed provisional) · L_min vs α with min–max band and α ≥ 40° lower limits · L_min vs D/D_rock with ΔD note · anchor amplitudes with joint a = 1.107 ± 0.062 band.
+Code/config: `tools/report/build_status_report.py`, `tools/report/report_config.yaml`; every number read from artifacts, provenance footer lists 12 sources + mtimes and commit `5b54b5f2f78a`.
+Tests: `uv run pytest tests/test_status_report.py -q` → 3 passed (current build, empty data root → PENDING, stale-artifact unit check).
+PENDING: none — all sources found, 2-page limit met.

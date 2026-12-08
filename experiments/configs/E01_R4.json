@@ -1,0 +1,20 @@
+{
+  "run_id": "E01_R4",
+  "exp_id": "E01",
+  "cwd": "<repo root>",
+  "kind": "E01 full run R4",
+  "command": "build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E01_R4/sim/run.mac -t 32 --sky --emin 0.2 --out runs/E01_R4/sim/sky.root",
+  "params": {
+    "events": 2000000,
+    "threads": 32,
+    "seeds": [12345, 67890],
+    "geometry_mode": "full",
+    "config": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+    "extra_flags": "--sky --emin 0.2",
+    "geant4": "11.4.3"
+  },
+  "outputs": ["runs/E01_R4/sim/sky.root"],
+  "log": "experiments/logs/E01_R4.log",
+  "pid": "experiments/pids/E01_laneB.pid",
+  "lane": "laneB"
+}

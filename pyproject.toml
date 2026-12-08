@@ -1,0 +1,25 @@
+[project]
+name = "megido-muontomography"
+version = "0.1.0"
+description = "Muon transmission tomography of Tel Megiddo: LiDAR geometry, Geant4 simulation and analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "uproot",
+    "pillow",
+    "pandas>=3.1.2",
+    "openpyxl>=3.1.5",
+    "pyyaml>=6.0.4",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

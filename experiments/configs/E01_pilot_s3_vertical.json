@@ -1,0 +1,26 @@
+{
+  "run_id": "E01_pilot_s3_vertical",
+  "exp_id": "E01",
+  "cwd": "<repo root>",
+  "kind": "S3 vertical-muon edep peak (near-vertical open sky)",
+  "command": "build/sim/megiddo_sim data/geometry/sw_stairs_15m_az61/terrain_full.cfg runs/E01_pilot_s3_vertical/sim/run.mac -t 32 --sky --emin 0.2 --theta-max 3 --out runs/E01_pilot_s3_vertical/sim/sky_vertical.root",
+  "params": {
+    "events": 20000,
+    "threads": 32,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "geometry_mode": "full",
+    "rock_material": "air",
+    "gen_emin_gev": 0.2,
+    "gen_theta_max_deg": 3,
+    "geant4": "11.4.3"
+  },
+  "outputs": [
+    "runs/E01_pilot_s3_vertical/sim/sky_vertical.root",
+    "runs/E01_pilot_s3_vertical/edep_peak.json"
+  ],
+  "log": "experiments/logs/E01_pilot_s3_vertical.log",
+  "pid": null
+}

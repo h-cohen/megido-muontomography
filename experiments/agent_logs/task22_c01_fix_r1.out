@@ -1,0 +1,3457 @@
+[0m
+> build · deepseek-v4.1-flash
+I'll start by reading the required context files.
+[0m→ [0mRead experiments/reviews/C01_r1.md 
+[0m→ [0mRead experiments/specs/C01_flux_calibration.md 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/C01_notes.md 
+[0m✱ [0mGrep "1b|## 2|refram" [90min experiments/specs/PROGRAM_void_capability.md · 5 matches[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/specs/PROGRAM_void_capability.md [90m[offset=30, limit=140][0m
+[0m→ [0mRead docs/reference/cafeteria_two_view_METHOD.md 
+> build · deepseek-v4.1-flash
+[0m$ [0mls configs/ configs/geometry/ configs/digitisation/ 2>/dev/null; echo ---; ls sim/ 2>/dev/null | head -40
+configs/:
+digitisation
+geometry
+positions
+
+configs/digitisation/:
+position3_v1.yaml
+
+configs/geometry/:
+sw_stairs_15m_az61_full.cfg
+---
+CMakeLists.txt
+include
+macros
+megiddo_sim.cc
+src
+[0m$ [0mls tools/analysis/ && echo --- && ls runs/ && echo --- && ls tests/ && echo --- && ls experiments/ 2>/dev/null
+analyse_hits.py
+bar_edep_peak.py
+characterize_measured.py
+compare_baseline.py
+compare_pathlength.py
+digitisation.py
+digitise_reco.py
+e01_defocus.py
+e01_maps.py
+e01_report_figures.py
+e01_setup_figures.py
+e02_pairing.py
+e02_stage0.py
+flux_calibration.py
+__pycache__
+transmission_ratio.py
+void_detection.py
+---
+C01_audit
+C01_fit_pilot
+C01_fit_pilot_tight
+C01_pilot_r0p48
+C01_pilot_r2
+C01_pilot_r2_cont
+C01_pilot_r3
+C01_throughput
+E00_deepest_floor_az281
+E00_sw_stairs_15m_az61
+E01_analysis
+E01_pilot_full_tunnel_off
+E01_pilot_full_tunnel_on
+E01_pilot_maps
+E01_pilot_maps_all
+E01_pilot_maps_clean
+E01_pilot_maps_signal
+E01_pilot_s1_legacy
+E01_pilot_s2_g4check
+E01_pilot_s3_vertical
+E01_pilot_sky
+E01_pilots_summary.json
+E01_R2
+E01_R3
+E01_R4
+E01_R5
+E02_amendA
+E02_analysis
+E02_analysis_r1
+E02_analysis_r1_bin1p5.log
+E02_analysis_r1.log
+E02_analysis_test
+E02_fullacc_ext
+E02_full_ref
+E02_g4check
+E02_pairtest
+E02_pilot
+E02_pilot_sky_vac
+E02_pilot_timing_vac
+E02_plan_dryrun.txt
+E02_smoke
+E02_smoke_cover
+E02_stage0
+E02_stage0_sky
+E02_stage0_test
+E02_stage0_test2
+E02_void_centre.json
+E02_void_L0.5
+E02_void_L0.7
+E02_void_L1.0
+E02_void_L1.5
+E02_void_L2.0
+E06_survey
+T03_measured
+---
+conftest.py
+__pycache__
+test_digitisation.py
+test_flux_calibration.py
+test_survey_coverage.py
+test_survey.py
+test_void_detection.py
+---
+agent_logs
+configs
+logs
+pids
+results.jsonl
+reviews
+specs
+SUMMARY.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcat configs/geometry/sw_stairs_15m_az61_full.cfg; echo ---; cat configs/digitisation/position3_v1.yaml; echo ---; ls runs/E02_full_ref runs/C01_pilot_r2 runs/C01_pilot_r0p48
+# E01 full-geometry config: terrain + tunnel + detector envelope + 92 real bars.
+# Committed overlay of data/geometry/sw_stairs_15m_az61/terrain_full.cfg (same
+# keys); mesh paths are relative to this file (Config::Resolve) and point into
+# the gitignored data/ symlink, so the repository holds the authoritative copy.
+# geometry_mode = legacy reproduces the E00 baseline; full = E01.
+# frame: detector envelope centre at 0,0,0; X east, Y north, Z up [m]
+# origin_* = that point in the ITM (EPSG:2039) E, N, RTK altitude
+geometry_mode = full
+tunnel = on
+mesh = ../../data/geometry/sw_stairs_15m_az61/terrain.tmesh
+tunnel_mesh = ../../data/geometry/sw_stairs_15m_az61/tunnel.tmesh
+det_bars_file = ../../data/geometry/sw_stairs_15m_az61/detector_bars.csv
+origin_x = 217397
+origin_y = 721133
+origin_z = 129.12
+rock_material = limestone
+rock_density = 2.3
+world_half = 378.478
+# legacy telescope keys: unused in full mode except n_planes (ntuple width)
+cavity_half = 0.429327
+n_planes = 2
+plane_size = 0.384
+plane_thickness = 0.079
+plane_spacing = 0.315
+tel_zenith_deg = 0
+tel_azimuth_deg = 61
+gen_radius = 367.999
+gen_disk_radius = 0.479327
+gen_theta_max_deg = 81
+gen_emin_gev = 7.4499
+gen_emax_gev = 10000
+gen_mu_plus_fraction = 0.555
+# secondaries: full mode keeps those created inside the detector G4Region,
+# kills all others (StackingAction); kill_secondaries stays for legacy mode
+kill_secondaries = 1
+output = megiddo_hits.root
+
+# ---- real detector (from megiddo_geometry.py via detector_bars.csv) ----
+# Detector: envelope box (half sizes below) at 0,0,0, rotated so its +Y axis
+# points to det_azimuth_y_deg (clockwise from north). The 92 bars are built
+# with the exact g4check construction and validated against the CSV corners.
+det_azimuth_y_deg = 61
+det_n_layers = 4
+det_n_bars = 23
+det_bar_width = 0.032
+det_bar_height = 0.017
+det_bar_length = 0.4
+det_layer_dirs = XYXY
+det_asic_to_layer = 1 3 2 0
+det_envelope_half_x = 0.22
+det_envelope_half_y = 0.22
+det_envelope_half_z = 0.217
+det_origin_offset_x = -0.192
+det_origin_offset_y = -0.192
+det_origin_offset_z = -0.197
+det_layer_z_0 = 0
+det_layer_z_1 = 0.062
+det_layer_z_2 = 0.315
+det_layer_z_3 = 0.377
+# Detector G4Region production cut (E01 spec: 0.1 mm)
+det_cut_mm = 0.1
+---
+# Digitisation + reconstruction parameters, position3_v1
+#
+# Source of every number: docs/measured_data_characterization.md (T03), taken
+# from data/measured/position3 (real_pairs.csv, fit_summary_3.0sigma.xlsx,
+# output.root, tracks.xlsx) and the HistsOut*.root exposures.  Nothing here is
+# tuned to make the simulation match the data: the values are the documented
+# measurements, and mismatches are reported (E01 spec, no-tuning rule).
+#
+# Units: charge in ADC, positions/z in cm, energies in MeV, lengths in cm.
+meta:
+  version: position3_v1
+  source: docs/measured_data_characterization.md
+  measured_dataset: data/measured/position3
+  notes: >-
+    The measured "charge" scale is a light-yield scale (ADC per cm of
+    scintillator path); it carries no absolute energy anchor (§3, §11 #1).
+    The measured 3-sigma threshold (2148-2333 ADC) is the pedestal
+    (mu ~ 2144 ADC, §2) plus 3 sigma, so in the pedestal-subtracted signal
+    space used here the threshold is 3 sigma (§11 #6).
+
+charge:
+  # §3 / §11 #1: Q_tot median 11127 ADC for a 1.7 cm vertical MIP path
+  # -> 6545 ADC per cm of scintillator path (medium-high confidence).
+  adc_per_cm: 6545.0
+  # §11 #1: the ADC/MeV conversion is not measured; edep_per_cm_MIP is taken
+  # from the simulated vertical-muon peak (E01 sanity check S3, run
+  # E01_pilot_s3_vertical: mean per-layer edep 3.311 MeV over a mean path of
+  # 1.621 cm = 2.043 MeV/cm; per-layer mode 2.98 MeV for a 1.70 cm vertical
+  # path).  With adc_per_cm fixed this only converts edep into a
+  # MIP-equivalent path; it is not a fit to the measured data.
+  edep_per_cm_mip_MeV: 2.043
+  # §3 / §11 #7: flagged-hit spectra end at 12515-12879 ADC with a pile-up
+  # spike at ~12.4 kADC -> effective full scale, clip there (medium).
+  full_scale_adc: 12500.0
+
+noise:
+  # §2 table / §11 #5: pedestal-subtracted electronic noise sigma per ASIC
+  # (median of the per-channel fits): ASIC0 20.7, ASIC1 23.1, ASIC2 44.1,
+  # ASIC3 42.7 ADC.  ASIC -> layer = det_asic_to_layer "1 3 2 0", i.e.
+  # ASIC0->L1(Y), ASIC1->L3(Y), ASIC2->L2(X), ASIC3->L0(X).
+  sigma_adc_by_asic:
+    0: 20.7
+    1: 23.1
+    2: 44.1
+    3: 42.7
+  # §2 / §11 #6: threshold = mu + 3 sigma per channel; in signal space this
+  # is 3 sigma (high confidence).
+  threshold_sigma: 3.0
+  # §6 / §11 #8: measured 3-sigma flags per event per layer are 3.075 (L0),
+  # 3.613 (L1), 3.123 (L2), 3.352 (L3); a muon crosses 2 bars per layer, so
+  # the spurious mean is the excess (measured rate high, mechanism unknown):
+  # 1.075, 1.613, 1.123, 1.352.  Amplitudes of the spurious flags are not
+  # derivable; they are drawn as electronic threshold crossings.
+  #
+  # NOTE (review r1 issue 6): these flags are drawn in EVERY layer of every
+  # stored event, including layers the muon did not cross, so that a noise
+  # flag can promote a fake layer (sanity check S4) - this is what the
+  # measured "Hit Multiplicity on LayerN" histogram counts.
+  spurious_per_layer_per_event: [1.075, 1.613, 1.123, 1.352]
+  spurious_scope: all_layers
+
+sharing:
+  # §4 / §11 #3: pure partition, no loss: Q1 = f*Q_tot, Q2 = (1-f)*Q_tot;
+  # Q_tot flat within 2 % over f = 0.25-0.75 (high confidence).
+  #
+  # Review r1 issue 1: the sharing is taken from the PHYSICAL bars the muon
+  # actually crossed (the `bars` ntuple: per-bar edep and path), not from a
+  # virtual 1.6 cm cell.  The physical pair of a crossing at u is
+  # {m-1, m} with m = floor(u/1.6); primary = the bar with more light,
+  # partner = the adjacent crossed bar, r = partner / (primary + partner).
+  # Delta rays keep their own channel (their light is real); a delta-ray bar
+  # adjacent to the muon bar joins the same cluster and can only become the
+  # sharing partner if it has the largest charge of the adjacent bars.
+  model: pure_partition
+  loss_fraction: 0.0
+
+clustering:
+  # §1 / §6: the measured downstream selection keeps exactly ONE
+  # (cluster, layer) hit per event (one row per cluster-layer; edge-bar
+  # single-bar hits were deleted).  WHICH cluster won is not recorded in the
+  # measured files.  Documented choice rule used here: adjacent bars
+  # (consecutive bar index) form one cluster; the primary cluster of a layer
+  # is the one with the largest total charge (the muon's own light), ties go
+  # to the lowest first bar.  Non-adjacent delta-ray / noise clusters are
+  # counted, not merged.
+  adjacency: consecutive_bar_index
+  primary_cluster_rule: max_total_charge
+  delta_ray: own_bar
+
+position:
+  # §4 / §11 #10: exact fits with residual 8e-15 cm, d = position_cm - 1.6*bar
+  #   partner left  (bar-1): d = +0.794508 - 1.594508*r
+  #   partner right (bar+1): d = +0.800000 + 1.594508*r
+  # cell used = the cell of the higher-index bar of the pair.  r is the
+  # PARTNER share r = Q_partner/(Q_primary+Q_partner) as fitted in §4.
+  pitch_cm: 1.6
+  left_intercept_cm: 0.794508
+  left_slope_cm: -1.594508
+  right_offset_cm: 0.800000
+  right_slope_cm: 1.594508
+  # §4 consequence 1: the absolute position phase carries a one-pitch
+  # ambiguity.  ONLY the exact fitted form (`same_cell`) is used; the
+  # `next_cell` reading of the garbled §4 pseudocode was a misreading and is
+  # removed from the code (review r1 issue 3).
+  pitch_phase: same_cell
+  # How the two fitted branches are combined for a physical pair
+  # (review r1: the branches are one full pitch apart at equal sharing):
+  #   as_fitted   position = 1.6*cell + (fitted branch expression above);
+  #               exactly the measured formula, which steps by 1.6 cm when
+  #               the primary label flips at equal sharing.
+  #   continuous  the same fitted slope applied to the higher-index bar's
+  #               share: x = 1.6*cell + 1.594508*s, s = Q(higher bar)/Q_tot.
+  #               This is the reading in which the two branches agree at
+  #               equal sharing (the requirement that the pair spans exactly
+  #               one pitch) and in which the pair branch joins the measured
+  #               single-bar estimator at the bar apex.
+  # as_fitted is the baseline; continuous is reported as the bracket
+  # (see experiments/reviews/E01_digitiser_fix_notes.md).
+  branch_mode: as_fitted
+  # §4 consequence 2 / §11 #11: single-bar hit sits at 1.6*(bar+1)
+  # (s.d. 1.6e-15 cm).  In the physical geometry of detector_bars.csv that is
+  # the apex = centre of bar b, whose extent is [1.6b, 1.6b+3.2]; the
+  # characterization's "+0.8 cm from the bar centre" refers to its 1.6 cm
+  # readout cell [1.6b, 1.6b+1.6], not to the physical bar.
+  single_bar_offset_cm: 1.6
+  # Uniform absolute-phase offset applied to every layer [cm].
+  # Review r1: applying the measured formula to the physical pair gives
+  # reco - true = -0.81 +- 0.50 cm; this is a calibration systematic, not a
+  # parameter to fit.  The baseline applies no offset; the -0.81 cm variant
+  # is run by digitise_reco.py --phase-offset-cm -0.81.
+  phase_offset_cm: 0.0
+  phase_systematic_cm: -0.81
+  phase_systematic_err_cm: 0.50
+
+efficiency:
+  # §7 / §11 #9: per-layer efficiency is NOT measurable (the sample requires
+  # all four layers).  Default 1.0; the 0.95 variant is carried for the
+  # systematic check but is not the baseline.
+  per_layer: [1.0, 1.0, 1.0, 1.0]
+  variant_0p95: [0.95, 0.95, 0.95, 0.95]
+
+geometry:
+  # §5 + data/geometry/sw_stairs_15m_az61/terrain.cfg (det_layer_z_0..3)
+  layer_z_cm: [0.0, 6.2, 31.5, 37.7]
+  # detector-frame offset of the readout origin along the bar axis:
+  # -det_origin_offset_x/y = 0.192 m (terrain.cfg), i.e. 19.2 cm
+  # u = (lx or ly)*100 + bar_origin_cm  (all constants come from here)
+  bar_origin_cm: 19.2
+  layer_thickness_cm: 1.7      # §5: z_cm = zlayer + 1.7*f_apexup
+  layer_dirs: XYXY             # terrain.cfg det_layer_dirs
+  # terrain.cfg det_asic_to_layer = 1 3 2 0  =>  layer -> ASIC
+  layer_asic: [3, 0, 2, 1]
+  n_bars: 23                   # terrain.cfg det_n_bars
+  # detector_bars.csv column apex_up = 1 for even bar indices (verified for
+  # all 92 bars by digitise_reco.py --bars)
+  apex_up_rule: even_bar_apex_up
+  # §8 + terrain.cfg det_azimuth_y_deg: +Y axis at 61 deg clockwise from north
+  det_azimuth_y_deg: 61.0
+
+track:
+  # §5: z_cm is a mirror-ambiguous function of the same charge split and must
+  # not be used as an independent z; the fit uses the layer planes.
+  z_from: layer_plane  # Minimum number of layers for a track.  4 = baseline (4-of-4).  A line fit
+  # needs 2 points per projection and the layer layout is X,Y,X,Y (2 layers
+  # per projection), so a 3-of-4 selection cannot produce a fitted track:
+  # the code counts those events (`n_3of4_not_fittable`) and reports the
+  # 3-of-4 RATE variant; see E01_digitiser_fix_notes.md.
+  require_layers: 4
+  require_projection_points: 2
+  # Optional bias-carrying estimator for 3-of-4 events: with one layer lost,
+  # one projection has a single point; if `slope0` the missing projection is
+  # assumed vertical (slope 0) and the track is flagged `fallback_axis`.
+  # NOT the baseline - it biases theta low; used only to quantify the cost.
+  single_point_fallback: none
+cuts:
+  # Reco-implementable equivalent of the truth-level `signal` selection
+  # (review r2 issue 3): every winning cluster must have Q_tot in a MIP band
+  # and, for a pair, a sharing ratio within the measured range.  The measured
+  # pair sample is threshold-truncated below r ~ 0.15 and the fit only spans
+  # r <= 0.5 (characterization §4); Q_tot for a vertical MIP is ~10.2-11.1 kADC
+  # (simulation / measured), so 2 kADC is a low, data-safe floor.
+  mip_min_adc: 2000.0
+  mip_max_adc: 25000.0     # = 2 x full_scale_adc (two clipped channels)
+  sharing_r_max: 0.5
+---
+runs/C01_pilot_r0p48:
+digi
+run.json
+sim
+
+runs/C01_pilot_r2:
+digi
+run.json
+sim
+
+runs/E02_full_ref:
+digi
+digi.log
+run.json
+sim
+[0m$ [0mwc -l tools/analysis/flux_calibration.py tools/analysis/digitise_reco.py tools/analysis/digitisation.py tests/test_flux_calibration.py
+643 tools/analysis/flux_calibration.py
+  209 tools/analysis/digitise_reco.py
+ 1141 tools/analysis/digitisation.py
+  155 tests/test_flux_calibration.py
+ 2148 total
+> build · deepseek-v4.1-flash
+[0m$ [0mcat runs/E02_full_ref/run.json | head -40; echo ---; ls -la runs/E02_full_ref/sim runs/E02_full_ref/digi; echo ---; tail -3 runs/E02_full_ref/digi.log
+{
+  "run_id": "E02_full_ref",
+  "params": {
+    "generator": "standard",
+    "disk_radius_m": 2.0,
+    "disk_centre": "detector",
+    "theta_max_deg": 17,
+    "outside_air_material": "vacuum",
+    "void": null,
+    "purpose": "shared paired reference; every void run is a prefix of it",
+    "events": 3200000,
+    "threads": 32,
+    "seeds": [
+      12345,
+      67890
+    ],
+    "config": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+    "geant4": "11.4.3",
+    "stage": "1-review-r1",
+    "command": "build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E02_full_ref/sim/run.mac -t 32 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --out runs/E02_full_ref/sim/rock.root"
+  }
+}
+---
+runs/E02_full_ref/digi:
+total 3508
+drwxrwxr-x 2 hadar hadar    4096 Dec  5 20:59 .
+drwxrwxr-x 4 hadar hadar    4096 Dec  5 20:59 ..
+-rw-rw-r-- 1 hadar hadar    7560 Dec  5 20:59 digitisation_summary.json
+-rw-rw-r-- 1 hadar hadar 3574757 Dec  5 20:59 tracks.npz
+
+runs/E02_full_ref/sim:
+total 8928
+drwxrwxr-x 2 hadar hadar    4096 Dec  5 20:58 .
+drwxrwxr-x 4 hadar hadar    4096 Dec  5 20:59 ..
+-rw-r--r-- 1 hadar hadar 9119696 Dec  5 20:58 rock.root
+-rw-rw-r-- 1 hadar hadar     295 Dec  5 20:58 rock.root.summary.txt
+-rw-rw-r-- 1 hadar hadar     141 Dec  5 17:22 run.mac
+---
+  angular resolution (no-single): 68% 3.21 deg, 95% 4.34 deg (n=8794), dtheta +0.10 deg
+  angular resolution (clean): 68% 3.17 deg, 95% 4.25 deg (n=5116), dtheta +0.09 deg
+  wrote runs/E02_full_ref/digi/digitisation_summary.json + tracks.npz
+[0m$ [0mls -la runs/C01_pilot_r2/sim runs/C01_pilot_r2/digi runs/C01_pilot_r0p48/sim runs/C01_pilot_r0p48/digi; echo ---; cat runs/C01_pilot_r2/run.json
+runs/C01_pilot_r0p48/digi:
+total 7476
+drwxrwxr-x 2 hadar hadar    4096 Dec  6 00:54 .
+drwxrwxr-x 4 hadar hadar    4096 Dec  6 00:54 ..
+-rw-rw-r-- 1 hadar hadar    7533 Dec  6 00:54 digitisation_summary.json
+-rw-rw-r-- 1 hadar hadar 7638742 Dec  6 00:54 tracks.npz
+
+runs/C01_pilot_r0p48/sim:
+total 14936
+drwxrwxr-x 2 hadar hadar     4096 Dec  6 00:54 .
+drwxrwxr-x 4 hadar hadar     4096 Dec  6 00:54 ..
+-rw-rw-r-- 1 hadar hadar      141 Dec  6 00:51 run.mac
+-rw-r--r-- 1 hadar hadar 15272329 Dec  6 00:54 sky.root
+-rw-rw-r-- 1 hadar hadar      293 Dec  6 00:54 sky.root.summary.txt
+
+runs/C01_pilot_r2/digi:
+total 2060
+drwxrwxr-x 2 hadar hadar    4096 Dec  6 00:50 .
+drwxrwxr-x 4 hadar hadar    4096 Dec  6 00:50 ..
+-rw-rw-r-- 1 hadar hadar    7516 Dec  6 00:50 digitisation_summary.json
+-rw-rw-r-- 1 hadar hadar 2089089 Dec  6 00:50 tracks.npz
+
+runs/C01_pilot_r2/sim:
+total 4152
+drwxrwxr-x 2 hadar hadar    4096 Dec  6 00:50 .
+drwxrwxr-x 4 hadar hadar    4096 Dec  6 00:50 ..
+-rw-rw-r-- 1 hadar hadar     141 Dec  6 00:39 run.mac
+-rw-r--r-- 1 hadar hadar 4230209 Dec  6 00:50 sky.root
+-rw-rw-r-- 1 hadar hadar     293 Dec  6 00:50 sky.root.summary.txt
+---
+{
+  "run_id": "C01_pilot_r2",
+  "params": {
+    "generator": "standard-open-sky",
+    "outside_air_material": "vacuum",
+    "rock_material": "air",
+    "emin_gev": 0.2,
+    "theta_max_deg": 81,
+    "disk_radius_m": 2.0,
+    "disk_centre": "detector",
+    "events": 700000,
+    "threads": 8,
+    "seeds": [
+      20261206,
+      1017
+    ],
+    "config": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+    "geant4": "11.4.3",
+    "stage": "C01-pilot",
+    "command": "build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/C01_pilot_r2/sim/run.mac -t 8 --sky --emin 0.2 --theta-max 81 --disk-radius 2.0 --outside-air vacuum --out runs/C01_pilot_r2/sim/sky.root",
+    "purpose": "open-sky flux calibration map (C01)"
+  }
+}
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/analysis/flux_calibration.py 
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "^def |^    \"\"\"|load_tracks|exposure_of|tan_coords" [90min tools/analysis/void_detection.py · 100 matches[0m
+[0m✱ [0mGrep "^def |^# ---|mip_cut_mask|edge|gain|pedestal" [90min tools/analysis/digitisation.py · 37 matches[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/analysis/void_detection.py [90m[offset=60, limit=120][0m
+[0m→ [0mRead tools/analysis/digitisation.py [90m[offset=263, limit=140][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/analysis/digitisation.py [90m[limit=80, offset=876][0m
+[0m→ [0mRead tools/analysis/digitisation.py [90m[limit=180, offset=403][0m
+> build · deepseek-v4.1-flash
+[0m$ [0muv run python -c "
+import numpy as np, json
+for p in ['runs/C01_pilot_r2/digi/tracks.npz','runs/E02_full_ref/digi/tracks.npz']:
+    d=np.load(p, allow_pickle=False)
+    print(p)
+    for k in d.files:
+        a=d[k]
+        print('  ',k, a.shape, a.dtype, a.ravel()[:3] if a.size and a.dtype.kind in 'if' else '')
+    m=json.loads(str(d['meta'][0]))
+    print('  meta keys:', list(m.keys()))
+    print('  exposure_s', m.get('exposure_s'))
+" 2>&1 | head -90
+runs/C01_pilot_r2/digi/tracks.npz
+   event (11439,) int64 [  1  60 108]
+   theta_true_deg (11439,) float32 [41.429577 49.702568 41.934906]
+   phi_true_deg (11439,) float32 [317.19446 118.0796  317.29736]
+   theta0_deg (11439,) float32 [41.441822 49.240894 41.964657]
+   phi0_deg (11439,) float32 [317.17722 117.63621 318.09918]
+   E0_GeV (11439,) float32 [16.468596    1.2397877   0.45000678]
+   Ekin_entry_GeV (11439,) float32 [16.355165    1.1220623   0.33326337]
+   rock_before_m (11439,) float32 [32.00674  57.132153 32.19993 ]
+   tunnel_before_m (11439,) float32 [0.9226781 1.2671446 0.873807 ]
+   opacity_before_mwe (11439,) float32 [0.03967303 0.07035889 0.0398469 ]
+   lx_entry_m (11439,) float32 [-0.18557686  0.22       -0.14478834]
+   ly_entry_m (11439,) float32 [ 0.03978196 -0.06776106 -0.11578334]
+   pdg (11439,) float32 [-13.  13.  13.]
+   gen_disk_r_m (11439,) float32 [0.08462177 0.19926341 0.2437448 ]
+   n_layers_phys (11439,) int8 [4 1 3]
+   n_layers_primary (11439,) int8 [4 1 3]
+   n_layers (11439,) int8 [4 4 4]
+   has_track (11439,) uint8 
+   signal_all (11439,) uint8 
+   light_all (11439,) uint8 
+   mip_all (11439,) uint8 
+   clean_all (11439,) uint8 
+   no_single_all (11439,) uint8 
+   theta_deg (11439,) float32 [43.76957  44.51079  21.020498]
+   phi_deg (11439,) float32 [318.33127  111.807556 179.86224 ]
+   sx (11439,) float32 [-0.93462473  0.7619048   0.3365411 ]
+   sy (11439,) float32 [-0.21009076  0.621227   -0.18549138]
+   x_at_z0 (11439,) float32 [36.464573  9.6       3.2     ]
+   y_at_z0 (11439,) float32 [30.78349   -1.1124256 15.8498125]
+   x_reco_L0 (11439,) float32 [36.464573  9.6       3.2     ]
+   u_true_L0 (11439,) float32 [35.405262       nan       nan]
+   q_tot_L0 (11439,) float32 [13176.158     129.30533   131.1439 ]
+   r_L0 (11439,) float32 [0.2913588       nan       nan]
+   mult_L0 (11439,) int8 [3 1 1]
+   pair_ok_L0 (11439,) uint8 
+   has_signal_L0 (11439,) uint8 
+   has_light_L0 (11439,) uint8 
+   n_phys_L0 (11439,) int8 [2 0 0]
+   extra_L0 (11439,) int8 [0 0 0]
+   x_reco_L1 (11439,) float32 [29.480927  2.739182 14.699766]
+   u_true_L1 (11439,) float32 [30.421106  1.57812  15.450758]
+   q_tot_L1 (11439,) float32 [12061.129  15877.431  15303.8955]
+   r_L1 (11439,) float32 [0.0712331  0.21271896 0.31027877]
+   mult_L1 (11439,) int8 [2 7 4]
+   pair_ok_L1 (11439,) uint8 
+   has_signal_L1 (11439,) uint8 
+   has_light_L1 (11439,) uint8 
+   n_phys_L1 (11439,) int8 [2 2 2]
+   extra_L1 (11439,) int8 [0 0 1]
+   x_reco_L2 (11439,) float32 [ 7.0238953 33.6       13.801044 ]
+   u_true_L2 (11439,) float32 [ 8.635785       nan 12.571342]
+   q_tot_L2 (11439,) float32 [13997.766     144.06067 13919.8    ]
+   r_L2 (11439,) float32 [0.10700034        nan 0.12608546]
+   mult_L2 (11439,) int8 [2 1 3]
+   pair_ok_L2 (11439,) uint8 
+   has_signal_L2 (11439,) uint8 
+   has_light_L2 (11439,) uint8 
+   n_phys_L2 (11439,) int8 [2 0 2]
+   extra_L2 (11439,) int8 [0 0 0]
+   x_reco_L3 (11439,) float32 [22.863068 22.307835  8.856788]
+   u_true_L3 (11439,) float32 [23.777796       nan  8.235382]
+   q_tot_L3 (11439,) float32 [11597.152     157.33572 12961.622  ]
+   r_L3 (11439,) float32 [0.20786396 0.44392    0.03561451]
+   mult_L3 (11439,) int8 [4 3 3]
+   pair_ok_L3 (11439,) uint8 
+   has_signal_L3 (11439,) uint8 
+   has_light_L3 (11439,) uint8 
+   n_phys_L3 (11439,) int8 [2 0 2]
+   extra_L3 (11439,) int8 [1 0 1]
+   meta (1,) <U273 
+  meta keys: ['exposure_s', 'events_generated', 'flux_integral_cm2_s', 'disk_area_cm2', 'branch_mode', 'phase_offset_cm', 'seed', 'sim', 'config']
+  exposure_s 325.48
+runs/E02_full_ref/digi/tracks.npz
+   event (19647,) int64 [35829 35949 36253]
+   theta_true_deg (19647,) float32 [10.879449  9.818231 10.019743]
+   phi_true_deg (19647,) float32 [ 19.2283   167.00815   10.341612]
+   theta0_deg (19647,) float32 [ 9.213987 10.06784  10.361305]
+   phi0_deg (19647,) float32 [358.6372   164.47157   11.964799]
+   E0_GeV (19647,) float32 [16.99421  49.677933 41.253635]
+   Ekin_entry_GeV (19647,) float32 [ 2.3252628 34.59535   25.152403 ]
+   rock_before_m (19647,) float32 [30.09677  29.17375  31.010262]
+   tunnel_before_m (19647,) float32 [1.5437908 1.5385327 1.1332828]
+   opacity_before_mwe (19647,) float32 [69.22443 67.10148 71.32497]
+   lx_entry_m (19647,) float32 [ 0.1392085   0.04823102 -0.20724763]
+   ly_entry_m (19647,) float32 [ 0.03635751 -0.15004435  0.04044132]
+   pdg (19647,) float32 [ 13. -13. -13.]
+   gen_disk_r_m (19647,) float32 [0.4952284  0.23684771 0.16148216]
+   n_layers_phys (19647,) int8 [3 4 2]
+   n_layers_primary (19647,) int8 [3 4 2]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+for k in f.keys():
+    o=f[k]; n=k.split(';')[0]
+    if n in ('XYTop','XYBot','txty','txtyN','altaz','txtyCoarse') or n.startswith('XY0') or n.startswith('XY1') or 'bar hits' in n or 'Hit Position' in n or n=='lower X bar hits for zenith 0':
+        try: ax=[[ (a.low,a.high,len(a)) for a in o.axes]]
+        except Exception: ax='-'
+        print(n, o.classname, o.member('fEntries'), ax)
+EOF
+bar hits Layer0 TH1F 26266094.0 [[(0.5, 23.5, 23)]]
+bar hits Layer1 TH1F 27076111.0 [[(0.5, 23.5, 23)]]
+bar hits Layer2 TH1F 25947768.0 [[(0.5, 23.5, 23)]]
+bar hits Layer3 TH1F 25188020.0 [[(0.5, 23.5, 23)]]
+Hit Position cm Layer0 TH1F 14606031.0 [[(-15.0, 75.0, 720)]]
+Hit Position cm Layer1 TH1F 14606031.0 [[(-15.0, 75.0, 720)]]
+Hit Position cm Layer2 TH1F 14606031.0 [[(-15.0, 75.0, 720)]]
+Hit Position cm Layer3 TH1F 14606031.0 [[(-15.0, 75.0, 720)]]
+altaz TH2F 14606031.0 [[(-90.0, 90.0, 180), (-90.0, 90.0, 180)]]
+txty TH2F 14606031.0 [[(-2.0, 2.0, 800), (-2.0, 2.0, 800)]]
+txtyCoarse TH2F 14606031.0 [[(-1.0, 1.0, 50), (-1.0, 1.0, 50)]]
+txtyN TH2F 14606031.0 [[(-2.0, 2.0, 100), (-2.0, 2.0, 100)]]
+XYTop TH2F 14606031.0 [[(-15.0, 75.0, 720), (-15.0, 75.0, 720)]]
+XYBot TH2F 14606031.0 [[(-15.0, 75.0, 720), (-15.0, 75.0, 720)]]
+lower X bar hits for zenith 0 TH1F 243418.0 [[(0.0, 23.0, 23)]]
+upper X bar hits for zenith 0 TH1F 243418.0 [[(0.0, 23.0, 23)]]
+XY01m TH2F 14606031.0 [[(-2.0, 2.0, 800), (-2.0, 2.0, 800)]]
+XY02m TH2F 14606031.0 [[(-2.0, 2.0, 800), (-2.0, 2.0, 800)]]
+XY05m TH2F 14606031.0 [[(-2.0, 2.0, 800), (-2.0, 2.0, 800)]]
+XY07m TH2F 14606031.0 [[(-2.0, 2.0, 800), (-2.0, 2.0, 800)]]
+XY10m TH2F 14606031.0 [[(-2.0, 2.0, 800), (-2.0, 2.0, 800)]]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+def info(n):
+    h=f[n]; v=h.values(flow=False).astype(float)
+    ax=h.axes[0]; c=ax.centers()
+    if v.ndim==1:
+        print(f"{n:10s} sum {v.sum():.4g} mean {np.average(c,weights=v):.3f} std {np.sqrt(np.average((c-np.average(c,weights=v))**2,weights=v)):.3f}")
+    else:
+        cy=ax.centers(); cx=h.axes[1].centers()
+        Y,X=np.meshgrid(cy,cx,indexing='ij')
+        mx=np.average(X,weights=v); my=np.average(Y,weights=v)
+        sx=np.sqrt(np.average((X-mx)**2,weights=v)); sy=np.sqrt(np.average((Y-my)**2,weights=v))
+        print(f"{n:10s} sum {v.sum():.4g} meanx {mx:+.3f} meany {my:+.3f} sdx {sx:.3f} sdy {sy:.3f}")
+for n in ['txtyN','txtyCoarse','txty','altaz','XY01m','XY02m','XY05m','XY07m','XY10m','XYTop','XYBot']:
+    info(n)
+EOF
+txtyN      sum 1.461e+07 meanx +0.002 meany -0.007 sdx 0.285 sdy 0.287
+txtyCoarse sum 1.461e+07 meanx +0.002 meany -0.007 sdx 0.285 sdy 0.287
+txty       sum 1.461e+07 meanx +0.002 meany -0.007 sdx 0.285 sdy 0.286
+altaz      sum 1.461e+07 meanx +0.126 meany -0.360 sdx 15.224 sdy 15.306
+XY01m      sum 1.461e+07 meanx +0.194 meany +0.187 sdx 0.244 sdy 0.254
+XY02m      sum 1.461e+07 meanx +0.098 meany +0.090 sdx 0.260 sdy 0.266
+XY05m      sum 1.461e+07 meanx +0.040 meany +0.032 sdx 0.274 sdy 0.277
+XY07m      sum 1.461e+07 meanx +0.030 meany +0.021 sdx 0.277 sdy 0.280
+XY10m      sum 1.461e+07 meanx +0.021 meany +0.012 sdx 0.279 sdy 0.282
+XYTop      sum 1.461e+07 meanx +19.146 meany +19.221 sdx 10.472 sdy 9.935
+XYBot      sum 1.461e+07 meanx +19.403 meany +19.139 sdx 9.886 sdy 10.355
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+# XYTop = (x_bot, x_top) cm ; check difference distribution
+for nm in ('XYTop','XYBot'):
+    h=f[nm]; v=h.values(flow=False).astype(float)
+    cy=h.axes[0].centers(); cx=h.axes[1].centers()
+    Y,X=np.meshgrid(cy,cx,indexing='ij')   # X = axis0? careful
+    # axis0 = cy, axis1 = cx; values shape (720,720) indexed [i0,i1]
+    A0=np.asarray(h.axes[0].centers()); A1=np.asarray(h.axes[1].centers())
+    Y0,X1=np.meshgrid(A0,A1,indexing='ij')
+    m=v>0
+    diff=(X1-Y0)[m]
+    w=v[m]
+    md=np.average(diff,weights=w); sd=np.sqrt(np.average((diff-md)**2,weights=w))
+    print(nm,'diff(ax1-ax0) mean %.3f std %.3f'%(md,sd), 'corr %.3f'%np.average((X1-np.average(X1,weights=v))*(Y0-np.average(Y0,weights=v)),weights=v)/sd/np.sqrt(np.average((X1-np.average(X1,weights=v))**2,weights=v)*np.average((Y0-np.average(Y0,weights=v))**2,weights=v)))
+# edges in tan for each 2D map: project |t| along x at |y|<0.05
+for nm in ('txtyN','XY01m','XY02m','XY05m','XY07m','XY10m'):
+    h=f[nm]; v=h.values(flow=False).astype(float)
+    ax=h.axes[0]; c=ax.centers()
+    prof=v[:, np.abs(h.axes[1].centers())<0.06].sum(1)
+    prof=prof/max(prof.max(),1)
+    idx=np.flatnonzero(prof>0.5*prof[(np.abs(c)<0.1)].max())
+    print(f"{nm}: 50% of central level at |tanx| = {abs(c[idx]).min():.3f} .. {abs(c[idx]).max():.3f}; last nonzero bin centre {abs(c[np.flatnonzero(prof>0)]).max():.3f}")
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 15, in <module>
+TypeError: ufunc 'divide' not supported for the input types, and the inputs could not be safely coerced to any supported types according to the casting rule ''safe''
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+for nm in ('XYTop','XYBot'):
+    h=f[nm]; v=h.values(flow=False).astype(float)
+    A0=np.asarray(h.axes[0].centers(),float); A1=np.asarray(h.axes[1].centers(),float)
+    Y0,X1=np.meshgrid(A0,A1,indexing='ij')
+    m=v>0; diff=(X1-Y0)[m]; w=v[m]
+    md=np.average(diff,weights=w); sd=np.sqrt(np.average((diff-md)**2,weights=w))
+    mx=np.average(X1,weights=v); my=np.average(Y0,weights=v)
+    cov=np.average((X1-mx)*(Y0-my),weights=v)
+    sx=np.sqrt(np.average((X1-mx)**2,weights=v)); sy=np.sqrt(np.average((Y0-my)**2,weights=v))
+    print(f"{nm}: axis1 mean {mx:.2f} axis0 mean {my:.2f} sd {sx:.3f}/{sy:.3f} corr {cov/sx/sy:.3f} diff std {sd:.3f}")
+for nm in ('txtyN','XY01m','XY02m','XY05m','XY07m','XY10m'):
+    h=f[nm]; v=h.values(flow=False).astype(float)
+    ax=h.axes[0]; c=ax.centers()
+    prof=v[:, np.abs(h.axes[1].centers())<0.06].sum(1)
+    cen=prof[np.abs(c)<0.1].max()
+    idx=np.flatnonzero(prof>0.5*cen)
+    nz=np.flatnonzero(prof>0)
+    print(f"{nm}: half-max |tanx| = {abs(c[idx]).min():.3f}..{abs(c[idx]).max():.3f}; max |tanx| with counts = {abs(c[nz]).max():.3f}")
+EOF
+XYTop: axis1 mean 19.15 axis0 mean 19.22 sd 10.472/9.935 corr 0.001 diff std 14.431
+XYBot: axis1 mean 19.40 axis0 mean 19.14 sd 9.886/10.355 corr -0.001 diff std 14.322
+txtyN: half-max |tanx| = 0.020..0.260; max |tanx| with counts = 0.940
+XY01m: half-max |tanx| = 0.002..0.462; max |tanx| with counts = 1.922
+XY02m: half-max |tanx| = 0.002..0.323; max |tanx| with counts = 1.607
+XY05m: half-max |tanx| = 0.002..0.232; max |tanx| with counts = 0.953
+XY07m: half-max |tanx| = 0.002..0.218; max |tanx| with counts = 0.953
+XY10m: half-max |tanx| = 0.002..0.203; max |tanx| with counts = 0.953
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "XY0|XY1|XYTop|XYBot|zenith 0|lever" [90min docs/measured_data_characterization.md · 2 matches[0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -rn "XY01m\|XYTop\|XYBot\|lower X bar" --include=*.md --include=*.py . | head -30
+./experiments/agent_logs/task22_c01_fix_r1.prompt.md:24:   - the XYTop/XYBot slope marginals;
+./experiments/reviews/C01_r1.md:117:   independent observable (`XYTop/XYBot` vs `XY01m…XY10m` slope marginals), and the edge-bar
+./experiments/reviews/C01_notes.md:26:| `Polar angle`, `azimuthal angle`, `altaz`, `txty`, `txtyN`, `txtyCoarse`, `XYTop`, `XYBot`, `XY01m…XY10m` | **14 606 031** each | 418 events (0.0029 %) have no reconstructed track; all the other maps carry exactly the same events |
+./docs/measured_data_characterization.md:334:| `XYTop`, `XYBot`, `XYV` | TH2F | 720 × 720, [−15, 75]² | x,y [cm] in upper/lower plane / vertex |
+./docs/measured_data_characterization.md:335:| `XY01m` … `XY10m` | TH2F | 800 × 800, [−2, 2]² | tangents extrapolated to 0.1–10 m |
+./tools/analysis/characterize_measured.py:932:    "XYTop": "TH2 720x720 over [-15,75]^2 cm: hit x,y in the upper plane",
+./tools/analysis/characterize_measured.py:933:    "XYBot": "TH2 720x720 over [-15,75]^2 cm: hit x,y in the lower plane",
+./tools/analysis/characterize_measured.py:935:    "XY01m..XY10m": "TH2 800x800 over [-2,2]^2: track tangents extrapolated to 0.1-10 m",
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+for nm in ('txtyN','XY01m','XY02m','XY05m','XY07m','XY10m'):
+    h=f[nm]; v=h.values(flow=False).astype(float)
+    c=np.asarray(h.axes[0].centers(),float)
+    X,Y=np.meshgrid(c,c); r=np.hypot(X,Y)
+    bins=np.arange(0,2.001,0.02)
+    prof=np.histogram(r.ravel(),bins=bins,weights=v.ravel())[0]
+    area=np.pi*(bins[1:]**2-bins[:-1]**2); dens=prof/np.maximum(area,1e-9)
+    rc=0.5*(bins[:-1]+bins[1:])
+    nz=np.flatnonzero(dens>0.02*dens[0])
+    print(f"{nm}: dens(0)={dens[0]:.3g}  edge(2% of centre)={rc[nz].max():.3f}  half={rc[np.flatnonzero(dens>0.5*dens[0])].max():.3f}")
+    print('   dens@0.2/0.4/0.6/0.8/0.9/1.0/1.1/1.2:', [f"{dens[np.argmin(abs(rc-x))]/dens[0]:.2f}" for x in (0.2,0.4,0.6,0.8,0.9,1.0,1.1,1.2)])
+EOF
+<stdin>:13: RuntimeWarning: divide by zero encountered in scalar divide
+txtyN: dens(0)=0  edge(2% of centre)=1.990  half=1.990
+   dens@0.2/0.4/0.6/0.8/0.9/1.0/1.1/1.2: ['inf', 'inf', 'inf', 'inf', 'inf', 'inf', 'inf', 'inf']
+XY01m: dens(0)=2.67e+07  edge(2% of centre)=0.850  half=0.310
+   dens@0.2/0.4/0.6/0.8/0.9/1.0/1.1/1.2: ['0.67', '0.43', '0.17', '0.04', '0.01', '0.00', '0.00', '0.00']
+XY02m: dens(0)=3.61e+07  edge(2% of centre)=0.750  half=0.270
+   dens@0.2/0.4/0.6/0.8/0.9/1.0/1.1/1.2: ['0.69', '0.30', '0.09', '0.02', '0.01', '0.00', '0.00', '0.00']
+XY05m: dens(0)=3.91e+07  edge(2% of centre)=0.750  half=0.230
+   dens@0.2/0.4/0.6/0.8/0.9/1.0/1.1/1.2: ['0.63', '0.27', '0.08', '0.02', '0.00', '0.00', '0.00', '0.00']
+XY07m: dens(0)=3.96e+07  edge(2% of centre)=0.770  half=0.230
+   dens@0.2/0.4/0.6/0.8/0.9/1.0/1.1/1.2: ['0.62', '0.26', '0.08', '0.02', '0.01', '0.00', '0.00', '0.00']
+XY10m: dens(0)=4.02e+07  edge(2% of centre)=0.770  half=0.230
+   dens@0.2/0.4/0.6/0.8/0.9/1.0/1.1/1.2: ['0.61', '0.25', '0.08', '0.02', '0.01', '0.00', '0.00', '0.00']
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls sim/src sim/include && cat data/geometry/sw_stairs_15m_az61/detector_bars.csv | head -6
+sim/include:
+Actions.hh
+Config.hh
+DetectorConstruction.hh
+MuonFlux.hh
+PrimaryGeneratorAction.hh
+
+sim/src:
+Actions.cc
+Config.cc
+DetectorConstruction.cc
+MuonFlux.cc
+PrimaryGeneratorAction.cc
+# bar corners in the simulation frame [m] (detector centre = 0,0,0; X east, Y north, Z up)
+# corners 0-2: triangle at one end, 3-5: other end
+layer,asic,dir,bar,apex_up,cx,cy,cz,x0,y0,z0,x1,y1,z1,x2,y2,z2,x3,y3,z3,x4,y4,z4,x5,y5,z5
+0,3,X,0,1,-0.085326,0.153933,-0.191333,-0.268007,0.070965,-0.197000,-0.252493,0.042977,-0.197000,-0.260250,0.056971,-0.180000,0.081840,0.264889,-0.197000,0.097354,0.236901,-0.197000,0.089597,0.250895,-0.180000
+0,3,X,1,0,-0.077570,0.139939,-0.185667,-0.260250,0.056971,-0.180000,-0.252493,0.042977,-0.197000,-0.244737,0.028983,-0.180000,0.089597,0.250895,-0.180000,0.097354,0.236901,-0.197000,0.105111,0.222907,-0.180000
+0,3,X,2,1,-0.069813,0.125945,-0.191333,-0.252493,0.042977,-0.197000,-0.236980,0.014989,-0.197000,-0.244737,0.028983,-0.180000,0.097354,0.236901,-0.197000,0.112868,0.208913,-0.197000,0.105111,0.222907,-0.180000
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -rn "bar_width\|n_bars\|0.032\|bar_height\|layer_z" sim/src/*.cc sim/include/*.hh | head -40
+sim/src/Actions.cc:100:    fNb = static_cast<int>(cfg.Get("det_n_bars"));
+sim/src/DetectorConstruction.cc:364:  const int nb = static_cast<int>(fCfg.Get("det_n_bars"));
+sim/src/DetectorConstruction.cc:367:                "detector_bars.csv does not hold det_n_layers x det_n_bars bars");
+sim/src/DetectorConstruction.cc:369:  const double w = fCfg.Get("det_bar_width") * m;
+sim/src/DetectorConstruction.cc:370:  const double h = fCfg.Get("det_bar_height") * m;
+sim/src/DetectorConstruction.cc:380:    const double z0 = fCfg.Get("det_layer_z_" + std::to_string(k)) * m;
+sim/src/DetectorConstruction.cc:413:    const double z0 = fCfg.Get("det_layer_z_" + std::to_string(k)) * m;
+> build · deepseek-v4.1-flash
+[0m→ [0mRead sim/src/DetectorConstruction.cc [90m[limit=120, offset=340][0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/analysis/digitise_reco.py 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/analysis/digitisation.py [90m[limit=210, offset=582][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sed -n '/^## 3/,/^## 5/p' docs/measured_data_characterization.md | head -80
+## 3. Charge scale: MIP response
+
+There is **no single-bar MIP peak** in the data, because a muon crossing a layer deposits its
+light in two interlocking triangular bars and the split is broad. The per-channel
+`ADCHit_ASICn` spectrum is therefore the *sharing distribution*, not a MIP peak
+(`../runs/T03_measured/fig_adc_spectra.png`):
+
+| ASIC | hits | hits/event | 5 % / 16 % / 50 % / 84 % / 95 % of the flagged-hit charge [ADC] | filled range [ADC] |
+|---|---|---|---|---|
+| 0 (L1) | 48 372 | 1.94 | 3 439 / 4 089 / 6 251 / 8 827 / 10 949 | 579 – 12 669 |
+| 1 (L3) | 44 988 | 1.81 | 3 473 / 4 117 / 6 261 / 8 887 / 10 937 | 565 – 12 879 |
+| 2 (L2) | 45 331 | 1.82 | 3 407 / 3 983 / 5 825 / 8 049 / 10 023 | 433 – 12 539 |
+| 3 (L0) | 45 875 | 1.84 | 3 373 / 3 957 / 5 903 / 8 287 / 10 439 | 429 – 12 515 |
+
+The physical MIP scale is obtained from the **pair sum** `Q_tot = primary_charge +
+neighbor_charge` (`real_pairs.csv`), which is the total light of one layer hit:
+
+| quantity (cos θ > 0.97, n = 42 823) | value |
+|---|---|
+| `Q_tot` mode | **10 550 ADC** |
+| `Q_tot` median | **11 127 ADC** |
+| `Q_tot` mean ± s.d. | 11 628 ± 2 291 ADC |
+| `Q_tot` 16–84 % | 9 757 – 13 468 ADC |
+| (q84 − q16)/median | **0.334** |
+| path through the 1.7 cm slab | 1.7 cm |
+| **light yield** | **6 545 ADC/cm of scintillator path** |
+
+`../runs/T03_measured/fig_light_yield.png` (left) shows this distribution: a peak at 10.5 kADC
+with a high-charge tail (Landau + path-length geometry). The θ dependence is weak: median
+`Q_tot` = 11 153 ADC at cos θ = 0.99 and 12 989 ADC at cos θ = 0.69, i.e. a fit
+`Q_tot = 6 510 + 4 693/cos θ` [ADC]; a pure geometric 1/cos law would have given 16 300 ADC at
+cos θ = 0.69. The most likely reason for the shortfall is that at large θ part of the light goes
+to a *third* bar that the two-bar sum does not include.
+
+**Single-channel ADC range/saturation.** The flagged-hit spectra end at 12 515–12 879 ADC with a
+pile-up spike at ≈ 12 400 ADC; 0–20 000 ADC is the storage range, so the effective full scale is
+≈ 12.5 kADC and the charge must be clipped there.
+
+**Two different thresholds exist and must not be confused:**
+
+1. the 3σ charge threshold of `fit_summary` (2 148–2 333 ADC) — defines `n_selected`, the
+   multiplicity histogram, and the acceptance of the partner charge in `real_pairs.csv`
+   (minimum partner charge recorded = 2 148 ADC, no zeros among pairs);
+2. the "hit flag" (`flag=1`) used for the `ADCHit_ASICn` spectra, whose 5th percentile is
+   3.37–3.47 kADC — i.e. an effective single-channel cut near 3.0–3.4 kADC.
+
+If a threshold is quoted in MIP units: 2 235 ADC / 11 127 ADC ≈ **0.20 MIP**.
+
+---
+
+## 4. Charge sharing and the position formula
+
+Source: `real_pairs.csv`, columns `primary_charge`, `neighbor_charge`, `neighbor_side`,
+`position_cm`.
+
+* Pairing: **83 005 rows (87.2 %) are `paired`**, 12 212 (12.8 %) are `single_bar_no_sharing`;
+  the partner is the lower bar index for `neighbor_side = left` (41 364) and the higher index
+  for `right` (41 641) — symmetric, as expected for a charge-sharing design.
+* The partner is *not* a random neighbour: `neighbor_bar − primary_bar = ±1` in 100 % of the
+  paired rows, and `primary_charge > neighbor_charge` in 99.86 % of them.
+* Sharing ratio `r = Q_neigh/(Q_prim+Q_neigh)` ∈ **[0.150, 0.760]**, mean 0.365; the
+  complementary fraction in the lower-index bar `f_left` ∈ **[0.152, 0.850]**. Extreme splits
+  are absent because the partner falls below the 3σ threshold.
+
+**Reconstruction formula (exact, residual = 0).** With `d = position_cm − 1.6·bar`:
+
+| branch | fit | n | max \|residual\| |
+|---|---|---|---|
+| neighbour on the left | `d = +0.794508 − 1.594508·r` | 41 364 | 8.3 × 10⁻¹⁵ cm |
+| neighbour on the right | `d = +0.800000 + 1.594508·r` | 41 641 | 8.0 × 10⁻¹⁵ cm |
+
+i.e. the code does exactly
+
+```
+position_cm = 1.6·bar + 1.594508·(1 − f_primary)   (partner on the left)
+position_cm = 1.6·bar + 1.6    + 1.594508· f_neighbor  (partner on the right)
+```
+
+so the position moves by 1.5945 cm (one pitch, to 0.3 %) when the light moves entirely from
+one bar of the pair to the other, and the cell used is **the cell of the higher-index bar of
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat runs/E02_full_ref/sim/rock.root.summary.txt; echo ---; cat runs/C01_pilot_r2/sim/sky.root.summary.txt; echo; cat runs/C01_pilot_r0p48/sim/sky.root.summary.txt; echo ---; ls -la runs/E02_full_ref/digi/digitisation_summary.json; nproc; free -g | head -2
+events generated          3200000
+flux integral (gen range) 0.000336966 cm^-2 s^-1
+generation disk area      125664 cm2
+generation theta max      17 deg
+generation disk centre    0 0 0 m
+equivalent exposure       75570.7 s = 0.874661 days
+  (rate of hits per second = rows in ntuple / exposure)
+---
+events generated          700000
+flux integral (gen range) 0.0171145 cm^-2 s^-1
+generation disk area      125664 cm2
+generation theta max      81 deg
+generation disk centre    0 0 0 m
+equivalent exposure       325.48 s = 0.00376713 days
+  (rate of hits per second = rows in ntuple / exposure)
+
+events generated          150000
+flux integral (gen range) 0.0171145 cm^-2 s^-1
+generation disk area      7217.95 cm2
+generation theta max      81 deg
+generation disk centre    0 0 0 m
+equivalent exposure       1214.27 s = 0.014054 days
+  (rate of hits per second = rows in ntuple / exposure)
+---
+-rw-rw-r-- 1 hadar hadar 7560 Dec  5 20:59 runs/E02_full_ref/digi/digitisation_summary.json
+64
+               total        used        free      shared  buff/cache   available
+Mem:             220          58          45           7         125         161
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -c . experiments/results.jsonl; uv run python - <<'EOF'
+import json
+for ln in open('experiments/results.jsonl'):
+    r=json.loads(ln)
+    if r.get('run_id','').startswith(('C01','E02_full','E02_void')):
+        print(r.get('run_id'), r.get('status'), r.get('ts',''), {k:r.get(k) for k in ('n_events','events','selected','exposure_s','wall_s') if k in r})
+EOF
+75
+C01_pilot_r2 ok  {}
+C01_pilot_r3 ok  {}
+C01_pilot_r0p48 ok  {}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ps -eo pid,etime,cmd | grep -E "megiddo|run_e02" | grep -v grep | head; echo ---; stat -c '%y %n' runs/E02_full_ref/sim/rock.root runs/E02_full_ref/digi/tracks.npz runs/E02_void_L2.0/sim/*.root 2>/dev/null; date
+330485    11:08:51 bash scripts/run_e02.sh
+1393367       51:11 build/sim/megiddo_sim configs/geometry/sw_stairs_15m_az61_full.cfg runs/E02_void_L0.5/sim/run.mac -t 32 --outside-air vacuum --theta-max 17 --disk-radius 2.0 --void-shape box --void-size 0.5 --void-center 0 0 14.600919690150668 --void-rot 61 --void-material G4_AIR --out runs/E02_void_L0.5/sim/rock.root
+1499677       03:54 opencode run -m opencode-go/deepseek-v4.1-flash#high --title task22-c01-fix # Task 22 — C01: fix review r1 and deliver the reframed calibration product (no full Geant4 run)  ## Read first - `CLAUDE.md` - `experiments/reviews/C01_r1.md` (fix everything it requires) - `experiments/specs/C01_flux_calibration.md` - `experiments/specs/PROGRAM_void_capability.md` §1b and §2 (the reframed C01) - `experiments/reviews/C01_notes.md` - `docs/reference/cafeteria_two_view_METHOD.md` §2–4 (same detector; W, D, acceptance, hit selection, gain spread, sky dipole)  ## PI decisions (adopt as given) - **Reviewer recommendation (c), amended, is accepted.**   - Underground predictions use: **calibrated expected rate** = measured sky rate per bin × simulated transmission T_sim(d) = r_sim,under(d) / r_sim,sky(d). Both simulated maps go through the identical digitiser, selection and binning.   - k_sky (1–4 GeV) is reported but NOT applied underground.   - The > 10 GeV flux normalisation is a ±10–15% nuisance prior. Cite the literature spread, or mark it `[NEEDS INPUT]`.   - Δn is withheld until the edge issue is resolved.  ## Do 1. **Detector geometry reconciliation.** The cafeteria analysis uses active width W = 35.375 cm, an outer-plane gap D = 38.9 cm, and an acceptance |tan| < W/D = 0.909 per axis. Our sim has layers z = 0/6.2/31.5/37.7 cm, 23 bars, pitch 1.6 cm.    - Establish what each D means: bar centres, fibre planes, or the outer faces of the triangles.    - Determine whether a real geometric difference exists, using the measured slope marginals from the SkyRoof file and the acceptance edge positions in tan.    - Report the evidence. If the sim geometry is wrong, propose the corrected config values. Do NOT edit `sim/` or configs; the PI decides. 2. **Measured-only edge diagnostic** (r1 minimum step):    - the XYTop/XYBot slope marginals;    - the edge-bar (0/22) deletion share vs |tan|;    - data/sim vs |tan|, in 1-D and 2-D. 3. **Re-digitise the existing C01 pilots:**    - with the matched flag cut;    - with edge-bar single-hit deletion as measured;    - as a variant, with a per-channel gain spread of 6.8% and pedestal-based neighbour hit selection (cafeteria §3.3–3.4).        Refit k and Δn in the clean region (|tan| ≤ 0.6–0.7, per r1). Report how much of the large-angle data/sim fall-off (1.75 → 0.14) is explained. 4. **Calibrated-rate product.**    - Implement `tools/analysis/calibrated_rate.py`: measured sky map → calibrated expected rate map at any station, given a simulated station map plus the simulated sky map.    - Use the same 3° tan binning as E02, with errors from the data, sim-under and sim-sky counts; replicas are fine.    - Apply it to sw_stairs, using `runs/E02_full_ref` if finished, else the E02 pilot reference.    - Report the calibrated vs raw-Guan total rate and the per-bin ratio map.    - Make the transmission ratio's sensitivity to the edge mismatch explicit: the ratio should cancel most of the acceptance error. Show this by computing it with and without the r1 edge fixes. 5. **Spec amendment proposal** (write it in the notes; the PI edits specs):    - replace the unaffordable "MC ≤ ½ data error" rule;    - give the rebalanced full-run size for the sim sky map needed by item 4. Use the tight disk if justified (r1 says 2.4–4 M events suffice).        Do NOT launch. 6. **Tests.** Cover `calibrated_rate.py` (identity cases, error propagation) and the edge-deletion digitiser option. All tests pass. 7. **Notes.** Append an "r1 fixes" section to `experiments/reviews/C01_notes.md`.  ## Rules - ≤ 8 threads; no Geant4 run over 20 min. Do not touch the E02 processes or `scripts/run_e02.sh`. `runs/E02_*` is read-only. - Do not edit `sim/`, `configs/`, `tools/viewer`, the specs, or the state files. - Outputs under `runs/C01_*`. Python via uv. No git. No subagents.  ## Report (≤ 15 lines) - the geometry verdict - the edge diagnosis - the clean-region k and Δn - the sw_stairs calibrated vs raw rate - the robustness of the transmission ratio to the edge mismatch - the full-run proposal - the tests
+---
+2026-12-05 20:58:58.502709601 +0000 runs/E02_full_ref/sim/rock.root
+2026-12-05 20:59:01.340730067 +0000 runs/E02_full_ref/digi/tracks.npz
+2026-12-05 21:43:32.188871527 +0000 runs/E02_void_L2.0/sim/rock.root
+Sun Dec  6 02:13:01 AM UTC 2026
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, json
+d=np.load('runs/E02_full_ref/digi/tracks.npz')
+print('events',len(d['event']),'has_track',int(d['has_track'].sum()),'mip',int(d['mip_all'].sum()))
+E=d['E0_GeV']; print('E0 min/med',E.min(),np.median(E))
+m=d['mip_all']>0
+th=d['theta_deg'][m]; print('theta max',np.nanmax(th),'n',m.sum())
+for k in ('exposure_s','events_generated'):
+    print(k, json.loads(str(d['meta'][0]))[k])
+EOF
+events 19647 has_track 15799 mip 11256
+E0 min/med 11.422517 21.865625
+theta max 44.768288 n 11256
+exposure_s 75570.7
+events_generated 3200000.0
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+h=f['txtyN']; v=h.values(flow=False).astype(float)
+cx=np.asarray(h.axes[1].centers(),float); cy=np.asarray(h.axes[0].centers(),float)
+# profile in tx for |ty|<0.06 ; and in ty for |tx|<0.06
+for nm,prof,c in (('tx', v[np.abs(cy)<0.07,:].sum(0), cx),('ty', v[:,np.abs(cx)<0.07].sum(1), cy)):
+    base=prof[np.abs(c)<0.1].mean()
+    print(nm,'edge scan (count/base):')
+    print('  ', ' '.join(f"{x:+.2f}:{prof[np.argmin(abs(c-x))]/base:.2f}" for x in (0.7,0.8,0.9,0.95,1.0,1.02,1.05,1.08,1.10,1.13,1.16,1.19,1.22)))
+    print('  neg:', ' '.join(f"{x:+.2f}:{prof[np.argmin(abs(c+x))]/base:.2f}" for x in (0.95,1.05,1.10,1.16,1.22)))
+EOF
+tx edge scan (count/base):
+   +0.70:0.07 +0.80:0.03 +0.90:0.00 +0.95:0.00 +1.00:0.00 +1.02:0.00 +1.05:0.00 +1.08:0.00 +1.10:0.00 +1.13:0.00 +1.16:0.00 +1.19:0.00 +1.22:0.00
+  neg: +0.95:0.00 +1.05:0.00 +1.10:0.00 +1.16:0.00 +1.22:0.00
+ty edge scan (count/base):
+   +0.70:0.05 +0.80:0.03 +0.90:0.00 +0.95:0.00 +1.00:0.00 +1.02:0.00 +1.05:0.00 +1.08:0.00 +1.10:0.00 +1.13:0.00 +1.16:0.00 +1.19:0.00 +1.22:0.00
+  neg: +0.95:0.00 +1.05:0.00 +1.10:0.00 +1.16:0.00 +1.22:0.00
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import uproot, numpy as np
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+h=f['txtyN']; v=h.values(flow=False).astype(float)
+cx=np.asarray(h.axes[1].centers(),float); cy=np.asarray(h.axes[0].centers(),float)
+for nm,prof,c in (('tx', v[np.abs(cy)<0.07,:].sum(0), cx),('ty', v[:,np.abs(cx)<0.07].sum(1), cy)):
+    print(nm)
+    for i in range(0,50,2):
+        print(f"   {c[i]:+.3f} {prof[i]:10.0f}   | {c[99-i]:+.3f} {prof[99-i]:10.0f}")
+EOF
+tx
+   -1.980          0   | +1.980          0
+   -1.900          0   | +1.900          0
+   -1.820          0   | +1.820          0
+   -1.740          0   | +1.740          0
+   -1.660          0   | +1.660          0
+   -1.580          0   | +1.580          0
+   -1.500          0   | +1.500          0
+   -1.420          0   | +1.420          0
+   -1.340          1   | +1.340          0
+   -1.260          0   | +1.260          0
+   -1.180          0   | +1.180          0
+   -1.100          1   | +1.100          0
+   -1.020          1   | +1.020          0
+   -0.940        292   | +0.940        439
+   -0.860       1843   | +0.860       1826
+   -0.780       6725   | +0.780       6897
+   -0.700      13217   | +0.700      14212
+   -0.620      21964   | +0.620      23025
+   -0.540      34793   | +0.540      36071
+   -0.460      50226   | +0.460      50274
+   -0.380      69174   | +0.380      70754
+   -0.300      97605   | +0.300      98743
+   -0.220     133997   | +0.220     133467
+   -0.140     172560   | +0.140     174644
+   -0.060     214277   | +0.060     215583
+ty
+   -1.980          0   | +1.980          0
+   -1.900          0   | +1.900          0
+   -1.820          0   | +1.820          0
+   -1.740          0   | +1.740          0
+   -1.660          0   | +1.660          0
+   -1.580          0   | +1.580          0
+   -1.500          0   | +1.500          0
+   -1.420          0   | +1.420          0
+   -1.340          0   | +1.340          0
+   -1.260          0   | +1.260          0
+   -1.180          0   | +1.180          0
+   -1.100          0   | +1.100          0
+   -1.020          0   | +1.020          0
+   -0.940        387   | +0.940        363
+   -0.860       2581   | +0.860       1818
+   -0.780       7298   | +0.780       5525
+   -0.700      13177   | +0.700      11326
+   -0.620      21096   | +0.620      19179
+   -0.540      29705   | +0.540      26293
+   -0.460      49159   | +0.460      45821
+   -0.380      69613   | +0.380      65857
+   -0.300     100176   | +0.300      97390
+   -0.220     140493   | +0.220     132817
+   -0.140     174107   | +0.140     169364
+   -0.060     214463   | +0.060     212871
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, uproot, sys
+sys.path.insert(0,'tools/analysis')
+import void_detection as vd, flux_calibration as fc
+m=fc.load_measured()
+E=m['edges']; H=m['H']
+cx=0.5*(E[:-1]+E[1:])
+tr=fc.load_sim('runs/C01_pilot_r2/digi/tracks.npz')
+mask=fc.sim_selection(tr); ns=fc.tan_map(tr,mask,E)
+print('sim mip',mask.sum(),'T',tr['_exposure_s'])
+for nm,prof,c in (('data tx', H[np.abs(cx)<0.07,:].sum(0), cx),('sim tx', ns[np.abs(cx)<0.07,:].sum(0), cx)):
+    print(nm, 'max |t| with count:', f"{abs(c[prof>0]).max():.3f}")
+d=H[np.abs(cx)<0.07,:].sum(0); s=ns[np.abs(cx)<0.07,:].sum(0)
+print('ratio data/sim by |tx| (0.04 bins):')
+for i in range(50,20,-3):
+    print(f"  {cx[i]:+.2f} d={d[i]:9.0f} s={s[i]:6.0f} r={d[i]/max(s[i],1e-9):7.3f}")
+EOF
+sim mip 2078 T 325.48
+data tx max |t| with count: 1.340
+sim tx max |t| with count: 1.020
+ratio data/sim by |tx| (0.04 bins):
+  +0.02 d=   242931 s=    20 r=12146.550
+  -0.10 d=   192701 s=    25 r=7708.040
+  -0.22 d=   133997 s=    16 r=8374.812
+  -0.34 d=    91242 s=     8 r=11405.250
+  -0.46 d=    50226 s=     5 r=10045.200
+  -0.58 d=    21841 s=     5 r=4368.200
+  -0.70 d=    13217 s=     5 r=2643.400
+  -0.82 d=     2133 s=     1 r=2133.000
+  -0.94 d=      292 s=     1 r=292.000
+  -1.06 d=        0 s=     0 r=  0.000
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, uproot
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+h=f['txty']; v=h.values(flow=False).astype(float)   # 800x800, 0.005 bins on [-2,2]
+E=np.asarray(h.axes[0].edges(),float); c=0.5*(E[:-1]+E[1:])
+n=len(c)
+# coarse 0.1x0.1 summary over |t|<1.2
+st=20
+g=v.reshape(n//st,st,n//st,st).sum((1,3))   # 40x40, 0.1 bins
+gc=(np.arange(n//st)+0.5)*0.1-2.0
+i0=np.searchsorted(gc,-1.2); i1=np.searchsorted(gc,1.2)
+print('   tx:',' '.join(f"{x:5.1f}" for x in gc[i0:i1]))
+for j in range(i1-1,i0-1,-1):
+    row=g[j,i0:i1]
+    print(f"{gc[j]:5.1f} "+' '.join('    .' if x==0 else f"{x/max(row.max(),1):5.2f}" for x in row))
+EOF
+tx:  -1.1  -1.0  -0.9  -0.8  -0.8  -0.6  -0.5  -0.4  -0.3  -0.2  -0.1  -0.0   0.1   0.1   0.2   0.4   0.5   0.6   0.7   0.8   0.9   1.0   1.1   1.2
+  1.2     .     .     .     .     .     .     .     .     .     .     .     .  1.00     .     .     .     .     .     .     .     .     .     .     .
+  1.1     .     .     .     .     .     .     .     .     .  1.00     .     .     .     .     .     .     .     .     .     .     .     .     .     .
+  1.0     .     .  0.02  0.04  0.08  0.17  0.30  0.37  0.51  0.64  0.78  0.82  1.00  0.74  0.58  0.49  0.37  0.28  0.14  0.07  0.03  0.01     .     .
+  0.9     .     .  0.00  0.03  0.09  0.16  0.26  0.35  0.51  0.67  0.82  0.87  1.00  0.81  0.64  0.52  0.37  0.25  0.16  0.07  0.03  0.01     .     .
+  0.8     .     .  0.00  0.02  0.06  0.12  0.21  0.31  0.46  0.61  0.79  0.91  1.00  0.80  0.60  0.46  0.31  0.21  0.13  0.06  0.02  0.00     .     .
+  0.7     .     .  0.00  0.02  0.06  0.12  0.20  0.30  0.44  0.61  0.78  0.93  1.00  0.79  0.60  0.45  0.31  0.20  0.12  0.06  0.02  0.00     .     .
+  0.6     .     .  0.00  0.01  0.05  0.11  0.19  0.29  0.43  0.60  0.78  0.91  1.00  0.79  0.60  0.44  0.30  0.19  0.11  0.05  0.01  0.00     .     .
+  0.5     .     .  0.00  0.01  0.04  0.10  0.17  0.27  0.41  0.58  0.77  0.91  1.00  0.79  0.59  0.42  0.28  0.17  0.10  0.04  0.01  0.00     .     .
+  0.4     .  0.00  0.00  0.01  0.04  0.09  0.16  0.26  0.40  0.58  0.77  0.92  1.00  0.78  0.57  0.41  0.27  0.16  0.09  0.04  0.01  0.00     .     .
+  0.2     .     .  0.00  0.01  0.04  0.08  0.15  0.25  0.39  0.56  0.77  0.91  1.00  0.78  0.56  0.39  0.26  0.15  0.08  0.04  0.01  0.00     .     .
+  0.1     .  0.00  0.00  0.01  0.03  0.08  0.14  0.24  0.38  0.56  0.77  0.91  1.00  0.78  0.56  0.39  0.24  0.15  0.08  0.03  0.01  0.00     .     .
+  0.1  0.00  0.00  0.00  0.01  0.03  0.07  0.14  0.23  0.37  0.55  0.76  0.91  1.00  0.77  0.56  0.38  0.24  0.14  0.08  0.03  0.01  0.00     .     .
+ -0.0     .  0.00  0.00  0.01  0.03  0.07  0.14  0.24  0.38  0.56  0.77  0.92  1.00  0.77  0.56  0.39  0.24  0.14  0.08  0.03  0.01  0.00     .     .
+ -0.1  0.00     .  0.00  0.01  0.03  0.08  0.14  0.24  0.38  0.56  0.77  0.91  1.00  0.78  0.56  0.39  0.25  0.15  0.08  0.03  0.01  0.00     .     .
+ -0.2     .     .  0.00  0.01  0.04  0.08  0.15  0.25  0.39  0.57  0.77  0.91  1.00  0.78  0.57  0.40  0.26  0.15  0.09  0.04  0.01  0.00     .     .
+ -0.3     .     .  0.00  0.01  0.04  0.09  0.16  0.26  0.40  0.57  0.77  0.91  1.00  0.78  0.58  0.41  0.27  0.16  0.09  0.04  0.01  0.00     .     .
+ -0.4     .     .  0.00  0.01  0.05  0.10  0.17  0.27  0.41  0.59  0.78  0.92  1.00  0.79  0.59  0.42  0.28  0.17  0.10  0.04  0.01  0.00     .     .
+ -0.5     .     .  0.00  0.01  0.05  0.11  0.18  0.29  0.43  0.60  0.79  0.92  1.00  0.79  0.60  0.43  0.29  0.18  0.11  0.05  0.01  0.00     .     .
+ -0.6     .     .  0.00  0.02  0.06  0.12  0.20  0.31  0.44  0.61  0.79  0.92  1.00  0.80  0.62  0.45  0.31  0.20  0.13  0.05  0.02  0.00     .     .
+ -0.8     .     .  0.00  0.02  0.07  0.13  0.22  0.32  0.46  0.62  0.80  0.93  1.00  0.81  0.63  0.47  0.33  0.21  0.14  0.06  0.02  0.00     .     .
+ -0.8     .     .  0.01  0.03  0.08  0.15  0.25  0.36  0.50  0.62  0.81  0.92  1.00  0.83  0.64  0.50  0.37  0.25  0.16  0.08  0.03  0.01     .     .
+ -0.9     .     .  0.02  0.06  0.11  0.22  0.29  0.40  0.57  0.69  0.81  0.94  1.00  0.82  0.61  0.58  0.37  0.31  0.23  0.13  0.05  0.01     .     .
+ -1.0     .     .     .     .     .     .     .     .     .     .  1.00     .     .     .     .     .     .     .     .     .     .     .     .     .
+ -1.1     .     .     .     .     .     .     .     .     .     .     .     .     .     .  1.00     .     .     .     .  1.00     .     .     .     .
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, uproot
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+print("Hit Position support (measured) and bar-hit deficits")
+for i in range(4):
+    h=f[f'Hit Position cm Layer{i}']; v=h.values(flow=False).astype(float)
+    c=np.asarray(h.axes[0].centers(),float)
+    nz=np.flatnonzero(v>0)
+    tot=v.sum(); cw=np.cumsum(v)/tot
+    q=lambda p: c[min(np.searchsorted(cw,p),len(c)-1)]
+    print(f" L{i}: support {c[nz].min():+.2f}..{c[nz].max():+.2f} cm, q0.001={q(0.001):+.2f} q0.999={q(0.999):+.2f}, peak {c[np.argmax(v)]:+.2f}")
+    b=np.asarray(f[f'bar hits Layer{i}'].values(flow=False),float)
+    print(f"    bar hits: b0 {b[0]/b[1:].mean():.3f} b1 {b[1]/b[1:].mean():.3f} b21 {b[21]/b[1:].mean():.3f} b22 {b[22]/b[1:].mean():.3f}  (rel. to 1..21 mean); sum {b.sum():.4g}")
+print()
+h=f['altaz']; v=h.values(flow=False).astype(float)
+ax=h.axes[0]; c=np.asarray(ax.centers(),float)
+i=np.flatnonzero(v.sum(1)>0); j=np.flatnonzero(v.sum(0)>0)
+print("altaz support: y",c[i].min(),c[i].max()," x",c[j].min(),c[j].max(), 'max|a|',max(abs(c[i].min()),abs(c[i].max())))
+EOF
+Hit Position support (measured) and bar-hit deficits
+ L0: support -2.19..+73.56 cm, q0.001=+1.56 q0.999=+36.81, peak +36.81
+    bar hits: b0 0.800 b1 0.901 b21 0.873 b22 0.786  (rel. to 1..21 mean); sum 2.627e+07
+ L1: support -1.94..+63.44 cm, q0.001=+1.56 q0.999=+36.81, peak +36.81
+    bar hits: b0 0.536 b1 0.725 b21 0.779 b22 0.625  (rel. to 1..21 mean); sum 2.708e+07
+ L2: support -1.31..+41.56 cm, q0.001=+1.56 q0.999=+36.81, peak +36.81
+    bar hits: b0 0.531 b1 0.778 b21 0.802 b22 0.545  (rel. to 1..21 mean); sum 2.595e+07
+ L3: support -0.94..+59.19 cm, q0.001=+1.56 q0.999=+36.81, peak +1.56
+    bar hits: b0 0.819 b1 0.845 b21 0.835 b22 0.806  (rel. to 1..21 mean); sum 2.519e+07
+
+altaz support: y -89.5 89.5  x -89.5 89.5 max|a| 89.5
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0,'tools/analysis')
+import flux_calibration as fc
+m=fc.load_measured(); H=m['H']; E=m['edges']
+tr=fc.load_sim('runs/C01_pilot_r0p48/digi/tracks.npz')
+mask=fc.sim_selection(tr); ns=fc.tan_map(tr,mask,E)
+print('sim tracks',mask.sum())
+cx=0.5*(E[:-1]+E[1:]); X,Y=np.meshgrid(cx,cx)
+# radial bins
+rb=np.arange(0,1.25,0.05)
+def prof(M,scale=1.0):
+    r=np.hypot(X,Y)*scale
+    return np.histogram(r.ravel(),bins=rb,weights=M.ravel())[0]
+d0=prof(H); s0=prof(ns)
+print('radial data/sim, no rescale:')
+print(' '.join(f"{0.5*(rb[i]+rb[i+1]):.2f}:{d0[i]/max(s0[i],1e-9):.2f}" for i in range(len(rb)-1)))
+for sc in (1.10,1.219,1.30):
+    d1=prof(H,sc)
+    print(f'rescale measured tangents x{sc}: ')
+    print(' '.join(f"{0.5*(rb[i]+rb[i+1]):.2f}:{d1[i]/max(s0[i],1e-9):.2f}" for i in range(len(rb)-1)))
+EOF
+sim tracks 7844
+radial data/sim, no rescale:
+0.03:2710.84 0.08:2645.48 0.12:2409.59 0.18:2317.88 0.23:2167.78 0.28:2123.19 0.33:2050.64 0.38:2146.56 0.43:1863.78 0.47:1763.05 0.53:1645.18 0.58:1634.16 0.62:1476.20 0.68:1309.29 0.73:1046.00 0.78:1154.90 0.83:892.89 0.88:1002.17 0.93:546.39 0.98:421.29 1.02:276.72 1.08:347.54 1.12:182.81 1.18:187.40
+rescale measured tangents x1.1: 
+0.03:2710.84 0.08:2645.48 0.12:1437.45 0.18:2427.71 0.23:1662.44 0.28:2318.39 0.33:1790.39 0.38:1842.96 0.43:2149.90 0.47:1666.39 0.53:1483.88 0.58:2222.64 0.62:2020.41 0.68:1792.90 0.73:1029.69 0.78:1893.92 0.83:1510.51 0.88:1836.44 0.93:1267.45 0.98:1220.50 1.02:864.26 1.08:1828.69 1.12:526.06 1.18:1337.00
+rescale measured tangents x1.219: 
+0.03:2710.84 0.08:1777.88 0.12:1832.40 0.18:1402.61 0.23:1781.32 0.28:1910.16 0.33:1539.75 0.38:1912.71 0.43:2141.47 0.47:1812.00 0.53:1394.44 0.58:2210.96 0.62:2478.30 0.68:2051.63 0.73:1300.58 0.78:2578.10 0.83:2302.12 0.88:2955.33 0.93:2075.39 0.98:2745.72 1.02:2681.92 1.08:4529.38 1.12:2815.69 1.18:4176.60
+rescale measured tangents x1.3: 
+0.03:2710.84 0.08:1777.88 0.12:1124.38 0.18:2020.69 0.23:1553.63 0.28:1764.47 0.33:1314.36 0.38:1868.33 0.43:1984.54 0.47:1438.74 0.53:1632.35 0.58:2599.05 0.62:1955.92 0.68:2148.92 0.73:1720.49 0.78:2556.57 0.83:3199.77 0.88:3237.99 0.93:2861.54 0.98:3311.93 1.02:4059.72 1.08:7441.23 1.12:5170.94 1.18:8800.40
+> build · deepseek-v4.1-flash
+Now I'll implement the digitiser variants. Let me make the edits to `digitisation.py`:
+[0m← [0mEdit tools/analysis/digitisation.py
+Index: tools/analysis/digitisation.py
+===================================================================
+--- tools/analysis/digitisation.py
++++ tools/analysis/digitisation.py
+@@ -515,16 +515,38 @@
+     z = -ndtri(c * (1.0 - u))
+     return np.abs(z) * np.asarray(sigma, dtype=float)
+ 
+ 
+-def digitise(events, bars, cfg, seed=12345):
++def digitise(events, bars, cfg, seed=12345, flag_floor_adc=0.0,
++             gain_spread=0.0, pedestal_neighbour=False,
++             edge_delete_single=False):
+     """Apply physical-bar light sharing, noise, thresholds and clustering.
+ 
+     One `events` row = one generated event that deposited energy in >= 1 bar.
+     Every layer of every such event is processed: physical light (if the muon
+     crossed it and the layer efficiency kept it) plus Poisson spurious flags
+     (review r1 issue 6), so a fake layer can be promoted by noise alone.
+ 
++    Optional variants (all off by default, so the baseline is unchanged; C01
++    review r1 issue 2 / cafeteria METHOD §3.3-3.4):
++
++    flag_floor_adc       extra per-channel signal threshold [ADC] on top of
++                         `threshold_sigma * sigma`: models the measured DAQ
++                         flag, which is a charge cut near pedestal + 3.0-3.4
++                         kADC, not a 3 sigma cut (T03 §3).
++    gain_spread          relative per-channel gain s.d. (e.g. 0.068, the
++                         cafeteria inter-channel spread).  Applied to the
++                         signal channels of every layer as 1 + N(0, s).
++    pedestal_neighbour   in a layer with exactly one flagged bar, also accept
++                         an adjacent crossed bar whose charge exceeds
++                         3 sigma of its own channel (cafeteria §3.3: the flag
++                         is not a charge threshold, so the partner light is
++                         recoverable from the recorded charges).
++    edge_delete_single   delete a hit that consists of a single bar in bar 0 or
++                         bar n_bars-1 (the measured offline selection; T03 §7).
++                         The layer then has no hit, so a 4-of-4 track is lost -
++                         exactly what the measured `HistsOut` sample shows.
++
+     Returns a `Clusters` object (matrices n_events x n_layers plus a flat
+     cluster table for diagnostics).
+     """
+     rng = np.random.default_rng(seed)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/digitisation.py
+Index: tools/analysis/digitisation.py
+===================================================================
+--- tools/analysis/digitisation.py
++++ tools/analysis/digitisation.py
+@@ -605,11 +605,27 @@
+     # ---- signal charge per physical bar (physical bars, not virtual cells)
+     q_sig = signal_charge(edep, d.edep_per_cm_mip, d.adc_per_cm) * kept[g_row]
+     sig_row = np.array([d.sigma_by_asic.get(int(a), 0.0) for a in asic])
+     q_obs = q_sig + rng.normal(0.0, sig_row)
+-    is_signal = q_obs > d.threshold_sigma * sig_row
++    if gain_spread:
++        gains = 1.0 + gain_spread * rng.normal(size=(n_layers, n_bars))
++        q_obs = q_obs * gains[lay, bar]
++    thr_row = np.full(len(q_obs), d.threshold_sigma) * sig_row
++    if flag_floor_adc:
++        thr_row = np.maximum(thr_row, float(flag_floor_adc))
++    is_signal = q_obs > thr_row
+     q_obs = np.minimum(q_obs, d.full_scale_adc)
+ 
++    # ---- pedestal-based neighbour hit selection (cafeteria §3.3)
++    if pedestal_neighbour and len(is_signal):
++        nflag = np.bincount(g_row[is_signal], minlength=n_groups)
++        first_flag_bar = np.full(n_groups, -1, dtype=np.int64)
++        first_flag_bar[g_row[is_signal]] = bar[is_signal]
++        cand = (~is_signal) & (nflag[g_row] == 1) \
++            & (np.abs(bar - first_flag_bar[g_row]) == 1) \
++            & (q_obs > d.threshold_sigma * sig_row)
++        is_signal = is_signal | cand
++
+     # ---- spurious flags in every layer (including layers not crossed)
+     spur = np.asarray(d.spurious_per_layer, dtype=float)[np.arange(n_groups)
+                                                          % n_layers]
+     n_sp = rng.poisson(spur, size=n_groups)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/digitisation.py
+Index: tools/analysis/digitisation.py
+===================================================================
+--- tools/analysis/digitisation.py
++++ tools/analysis/digitisation.py
+@@ -634,8 +634,14 @@
+     sp_bar = rng.integers(0, n_bars, size=n_sp_tot)
+     sp_sig = _layer_sigma(cfg)[sp_group % n_layers] if n_sp_tot else np.zeros(0)
+     sp_q = np.minimum(_spurious_charge(rng, sp_sig, d.threshold_sigma, n_sp_tot),
+                       d.full_scale_adc)
++    if flag_floor_adc and n_sp_tot:
++        # the measured flag is a charge cut, so electronic noise alone cannot
++        # reach it: drop the spurious flags below the same floor
++        keep_sp = sp_q > float(flag_floor_adc)
++        sp_group, sp_bar, sp_q = sp_group[keep_sp], sp_bar[keep_sp], sp_q[keep_sp]
++        n_sp_tot = int(keep_sp.sum())
+ 
+     # ---- merge channels: one value per (group, bar); signal rows sort last
+     grp = np.concatenate([g_row[is_signal], sp_group])
+     br = np.concatenate([bar[is_signal], sp_bar])
+
+> build · deepseek-v4.1-flash
+Now the edge-bar single-hit deletion at the assignment stage:
+[0m← [0mEdit tools/analysis/digitisation.py
+Index: tools/analysis/digitisation.py
+===================================================================
+--- tools/analysis/digitisation.py
++++ tools/analysis/digitisation.py
+@@ -776,19 +776,27 @@
+     has_sig_flat = np.zeros(n_groups, dtype=bool)
+     has_light_flat = np.zeros(n_groups, dtype=bool)
+     lost_flat = (~kept) & (n_phys > 0)
+     gs = chosen_group
+-    x_flat[gs] = x_vals
+-    z_flat[gs] = z_vals
+-    r_flat[gs] = r_pair
+-    qtot_flat[gs] = qsum
+-    qcl_flat[gs] = chosen_q
+-    nhit_flat[gs] = chosen_size
+-    extra_flat[gs] = extra
+-    pair_ok_flat[gs] = has_part & (chosen_size == 2)
+-    has_sig_flat[gs] = c_prim[chosen_cluster]
+-    has_light_flat[gs] = c_signal[chosen_cluster]
++    # ---- edge-bar single-hit deletion (measured offline selection, T03 §7)
++    keep_cl = np.ones(len(gs), dtype=bool)
++    if edge_delete_single:
++        keep_cl = ~((chosen_size == 1)
++                    & ((p_bar == 0) | (p_bar == n_bars - 1)))
++    x_flat[gs[keep_cl]] = x_vals[keep_cl]
++    z_flat[gs[keep_cl]] = z_vals[keep_cl]
++    r_flat[gs[keep_cl]] = r_pair[keep_cl]
++    qtot_flat[gs[keep_cl]] = qsum[keep_cl]
++    qcl_flat[gs[keep_cl]] = chosen_q[keep_cl]
++    nhit_flat[gs[keep_cl]] = chosen_size[keep_cl]
++    extra_flat[gs[keep_cl]] = extra[keep_cl]
++    pair_ok_flat[gs[keep_cl]] = has_part[keep_cl] & (chosen_size[keep_cl] == 2)
++    has_sig_flat[gs[keep_cl]] = c_prim[chosen_cluster][keep_cl]
++    has_light_flat[gs[keep_cl]] = c_signal[chosen_cluster][keep_cl]
++    if edge_delete_single:
++        lost_flat[gs[~keep_cl]] = True
+ 
++
+     cl = Clusters(
+         n_events=n_ev, n_layers=n_layers,
+         mult=mult_flat.reshape(shape),
+         x=x_flat.reshape(shape), z=z_flat.reshape(shape),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/digitise_reco.py
+Index: tools/analysis/digitise_reco.py
+===================================================================
+--- tools/analysis/digitise_reco.py
++++ tools/analysis/digitise_reco.py
+@@ -117,8 +117,20 @@
+                     help="uniform absolute-phase offset on every layer "
+                          "(calibration systematic; review r1: -0.81)")
+     ap.add_argument("--efficiency-0p95", action="store_true",
+                     help="use the 0.95 per-layer efficiency variant")
++    ap.add_argument("--flag-floor-adc", type=float, default=0.0,
++                    help="extra per-channel charge threshold [ADC] over the "
++                         "3-sigma cut (measured DAQ flag ~3.0-3.4 kADC total, "
++                         "i.e. ~1050 ADC above the 2144 ADC pedestal)")
++    ap.add_argument("--gain-spread", type=float, default=0.0,
++                    help="relative per-channel gain s.d. (cafeteria: 0.068)")
++    ap.add_argument("--pedestal-neighbour", action="store_true",
++                    help="accept a neighbour of a single flag at 3 sigma of "
++                         "its own channel (cafeteria METHOD §3.3)")
++    ap.add_argument("--edge-delete-single", action="store_true",
++                    help="delete single-bar hits in bar 0 / bar n_bars-1 "
++                         "(measured offline selection, T03 §7)")
+     ap.add_argument("--summary", default=None,
+                     help="run summary.txt (default <sim>.summary.txt)")
+     ap.add_argument("-o", "--out", default=None, help="output directory")
+     args = ap.parse_args()
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/digitise_reco.py
+Index: tools/analysis/digitise_reco.py
+===================================================================
+--- tools/analysis/digitise_reco.py
++++ tools/analysis/digitise_reco.py
+@@ -152,20 +152,29 @@
+         cfg["efficiency"]["per_layer"] = list(cfg["efficiency"]["variant_0p95"])
+ 
+     run = dg.read_run_summary(args.summary or args.sim)
+     data = dg.read_sim(args.sim)
+-    cl = dg.digitise(data["events"], data["bars"], cfg, seed=args.seed)
++    cl = dg.digitise(data["events"], data["bars"], cfg, seed=args.seed,
++                     flag_floor_adc=args.flag_floor_adc,
++                     gain_spread=args.gain_spread,
++                     pedestal_neighbour=args.pedestal_neighbour,
++                     edge_delete_single=args.edge_delete_single)
+     tracks = dg.reconstruct(cl, cfg)
+     summary = dg.summarise(data["events"], data["bars"], cl, tracks, cfg)
+     summary["inputs"] = {
+         "sim": os.path.relpath(os.path.abspath(args.sim), ROOT),
+         "config": os.path.relpath(os.path.abspath(args.config), ROOT),
+         "branch_mode": cfg["position"].get("branch_mode"),
+         "phase_offset_cm": cfg["position"].get("phase_offset_cm"),
+         "efficiency": cfg["efficiency"]["per_layer"],
++        "flag_floor_adc": args.flag_floor_adc,
++        "gain_spread": args.gain_spread,
++        "pedestal_neighbour": bool(args.pedestal_neighbour),
++        "edge_delete_single": bool(args.edge_delete_single),
+         "seed": args.seed,
+         "summary": os.path.relpath(os.path.abspath(run["summary_path"]), ROOT),
+     }
++
+     summary["exposure_s"] = run["exposure_s"]
+     summary["events_generated"] = run["events"]
+     summary["flux_integral_cm2_s"] = run["flux_integral_cm2_s"]
+     summary["disk_area_cm2"] = run["disk_area_cm2"]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && time uv run python - <<'EOF'
+import sys, numpy as np, json
+sys.path.insert(0,'tools/analysis')
+import digitisation as dg
+cfg=dg.load_config('configs/digitisation/position3_v1.yaml')
+data=dg.read_sim('runs/C01_pilot_r2/sim/sky.root')
+print('events',len(data['events']['event']))
+meas_mult=[1.798,1.854,1.776,1.724]; meas_single=[0.32,0.28,0.32,0.35]
+for fl in (0.0,700.0,900.0,1056.0,1300.0):
+    cl=dg.digitise(data['events'],data['bars'],cfg,seed=12345,flag_floor_adc=fl)
+    tr=dg.reconstruct(cl,cfg)
+    m=tr.has_track
+    mult=np.array([cl.mult[m,i].mean() for i in range(4)])
+    sing=np.array([(cl.mult[m,i]==1).mean() for i in range(4)])
+    print(f"floor {fl:6.0f}: tracks {m.sum():5d} mult {np.round(mult,2)} single {np.round(sing,2)} mip {int(dg.mip_cut_mask(cl,tr,cfg).sum())}")
+print('measured  : mult',meas_mult,'single',meas_single)
+EOF
+events 11439
+floor      0: tracks  6768 mult [2.46 2.93 2.54 2.65] single [0.24 0.15 0.21 0.19] mip 2078
+floor    700: tracks  2139 mult [1.9  1.93 1.88 1.81] single [0.16 0.14 0.16 0.2 ] mip 2078
+floor    900: tracks  2130 mult [1.87 1.89 1.84 1.76] single [0.19 0.18 0.2  0.24] mip 2078
+floor   1056: tracks  2123 mult [1.83 1.86 1.82 1.74] single [0.22 0.2  0.22 0.26] mip 2078
+floor   1300: tracks  2113 mult [1.79 1.82 1.78 1.7 ] single [0.26 0.24 0.26 0.3 ] mip 2078
+measured  : mult [1.798, 1.854, 1.776, 1.724] single [0.32, 0.28, 0.32, 0.35]
+
+real	0m1.026s
+user	0m5.342s
+sys	0m0.172s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && time uv run python - <<'EOF'
+import sys, numpy as np
+sys.path.insert(0,'tools/analysis')
+import digitisation as dg, void_detection as vd
+cfg=dg.load_config('configs/digitisation/position3_v1.yaml')
+for run in ('runs/C01_pilot_r0p48/sim/sky.root',):
+    data=dg.read_sim(run)
+    for tag,kw in (('base',{}),
+                   ('flag',dict(flag_floor_adc=1056.0)),
+                   ('flag_edge',dict(flag_floor_adc=1056.0,edge_delete_single=True)),
+                   ('full',dict(flag_floor_adc=1056.0,edge_delete_single=True,gain_spread=0.068,pedestal_neighbour=True))):
+        cl=dg.digitise(data['events'],data['bars'],cfg,seed=12345,**kw)
+        tr=dg.reconstruct(cl,cfg)
+        m=dg.mip_cut_mask(cl,tr,cfg)
+        tx,ty=vd.tan_coords({'theta_deg':tr.theta_deg,'phi_deg':tr.phi_deg},m)
+        r=np.hypot(tx,ty)
+        # edge: max |tx| in a narrow ty strip, and the 99.9 percentile of |tx|
+        strip = m.copy(); 
+        ok=np.isfinite(tx)
+        sel=ok&(m)
+        ax=np.abs(tx[sel]); ay=np.abs(ty[sel])
+        print(f"{run.split('/')[1]:16s} {tag:10s} mip {m.sum():5d}  |tx| 99.9% {np.percentile(ax,99.9):.3f} max {ax.max():.3f}  |ty| 99.9% {np.percentile(ay,99.9):.3f}  std {np.std(tx):.3f}")
+        del strip
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 19, in <module>
+ValueError: operands could not be broadcast together with shapes (7844,) (42100,) 
+
+real	0m1.327s
+user	0m5.530s
+sys	0m0.271s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && time uv run python - <<'EOF'
+import sys, numpy as np
+sys.path.insert(0,'tools/analysis')
+import digitisation as dg, void_detection as vd
+cfg=dg.load_config('configs/digitisation/position3_v1.yaml')
+for run in ('runs/C01_pilot_r2/sim/sky.root','runs/C01_pilot_r0p48/sim/sky.root'):
+    data=dg.read_sim(run)
+    for tag,kw in (('base',{}),
+                   ('flag',dict(flag_floor_adc=1056.0)),
+                   ('flag_edge',dict(flag_floor_adc=1056.0,edge_delete_single=True)),
+                   ('full',dict(flag_floor_adc=1056.0,edge_delete_single=True,gain_spread=0.068,pedestal_neighbour=True))):
+        cl=dg.digitise(data['events'],data['bars'],cfg,seed=12345,**kw)
+        tr=dg.reconstruct(cl,cfg)
+        m=dg.mip_cut_mask(cl,tr,cfg)
+        tt={'theta_deg':tr.theta_deg,'phi_deg':tr.phi_deg}
+        tx,ty=vd.tan_coords(tt,m)
+        ax,ay=np.abs(tx),np.abs(ty)
+        print(f"{run.split('/')[1]:16s} {tag:10s} mip {m.sum():5d}  |tx| 99.9% {np.percentile(ax,99.9):.3f} max {ax.max():.3f}  |ty| 99.9% {np.percentile(ay,99.9):.3f}  std(tx) {np.std(tx):.3f}")
+EOF
+C01_pilot_r2     base       mip  2078  |tx| 99.9% 1.020 max 1.060  |ty| 99.9% 0.978  std(tx) 0.324
+C01_pilot_r2     flag       mip  2078  |tx| 99.9% 1.015 max 1.060  |ty| 99.9% 0.978  std(tx) 0.324
+C01_pilot_r2     flag_edge  mip  1729  |tx| 99.9% 1.017 max 1.060  |ty| 99.9% 0.937  std(tx) 0.330
+C01_pilot_r2     full       mip  1768  |tx| 99.9% 1.022 max 1.062  |ty| 99.9% 0.937  std(tx) 0.329
+C01_pilot_r0p48  base       mip  7844  |tx| 99.9% 0.950 max 1.044  |ty| 99.9% 1.006  std(tx) 0.329
+C01_pilot_r0p48  flag       mip  7841  |tx| 99.9% 0.954 max 1.044  |ty| 99.9% 1.007  std(tx) 0.329
+C01_pilot_r0p48  flag_edge  mip  6502  |tx| 99.9% 0.957 max 1.044  |ty| 99.9% 0.916  std(tx) 0.333
+C01_pilot_r0p48  full       mip  6625  |tx| 99.9% 0.950 max 1.043  |ty| 99.9% 0.922  std(tx) 0.334
+
+real	0m2.002s
+user	0m6.075s
+sys	0m0.287s
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0,'tools/analysis')
+import flux_calibration as fc
+m=fc.load_measured(bin_n if False else None) if False else fc.load_measured()
+H=m['H']; E=m['edges']; cx=0.5*(E[:-1]+E[1:])
+tr=fc.load_sim('runs/C01_pilot_r0p48/digi/tracks.npz'); mask=fc.sim_selection(tr)
+tx,ty=__import__('void_detection',fromlist=['x']).tan_coords(tr,mask)
+# 1-D marginals in |t| for x and y, fine bins
+bins=np.arange(0,1.1,0.05)
+dm_x=np.histogram(np.abs(H.sum(0).repeat(1)),bins=(0,0))  # placeholder
+# proper: rebin 2D
+X,Y=np.meshgrid(cx,cx)
+def marg(M,axis,scale=1.0):
+    return np.histogram((np.abs(X if axis==0 else Y)*scale).ravel(),bins=bins,weights=M.ravel())[0]
+d_x=marg(H,0); s_x=marg(np.histogram2d(tx,ty,bins=(E,E))[0],0)
+s_y=marg(np.histogram2d(tx,ty,bins=(E,E))[0],1); d_y=marg(H,1)
+c=0.5*(bins[:-1]+bins[1:])
+def chi2(sfac):
+    out=0
+    for d,s in ((d_x,s_x),(d_y,s_y)):
+        ss=np.histogram((np.abs(X if sfac is d_x else Y)).ravel(),bins=(0,0)) if False else None
+        pass
+    return out
+# simple: compare shapes by ratio, using the sim with scaled tangents via histogram of scaled values
+def sim_marg(scale,axis):
+    t=(tx if axis==0 else ty)*scale
+    return np.histogram(np.abs(t),bins=bins)[0]
+print(' bin   data_x   sim_x(s=1)  ratio   sim_x(s=0.82) ratio')
+for i in range(len(c)):
+    s1=sim_marg(1.0,0)[i]; s2=sim_marg(0.82,0)[i]
+    print(f"{c[i]:.3f} {d_x[i]:9.0f} {s1:7.0f} {d_x[i]/max(s1,1e-9):7.3f} {s2:7.0f} {d_x[i]/max(s2,1e-9):7.3f}")
+# chi2 scan of scale, both axes, with free normalisation
+best=None
+for s in np.arange(0.70,1.201,0.01):
+    tot=0; nd=0
+    for axis,d in ((0,d_x),(1,d_y)):
+        sm=sim_marg(s,axis); use=sm>0
+        A=(d[use]*sm[use]).sum()/ (sm[use]**2).sum()
+        tot+= (((d[use]-A*sm[use])**2)/np.maximum(d[use],1)).sum(); nd+=use.sum()
+    if best is None or tot<best[1]: best=(s,tot/nd)
+    if abs(s-round(s,2))<1e-9 and (round(s*100)%5==0): print(f"  s={s:.2f} chi2/ndf={tot/nd:.2f}")
+print('best scale',best)
+EOF
+bin   data_x   sim_x(s=1)  ratio   sim_x(s=0.82) ratio
+0.025   1781968    1040 1713.431    1261 1413.139
+0.075   2526565     954 2648.391    1165 2168.725
+0.125   2209319     906 2438.542     982 2249.816
+0.175   1309549     794 1649.306     915 1431.201
+0.225   1103755     717 1539.407     797 1384.887
+0.275   1044696     654 1597.394     608 1718.250
+0.325   1604808     543 2955.448     538 2982.914
+0.375    592735     421 1407.922     430 1378.453
+0.425    562297     426 1319.946     348 1615.796
+0.475    433797     321 1351.393     248 1749.181
+0.525    635423     275 2310.629     180 3530.128
+0.575    202856     201 1009.234     173 1172.578
+0.625    202996     179 1134.056      63 3222.159
+0.675    167698     111 1510.793      79 2122.759
+0.725    114449     126 908.325      32 3576.531
+0.775     64834      46 1409.435      20 3241.700
+0.825     21349      72 296.514       3 7116.333
+0.875     22852      23 993.565       2 11426.000
+0.925      4054      27 150.148       0 4054000000000.000
+0.975         4       3   1.333       0 4000000000.000
+1.025         3       5   0.600       0 3000000000.000
+  s=0.70 chi2/ndf=100654.60
+  s=0.75 chi2/ndf=73286.97
+  s=0.80 chi2/ndf=62879.74
+  s=0.85 chi2/ndf=53773.81
+  s=0.90 chi2/ndf=71628.53
+  s=0.95 chi2/ndf=5271501.66
+  s=1.00 chi2/ndf=19371127.37
+  s=1.05 chi2/ndf=61830636.71
+  s=1.10 chi2/ndf=96722417.16
+  s=1.15 chi2/ndf=151910444.39
+  s=1.20 chi2/ndf=297538425.25
+best scale (np.float64(0.7), np.float64(100654.6048947545))
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, uproot
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+h=f['txty']; v=h.values(flow=False).astype(float)
+E=np.asarray(h.axes[0].edges(),float); c=0.5*(E[:-1]+E[1:])
+prof=v[:, np.abs(c)<0.02].sum(1)
+idx=np.searchsorted(c,[0.20,0.55])
+print('fine x-marginal (0.005 bins), tx=0.20..0.35, |ty|<0.02:')
+print(' '.join(f"{x:.0f}" for x in prof[idx[0]:idx[0]+30]))
+print(' tx=0.55..0.70:',' '.join(f"{x:.0f}" for x in prof[idx[1]:idx[1]+30]))
+# FFT to find a comb period
+p=prof[(c>0.1)&(c<0.9)]
+ft=np.abs(np.fft.rfft(p-p.mean())); fr=np.fft.rfftfreq(len(p), d=0.005)
+k=np.argsort(ft)[-6:][::-1]
+print('dominant periods [tan]:', np.round(1/fr[k],4))
+EOF
+fine x-marginal (0.005 bins), tx=0.20..0.35, |ty|<0.02:
+4868 4631 2615 7629 3316 4501 4296 4319 4293 4614 3687 6841 2558 3842 3977 3809 3663 3465 3523 2105 5156 1956 3088 3155 3210 3218 3375 3237 1987 4978
+ tx=0.55..0.70: 747 370 1261 520 866 906 848 900 1007 963 527 1344 628 655 638 536 421 425 259 696 186 479 493 504 563 568 549 375 667 297
+dominant periods [tan]: [0.8    0.4    0.2667 0.2    0.16   0.0118]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, uproot
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+for nm in ('Hit Position cm Layer0','Hit Position cm Layer2'):
+    h=f[nm]; v=h.values(flow=False).astype(float)
+    c=np.asarray(h.axes[0].centers(),float)
+    sel=(c>18)&(c<24)
+    print(nm,' positions 18-24 cm (0.125 bins):',' '.join(f"{x:.0f}" for x in v[sel]))
+    p=v[(c>2)&(c<36)]
+    ft=np.abs(np.fft.rfft(p-p.mean())); fr=np.fft.rfftfreq(len(p),d=0.125)
+    k=np.argsort(ft)[-5:][::-1]
+    print('   dominant periods [cm]:', np.round(1/fr[k],3))
+EOF
+Hit Position cm Layer0  positions 18-24 cm (0.125 bins): 50763 50601 50505 50979 49826 48747 46389 26218 3536 213410 3000 22087 40437 45080 46773 48112 49921 50341 52987 53974 33073 3920 229312 7622 42173 56742 56574 55880 56087 53758 51287 49433 42899 20163 2668 254757 8379 40161 51777 50604 49770 49236 48224 46944 45689 34126 9372 2200
+   dominant periods [cm]: [0.4   0.531 0.321 0.276 0.333]
+Hit Position cm Layer2  positions 18-24 cm (0.125 bins): 59239 58390 57215 57404 55945 56360 53251 30117 4404 210075 2837 18689 45523 52251 52832 53628 54815 54709 55648 53726 30961 3755 218183 6688 40123 57371 57882 56839 57731 56473 56271 56070 46903 16463 2548 254288 8405 43932 56412 54781 53239 51721 49908 49433 46825 34919 9360 2262
+   dominant periods [cm]: [0.4   0.531 0.321 0.276 0.266]
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0,'tools/analysis')
+import flux_calibration as fc, void_detection as vd
+m=fc.load_measured(); H=m['H']; E=m['edges']; cx=0.5*(E[:-1]+E[1:])
+X,Y=np.meshgrid(cx,cx); r=np.hypot(X,Y)
+tr=fc.load_sim('runs/C01_pilot_r0p48/digi/tracks.npz'); mask=fc.sim_selection(tr)
+tx,ty=vd.tan_coords(tr,mask); rs=np.hypot(tx,ty)
+rb=np.arange(0,1.01,0.1)
+d=np.histogram(r.ravel(),bins=rb,weights=H.ravel())[0]/H.sum()
+s=np.histogram(rs,bins=rb)[0]/len(rs)
+print('r      data_frac  sim_frac  data/sim   cumul_d/s')
+cd=np.cumsum(d); cs=np.cumsum(s)
+for i in range(len(rb)-1):
+    print(f"{0.5*(rb[i]+rb[i+1]):.2f}   {d[i]:.5f}   {s[i]:.5f}   {d[i]/s[i]:6.3f}   {cd[i]/cs[i]:6.3f}")
+print('mean |t| data %.3f sim %.3f ; std(tx) data %.3f sim %.3f'%(np.average(r,weights=H),rs.mean(),np.sqrt(np.average((X-np.average(X,weights=H))**2,weights=H)),np.std(tx)))
+EOF
+r      data_frac  sim_frac  data/sim   cumul_d/s
+0.05   0.05941   0.05125    1.159    1.159
+0.15   0.18586   0.13195    1.409    1.339
+0.25   0.19054   0.17976    1.060    1.201
+0.35   0.19537   0.16395    1.192    1.198
+0.45   0.14073   0.15056    0.935    1.139
+0.55   0.10988   0.11767    0.934    1.109
+0.65   0.05853   0.08363    0.700    1.070
+0.75   0.03847   0.06234    0.617    1.040
+0.85   0.01473   0.03098    0.475    1.022
+0.95   0.00515   0.01798    0.287    1.009
+mean |t| data 0.355 sim 0.412 ; std(tx) data 0.285 sim 0.329
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && for R in r2 r0p48; do
+ SIM=runs/C01_pilot_$R/sim/sky.root
+ uv run python tools/analysis/digitise_reco.py $SIM --bars data/geometry/sw_stairs_15m_az61/detector_bars.csv --flag-floor-adc 1056 -o runs/C01_pilot_$R/digi_r1flag 2>&1 | tail -3
+ uv run python tools/analysis/digitise_reco.py $SIM --bars data/geometry/sw_stairs_15m_az61/detector_bars.csv --flag-floor-adc 1056 --edge-delete-single -o runs/C01_pilot_$R/digi_r1edge 2>&1 | tail -2
+ uv run python tools/analysis/digitise_reco.py $SIM --bars data/geometry/sw_stairs_15m_az61/detector_bars.csv --flag-floor-adc 1056 --edge-delete-single --gain-spread 0.068 --pedestal-neighbour -o runs/C01_pilot_$R/digi_r1full 2>&1 | tail -2
+done
+angular resolution (no-single): 68% 3.05 deg, 95% 4.18 deg (n=734), dtheta +0.06 deg
+  angular resolution (clean): 68% 3.03 deg, 95% 4.08 deg (n=670), dtheta +0.06 deg
+  wrote runs/C01_pilot_r2/digi_r1flag/digitisation_summary.json + tracks.npz
+  angular resolution (clean): 68% 3.03 deg, 95% 4.08 deg (n=670), dtheta +0.06 deg
+  wrote runs/C01_pilot_r2/digi_r1edge/digitisation_summary.json + tracks.npz
+  angular resolution (clean): 68% 3.09 deg, 95% 4.23 deg (n=1460), dtheta +0.01 deg
+  wrote runs/C01_pilot_r2/digi_r1full/digitisation_summary.json + tracks.npz
+  angular resolution (no-single): 68% 3.03 deg, 95% 4.25 deg (n=2802), dtheta +0.05 deg
+  angular resolution (clean): 68% 3.00 deg, 95% 4.16 deg (n=2575), dtheta +0.05 deg
+  wrote runs/C01_pilot_r0p48/digi_r1flag/digitisation_summary.json + tracks.npz
+  angular resolution (clean): 68% 3.00 deg, 95% 4.16 deg (n=2575), dtheta +0.05 deg
+  wrote runs/C01_pilot_r0p48/digi_r1edge/digitisation_summary.json + tracks.npz
+  angular resolution (clean): 68% 3.03 deg, 95% 4.19 deg (n=5433), dtheta +0.06 deg
+  wrote runs/C01_pilot_r0p48/digi_r1full/digitisation_summary.json + tracks.npz
+> build · deepseek-v4.1-flash
+Now the edge diagnostic tool:
+[0m← [0mWrite tools/analysis/c01_edge_diag.py
+Created file successfully: tools/analysis/c01_edge_diag.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -234,11 +234,12 @@
+     # edge-bar single-bar share vs |t| (mechanism of the measured deletion)
+     share = []
+     eb = []
+     for i in range(4):
+-        eb.append((np.asarray(tr[f"mult_L{i}"]) == 1)
+-                  & np.isclose(np.asarray(tr[f"x_reco_L{i}"]), 36.8, atol=0.05)
+-                  | np.isclose(np.asarray(tr[f"x_reco_L{i}"]), 1.6, atol=0.05))
++        x = np.asarray(tr[f"x_reco_L{i}"])
++        single = np.asarray(tr[f"mult_L{i}"]) == 1
++        at_edge = np.isclose(x, 36.8, atol=0.05) | np.isclose(x, 1.6, atol=0.05)
++        eb.append(single & at_edge)
+     edge_bar = np.stack(eb, axis=1)
+     any_edge_single = edge_bar.any(axis=1) & mip
+     for a, b in zip(rbins[:-1], rbins[1:]):
+         sel = (r >= a) & (r < b)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -251,10 +251,9 @@
+     nd = np.asarray(meas_counts)
+     for nm, axis in (("tx", X), ("ty", Y)):
+         sm = np.array([float(ns[(np.abs(axis) >= a) & (np.abs(axis) < b)].sum())
+                        for a, b in zip(rbins[:-1], rbins[1:])])
+-        out[f"ratio_{nm}"] = ratio_1d(nd, sm, None, None, rbins, np.zeros(1)) \
+-            if False else _ratio_from_profiles(nd, sm, rbins)
++        out[f"ratio_{nm}"] = _ratio_from_profiles(nd, sm, rbins)
+         out[f"flat_{nm}"] = flatness(out[f"ratio_{nm}"])
+     # 2-D ratio map in 20x20 bins inside [-1.2,1.2]
+     e20 = np.linspace(-1.2, 1.2, 21)
+     nd2 = fc.load_measured()["H"]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/c01_edge_diag.py --sim base=runs/C01_pilot_r0p48/digi/tracks.npz --sim r1flag=runs/C01_pilot_r0p48/digi_r1flag/tracks.npz --sim r1edge=runs/C01_pilot_r0p48/digi_r1edge/tracks.npz --sim r1full=runs/C01_pilot_r0p48/digi_r1full/tracks.npz -o runs/C01_edge_r1 2>&1 | tail -20
+Traceback (most recent call last):
+  File "/home/hadar/projects/megido/megido-muontomography/tools/analysis/c01_edge_diag.py", line 388, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/analysis/c01_edge_diag.py", line 366, in main
+    s = sim_diag(path, meas["marg_tx"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/analysis/c01_edge_diag.py", line 246, in sim_diag
+    share.append(float(any_edge_single[sel].sum() / max(int(sel.sum()), 1)))
+                       ~~~~~~~~~~~~~~~^^^^^
+IndexError: boolean index did not match indexed array along axis 0; size of axis is 42100 but size of corresponding boolean axis is 7844
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -240,10 +240,11 @@
+         at_edge = np.isclose(x, 36.8, atol=0.05) | np.isclose(x, 1.6, atol=0.05)
+         eb.append(single & at_edge)
+     edge_bar = np.stack(eb, axis=1)
+     any_edge_single = edge_bar.any(axis=1) & mip
++    tall = np.hypot(*vd.tan_coords(tr, np.ones(len(tr["theta_deg"]), bool)))
+     for a, b in zip(rbins[:-1], rbins[1:]):
+-        sel = (r >= a) & (r < b)
++        sel = mip & (tall >= a) & (tall < b)
+         share.append(float(any_edge_single[sel].sum() / max(int(sel.sum()), 1)))
+     out["edge_bar_single_share"] = {"r": (0.5 * (rbins[:-1] + rbins[1:])).tolist(),
+                                     "share": share,
+                                     "frac_of_mip": float(any_edge_single.sum() / max(mip.sum(), 1))}
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/c01_edge_diag.py --sim base=runs/C01_pilot_r0p48/digi/tracks.npz --sim r1flag=runs/C01_pilot_r0p48/digi_r1flag/tracks.npz --sim r1edge=runs/C01_pilot_r0p48/digi_r1edge/tracks.npz --sim r1full=runs/C01_pilot_r0p48/digi_r1full/tracks.npz -o runs/C01_edge_r1 2>&1 | tail -20
+base     n=  7844 edge=nan+-nan support|tx|max=1.044 edge-single=4.9% flat chi2/ndf=60.34
+r1flag   n=  7841 edge=nan+-nan support|tx|max=1.044 edge-single=16.9% flat chi2/ndf=61.06
+r1edge   n=  6502 edge=nan+-nan support|tx|max=1.044 edge-single=0.0% flat chi2/ndf=53.87
+r1full   n=  6625 edge=nan+-nan support|tx|max=1.043 edge-single=0.0% flat chi2/ndf=51.36
+measured edge nan+-nan, support |tx| 1.717 |ty| 1.988, lever arm 0.23529411764706384
+wrote runs/C01_edge_r1/edge_diag.json and runs/C01_edge_r1/C01_edge_r1.png
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json,numpy as np
+d=json.load(open('runs/C01_edge_r1/edge_diag.json'))
+rd=d['measured']['radial_density']
+r=np.array(rd['r']); den=np.array(rd['density'])
+print('measured radial density 0.5-1.1:')
+print(' '.join(f"{x:.2f}:{y:.3g}" for x,y in zip(r,den) if 0.5<=x<=1.1))
+for tag,s in d['sims'].items():
+    print(tag,'edge-single share by |t|:', np.round(s['edge_bar_single_share']['share'],2))
+print('measured comb',d['measured']['comb'])
+print('measured bar_hits',json.dumps(d['measured']['bar_hits'],indent=0)[:400])
+print('measured position support',d['measured']['position_support'])
+EOF
+measured radial density 0.5-1.1:
+0.51:5.57e+06 0.53:5.11e+06 0.55:4.31e+06 0.57:3.56e+06 0.59:3.35e+06 0.61:3.16e+06 0.63:2.65e+06 0.65:2.13e+06 0.67:1.91e+06 0.69:1.79e+06 0.71:1.55e+06 0.73:1.2e+06 0.75:1.01e+06 0.77:9.51e+05 0.79:8.14e+05 0.81:6.09e+05 0.83:4.92e+05 0.85:4.34e+05 0.87:3.41e+05 0.89:2.39e+05 0.91:1.86e+05 0.93:1.5e+05 0.95:1.13e+05 0.97:8.41e+04 0.99:6.15e+04 1.01:4.21e+04 1.03:3.4e+04 1.05:2.37e+04 1.07:1.65e+04 1.09:1.34e+04
+base edge-single share by |t|: [0.08 0.06 0.04 0.04 0.06 0.06 0.04 0.05 0.05 0.05 0.04 0.04 0.03 0.04
+ 0.05 0.05 0.03 0.08 0.02 0.16 0.14 0.06]
+r1flag edge-single share by |t|: [0.21 0.18 0.16 0.15 0.2  0.19 0.18 0.15 0.16 0.15 0.15 0.13 0.14 0.17
+ 0.17 0.17 0.16 0.21 0.19 0.43 0.42 0.22]
+r1edge edge-single share by |t|: [0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+r1full edge-single share by |t|: [0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+measured comb {'position_period_cm': {'L0_cm': 0.4, 'L2_cm': 0.4}, 'tangent_period': {'tx': 1.6999999999999638}, 'lever_arm_cm': 0.23529411764706384, 'lever_arm_note': "D = position comb period / tangent comb period: the producer's position quantum divided by the lever arm used for the slope"}
+measured bar_hits {
+"L0": {
+"bar0_rel": 0.7923601408344546,
+"bar1_rel": 0.8922331875248425,
+"bar21_rel": 0.8637719298891693,
+"bar22_rel": 0.7777161956431273,
+"sum": 26266094.0
+},
+"L1": {
+"bar0_rel": 0.526259204778187,
+"bar1_rel": 0.7123838906579157,
+"bar21_rel": 0.7652959215626234,
+"bar22_rel": 0.6136598483874451,
+"sum": 27076111.0
+},
+"L2": {
+"bar0_rel": 0.5195350114011954,
+"bar1_rel": 0.7616652969367627,
+"bar21_re
+measured position support {'L0': {'q0.001_cm': 1.5625, 'q0.999_cm': 36.8125}, 'L1': {'q0.001_cm': 1.5625, 'q0.999_cm': 36.8125}, 'L2': {'q0.001_cm': 1.5625, 'q0.999_cm': 36.8125}, 'L3': {'q0.001_cm': 1.5625, 'q0.999_cm': 36.8125}}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0,'tools/analysis')
+import flux_calibration as fc, void_detection as vd
+E100=fc.load_measured()['edges']; cx=0.5*(E100[:-1]+E100[1:])
+H=fc.load_measured()['H']
+def marg(M,axis):
+    c=cx; b=np.arange(0,1.201,0.02)
+    ax=np.abs(axis)
+    return np.histogram(ax.ravel(),bins=b,weights=M.ravel())[0], 0.5*(b[:-1]+b[1:])
+X,Y=np.meshgrid(cx,cx)
+md,rc=marg(H,X)
+print('data |tx| marginal 0.5-1.1:'); print(' '.join(f"{x:.2f}:{y:.0f}" for x,y in zip(rc,md) if 0.5<=x<=1.1))
+def fit(m,rc,lo,hi):
+    ok=(rc>=lo)&(rc<=hi)&(m>0)
+    p,cov=np.polyfit(rc[ok],m[ok],1,w=np.sqrt(m[ok]),cov=True)
+    return -p[0]/p[1], np.sqrt(cov[1,1])/p[1]
+for lo,hi in ((0.55,0.85),(0.6,0.9),(0.65,0.9),(0.7,0.9)):
+    print(' data edge fit',lo,hi,fit(md,rc,lo,hi))
+for tag in ('digi','digi_r1flag','digi_r1edge','digi_r1full'):
+    tr=fc.load_sim(f'runs/C01_pilot_r0p48/{tag}/tracks.npz'); m=fc.sim_selection(tr)
+    ns=fc.tan_map(tr,m,E100); ms,_=marg(ns,X)
+    print(f'{tag:10s} edge', np.round(fit(ms,rc,0.6,0.9),3), ' max|tx|', round(np.abs(vd.tan_coords(tr,m)[0]).max(),3))
+EOF
+data |tx| marginal 0.5-1.1:
+0.51:324217 0.53:0 0.55:311206 0.57:0 0.59:202856 0.61:99938 0.63:103058 0.65:51806 0.67:54952 0.69:60940 0.71:64282 0.73:0 0.75:50167 0.77:0 0.79:64834 0.81:0 0.83:21349 0.85:9126 0.87:8992 0.89:4734 0.91:0 0.93:4054 0.95:0 0.97:0 0.99:4 1.01:0 1.03:3 1.05:0 1.07:0 1.09:0
+ data edge fit 0.55 0.85 (np.float64(1.2931141803940267), np.float64(0.16458816535470647))
+ data edge fit 0.6 0.9 (np.float64(1.0686454262276264), np.float64(0.17850059426872963))
+ data edge fit 0.65 0.9 (np.float64(0.8756053762530712), np.float64(0.3551259204074766))
+ data edge fit 0.7 0.9 (np.float64(1.0554074084157439), np.float64(0.319681976572678))
+digi       edge [0.899 0.153]  max|tx| 1.044
+digi_r1flag edge [0.914 0.126]  max|tx| 1.044
+digi_r1edge edge [0.93  0.185]  max|tx| 1.044
+digi_r1full edge [0.938 0.2  ]  max|tx| 1.043
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0,'tools/analysis')
+import flux_calibration as fc
+m=fc.load_measured(); H=m['H']; cx=0.5*(m['edges'][:-1]+m['edges'][1:])
+i=np.searchsorted(cx,[0.48,0.62])
+print('H column sums (sum over ty) for x-centres 0.48..0.62:')
+print(' '.join(f"{cx[j]:.3f}:{H[:,j].sum():.0f}" for j in range(i[0],i[1])))
+print('n zero rows:',int((H.sum(1)==0).sum()),'n zero cols:',int((H.sum(0)==0).sum()),'of',H.shape)
+print('fraction of zero bins:',float((H==0).mean()))
+EOF
+H column sums (sum over ty) for x-centres 0.48..0.62:
+0.500:163488 0.540:157396 0.580:103572
+n zero rows: 45 n zero cols: 43 of (100, 100)
+fraction of zero bins: 0.7674
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, uproot
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+h=f['txty']; v=np.asarray(h.values(flow=False),float); e=np.asarray(h.axes[0].edges(),float)
+c=0.5*(e[:-1]+e[1:]); X,Y=np.meshgrid(c,c)
+for bw in (0.05,0.1):
+    b=np.arange(0,1.25,bw)
+    m=np.histogram(np.abs(X).ravel(),bins=b,weights=v.ravel())[0]
+    rc=0.5*(b[:-1]+b[1:])
+    ok=(rc>=0.6)&(rc<=0.95)
+    p,cov=np.polyfit(rc[ok],m[ok],1,w=np.sqrt(m[ok]),cov=True)
+    print(f"bw {bw}: marginal 0.55-1.15:", ' '.join(f"{x:.2f}:{y:.0f}" for x,y in zip(rc,m) if 0.55<=x<=1.15))
+    print(f"   edge {(-p[0]/p[1]):.3f} +- {np.sqrt(cov[1,1])/p[1]:.3f}")
+    # also extrapolate from a fit including 1.0
+EOF
+bw 0.05: marginal 0.55-1.15: 0.58:253787 0.62:223257 0.68:159947 0.73:87598 0.78:79175 0.83:26592 0.88:15553 0.93:5264 0.98:850 1.02:3 1.08:1 1.12:2
+   edge 1.172 +- 0.094
+bw 0.1: marginal 0.55-1.15: 0.55:692371 0.65:383204 0.75:166773 0.85:42145 0.95:6114 1.05:4
+   edge 1.162 +- 0.119
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, uproot
+f=uproot.open('data/measured/HistsOutSkyRoofPos0_runs37-57.root')
+h=f['txty']; v=np.asarray(h.values(flow=False),float); e=np.asarray(h.axes[0].edges(),float)
+c=0.5*(e[:-1]+e[1:]); X,Y=np.meshgrid(c,c)
+b=np.arange(0,1.25,0.05); rc=0.5*(b[:-1]+b[1:])
+m_all=np.histogram(np.abs(X).ravel(),bins=b,weights=v.ravel())[0]
+sel=np.abs(Y)<0.07
+m_str=np.histogram(np.abs(X[sel]).ravel(),bins=b,weights=v[sel])[0]
+print('  |tx|   all_ty_frac   strip_frac   strip/all')
+for i in range(len(rc)):
+    if rc[i]>0.05 and rc[i]<1.1:
+        print(f"  {rc[i]:.2f}  {m_all[i]/m_all.sum():.5f}  {m_str[i]/m_str.sum():.5f}  {m_str[i]/m_all[i]*m_all.sum()/m_str.sum():.2f}")
+# corner check: fraction in |tx|>0.8 split by |ty|
+for txlo in (0.8,0.9,1.0):
+    s=np.abs(X)>txlo
+    print(f"|tx|>{txlo}: total {s.sum() and v[s].sum():.0f}; frac |ty|<0.2: {v[s&(np.abs(Y)<0.2)].sum()/v[s].sum():.2f}, |ty|>0.6: {v[s&(np.abs(Y)>0.6)].sum()/v[s].sum():.2f}")
+EOF
+|tx|   all_ty_frac   strip_frac   strip/all
+  0.08  0.13992  0.14305  1.02
+  0.12  0.12626  0.12849  1.02
+  0.18  0.11356  0.11523  1.01
+  0.23  0.09421  0.09491  1.01
+  0.28  0.08148  0.08127  1.00
+  0.33  0.07018  0.06973  0.99
+  0.38  0.05167  0.05073  0.98
+  0.43  0.04727  0.04591  0.97
+  0.47  0.03091  0.02966  0.96
+  0.53  0.03003  0.02841  0.95
+  0.58  0.01738  0.01603  0.92
+  0.62  0.01529  0.01404  0.92
+  0.68  0.01095  0.00994  0.91
+  0.73  0.00600  0.00536  0.89
+  0.78  0.00542  0.00472  0.87
+  0.83  0.00182  0.00155  0.85
+  0.88  0.00106  0.00089  0.83
+  0.93  0.00036  0.00027  0.74
+  0.98  0.00006  0.00004  0.76
+  1.02  0.00000  0.00000  1.57
+  1.08  0.00000  0.00000  4.70
+|tx|>0.8: total 48269; frac |ty|<0.2: 0.45, |ty|>0.6: 0.08
+|tx|>0.9: total 6124; frac |ty|<0.2: 0.42, |ty|>0.6: 0.10
+|tx|>1.0: total 10; frac |ty|<0.2: 0.60, |ty|>0.6: 0.00
+> build · deepseek-v4.1-flash
+[0m← [0mWrite tools/analysis/c01_edge_diag.py
+Wrote file successfully: tools/analysis/c01_edge_diag.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/c01_edge_diag.py --sim base=runs/C01_pilot_r0p48/digi/tracks.npz --sim r1flag=runs/C01_pilot_r0p48/digi_r1flag/tracks.npz --sim r1edge=runs/C01_pilot_r0p48/digi_r1edge/tracks.npz --sim r1full=runs/C01_pilot_r0p48/digi_r1full/tracks.npz -o runs/C01_edge_r1 --tag r0p48 2>&1 | tail -12
+Traceback (most recent call last):
+  File "/home/hadar/projects/megido/megido-muontomography/tools/analysis/c01_edge_diag.py", line 350, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/analysis/c01_edge_diag.py", line 320, in main
+    s = sim_diag(path, meas, edges_fine)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/analysis/c01_edge_diag.py", line 194, in sim_diag
+    dm = meas_marg[nm]
+         ~~~~~~~~~^^^^
+KeyError: 'tx'
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -190,9 +190,9 @@
+     rc = 0.5 * (RBINS[:-1] + RBINS[1:])
+     for nm, t in (("tx", tx), ("ty", ty)):
+         n_b, fr = _marg_frac(np.abs(t), np.ones(len(t)))
+         edge, eerr = _edge_extrapolation(rc, fr)
+-        dm = meas_marg[nm]
++        dm = meas_marg[f"marg_{nm}"]
+         out[f"marg_{nm}"] = {"r": rc.tolist(), "counts": n_b.tolist(),
+                              "frac": fr.tolist()}
+         out[f"edge_{nm}"] = {"linear_extrapolation": edge, "err": eerr,
+                              "support": _support(rc, fr)}
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/c01_edge_diag.py --sim base=runs/C01_pilot_r0p48/digi/tracks.npz --sim r1flag=runs/C01_pilot_r0p48/digi_r1flag/tracks.npz --sim r1edge=runs/C01_pilot_r0p48/digi_r1edge/tracks.npz --sim r1full=runs/C01_pilot_r0p48/digi_r1full/tracks.npz -o runs/C01_edge_r1 --tag r0p48 2>&1 | tail -12
+base     n=  7844 edge_tx=nan+-nan edge_single= 4.9% chi2/ndf(|tx|<0.6)=13.97 const=1.86e+03
+r1flag   n=  7841 edge_tx=nan+-nan edge_single=16.9% chi2/ndf(|tx|<0.6)=14.62 const=1.86e+03
+r1edge   n=  6502 edge_tx=nan+-nan edge_single= 0.0% chi2/ndf(|tx|<0.6)=16.16 const=2.22e+03
+r1full   n=  6625 edge_tx=nan+-nan edge_single= 0.0% chi2/ndf(|tx|<0.6)=14.34 const=2.19e+03
+measured: edge_tx nan+-nan edge_ty nan+-nan support_tx 0.975
+measured: position comb {'L0': 0.4, 'L2': 0.4} cm, tangent comb 0.0108, lever arm 37.2 cm
+wrote runs/C01_edge_r1/edge_diag_r0p48.json and runs/C01_edge_r1/C01_edge_r1_r0p48.png
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json,numpy as np
+d=json.load(open('runs/C01_edge_r1/edge_diag_r0p48.json'))
+m=d['measured']
+rc=0.5*(np.array(m['marg_tx']['r'])[:-1]+np.array(m['marg_tx']['r'])[1:])
+print('measured marginal frac:', ' '.join(f"{r:.2f}:{f:.4f}" for r,f in zip(m['marg_tx']['r'],m['marg_tx']['frac'])))
+for tag,s in d['sims'].items():
+    print(f"\n{tag}: edge {s['edge_tx']} support {s['edge_tx']['support']:.3f}")
+    print('  sim frac:', ' '.join(f"{r:.2f}:{f:.4f}" for r,f in zip(s['marg_tx']['r'],s['marg_tx']['frac'])))
+    print('  ratio  :', ' '.join(f"{r:.2f}:{x['ratio']:.2f}" if x['ratio'] else f"{r:.2f}:--" for r,x in zip(s['marg_tx']['r'],s['ratio_tx'])))
+    print('  eff    :', ' '.join(f"{r:.2f}:{e:.2f}" if e else f"{r:.2f}:--" for r,e in zip(s['selection_eff']['r'],s['selection_eff']['eff'])))
+    print('  edgebar:', ' '.join(f"{x:.2f}" for x in s['edge_bar_single']['share']))
+EOF
+measured marginal frac: 0.03:0.1562 0.08:0.1399 0.12:0.1263 0.18:0.1136 0.23:0.0942 0.28:0.0815 0.33:0.0702 0.38:0.0517 0.43:0.0473 0.47:0.0309 0.53:0.0300 0.58:0.0174 0.62:0.0153 0.68:0.0110 0.73:0.0060 0.78:0.0054 0.83:0.0018 0.88:0.0011 0.93:0.0004 0.98:0.0001 1.02:0.0000 1.08:0.0000 1.12:0.0000 1.18:0.0000
+
+base: edge {'linear_extrapolation': nan, 'err': nan, 'support': 1.025} support 1.025
+  sim frac: 0.03:0.1326 0.08:0.1216 0.12:0.1155 0.18:0.1012 0.23:0.0914 0.28:0.0834 0.33:0.0692 0.38:0.0537 0.43:0.0543 0.47:0.0409 0.53:0.0351 0.58:0.0256 0.62:0.0228 0.68:0.0142 0.73:0.0161 0.78:0.0059 0.83:0.0092 0.88:0.0029 0.93:0.0034 0.98:0.0004 1.02:0.0006 1.08:0.0000 1.12:0.0000 1.18:0.0000
+  ratio  : 0.03:2193.29 0.08:2142.16 0.12:2035.46 0.18:2088.95 0.23:1919.17 0.28:1819.69 0.33:1887.88 0.38:1792.76 0.43:1620.81 0.47:1406.65 0.53:1594.85 0.58:1262.62 0.62:1247.25 0.68:1440.96 0.73:695.22 0.78:1721.20 0.83:369.33 0.88:676.22 0.93:194.96 0.98:283.33 1.02:0.60 1.08:-- 1.12:-- 1.18:--
+  eff    : 0.03:0.50 0.08:0.55 0.12:0.51 0.18:0.53 0.23:0.50 0.28:0.49 0.33:0.44 0.38:0.41 0.43:0.40 0.47:0.38 0.53:0.33 0.58:0.29 0.62:0.26 0.68:0.25 0.73:0.25 0.78:0.18 0.83:0.14 0.88:0.11 0.93:0.11 0.98:0.09 1.02:0.06 1.08:0.04 1.12:0.04 1.18:0.02
+  edgebar: 0.08 0.06 0.04 0.04 0.06 0.06 0.04 0.05 0.05 0.05 0.04 0.04 0.03 0.04 0.05 0.05 0.03 0.08 0.02 0.16 0.14 0.06 0.00 0.25
+
+r1flag: edge {'linear_extrapolation': nan, 'err': nan, 'support': 1.025} support 1.025
+  sim frac: 0.03:0.1280 0.08:0.1233 0.12:0.1153 0.18:0.1024 0.23:0.0921 0.28:0.0832 0.33:0.0691 0.38:0.0550 0.43:0.0541 0.47:0.0414 0.53:0.0338 0.58:0.0258 0.62:0.0237 0.68:0.0145 0.73:0.0150 0.78:0.0061 0.83:0.0089 0.88:0.0041 0.93:0.0029 0.98:0.0008 1.02:0.0004 1.08:0.0000 1.12:0.0000 1.18:0.0000
+  ratio  : 0.03:2271.93 0.08:2113.37 0.12:2039.97 0.18:2065.54 0.23:1905.88 0.28:1825.28 0.33:1891.36 0.38:1751.16 0.43:1628.46 0.47:1389.34 0.53:1655.03 0.58:1256.37 0.62:1200.31 0.68:1403.04 0.73:742.36 0.78:1649.48 0.83:379.89 0.88:486.03 0.93:228.87 0.98:141.67 1.02:1.00 1.08:-- 1.12:-- 1.18:--
+  eff    : 0.03:0.96 0.08:0.98 0.12:0.98 0.18:0.98 0.23:0.99 0.28:0.98 0.33:0.99 0.38:0.98 0.43:0.98 0.47:0.98 0.53:0.99 0.58:0.98 0.62:0.98 0.68:0.97 0.73:0.98 0.78:0.97 0.83:0.98 0.88:0.98 0.93:0.96 0.98:1.00 1.02:0.97 1.08:1.00 1.12:0.92 1.18:1.00
+  edgebar: 0.21 0.18 0.16 0.15 0.20 0.19 0.18 0.15 0.16 0.15 0.15 0.13 0.14 0.17 0.17 0.17 0.16 0.21 0.19 0.43 0.42 0.22 0.17 0.60
+
+r1edge: edge {'linear_extrapolation': nan, 'err': nan, 'support': 1.025} support 1.025
+  sim frac: 0.03:0.1249 0.08:0.1190 0.12:0.1160 0.18:0.1038 0.23:0.0906 0.28:0.0837 0.33:0.0681 0.38:0.0540 0.43:0.0535 0.47:0.0434 0.53:0.0363 0.58:0.0271 0.62:0.0252 0.68:0.0152 0.73:0.0157 0.78:0.0062 0.83:0.0089 0.88:0.0043 0.93:0.0029 0.98:0.0008 1.02:0.0005 1.08:0.0000 1.12:0.0000 1.18:0.0000
+  ratio  : 0.03:2809.14 0.08:2640.34 0.12:2445.80 0.18:2457.23 0.23:2336.24 0.28:2187.65 0.33:2314.04 0.38:2150.29 0.43:1984.10 0.47:1601.19 0.53:1858.41 0.58:1441.97 0.62:1361.32 0.68:1615.63 0.73:858.80 0.78:1979.38 0.83:458.48 0.88:555.46 0.93:277.05 0.98:170.00 1.02:1.00 1.08:-- 1.12:-- 1.18:--
+  eff    : 0.03:1.00 0.08:1.00 0.12:1.00 0.18:1.00 0.23:1.00 0.28:1.00 0.33:1.00 0.38:1.00 0.43:1.00 0.47:1.00 0.53:1.00 0.58:0.99 0.62:1.00 0.68:0.99 0.73:0.99 0.78:0.99 0.83:0.99 0.88:1.00 0.93:0.98 0.98:1.00 1.02:1.00 1.08:1.00 1.12:1.00 1.18:1.00
+  edgebar: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+
+r1full: edge {'linear_extrapolation': nan, 'err': nan, 'support': 1.025} support 1.025
+  sim frac: 0.03:0.1257 0.08:0.1185 0.12:0.1183 0.18:0.1022 0.23:0.0891 0.28:0.0845 0.33:0.0681 0.38:0.0546 0.43:0.0528 0.47:0.0433 0.53:0.0367 0.58:0.0249 0.62:0.0257 0.68:0.0146 0.73:0.0172 0.78:0.0059 0.83:0.0101 0.88:0.0032 0.93:0.0035 0.98:0.0003 1.02:0.0008 1.08:0.0000 1.12:0.0000 1.18:0.0000
+  ratio  : 0.03:2738.32 0.08:2603.34 0.12:2352.21 0.18:2449.97 0.23:2332.28 0.28:2125.14 0.33:2272.99 0.38:2084.95 0.43:1972.76 0.47:1573.30 0.53:1804.87 0.58:1538.10 0.62:1313.28 0.68:1648.94 0.73:768.40 0.78:2030.13 0.83:396.90 0.88:740.62 0.93:228.87 0.98:425.00 1.02:0.60 1.08:-- 1.12:-- 1.18:--
+  eff    : 0.03:1.00 0.08:1.00 0.12:1.00 0.18:1.00 0.23:1.00 0.28:1.00 0.33:1.00 0.38:1.00 0.43:1.00 0.47:1.00 0.53:0.99 0.58:0.99 0.62:0.99 0.68:0.99 0.73:1.00 0.78:0.99 0.83:0.99 0.88:1.00 0.93:0.98 0.98:0.97 1.02:1.00 1.08:1.00 1.12:1.00 1.18:1.00
+  edgebar: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && mkdir -p runs/C01_fit_r1 && for V in digi digi_r1flag digi_r1edge digi_r1full; do for RM in 0.6 0.7; do
+ echo "== $V rm=$RM"
+ uv run python tools/analysis/flux_calibration.py --sim runs/C01_pilot_r0p48/$V/tracks.npz --bin-n 20 --radius-max $RM -o runs/C01_fit_r1/r0p48_${V}_rm$RM 2>&1 | grep -E "^k =|plain ratio|selected"
+done; done
+== digi rm=0.6
+selected sim tracks 7844, T_sim 1214.3 s, T_meas 1810080.0 s, 32 bins used
+measured 8.069 Hz, simulated 6.460 Hz, plain ratio 1.2491 (used bins 1.3652)
+k = 1.2627 +- 0.0162 (stat+MC), dn = +3.141 +- 0.266, chi2/ndf = 33.3/28 = 1.19, p = 0.225
+== digi rm=0.7
+selected sim tracks 7844, T_sim 1214.3 s, T_meas 1810080.0 s, 32 bins used
+measured 8.069 Hz, simulated 6.460 Hz, plain ratio 1.2491 (used bins 1.3652)
+k = 1.2627 +- 0.0162 (stat+MC), dn = +3.141 +- 0.266, chi2/ndf = 33.3/28 = 1.19, p = 0.225
+== digi_r1flag rm=0.6
+selected sim tracks 7841, T_sim 1214.3 s, T_meas 1810080.0 s, 32 bins used
+measured 8.069 Hz, simulated 6.457 Hz, plain ratio 1.2496 (used bins 1.3700)
+k = 1.2636 +- 0.0162 (stat+MC), dn = +3.207 +- 0.266, chi2/ndf = 30.2/28 = 1.08, p = 0.356
+== digi_r1flag rm=0.7
+selected sim tracks 7841, T_sim 1214.3 s, T_meas 1810080.0 s, 32 bins used
+measured 8.069 Hz, simulated 6.457 Hz, plain ratio 1.2496 (used bins 1.3700)
+k = 1.2636 +- 0.0162 (stat+MC), dn = +3.207 +- 0.266, chi2/ndf = 30.2/28 = 1.08, p = 0.356
+== digi_r1edge rm=0.6
+selected sim tracks 6502, T_sim 1214.3 s, T_meas 1810080.0 s, 32 bins used
+measured 8.069 Hz, simulated 5.355 Hz, plain ratio 1.5070 (used bins 1.6431)
+k = 1.5154 +- 0.0211 (stat+MC), dn = +3.513 +- 0.294, chi2/ndf = 39.2/28 = 1.40, p = 0.0771
+== digi_r1edge rm=0.7
+selected sim tracks 6502, T_sim 1214.3 s, T_meas 1810080.0 s, 32 bins used
+measured 8.069 Hz, simulated 5.355 Hz, plain ratio 1.5070 (used bins 1.6431)
+k = 1.5154 +- 0.0211 (stat+MC), dn = +3.513 +- 0.294, chi2/ndf = 39.2/28 = 1.40, p = 0.0771
+== digi_r1full rm=0.6
+selected sim tracks 6625, T_sim 1214.3 s, T_meas 1810080.0 s, 32 bins used
+measured 8.069 Hz, simulated 5.456 Hz, plain ratio 1.4790 (used bins 1.6122)
+k = 1.4900 +- 0.0206 (stat+MC), dn = +3.356 +- 0.289, chi2/ndf = 35.1/28 = 1.25, p = 0.167
+== digi_r1full rm=0.7
+selected sim tracks 6625, T_sim 1214.3 s, T_meas 1810080.0 s, 32 bins used
+measured 8.069 Hz, simulated 5.456 Hz, plain ratio 1.4790 (used bins 1.6122)
+k = 1.4900 +- 0.0206 (stat+MC), dn = +3.356 +- 0.289, chi2/ndf = 35.1/28 = 1.25, p = 0.167
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -174,20 +174,52 @@
+     return out, v, (X, Y)
+ 
+ 
+ # ---------------------------------------------------------------- simulated
+-def sim_diag(path, meas_marg, edges_fine):
+-    tr = fc.load_sim(path)
+-    mip = fc.sim_selection(tr)
+-    tx, ty = vd.tan_coords(tr, mip)
+-    n = len(tr["theta_deg"])
+-    out = {"path": os.path.relpath(os.path.abspath(path), ROOT),
+-           "n_tracks": int(mip.sum()),
+-           "exposure_s": float(tr["_exposure_s"]),
+-           "rate_hz": float(mip.sum() / tr["_exposure_s"]),
+-           "meta": {k: tr["_meta"].get(k) for k in
+-                    ("flag_floor_adc", "gain_spread", "pedestal_neighbour",
+-                     "edge_delete_single", "branch_mode")}}
++def _load_pool(paths):
++    """Concatenated mip tracks, truth tangents and edge-bar flags of N pilots.
++
++    Pooling independent pilots of the same detector and flux model is
++    legitimate (different disk radii only change the normalisation, checked in
++    C01_notes §3.4); the shape analysis needs the statistics.
++    """
++    tx, ty, tall, t0, mips, edges, meta, expo = ([] for _ in range(8))
++    for p in paths:
++        tr = fc.load_sim(p)
++        mip = fc.sim_selection(tr)
++        n = len(tr["theta_deg"])
++        ones = np.ones(n, bool)
++        tx.append(vd.tan_coords(tr, mip)[0])
++        ty.append(vd.tan_coords(tr, mip)[1])
++        tall.append(np.hypot(*vd.tan_coords(tr, ones)))
++        t0.append(np.hypot(*vd.tan_coords(tr, ones)))
++        mips.append(mip)
++        eb = []
++        for i in range(4):
++            x = np.asarray(tr[f"x_reco_L{i}"])
++            single = np.asarray(tr[f"mult_L{i}"]) == 1
++            at_edge = np.isclose(x, 36.8, atol=0.05) | np.isclose(x, 1.6, atol=0.05)
++            eb.append(single & at_edge)
++        edges.append(np.stack(eb, axis=1).any(axis=1) & mip)
++        meta.append(tr["_meta"])
++        expo.append(float(tr["_exposure_s"]))
++    return {"tx": np.concatenate(tx), "ty": np.concatenate(ty),
++            "tall": np.concatenate(tall), "t0": np.concatenate(t0),
++            "mip": np.concatenate(mips), "edge": np.concatenate(edges),
++            "meta": meta, "exposure": expo,
++            "n_tracks": int(np.concatenate(mips).sum()),
++            "rate_hz": float(sum(np.concatenate(mips).sum()
++                                 for _ in [0]) / sum(expo))}
++
++
++def sim_diag(pool, meas_marg, edges_fine, label):
++    tx, ty = pool["tx"], pool["ty"]
++    mip = pool["mip"]
++    out = {"path": label, "n_tracks": pool["n_tracks"],
++           "exposure_s": pool["exposure"], "rate_hz": pool["rate_hz"],
++           "meta": [{k: m.get(k) for k in
++                     ("flag_floor_adc", "gain_spread", "pedestal_neighbour",
++                      "edge_delete_single", "branch_mode")} for m in pool["meta"]]}
+     rc = 0.5 * (RBINS[:-1] + RBINS[1:])
+     for nm, t in (("tx", tx), ("ty", ty)):
+         n_b, fr = _marg_frac(np.abs(t), np.ones(len(t)))
+         edge, eerr = _edge_extrapolation(rc, fr)
+@@ -200,34 +232,25 @@
+         out[f"ratio_{nm}"] = r
+         out[f"flat_{nm}"] = {f"r{rmax:.1f}": _flatness(r, rmax)
+                              for rmax in (0.6, 0.7)}
+         out[f"ratio_{nm}_cumulative"] = _cumulative_ratio(np.asarray(dm["counts"]), n_b)
+-    # selection efficiency vs |t|: mip tracks over events with detector hits
+-    tall = np.hypot(*vd.tan_coords(tr, np.ones(n, bool)))
+-    t0 = np.hypot(*vd.tan_coords(tr, np.ones(n, bool)))
++    # selection efficiency vs |t| and edge-bar single share vs |t|
+     eff, err, share = [], [], []
+-    eb = []
+-    for i in range(4):
+-        x = np.asarray(tr[f"x_reco_L{i}"])
+-        single = np.asarray(tr[f"mult_L{i}"]) == 1
+-        at_edge = np.isclose(x, 36.8, atol=0.05) | np.isclose(x, 1.6, atol=0.05)
+-        eb.append(single & at_edge)
+-    any_edge_single = np.stack(eb, axis=1).any(axis=1) & mip
+     for a, b in zip(RBINS[:-1], RBINS[1:]):
+-        na = int(((t0 >= a) & (t0 < b)).sum())
+-        sel = mip & (tall >= a) & (tall < b)
++        na = int(((pool["t0"] >= a) & (pool["t0"] < b)).sum())
++        sel = mip & (pool["tall"] >= a) & (pool["tall"] < b)
+         nm_ = int(sel.sum())
+         eff.append(nm_ / na if na else None)
+         err.append((nm_ / na) * np.sqrt(1 / max(nm_, 1) + 1 / max(na, 1))
+                    if na else None)
+-        share.append(float(any_edge_single[sel].sum() / max(nm_, 1)))
++        share.append(float(pool["edge"][sel].sum() / max(nm_, 1)))
+     out["selection_eff"] = {"r": rc.tolist(), "eff": eff, "err": err}
+     out["edge_bar_single"] = {
+         "r": rc.tolist(), "share": share,
+-        "frac_of_mip": float(any_edge_single.sum() / max(mip.sum(), 1))}
+-    # 2-D ratio in 0.1 bins
++        "frac_of_mip": float(pool["edge"].sum() / max(pool["n_tracks"], 1))}
++    # 2-D sim map on the fine grid (for the 2-D data/sim ratio)
++    ns = np.histogram2d(tx, ty, bins=(edges_fine, edges_fine))[0]
+     e10 = np.linspace(-1.2, 1.2, 25)
+-    ns = fc.tan_map(tr, mip, edges_fine)
+     out["ratio2d"] = {"edges": e10.tolist(),
+                       "sim": _rebin(ns, edges_fine, e10).tolist()}
+     return out
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -328,9 +328,10 @@
+ def main():
+     ap = argparse.ArgumentParser(description=__doc__,
+                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--measured", default=fc.MEASURED_SKY)
+-    ap.add_argument("--sim", action="append", default=[], help="tag=path")
++    ap.add_argument("--sim", action="append", default=[],
++                    help="tag=path (repeatable); pool pilots with tag=p1+p2")
+     ap.add_argument("-o", "--out", default="runs/C01_edge_r1")
+     ap.add_argument("--tag", default="pilots")
+     args = ap.parse_args()
+ 
+@@ -339,18 +340,19 @@
+     out = {"measured": meas, "sims": {}}
+     sims = {}
+     for spec in args.sim:
+         tag, path = spec.split("=", 1)
+-        s = sim_diag(path, meas, edges_fine)
++        paths = path.split("+")
++        s = sim_diag(_load_pool(paths), meas, edges_fine, tag)
+         out["sims"][tag] = s
+         sims[tag] = s
+         fl6 = (s.get("flat_tx") or {}).get("r0.6") or {}
+         print(f"{tag:8s} n={s['n_tracks']:6d}"
+               f" edge_tx={s['edge_tx']['linear_extrapolation']:.3f}"
+               f"+-{s['edge_tx']['err']:.3f}"
++              f" support={s['edge_tx']['support']:.3f}"
+               f" edge_single={100*s['edge_bar_single']['frac_of_mip']:4.1f}%"
+-              f" chi2/ndf(|tx|<0.6)={fl6.get('chi2_ndf', float('nan')):.2f}"
+-              f" const={fl6.get('const', float('nan')):.3g}")
++              f" chi2/ndf(|tx|<0.6)={fl6.get('chi2_ndf', float('nan')):.2f}")
+     print("measured: edge_tx %.3f+-%.3f edge_ty %.3f+-%.3f support_tx %.3f"
+           % (meas["edge_tx"]["linear_extrapolation"], meas["edge_tx"]["err"],
+              meas["edge_ty"]["linear_extrapolation"], meas["edge_ty"]["err"],
+              meas["edge_tx"]["support"]))
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -201,15 +201,14 @@
+             eb.append(single & at_edge)
+         edges.append(np.stack(eb, axis=1).any(axis=1) & mip)
+         meta.append(tr["_meta"])
+         expo.append(float(tr["_exposure_s"]))
++    nmip = int(np.concatenate(mips).sum())
+     return {"tx": np.concatenate(tx), "ty": np.concatenate(ty),
+             "tall": np.concatenate(tall), "t0": np.concatenate(t0),
+             "mip": np.concatenate(mips), "edge": np.concatenate(edges),
+-            "meta": meta, "exposure": expo,
+-            "n_tracks": int(np.concatenate(mips).sum()),
+-            "rate_hz": float(sum(np.concatenate(mips).sum()
+-                                 for _ in [0]) / sum(expo))}
++            "meta": meta, "exposure": expo, "n_tracks": nmip,
++            "rate_hz": float(nmip / sum(expo))}
+ 
+ 
+ def sim_diag(pool, meas_marg, edges_fine, label):
+     tx, ty = pool["tx"], pool["ty"]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/c01_edge_diag.py \
+ --sim base=runs/C01_pilot_r0p48/digi/tracks.npz+runs/C01_pilot_r2/digi/tracks.npz \
+ --sim r1flag=runs/C01_pilot_r0p48/digi_r1flag/tracks.npz+runs/C01_pilot_r2/digi_r1flag/tracks.npz \
+ --sim r1edge=runs/C01_pilot_r0p48/digi_r1edge/tracks.npz+runs/C01_pilot_r2/digi_r1edge/tracks.npz \
+ --sim r1full=runs/C01_pilot_r0p48/digi_r1full/tracks.npz+runs/C01_pilot_r2/digi_r1full/tracks.npz \
+ -o runs/C01_edge_r1 --tag pooled 2>&1 | tail -10
+base     n=  9922 edge_tx=nan+-nan support=1.075 edge_single= 4.8% chi2/ndf(|tx|<0.6)=16.15
+r1flag   n=  9919 edge_tx=nan+-nan support=1.075 edge_single=16.8% chi2/ndf(|tx|<0.6)=18.25
+r1edge   n=  8231 edge_tx=nan+-nan support=1.075 edge_single= 0.0% chi2/ndf(|tx|<0.6)=20.37
+r1full   n=  8393 edge_tx=nan+-nan support=1.075 edge_single= 0.0% chi2/ndf(|tx|<0.6)=16.90
+measured: edge_tx nan+-nan edge_ty nan+-nan support_tx 0.975
+measured: position comb {'L0': 0.4, 'L2': 0.4} cm, tangent comb 0.0108, lever arm 37.2 cm
+wrote runs/C01_edge_r1/edge_diag_pooled.json and runs/C01_edge_r1/C01_edge_r1_pooled.png
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json,numpy as np
+d=json.load(open('runs/C01_edge_r1/edge_diag_pooled.json'))
+f=np.array(d['measured']['marg_tx']['frac']); r=np.array(d['measured']['marg_tx']['r'])
+for lo,hi in ((0.55,0.85),(0.45,0.85),(0.55,0.95),(0.4,0.9)):
+    ok=(r>=lo)&(r<=hi)&(f>0)
+    for w in ('none','sqrt'):
+        ww=None if w=='none' else np.sqrt(f[ok])
+        p,cov=np.polyfit(r[ok],f[ok],1,w=ww,cov=True)
+        print(f"win {lo}-{hi} w={w}: slope {p[0]:.5f} edge {-p[0]/p[1] if p[1]<0 else float('nan'):.3f}")
+print('fracs in window:',f[(r>=0.5)&(r<=0.9)])
+print('r:',r[(r>=0.5)&(r<=0.9)])
+EOF
+win 0.55-0.85 w=none: slope -0.06418 edge nan
+win 0.55-0.85 w=sqrt: slope -0.06581 edge nan
+win 0.45-0.85 w=none: slope -0.08694 edge nan
+win 0.45-0.85 w=sqrt: slope -0.09874 edge nan
+win 0.55-0.95 w=none: slope -0.05195 edge nan
+win 0.55-0.95 w=sqrt: slope -0.06235 edge nan
+win 0.4-0.9 w=none: slope -0.09467 edge nan
+win 0.4-0.9 w=sqrt: slope -0.12651 edge nan
+fracs in window: [0.03002764 0.01737552 0.01528528 0.01095077 0.00599739 0.00542071
+ 0.00182062 0.00106484]
+r: [0.525 0.575 0.625 0.675 0.725 0.775 0.825 0.875]
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -72,16 +72,23 @@
+     return n, n / max(n.sum(), 1.0)
+ 
+ 
+ def _edge_extrapolation(rc, frac, window=EDGE_FIT_WINDOW):
+-    """Linear-aperture zero crossing of the per-axis marginal."""
++    """Linear-aperture zero crossing of the per-axis marginal.
++
++    dN/dt = a + b*t over the roll-off region; the edge is -a/b.  Both data and
++    simulations are fitted identically, so the *difference* of the two edges
++    (in the same tangent units) is the geometric statement.
++    """
+     ok = (rc >= window[0]) & (rc <= window[1]) & (frac > 0)
+     if ok.sum() < 3:
+         return float("nan"), float("nan")
+     p, cov = np.polyfit(rc[ok], frac[ok], 1, w=np.sqrt(frac[ok]), cov=True)
+-    if p[1] >= 0:
++    if p[0] >= 0 or p[1] <= 0:
+         return float("nan"), float("nan")
+-    return float(-p[0] / p[1]), float(np.sqrt(max(cov[1, 1], 0.0)) / p[1])
++    edge = -p[0] / p[1]
++    return float(edge), float(abs(edge) * np.sqrt(max(cov[0, 0], 0) / p[0] ** 2
++                                                + max(cov[1, 1], 0) / p[1] ** 2))
+ 
+ 
+ def _support(rc, frac, thr=SUPPORT_FRAC):
+     ok = np.flatnonzero(frac > thr)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/c01_edge_diag.py \
+ --sim base=runs/C01_pilot_r0p48/digi/tracks.npz+runs/C01_pilot_r2/digi/tracks.npz \
+ --sim r1flag=runs/C01_pilot_r0p48/digi_r1flag/tracks.npz+runs/C01_pilot_r2/digi_r1flag/tracks.npz \
+ --sim r1edge=runs/C01_pilot_r0p48/digi_r1edge/tracks.npz+runs/C01_pilot_r2/digi_r1edge/tracks.npz \
+ --sim r1full=runs/C01_pilot_r0p48/digi_r1full/tracks.npz+runs/C01_pilot_r2/digi_r1full/tracks.npz \
+ -o runs/C01_edge_r1 --tag pooled 2>&1 | tail -8
+base     n=  9922 edge_tx=1.104+-0.264 support=1.075 edge_single= 4.8% chi2/ndf(|tx|<0.6)=16.15
+r1flag   n=  9919 edge_tx=1.118+-0.230 support=1.075 edge_single=16.8% chi2/ndf(|tx|<0.6)=18.25
+r1edge   n=  8231 edge_tx=1.127+-0.245 support=1.075 edge_single= 0.0% chi2/ndf(|tx|<0.6)=20.37
+r1full   n=  8393 edge_tx=1.087+-0.362 support=1.075 edge_single= 0.0% chi2/ndf(|tx|<0.6)=16.90
+measured: edge_tx 1.185+-0.132 edge_ty 1.202+-0.135 support_tx 0.975
+measured: position comb {'L0': 0.4, 'L2': 0.4} cm, tangent comb 0.0108, lever arm 37.2 cm
+wrote runs/C01_edge_r1/edge_diag_pooled.json and runs/C01_edge_r1/C01_edge_r1_pooled.png
+> build · deepseek-v4.1-flash
+Now the calibrated-rate product:
+[0m← [0mWrite tools/analysis/calibrated_rate.py
+Created file successfully: tools/analysis/calibrated_rate.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && mkdir -p runs/C01_cal_sw_stairs && for V in r1edge r1full; do
+ ARGS="--flag-floor-adc 1056 --edge-delete-single"
+ if [ $V = r1full ]; then ARGS="$ARGS --gain-spread 0.068 --pedestal-neighbour"; fi
+ uv run python tools/analysis/digitise_reco.py runs/E02_full_ref/sim/rock.root --bars data/geometry/sw_stairs_15m_az61/detector_bars.csv $ARGS -o runs/C01_cal_sw_stairs/digi_under_$V 2>&1 | grep -E "exposure|events |reco eff|wrote"
+done
+exposure 75570.700 s (from rock.root.summary.txt)
+  events 19647, all-4 physical 11685, all-4 digitised 9426, 3-of-4 11285
+  reco efficiency 0.809  4-of-4 fraction 0.807
+  wrote runs/C01_cal_sw_stairs/digi_under_r1edge/digitisation_summary.json + tracks.npz
+  exposure 75570.700 s (from rock.root.summary.txt)
+  events 19647, all-4 physical 11685, all-4 digitised 9634, 3-of-4 11337
+  reco efficiency 0.827  4-of-4 fraction 0.824
+  wrote runs/C01_cal_sw_stairs/digi_under_r1full/digitisation_summary.json + tracks.npz
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/calibrated_rate.py --under runs/E02_full_ref/digi/tracks.npz --sky runs/C01_pilot_r2/digi/tracks.npz --under-variant runs/C01_cal_sw_stairs/digi_under_r1full/tracks.npz --sky-variant runs/C01_pilot_r2/digi_r1full/tracks.npz -o runs/C01_cal_sw_stairs --tag sw_stairs 2>&1 | tail -12
+var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/home/hadar/projects/megido/megido-muontomography/tools/analysis/calibrated_rate.py:274: RuntimeWarning: divide by zero encountered in divide
+  "T_ratio_median": float(np.nanmedian(np.where(cov, res2["T"] / res["T"], np.nan))),
+/home/hadar/projects/megido/megido-muontomography/tools/analysis/calibrated_rate.py:274: RuntimeWarning: invalid value encountered in divide
+  "T_ratio_median": float(np.nanmedian(np.where(cov, res2["T"] / res["T"], np.nan))),
+/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1846: RuntimeWarning: invalid value encountered in subtract
+  np.subtract(arr, avg, out=arr, casting='unsafe', where=where)
+measured sky 8.069 Hz over 14605992 events; covered fraction by |t|: 0.9272
+calibrated 0.2875 +- 0.0220 Hz vs raw Guan 0.1488 Hz -> ratio 1.932 (682 bins)
+r1-fixed variants: sky counts x0.8512, under counts x0.8554
+T_sim change when BOTH maps get the same fixes: median +0.0% , rms nan% (over 619 bins); calibrated total x1.036
+wrote runs/C01_cal_sw_stairs/calibrated_sw_stairs.json, C01_calibrated_sw_stairs.png and the .npz
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/calibrated_rate.py
+Index: tools/analysis/calibrated_rate.py
+===================================================================
+--- tools/analysis/calibrated_rate.py
++++ tools/analysis/calibrated_rate.py
+@@ -127,21 +127,21 @@
+             "n_meas": n_meas, "n_under": n_u, "n_sky_sim": n_s,
+             "replicas": int(replicas)}
+ 
+ 
+-def totals(res):
++def totals(res, mask=None):
+     """Totals over the covered bins, with the replica error of the sum."""
+-    cov = res["covered_mask"]
+-    tot = float(np.nansum(res["rate"]))
++    cov = res["covered_mask"] if mask is None else (res["covered_mask"] & mask)
++    tot = float(np.nansum(np.where(cov, res["rate"], np.nan)))
+     raw = float(np.nansum(np.where(cov, res["raw_rate"], np.nan)))
+-    # correlated part of the error is negligible across but not inside bins:
+-    # sum the per-bin replica realisations
+     err = float(np.sqrt(np.nansum(res["err"][cov] ** 2)))
+     return {"calibrated_rate_hz": tot, "raw_rate_hz": raw,
+             "ratio": (tot / raw) if raw > 0 else None,
+             "n_bins_covered": int(cov.sum()),
+             "calibrated_rate_err_hz_stat": err,
+-            "measured_sky_rate_hz_covered": float(np.nansum(res["n_meas"][cov]))}
++            "measured_sky_rate_hz_covered": float(np.nansum(res["n_meas"][cov])),
++            "n_under_in_region": int(np.nansum(res["n_under"][cov])),
++            "region_mask": None if mask is None else cov.tolist()}
+ 
+ 
+ def analytic_error(n_meas, n_under, n_sky_sim):
+     """sigma(R)/R = sqrt(1/n_meas + 1/n_under + 1/n_sky) (large-count limit)."""
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/calibrated_rate.py
+Index: tools/analysis/calibrated_rate.py
+===================================================================
+--- tools/analysis/calibrated_rate.py
++++ tools/analysis/calibrated_rate.py
+@@ -224,22 +224,32 @@
+                     help="same sky digitised with the r1 edge fixes")
+     ap.add_argument("--measured", default=fc.MEASURED_SKY)
+     ap.add_argument("--sample", choices=("mip", "all4"), default="mip")
+     ap.add_argument("--replicas", type=int, default=N_REPLICAS)
++    ap.add_argument("--t-max", type=float, default=None,
++                    help="restrict the totals to |tan| <= t_max (default: the "
++                         "under map's own support, pi/2 covered where it has "
++                         "counts); use tan(theta_max) of the station generator")
+     ap.add_argument("--tag", default="sw_stairs")
+     ap.add_argument("-o", "--out", default="runs/C01_cal_sw_stairs")
+     args = ap.parse_args()
+ 
+     edges = e02_edges()
++    c = 0.5 * (edges[:-1] + edges[1:])
++    X, Y = np.meshgrid(c, c)
++    tmask = (np.ones_like(X, bool) if args.t_max is None
++             else np.hypot(X, Y) <= float(args.t_max))
+     meas, t_meas, mmeta = measured_sky_counts(args.measured, edges)
+     und = _apply_sample(args.under, edges, args.sample)
+     sky = _apply_sample(args.sky, edges, args.sample)
+     res = calibrated_rate(meas, t_meas, und["counts"], und["exposure_s"],
+                           sky["counts"], sky["exposure_s"], args.replicas)
+-    tot = totals(res)
++    tot = totals(res, tmask)
+     tot.update({"measured_sky_rate_hz": float(meas.sum() / t_meas),
+-                "n_meas_covered_frac": float(res["n_meas"][res["covered_mask"]].sum()
++                "n_meas_covered_frac": float(res["n_meas"][tmask
++                                                           & res["covered_mask"]].sum()
+                                              / meas.sum()),
++                "t_max": args.t_max,
+                 "under": und["path"], "sky": sky["path"]})
+     print(f"measured sky {tot['measured_sky_rate_hz']:.3f} Hz over "
+           f"{meas.sum():.0f} events; covered fraction by |t|: "
+           f"{tot['n_meas_covered_frac']:.4f}")
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/calibrated_rate.py
+Index: tools/analysis/calibrated_rate.py
+===================================================================
+--- tools/analysis/calibrated_rate.py
++++ tools/analysis/calibrated_rate.py
+@@ -275,18 +275,20 @@
+         s2 = (_apply_sample(args.sky_variant, edges, args.sample)
+               if args.sky_variant else sky)
+         res2 = calibrated_rate(meas, t_meas, u2["counts"], u2["exposure_s"],
+                                s2["counts"], s2["exposure_s"], args.replicas)
+-        tot2 = totals(res2)
+-        cov = res["covered_mask"] & res2["covered_mask"]
++        tot2 = totals(res2, tmask)
++        cov = res["covered_mask"] & res2["covered_mask"] & tmask
++        ok = cov & (res["T"] > 0) & (res2["T"] > 0)
+         with np.errstate(divide="ignore", invalid="ignore"):
+-            dT = np.where(cov, res2["T"] / res["T"] - 1.0, np.nan)
++            dT = np.where(ok, res2["T"] / res["T"] - 1.0, np.nan)
+         rob = {"totals_matched_variant": tot2,
+-               "T_ratio_median": float(np.nanmedian(np.where(cov, res2["T"] / res["T"], np.nan))),
++               "T_ratio_median": float(np.nanmedian(np.where(ok, res2["T"] / res["T"], np.nan))),
+                "T_change_median_rel": float(np.nanmedian(dT)),
+-               "T_change_rms_rel": float(np.nanstd(dT[cov])),
++               "T_change_rms_rel": float(np.nanstd(dT[ok])),
+                "rate_ratio_variant_over_base": (tot2["calibrated_rate_hz"]
+                                                 / tot["calibrated_rate_hz"]),
++               "T_ratio_variant_over_base": (tot2["raw_rate_hz"] / tot["raw_rate_hz"]),
+                "sky_counts_ratio": float(s2["counts"].sum() / sky["counts"].sum()),
+                "under_counts_ratio": float(u2["counts"].sum() / und["counts"].sum())}
+         out["robustness"] = rob
+         out["rate_variant"] = res2["rate"].tolist()
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/calibrated_rate.py
+Index: tools/analysis/calibrated_rate.py
+===================================================================
+--- tools/analysis/calibrated_rate.py
++++ tools/analysis/calibrated_rate.py
+@@ -302,9 +302,9 @@
+         # mismatched variant (only one side fixed) -- the failure mode
+         if args.under_variant and not args.sky_variant:
+             r3 = calibrated_rate(meas, t_meas, u2["counts"], u2["exposure_s"],
+                                  sky["counts"], sky["exposure_s"], args.replicas)
+-            t3 = totals(r3)
++            t3 = totals(r3, tmask)
+             out["robustness"]["mismatched_under_only"] = t3
+             print(f"mismatch check (under fixed, sky not): calibrated "
+                   f"{t3['calibrated_rate_hz']:.4f} Hz, x"
+                   f"{t3['calibrated_rate_hz']/tot['calibrated_rate_hz']:.3f}")
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/calibrated_rate.py --under runs/E02_full_ref/digi/tracks.npz --sky runs/C01_pilot_r2/digi/tracks.npz --under-variant runs/C01_cal_sw_stairs/digi_under_r1full/tracks.npz --sky-variant runs/C01_pilot_r2/digi_r1full/tracks.npz --t-max 0.3057 -o runs/C01_cal_sw_stairs --tag sw_stairs 2>&1 | tail -8
+"T_ratio_median": float(np.nanmedian(np.where(ok, res2["T"] / res["T"], np.nan))),
+/home/hadar/projects/megido/megido-muontomography/tools/analysis/calibrated_rate.py:285: RuntimeWarning: invalid value encountered in divide
+  "T_ratio_median": float(np.nanmedian(np.where(ok, res2["T"] / res["T"], np.nan))),
+measured sky 8.069 Hz over 14605992 events; covered fraction by |t|: 0.4635
+calibrated 0.2626 +- 0.0218 Hz vs raw Guan 0.1327 Hz -> ratio 1.979 (109 bins)
+r1-fixed variants: sky counts x0.8512, under counts x0.8554
+T_sim change when BOTH maps get the same fixes: median +3.4% , rms 47.8% (over 108 bins); calibrated total x1.028
+wrote runs/C01_cal_sw_stairs/calibrated_sw_stairs.json, C01_calibrated_sw_stairs.png and the .npz
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/calibrated_rate.py --under runs/E02_full_ref/digi/tracks.npz --sky runs/C01_pilot_r2/digi/tracks.npz --under-variant runs/C01_cal_sw_stairs/digi_under_r1full/tracks.npz --t-max 0.3057 -o runs/C01_cal_sw_stairs --tag sw_stairs_mismatch 2>&1 | grep -E "calibrated|mismatch|T_sim|sky counts"
+/home/hadar/projects/megido/megido-muontomography/tools/analysis/calibrated_rate.py:285: RuntimeWarning: divide by zero encountered in divide
+/home/hadar/projects/megido/megido-muontomography/tools/analysis/calibrated_rate.py:285: RuntimeWarning: invalid value encountered in divide
+calibrated 0.2626 +- 0.0218 Hz vs raw Guan 0.1327 Hz -> ratio 1.979 (109 bins)
+r1-fixed variants: sky counts x1.0000, under counts x0.8554
+T_sim change when BOTH maps get the same fixes: median -14.0% , rms 7.6% (over 109 bins); calibrated total x0.847
+mismatch check (under fixed, sky not): calibrated 0.2225 Hz, x0.847
+wrote runs/C01_cal_sw_stairs/calibrated_sw_stairs_mismatch.json, C01_calibrated_sw_stairs_mismatch.png and the .npz
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/calibrated_rate.py
+Index: tools/analysis/calibrated_rate.py
+===================================================================
+--- tools/analysis/calibrated_rate.py
++++ tools/analysis/calibrated_rate.py
+@@ -278,12 +278,13 @@
+                                s2["counts"], s2["exposure_s"], args.replicas)
+         tot2 = totals(res2, tmask)
+         cov = res["covered_mask"] & res2["covered_mask"] & tmask
+         ok = cov & (res["T"] > 0) & (res2["T"] > 0)
++        den = np.where(ok, res["T"], np.nan)
+         with np.errstate(divide="ignore", invalid="ignore"):
+-            dT = np.where(ok, res2["T"] / res["T"] - 1.0, np.nan)
++            dT = np.where(ok, res2["T"] / den - 1.0, np.nan)
+         rob = {"totals_matched_variant": tot2,
+-               "T_ratio_median": float(np.nanmedian(np.where(ok, res2["T"] / res["T"], np.nan))),
++               "T_ratio_median": float(np.nanmedian(np.where(ok, res2["T"] / den, np.nan))),
+                "T_change_median_rel": float(np.nanmedian(dT)),
+                "T_change_rms_rel": float(np.nanstd(dT[ok])),
+                "rate_ratio_variant_over_base": (tot2["calibrated_rate_hz"]
+                                                 / tot["calibrated_rate_hz"]),
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && for V in digi digi_r1edge; do for BN in 50 100; do
+ echo "== $V bins=$BN"
+ uv run python tools/analysis/flux_calibration.py --sim runs/C01_pilot_r0p48/$V/tracks.npz --bin-n $BN --radius-max 0.7 -o runs/C01_fit_r1/r0p48_${V}_b$BN 2>&1 | grep -E "^k ="
+done; done
+== digi bins=50
+k = 1.2743 +- 0.0148 (stat+MC), dn = +3.079 +- 0.211, chi2/ndf = 299.1/244 = 1.23, p = 0.00923
+== digi bins=100
+k = 1.3072 +- 0.0143 (stat+MC), dn = +3.318 +- 0.207, chi2/ndf = 1212.0/922 = 1.31, p = 3.47e-10
+== digi_r1edge bins=50
+k = 1.5572 +- 0.0199 (stat+MC), dn = +3.175 +- 0.229, chi2/ndf = 374.1/244 = 1.53, p = 1.6e-07
+== digi_r1edge bins=100
+k = 1.5487 +- 0.0183 (stat+MC), dn = +3.975 +- 0.221, chi2/ndf = 1125.6/908 = 1.24, p = 9.51e-07
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json, numpy as np
+d=json.load(open('runs/C01_edge_r1/edge_diag_pooled.json'))
+def shape(tag):
+    s=d['sims'][tag]['ratio_tx']
+    r=np.array([0.5*(x['lo']+x['hi']) for x in s]); y=np.array([x['ratio'] or np.nan for x in s])
+    return r,y
+r,yb=shape('base')
+print('|tx|   data/sim  base | r1flag | r1edge | r1full     (normalised to 0.075)')
+for tag in ('base','r1flag','r1edge','r1full'):
+    _,y=shape(tag); ref=y[1]
+    print(f"{tag:7s}", ' '.join(f"{rr:.2f}:{yy/ref:.2f}" for rr,yy in zip(r,y) if rr<=1.0))
+# explained fraction: 1 - (1-F_fix)/(1-F_base) at rr
+_,ye=shape('r1full')
+for rr in (0.475,0.675,0.875,0.975):
+    i=np.argmin(abs(r-rr)); refb=yb[1]; refe=ye[1]
+    fb=yb[i]/refb; fe=ye[i]/refe
+    print(f" r={rr:.2f}: F_base={fb:.3f} F_fix={fe:.3f} explained={100*(1-(1-fe)/(1-fb)):+.0f}%")
+EOF
+|tx|   data/sim  base | r1flag | r1edge | r1full     (normalised to 0.075)
+base    0.03:1.04 0.08:1.00 0.12:0.96 0.18:0.96 0.23:0.88 0.28:0.86 0.33:0.88 0.38:0.82 0.43:0.77 0.47:0.68 0.53:0.75 0.58:0.60 0.62:0.57 0.68:0.71 0.73:0.33 0.78:0.82 0.83:0.19 0.88:0.32 0.93:0.09 0.98:0.13
+r1flag  0.03:1.06 0.08:1.00 0.12:0.95 0.18:0.94 0.23:0.87 0.28:0.85 0.33:0.86 0.38:0.81 0.43:0.78 0.47:0.66 0.53:0.76 0.58:0.58 0.62:0.57 0.68:0.68 0.73:0.34 0.78:0.80 0.83:0.20 0.88:0.22 0.93:0.11 0.98:0.07
+r1edge  0.03:1.05 0.08:1.00 0.12:0.92 0.18:0.91 0.23:0.86 0.28:0.83 0.33:0.85 0.38:0.80 0.43:0.76 0.47:0.61 0.53:0.71 0.58:0.53 0.62:0.51 0.68:0.64 0.73:0.31 0.78:0.78 0.83:0.19 0.88:0.21 0.93:0.10 0.98:0.07
+r1full  0.03:1.07 0.08:1.00 0.12:0.93 0.18:0.95 0.23:0.90 0.28:0.83 0.33:0.89 0.38:0.78 0.43:0.77 0.47:0.63 0.53:0.70 0.58:0.60 0.62:0.50 0.68:0.68 0.73:0.31 0.78:0.83 0.83:0.17 0.88:0.30 0.93:0.09 0.98:0.14
+ r=0.47: F_base=0.679 F_fix=0.633 explained=-14%
+ r=0.68: F_base=0.707 F_fix=0.680 explained=-9%
+ r=0.88: F_base=0.318 F_fix=0.295 explained=-3%
+ r=0.97: F_base=0.126 F_fix=0.140 explained=+2%
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && head -60 tests/test_digitisation.py && grep -n "^def test" tests/test_digitisation.py
+"""Focused tests for the E01 digitiser / reconstruction.
+
+Covered (review r1 issues 1, 2, 4):
+* the measured position formula and its inverse, in both branch modes;
+* charge sharing from the PHYSICAL bars crossed (primary = larger path,
+  r = path fraction, delta-ray light stays in its own bar, primary-cluster
+  choice rule) and agreement of the vectorised `digitise` with the scalar
+  `cluster_from_bars` reference;
+* the single-bar fallback at the bar apex;
+* `track.require_layers` as a real selection gate (4-of-4, 3-of-4 counting,
+  and the flagged bias-carrying slope0 fallback);
+* `tracks.npz` truth columns and the event join.
+"""
+
+import copy
+import math
+import os
+
+import numpy as np
+import pytest
+
+import digitisation as dg
+import digitise_reco
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CFG_PATH = os.path.join(ROOT, "configs", "digitisation", "position3_v1.yaml")
+ASIC_OF_LAYER = [3, 0, 2, 1]          # terrain.cfg det_asic_to_layer = 1 3 2 0
+
+
+@pytest.fixture(scope="module")
+def cfg():
+    return dg.load_config(CFG_PATH)
+
+
+@pytest.fixture()
+def quiet(cfg):
+    """Config with no noise, no spurious flags, full efficiency."""
+    c = copy.deepcopy(cfg)
+    c["noise"]["sigma_adc_by_asic"] = {0: 0.0, 1: 0.0, 2: 0.0, 3: 0.0}
+    c["noise"]["spurious_per_layer_per_event"] = [0.0, 0.0, 0.0, 0.0]
+    c["efficiency"]["per_layer"] = [1.0, 1.0, 1.0, 1.0]
+    return c
+
+
+# ------------------------------------------------------- position formula
+
+
+def test_position_formula_matches_fit(cfg):
+    p = cfg["position"]
+    assert cfg["position"]["pitch_phase"] == "same_cell"
+    assert cfg["position"]["branch_mode"] == "as_fitted"
+    for bar in (0, 5, 22):
+        for r in np.linspace(0.15, 0.85, 15):
+            xl = dg.position_from_sharing(bar, 1.0 - r, r, "left", cfg)
+            assert xl == pytest.approx(
+                p["pitch_cm"] * bar + p["left_intercept_cm"] + p["left_slope_cm"] * r,
+                abs=1e-12)
+            xr = dg.position_from_sharing(bar, 1.0 - r, r, "right", cfg)
+            assert xr == pytest.approx(
+                p["pitch_cm"] * bar + p["right_offset_cm"] + p["right_slope_cm"] * r,
+48:def test_position_formula_matches_fit(cfg):
+67:def test_position_formula_roundtrip(cfg):
+79:def test_physical_pair_position_phase(cfg):
+127:def test_sharing_from_physical_bars(quiet, cfg):
+161:def test_single_bar_fallback_at_apex(quiet, cfg):
+173:def test_delta_ray_keeps_own_bar(quiet):
+197:def test_primary_cluster_is_largest_charge(quiet):
+211:def test_vectorised_digitise_matches_scalar_reference(quiet, cfg):
+241:def test_q_tot_vertical_is_partition_of_path(quiet):
+262:def test_track_fit_exact_angles(cfg):
+273:def test_track_fit_roundtrip_through_site_frame(cfg):
+288:def test_track_fit_needs_both_projections(cfg):
+294:def test_site_frame_rotation_azimuth_61(cfg):
+325:def test_require_layers_4of4(quiet, cfg):
+340:def test_require_layers_3of4_is_counted_not_fitted(quiet, cfg):
+356:def test_single_point_fallback_is_flagged(quiet, cfg):
+374:def test_tracks_npz_truth_columns(tmp_path, quiet, cfg):
+431:def test_threshold_drops_empty_bar(quiet):
+438:def test_full_scale_clip(quiet):
+445:def test_spurious_flags_in_uncrossed_layers(cfg):
+460:def test_signal_requires_primary_crossed_bar(quiet):
+475:def test_mip_cut_is_reco_implementable(quiet, cfg):
+500:def test_weighted_integral_ratio_uses_common_bins():
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tests/test_digitisation.py [90m[limit=80, offset=380][0m
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "def make_bars" -A 40 tests/test_digitisation.py | head -50
+101:def make_bars(per_layer, event=0.0):
+102-    """{layer: [(bar, path_cm), ...]} -> (events, bars) for one event.
+103-
+104-    edep = path * edep_per_cm_MIP, so the charge is exactly adc_per_cm*path.
+105-    """
+106-    rows = {"event": [], "layer": [], "asic": [], "bar": [], "edep_MeV": [],
+107-            "pathlen_cm": [], "lx_m": [], "ly_m": [], "lz_m": []}
+108-    for layer, items in per_layer.items():
+109-        for bar, path in items:
+110-            rows["event"].append(event)
+111-            rows["layer"].append(layer)
+112-            rows["asic"].append(ASIC_OF_LAYER[layer])
+113-            rows["bar"].append(bar)
+114-            rows["edep_MeV"].append(path * 2.043)
+115-            rows["pathlen_cm"].append(path)
+116-            rows["lx_m"].append(0.0)
+117-            rows["ly_m"].append(0.0)
+118-            rows["lz_m"].append(0.0)
+119-    events = {
+120-        "event": np.array([event]),
+121-        "theta_true_deg": np.zeros(1),
+122-        "phi_true_deg": np.zeros(1),
+123-    }
+124-    return events, {k: np.array(v, dtype=float) for k, v in rows.items()}
+125-
+126-
+127-def test_sharing_from_physical_bars(quiet, cfg):
+128-    """Primary is the larger-path bar and r is the physical path fraction."""
+129-    m = 6
+130-    u = 1.6 * m + 1.0                      # upper half -> higher bar dominates
+131-    p_hi = (u - 1.6 * m) / 1.6             # path fraction in bar m
+132-    p_lo = 1.0 - p_hi
+133-    events, bars = make_bars({0: [(m - 1, 1.7 * p_lo), (m, 1.7 * p_hi)]})
+134-    cl = dg.digitise(events, bars, quiet, seed=1)
+135-    rec = cl.cluster_table
+136-    assert len(rec["bar"]) == 1
+137-    assert rec["bar"][0] == m                      # larger path
+138-    assert rec["partner"][0] == m - 1
+139-    assert rec["side"][0] == "left"
+140-    assert rec["q_prim"][0] == pytest.approx(
+141-        quiet["charge"]["adc_per_cm"] * 1.7 * p_hi, rel=1e-12)
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && tail -25 tests/test_digitisation.py
+tr2 = dg.reconstruct(cl2, quiet)
+    assert tr2.has_track[0]
+    assert bool(dg.mip_cut_mask(cl2, tr2, cfg)[0]) is False
+    s = dg.summarise(data["events"], data["bars"], cl2, tr2, quiet)
+    assert s["mip_cut"]["n_tracks"] == 0
+
+
+# ---------------------------- r2 issue 2: common-bin weighted tunnel ratio
+
+
+def test_weighted_integral_ratio_uses_common_bins():
+    import e01_maps as em
+    # 2x2 bins; expectation is 1.05 everywhere except one off-bin
+    rate_on = np.array([[2.0, 0.0], [1.0, 1.0]])
+    rate_off = np.array([[1.0, 0.5], [1.0, 0.0]])
+    exp = np.array([[1.1, 1.1], [0.9, 1.1]])
+    n_on = np.array([[20, 0], [10, 10]])
+    n_off = np.array([[15, 10], [12, 0]])
+    r = em.weighted_integral_ratio(rate_on, rate_off, exp, n_on, n_off)
+    # common bins: (0,0) and (1,0) only; bin (0,1) has n_on=0, (1,1) n_off=0
+    assert r["n_common_bins"] == 2
+    assert r["sim_ratio"] == pytest.approx((2.0 + 1.0) / (1.0 + 1.0))
+    assert r["expected_ratio"] == pytest.approx((1.0 * 1.1 + 1.0 * 0.9) / 2.0)
+    assert r["sim_over_expected"] == pytest.approx(1.5 / 1.0)
+    assert r["sim_ratio_err"] == pytest.approx(1.5 * math.sqrt(1 / 30 + 1 / 27))
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat >> tests/test_digitisation.py <<'EOF'
+
+
+# --------------------------------------------------- C01 r1: digitiser variants
+
+
+def test_variant_defaults_are_unchanged(quiet):
+    """The r1 options must not change the baseline when they are off."""
+    events, bars = make_bars({0: [(5, 1.7), (6, 0.5)], 1: [(5, 1.7)],
+                              2: [(5, 1.0)], 3: [(4, 1.7)]})
+    a = dg.digitise(events, bars, quiet, seed=11)
+    b = dg.digitise(events, bars, quiet, seed=11, flag_floor_adc=0.0,
+                    gain_spread=0.0, pedestal_neighbour=False,
+                    edge_delete_single=False)
+    assert np.array_equal(a.x, b.x, equal_nan=True)
+    assert np.array_equal(a.q_tot, b.q_tot)
+    assert np.array_equal(a.mult, b.mult)
+
+
+def test_flag_floor_drops_low_charge_channel(quiet, cfg):
+    """The measured DAQ flag is a charge cut, not 3 sigma (T03 §3).
+
+    bar 5: 1.7 cm path = 11.1 kADC; bar 6: 0.2 cm = 1.3 kADC.  With a 2 kADC
+    floor only the high-charge bar is flagged, so the pair becomes a single
+    hit at the apex of bar 5 - exactly the measured behaviour.
+    """
+    events, bars = make_bars({0: [(5, 1.7), (6, 0.2)]})
+    base = dg.digitise(events, bars, quiet, seed=1)
+    assert base.mult[0, 0] == 2 and base.n_hits[0, 0] == 2
+    floored = dg.digitise(events, bars, quiet, seed=1, flag_floor_adc=2000.0)
+    assert floored.mult[0, 0] == 1 and floored.n_hits[0, 0] == 1
+    assert floored.x[0, 0] == pytest.approx(
+        cfg["position"]["single_bar_offset_cm"] * (5 + 1), abs=1e-12)
+    # the cluster charge keeps the *physical* pair sum (charge is not cut)
+    assert floored.q_tot[0, 0] == pytest.approx(6545.0 * 1.7, rel=1e-9)
+
+
+def test_edge_delete_single_removes_the_layer(quiet, cfg):
+    """Single-bar hits in bar 0 / 22 are deleted (measured offline selection)."""
+    events, bars = make_bars({0: [(0, 1.7)], 1: [(5, 1.7)],
+                              2: [(5, 1.7)], 3: [(5, 1.7)]})
+    kept = dg.digitise(events, bars, quiet, seed=1)
+    assert np.isfinite(kept.x[0, 0])
+    assert dg.reconstruct(kept, quiet).has_track[0]
+    cut = dg.digitise(events, bars, quiet, seed=1, edge_delete_single=True)
+    assert not np.isfinite(cut.x[0, 0])
+    assert cut.q_tot[0, 0] == 0.0
+    assert bool(cut.layer_lost[0, 0])
+    assert np.isfinite(cut.x[0, 1])            # the other layers are untouched
+    assert not dg.reconstruct(cut, quiet).has_track[0]   # 3-of-4 cannot be fitted
+
+
+def test_edge_delete_keeps_interior_singles(quiet):
+    """A single-bar hit away from the edge bars survives."""
+    events, bars = make_bars({0: [(22, 1.7)], 1: [(5, 1.7)],
+                              2: [(7, 1.7)], 3: [(5, 1.7)]})
+    cl = dg.digitise(events, bars, quiet, seed=1, edge_delete_single=True)
+    assert not np.isfinite(cl.x[0, 0])         # bar 22 is an edge bar
+    events, bars = make_bars({0: [(21, 1.7)], 1: [(5, 1.7)],
+                              2: [(7, 1.7)], 3: [(5, 1.7)]})
+    cl = dg.digitise(events, bars, quiet, seed=1, edge_delete_single=True)
+    assert np.isfinite(cl.x[0, 0])             # bar 21 is interior
+
+
+def test_gain_spread_moves_the_sharing_ratio_and_is_seeded(quiet):
+    events, bars = make_bars({0: [(5, 1.02), (6, 0.68)]})
+    a = dg.digitise(events, bars, quiet, seed=3)
+    b = dg.digitise(events, bars, quiet, seed=3, gain_spread=0.068)
+    c = dg.digitise(events, bars, quiet, seed=3, gain_spread=0.068)
+    assert a.x[0, 0] != b.x[0, 0]              # gains change r, hence x
+    assert b.x[0, 0] == pytest.approx(c.x[0, 0], abs=1e-12)   # reproducible
+
+
+def test_pedestal_neighbour_recovers_the_partner(quiet):
+    """A neighbour above 3 sigma of its channel joins a single-flag layer."""
+    events, bars = make_bars({0: [(5, 1.7), (6, 0.25)]})
+    base = dg.digitise(events, bars, quiet, seed=1, flag_floor_adc=2000.0)
+    assert base.mult[0, 0] == 1
+    pn = dg.digitise(events, bars, quiet, seed=1, flag_floor_adc=2000.0,
+                     pedestal_neighbour=True)
+    assert pn.mult[0, 0] == 2
+    assert pn.n_hits[0, 0] == 2
+    # a non-adjacent channel is never added
+    events, bars = make_bars({0: [(5, 1.7), (8, 0.25)]})
+    pn = dg.digitise(events, bars, quiet, seed=1, flag_floor_adc=2000.0,
+                     pedestal_neighbour=True)
+    assert pn.mult[0, 0] == 1
+EOF
+uv run pytest tests/test_digitisation.py -q 2>&1 | tail -6
+.............................                                            [100%]
+29 passed in 0.43s
+> build · deepseek-v4.1-flash
+Now the calibrated-rate tests:
+[0m← [0mWrite tests/test_calibrated_rate.py
+Created file successfully: tests/test_calibrated_rate.py
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run pytest tests/ -q 2>&1 | tail -15
+E         
+E         comparison failed
+E         Obtained: 1.0
+E         Expected: 0.25 ± 2.5e-07
+
+tests/test_calibrated_rate.py:64: AssertionError
+=============================== warnings summary ===============================
+tests/test_calibrated_rate.py::test_empty_sky_bin_is_masked_not_zero
+  /home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1998: RuntimeWarning: Degrees of freedom <= 0 for slice.
+    var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_calibrated_rate.py::test_transmission_scales_with_the_station_map_and_exposures
+1 failed, 89 passed, 1 warning in 38.85s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_calibrated_rate.py
+Index: tests/test_calibrated_rate.py
+===================================================================
+--- tests/test_calibrated_rate.py
++++ tests/test_calibrated_rate.py
+@@ -59,10 +59,11 @@
+     ns = np.array([[60.0]])
+     assert cr.transmission(nu, 10.0, ns, 10.0)[0, 0] == pytest.approx(0.5)
+     # twice the station exposure at the same counts: half the rate, so T/2
+     assert cr.transmission(nu, 20.0, ns, 10.0)[0, 0] == pytest.approx(0.25)
+-    # twice the sky exposure at the same counts: double the sky rate, T/2
+-    assert cr.transmission(nu, 10.0, ns, 20.0)[0, 0] == pytest.approx(0.25)
++    # twice the sky exposure at the same counts halves the sky rate, so T
++    # doubles (the sky *rate* is n_s/t_s, not n_s)
++    assert cr.transmission(nu, 10.0, ns, 20.0)[0, 0] == pytest.approx(1.0)
+     # twice the station counts: T doubles
+     assert cr.transmission(2 * nu, 10.0, ns, 10.0)[0, 0] == pytest.approx(1.0)
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run pytest tests/ -q 2>&1 | tail -5
+/home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1998: RuntimeWarning: Degrees of freedom <= 0 for slice.
+    var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+90 passed, 1 warning in 38.72s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/calibrated_rate.py
+Index: tools/analysis/calibrated_rate.py
+===================================================================
+--- tools/analysis/calibrated_rate.py
++++ tools/analysis/calibrated_rate.py
+@@ -119,10 +119,11 @@
+         ds = rng.poisson(n_s)
+         Tk = transmission(du, t_under, ds, t_sky_sim)
+         rr[k] = (dm / float(t_sky_meas)) * np.nan_to_num(Tk)
+         tt[k] = Tk
+-    err = np.where(covered, np.nanstd(np.where(covered, rr, np.nan), axis=0), np.nan)
+-    T_err = np.where(covered, np.nanstd(np.where(covered, tt, np.nan), axis=0), np.nan)
++    with np.errstate(invalid="ignore", divide="ignore"):
++        err = np.where(covered, np.nanstd(np.where(covered, rr, np.nan), axis=0), np.nan)
++        T_err = np.where(covered, np.nanstd(np.where(covered, tt, np.nan), axis=0), np.nan)
+     return {"rate": rate, "err": err, "T": T, "T_err": T_err,
+             "covered_mask": covered, "raw_rate": raw, "ratio": ratio,
+             "n_meas": n_meas, "n_under": n_u, "n_sky_sim": n_s,
+             "replicas": int(replicas)}
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import numpy as np, sys
+sys.path.insert(0,'tools/analysis')
+import calibrated_rate as cr, flux_calibration as fc
+e=cr.e02_edges(); c=0.5*(e[:-1]+e[1:]); X,Y=np.meshgrid(c,c); r=np.hypot(X,Y)
+print('3deg grid bins',len(c)**2,'|  |t|<=0.7:',int((r<=0.7).sum()),' |t|<=0.9:',int((r<=0.9).sum()))
+for tag,path,ngen,wall in (('r2','runs/C01_pilot_r2/digi/tracks.npz',700000,651.0),
+                           ('r0p48','runs/C01_pilot_r0p48/digi/tracks.npz',150000,184.0)):
+    tr=fc.load_sim(path); mip=fc.sim_selection(tr)
+    H=fc.tan_map(tr,mip,e)
+    for rm in (0.7,0.9,1.0):
+        sel=r<=rm; n=H[sel].sum(); nb=int(sel.sum())
+        print(f"  {tag}: |t|<={rm}: {int(n)} tracks over {nb} bins = {n/nb:.2f}/bin -> "
+              f"{100/np.sqrt(n/nb):.0f}%/bin ; N_sel for 10%/bin = {100*nb:.0f}, for 7% = {204*nb:.0f}")
+    nsel=mip.sum()
+    print(f"  {tag}: sel fraction {nsel/ngen:.4f}, wall/sel track {wall/nsel:.4f} s")
+# required N_gen for r0p48
+for target in (0.10,0.07,0.05):
+    nsel_needed=1/target**2*np.pi*(0.7/0.0524)**2  # approx bins
+    print('target %.2f: N_sel ~ %.0f -> N_gen %.2e -> wall %.1f h at 8 threads'%(target,nsel_needed,nsel_needed/0.0523,nsel_needed*0.0235/3600))
+EOF
+3deg grid bins 1369 |  |t|<=0.7: 561  |t|<=0.9: 933
+  r2: |t|<=0.7: 1835 tracks over 561 bins = 3.27/bin -> 55%/bin ; N_sel for 10%/bin = 56100, for 7% = 114444
+  r2: |t|<=0.9: 2024 tracks over 933 bins = 2.17/bin -> 68%/bin ; N_sel for 10%/bin = 93300, for 7% = 190332
+  r2: |t|<=1.0: 2054 tracks over 1125 bins = 1.83/bin -> 74%/bin ; N_sel for 10%/bin = 112500, for 7% = 229500
+  r2: sel fraction 0.0030, wall/sel track 0.3133 s
+  r0p48: |t|<=0.7: 6905 tracks over 561 bins = 12.31/bin -> 29%/bin ; N_sel for 10%/bin = 56100, for 7% = 114444
+  r0p48: |t|<=0.9: 7637 tracks over 933 bins = 8.19/bin -> 35%/bin ; N_sel for 10%/bin = 93300, for 7% = 190332
+  r0p48: |t|<=1.0: 7758 tracks over 1125 bins = 6.90/bin -> 38%/bin ; N_sel for 10%/bin = 112500, for 7% = 229500
+  r0p48: sel fraction 0.0523, wall/sel track 0.0235 s
+target 0.10: N_sel ~ 56064 -> N_gen 1.07e+06 -> wall 0.4 h at 8 threads
+target 0.07: N_sel ~ 114416 -> N_gen 2.19e+06 -> wall 0.7 h at 8 threads
+target 0.05: N_sel ~ 224256 -> N_gen 4.29e+06 -> wall 1.5 h at 8 threads
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json,numpy as np
+d=json.load(open('runs/C01_cal_sw_stairs/calibrated_sw_stairs.json'))
+e=np.array(d['edges']); c=0.5*(e[:-1]+e[1:]); X,Y=np.meshgrid(c,c)
+cov=np.array(d['covered_mask']); reg=cov&(np.hypot(X,Y)<=0.3057)
+T=np.array(d['T']); ratio=np.array(d['ratio']); rate=np.array(d['rate']); err=np.array(d['err'])
+print('region bins',reg.sum())
+for nm,a in (('T',T),('ratio cal/raw',ratio),('rate',rate),('err',err)):
+    x=a[reg]; print(f" {nm}: median {np.nanmedian(x):.4g} min {np.nanmin(x):.4g} max {np.nanmax(x):.4g}")
+print('T weighted mean (sum under/sum sky) = %.3f'%(d['totals']['raw_rate_hz']*0 + 1))
+print('totals:', json.dumps(d['totals'],indent=1)[:600])
+print('robustness:', json.dumps(d['robustness'],indent=1)[:900] if 'robustness' in d else d.keys())
+print('T_err median/sqrt bins', np.nanmedian(np.array(d['T_err'])[reg])/np.nanmedian(T[reg]))
+EOF
+region bins 109
+ T: median 0.05503 min 0.01077 max 0.4393
+ ratio cal/raw: median 1.568 min 0.8051 max 11.07
+ rate: median 0.002005 min 0.0002819 max 0.01494
+ err: median 0.001222 min 0.0001317 max 0.006769
+T weighted mean (sum under/sum sky) = 1.000
+totals: {
+ "calibrated_rate_hz": 0.2626431747386331,
+ "raw_rate_hz": 0.13271016412445563,
+ "ratio": 1.9790735432466666,
+ "n_bins_covered": 109,
+ "calibrated_rate_err_hz_stat": 0.02175364884370073,
+ "measured_sky_rate_hz_covered": 6769168.0,
+ "n_under_in_region": 10029,
+ "region_mask": [
+  [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   fal
+robustness: {
+ "totals_matched_variant": {
+  "calibrated_rate_hz": 0.27004739773470343,
+  "raw_rate_hz": 0.11190845129130736,
+  "ratio": 2.413109953883168,
+  "n_bins_covered": 108,
+  "calibrated_rate_err_hz_stat": 0.023233005747692593,
+  "measured_sky_rate_hz_covered": 6707612.0,
+  "n_under_in_region": 8457,
+  "region_mask": [
+   [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    fal
+T_err median/sqrt bins 0.6854465138857792
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python - <<'EOF'
+import json,numpy as np
+d=json.load(open('runs/C01_cal_sw_stairs/calibrated_sw_stairs.json'))
+e=np.array(d['edges']); c=0.5*(e[:-1]+e[1:]); X,Y=np.meshgrid(c,c)
+reg=np.array(d['covered_mask'])&(np.hypot(X,Y)<=0.3057)
+nm=np.array(d['n_meas']); nu=np.array(d['n_under']); ns=np.array(d['n_sky_sim'])
+print('region: n_meas %d, n_under %d, n_sky_sim %d over %d bins'%(nm[reg].sum(),nu[reg].sum(),ns[reg].sum(),reg.sum()))
+print('median per bin: meas %.0f under %.1f sky %.1f'%(np.median(nm[reg]),np.median(nu[reg]),np.median(ns[reg])))
+print('analytic total err: %.2f%% (meas %.2f%%, under %.2f%%, sky %.2f%%)'%(
+ 100*np.sqrt(1/nm[reg].sum()+1/nu[reg].sum()+1/ns[reg].sum()),100/np.sqrt(nm[reg].sum()),100/np.sqrt(nu[reg].sum()),100/np.sqrt(ns[reg].sum())))
+d2=json.load(open('runs/C01_edge_r1/edge_diag_pooled.json'))
+print('measured bar_hits', {k:{kk:round(vv,2) for kk,vv in v.items()} for k,v in d2['measured']['bar_hits'].items()})
+print('measured position support L0', d2['measured']['position_support']['L0'])
+print('measured comb', d2['measured']['comb'])
+for t,s in d2['sims'].items():
+    print(t,'edge',round(s['edge_tx']['linear_extrapolation'],3),'+-',round(s['edge_tx']['err'],3),'support',s['edge_tx']['support'],'edge_single',round(100*s['edge_bar_single']['frac_of_mip'],1))
+print('measured edge',round(d2['measured']['edge_tx']['linear_extrapolation'],3),round(d2['measured']['edge_ty']['linear_extrapolation'],3),'support',d2['measured']['edge_tx']['support'])
+EOF
+region: n_meas 6769168, n_under 10029, n_sky_sim 765 over 109 bins
+median per bin: meas 57894 under 92.0 sky 7.0
+analytic total err: 3.75% (meas 0.04%, under 1.00%, sky 3.62%)
+measured bar_hits {'L0': {'bar0_rel': 0.79, 'bar1_rel': 0.89, 'bar21_rel': 0.86, 'bar22_rel': 0.78}, 'L1': {'bar0_rel': 0.53, 'bar1_rel': 0.71, 'bar21_rel': 0.77, 'bar22_rel': 0.61}, 'L2': {'bar0_rel': 0.52, 'bar1_rel': 0.76, 'bar21_rel': 0.79, 'bar22_rel': 0.53}, 'L3': {'bar0_rel': 0.81, 'bar1_rel': 0.84, 'bar21_rel': 0.83, 'bar22_rel': 0.8}}
+measured position support L0 {'q0.001_cm': 1.5625, 'q0.999_cm': 36.8125}
+measured comb {'position_period_cm': {'L0': 0.4, 'L2': 0.4}, 'tangent_period': 0.010759493670885845, 'lever_arm_cm': 37.17647058823609, 'note': 'D = position-quantum / tangent-quantum; the position quantum is pitch/4 = 0.4 cm'}
+base edge 1.104 +- 0.264 support 1.0750000000000002 edge_single 4.8
+r1flag edge 1.118 +- 0.23 support 1.0750000000000002 edge_single 16.8
+r1edge edge 1.127 +- 0.245 support 1.0750000000000002 edge_single 0.0
+r1full edge 1.087 +- 0.362 support 1.0750000000000002 edge_single 0.0
+measured edge 1.185 1.202 support 0.9750000000000001
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -168,8 +168,24 @@
+                          "bar1_rel": float(b[1] / inner),
+                          "bar21_rel": float(b[-2] / inner),
+                          "bar22_rel": float(b[-1] / inner)}
+     out["bar_hits"] = bars
++    # independent slope estimator: XY01m..XY10m are the positions extrapolated
++    # to a plane at d = 1, 2, 5, 7, 10 m divided by d, i.e. u = t + x0/d
++    # (mean 0.192 m / d + <t>).  XY10m is therefore the tangent marginal
++    # smeared by a +-0.019 uniform term: an independent acceptance-edge check.
++    xy = {}
++    for nm, d in (("XY02m", 2.0), ("XY10m", 10.0)):
++        hh = f[nm]
++        vv = np.asarray(hh.values(flow=False), float)
++        cc = np.asarray(hh.axes[0].centers(), float)
++        n_, fr = _marg_frac(np.abs(cc), vv.repeat(len(cc), axis=0)
++                            if vv.shape[0] == len(cc) else vv.T)
++        rc = 0.5 * (RBINS[:-1] + RBINS[1:])
++        edge, eerr = _edge_extrapolation(rc, fr)
++        xy[nm] = {"d_m": d, "edge_linear_extrapolation": edge, "err": eerr,
++                  "support": _support(rc, fr)}
++    out["independent_slope_marginals"] = xy
+     supp = {}
+     for i in range(4):
+         hp = f[f"Hit Position cm Layer{i}"]
+         pv = np.asarray(hp.values(flow=False), float)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/c01_edge_diag.py
+Index: tools/analysis/c01_edge_diag.py
+===================================================================
+--- tools/analysis/c01_edge_diag.py
++++ tools/analysis/c01_edge_diag.py
+@@ -177,10 +177,10 @@
+     for nm, d in (("XY02m", 2.0), ("XY10m", 10.0)):
+         hh = f[nm]
+         vv = np.asarray(hh.values(flow=False), float)
+         cc = np.asarray(hh.axes[0].centers(), float)
+-        n_, fr = _marg_frac(np.abs(cc), vv.repeat(len(cc), axis=0)
+-                            if vv.shape[0] == len(cc) else vv.T)
++        Xh, _ = np.meshgrid(cc, cc)
++        n_, fr = _marg_frac(np.abs(Xh), vv)
+         rc = 0.5 * (RBINS[:-1] + RBINS[1:])
+         edge, eerr = _edge_extrapolation(rc, fr)
+         xy[nm] = {"d_m": d, "edge_linear_extrapolation": edge, "err": eerr,
+                   "support": _support(rc, fr)}
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python tools/analysis/c01_edge_diag.py \
+ --sim base=runs/C01_pilot_r0p48/digi/tracks.npz+runs/C01_pilot_r2/digi/tracks.npz \
+ --sim r1flag=runs/C01_pilot_r0p48/digi_r1flag/tracks.npz+runs/C01_pilot_r2/digi_r1flag/tracks.npz \
+ --sim r1edge=runs/C01_pilot_r0p48/digi_r1edge/tracks.npz+runs/C01_pilot_r2/digi_r1edge/tracks.npz \
+ --sim r1full=runs/C01_pilot_r0p48/digi_r1full/tracks.npz+runs/C01_pilot_r2/digi_r1full/tracks.npz \
+ -o runs/C01_edge_r1 --tag pooled 2>&1 | tail -7; uv run python -c "
+import json;d=json.load(open('runs/C01_edge_r1/edge_diag_pooled.json'))
+print(json.dumps(d['measured']['independent_slope_marginals'],indent=1))"
+base     n=  9922 edge_tx=1.104+-0.264 support=1.075 edge_single= 4.8% chi2/ndf(|tx|<0.6)=16.15
+r1flag   n=  9919 edge_tx=1.118+-0.230 support=1.075 edge_single=16.8% chi2/ndf(|tx|<0.6)=18.25
+r1edge   n=  8231 edge_tx=1.127+-0.245 support=1.075 edge_single= 0.0% chi2/ndf(|tx|<0.6)=20.37
+r1full   n=  8393 edge_tx=1.087+-0.362 support=1.075 edge_single= 0.0% chi2/ndf(|tx|<0.6)=16.90
+measured: edge_tx 1.185+-0.132 edge_ty 1.202+-0.135 support_tx 0.975
+measured: position comb {'L0': 0.4, 'L2': 0.4} cm, tangent comb 0.0108, lever arm 37.2 cm
+wrote runs/C01_edge_r1/edge_diag_pooled.json and runs/C01_edge_r1/C01_edge_r1_pooled.png
+{
+ "XY02m": {
+  "d_m": 2.0,
+  "edge_linear_extrapolation": 1.2412692129284866,
+  "err": 0.14564778200564266,
+  "support": 0.9750000000000001
+ },
+ "XY10m": {
+  "d_m": 10.0,
+  "edge_linear_extrapolation": 1.2253650592828127,
+  "err": 0.12453636963484879,
+  "support": 0.9750000000000001
+ }
+}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && cat >> experiments/reviews/C01_notes.md <<'EOF'
+
+## 6. r1 fixes (Task 22, 2026-12-06)
+
+No new Geant4 run was made (r1 §7: the decision needs none). Everything below is
+recomputed from the existing pilots, from the measured file, and from four new
+re-digitisation variants of the same pilot simulation output. Reproduce with
+
+```bash
+uv run python tools/analysis/digitise_reco.py runs/C01_pilot_<R>/sim/sky.root \
+    --bars data/geometry/sw_stairs_15m_az61/detector_bars.csv \
+    --flag-floor-adc 1056 [--edge-delete-single] [--gain-spread 0.068 \
+    --pedestal-neighbour] -o runs/C01_pilot_<R>/digi_r1<variant>
+uv run python tools/analysis/c01_edge_diag.py --sim base=<...> --sim r1edge=<...> -o runs/C01_edge_r1
+uv run python tools/analysis/flux_calibration.py --sim runs/C01_pilot_r0p48/digi*/tracks.npz \
+    --bin-n 20 --radius-max 0.7 -o runs/C01_fit_r1/<tag>
+uv run python tools/analysis/calibrated_rate.py --under runs/E02_full_ref/digi/tracks.npz \
+    --sky runs/C01_pilot_r2/digi/tracks.npz --t-max 0.3057 -o runs/C01_cal_sw_stairs
+```
+
+### 6.1 Detector geometry reconciliation (r1 §2.7, PROGRAM §1b.7)
+
+**Verdict: no real geometric difference; the sim geometry is confirmed and no
+config change is proposed.** Evidence, all from the measured file (14.6 M events):
+
+| quantity | measured | simulation | geometric expectation |
+|---|---|---|---|
+| hit-position support, q0.001/q0.999 (all 4 layers) | 1.563 / 36.813 cm | cells 1.6 … 36.8 cm | 23 cells × 1.6 cm |
+| acceptance edge, `txty` \|tx\| marginal (linear-aperture extrapolation) | **1.185 ± 0.132** | 1.104 ± 0.264 (base), 1.127 ± 0.245 (edge-fixed) | 36.8/31.5 = **1.168** |
+| same, \|ty\| | 1.202 ± 0.135 | — | 1.168 |
+| independent estimator `XY02m` (positions at 2 m ÷ 2 m) | 1.241 ± 0.146 | — | 1.168 |
+| independent estimator `XY10m` (10 m) | 1.225 ± 0.125 | — | 1.168 |
+| populated support (\|t\| where the map ends) | 0.975 | 1.075 | — |
+
+**What each D means.**
+* The per-axis acceptance is set by the *projection-pair separation*: tx is
+  formed from the two X layers (z = 0 and 31.5 cm), so |tx| < W/31.5 = 1.17.
+  That is what the measured map shows, by three independent estimators.
+* The cafeteria's D = 38.9 cm is the **outer-plane gap** (z = 37.7 cm here, plus
+  the 1.2 cm that separates bar-centre planes from the outer faces of the
+  triangles / the CAD envelope). Their W/D = 35.375/38.9 = 0.909 is therefore a
+  *conservative per-axis cut*, not the physical edge: with the pair separation
+  their own numbers give 35.375/31.5 = 1.123, and our W gives 36.8/38.9 = 0.946.
+  Nothing in the measured map ends at 0.91.
+* Independent lever-arm test: the producer quantises the charge centroid on a
+  **0.4 cm grid = pitch/4** (a 4-level sharing ratio; visible as a 0.4 cm comb
+  in `Hit Position` and as a 0.0108 tangent comb in `txty`). The tangent comb
+  period is 0.4/D → D = 37 ± 7 cm (limited by the 0.005 histogram resolution),
+  inconclusive between 31.5 and 38.9; the edge test gives D = 36.8/1.185 =
+  31.1 ± 3.5 cm, consistent with 31.5 and 2σ from 38.9.
+
+Recorded as a *producer* difference, not geometry: the measured positions are
+quantised at 0.4 cm (0.0127 in tan = 0.7°, well inside the 3° resolution, but it
+puts ±10–20 % structure into 0.02-wide marginals — do not read those by eye).
+
+### 6.2 Which measured selection effects are real (and repeatable in the sim)
+
+* **The DAQ flag is a charge cut, not 3σ.** A per-channel floor of 1056 ADC
+  above the 3σ threshold (= pedestal + 3.2 kADC, T03 §3) reproduces the measured
+  per-layer multiplicity almost exactly: sim 1.83/1.86/1.82/1.74 vs measured
+  1.80/1.85/1.78/1.72 (singles 0.22/0.20/0.22/0.26 vs 0.32/0.28/0.32/0.35).
+  The `mip` sample is **unchanged** (2078 of 2078 tracks): this cut moves hits
+  between angular bins, it does not change rates.
+* **Edge bars 0/22** carry 0.78–0.81 (X layers) and 0.52–0.61 (Y layers) of the
+  inner-bar yield — the documented single-bar deletion. In the sim, an edge-bar
+  *single* hit occurs in 4.8 % of `mip` tracks at 3σ and **16.8 %** with the
+  matched flag cut (the higher cut turns pairs into singles). Deleting them as
+  the measured selection does removes 16.8 % of the tracks (7841 → 6502) and
+  raises k by 20 % (§6.3). The deletion share vs |tan| is mild: 0.21 at
+  |t| < 0.1, 0.15–0.17 for 0.3–0.8, 0.43 at 0.93.
+* Gain spread 6.8 % + pedestal-neighbour selection (cafeteria §3.3–3.4) add back
+  2 % of tracks (6625 of 6502) and change nothing else within the statistics.
+
+### 6.3 Clean-region refit and the large-angle fall-off (r1 §2.1, §4)
+
+`runs/C01_fit_r1/` — pilot `r0p48`, |tan| ≤ 0.6–0.7, Barlow–Beeston-lite:
+
+| variant | k (20²) | k (50²) | k (100²) | Δn (20²/50²/100²) | χ²/ndf (20²/50²/100²) |
+|---|---|---|---|---|---|
+| baseline | 1.263 ± 0.016 | 1.274 ± 0.015 | 1.307 ± 0.014 | 3.14 / 3.08 / 3.32 | 1.19 / 1.23 / 1.31 |
+| matched flag cut | 1.264 ± 0.016 | — | — | 3.21 | 1.08 |
+| + edge deletion | 1.515 ± 0.021 | 1.557 ± 0.020 | 1.549 ± 0.018 | 3.51 / 3.18 / 3.98 | 1.40 / 1.53 / 1.24 |
+| + gain & neighbour | 1.490 ± 0.021 | — | — | 3.36 | 1.25 |
+
+* **k_clean = 1.28 ± 0.02 (stat) ± 0.02 (model spread)** for the *unmatched*
+  selection, and **1.54 ± 0.02 ± 0.02** once the measured edge-bar/flag selection
+  is applied to the simulation. The 20 % difference is the honest size of the
+  selection systematic on k; both are sky-only numbers (1–4 GeV).
+* **Δn = +3.1 … +4.0 and is *not* reduced by the fixes** (it grows slightly), so
+  the shape parameter stays withheld from downstream use, as decided.
+* Fall-off accounting: the data/sim |tx| ratio, normalised at |t| = 0.075, is
+  1.00 / 0.96 (0.18) / 0.68 (0.47) / 0.57 (0.62) / 0.13 (0.97) for the baseline;
+  with the full r1 fixes it changes by ≤ 0.05 at every |t| (0 % to −14 %
+  "explained" between |t| = 0.47 and 0.88). **The 1.75 → 0.14 fall-off is not a
+  measured-production edge/flag artefact.** The r1 hypothesis 1 explains the
+  *normalisation* (k +20 %), not the shape; the residual is a flux-shape
+  difference at 1–4 GeV (±10–15 % prior `[NEEDS INPUT]` for the >10 GeV
+  normalisation) or an acceptance shape that is not the quadratic aperture.
+  `χ²/ndf` stays 1.2–1.5 at 100², i.e. the one-parameter tilt is still
+  misspecified; that is why Δn is withheld.
+
+### 6.4 Calibrated-rate product for sw_stairs (PROGRAM §1b.1)
+
+`tools/analysis/calibrated_rate.py` implements
+
+  rate(d) = [n_sky,meas(d)/t_sky] · T_sim(d),  T_sim(d) = (n_under(d)/t_under) / (n_sky,sim(d)/t_sky,sim)
+
+on the E02 3° grid (37 × 37 bins, tan θ = 0 at a bin centre), with errors from
+200 Poisson replicas of all three count maps; bins without simulated sky counts
+are masked (`nan`), never zero.
+
+Applied to `sw_stairs` with `runs/E02_full_ref` (3.2 M events, T = 75 570.7 s,
+11 256 `mip` tracks, E_min 7.45 GeV, disk 2 m, θ ≤ 17°) and the C01 r = 2 m sky
+pilot (2078 `mip` tracks, T = 325.5 s, E_min 0.2 GeV, disk 2 m — same disk, so
+the two maps share their acceptance):
+
+| quantity (|tan| ≤ 0.3057, 109 bins = 46 % of the measured sky rate) | value |
+|---|---|
+| calibrated expected rate | **0.2626 ± 0.0218 Hz** (stat, replicas) |
+| raw Guan rate (same bins) | 0.1327 Hz |
+| calibrated / raw | **1.98** |
+| T_sim per bin | median 0.055 (0.011 – 0.44) |
+| per-bin calibrated/raw map | median 1.57, 0.81 – 11 (tail = 1-count sky bins) |
+| per-bin error budget | measured 0.04 %/bin, station 1 %/bin, **sky 38 %/bin** (765 tracks in 109 bins) |
+
+The per-bin ratio map is *identical* to the sky data/sim ratio per bin
+(calibrated/raw = [n_meas/t_sky] / [n_sky,sim/t_sky,sim]); the station map cancels
+exactly. That is the reframed product: the measured sky fixes the scale and the
+shape locally, the simulation supplies only the transmission.
+
+**Sensitivity to the edge mismatch (explicit).** Re-digitising *both* simulated
+maps with the r1 fixes (`--under-variant digi_under_r1full`,
+`--sky-variant digi_r1full`): the sky map loses 14.9 % of its counts
+(×0.851) and the station map 14.5 % (×0.855); the *integrated transmission*
+changes by **+0.5 %** (0.855/0.851) and the calibrated total by **+2.8 %**
+(0.2700 Hz; per-bin T median change +3.4 %). Applying the fix to one side only
+(the failure mode) moves T by −14 % and the calibrated total to 0.2225 Hz
+(−15.3 %). The ratio *to raw Guan* moves to 2.41 because raw itself loses the
+15 % — which is exactly why the product is quoted as a calibrated rate, not as a
+correction factor on the raw atlas. **The acceptance error cancels to 0.5 % when
+the identical digitiser/selection is used on both simulated maps, and does not
+cancel at all otherwise.**
+
+### 6.5 Proposed spec amendment (PI edits the spec; not edited here)
+
+Replace the unaffordable sizing rule (`C01_flux_calibration.md` §Simulation:
+"MC statistical error per used bin ≤ ½ the data error", which needs 5.8e7 selected
+tracks ≈ 380 h) by a rule written for the product that C01 now delivers:
+
+> **N (sky map).** The simulated sky map must reach **≥ 100 selected tracks in
+> every 3° bin used by the transmission ratio** (≤ 10 % MC per bin), i.e.
+> ≥ 5.6e4 selected tracks inside |tan| ≤ 0.7 (561 bins), ≥ 9.3e4 for |tan| ≤ 0.9
+> (933 bins). The measured map is never limiting (0.04 %/bin).
+
+**Rebalanced full run (not launched):**
+
+| run | N gen | N sel | per-bin MC (|t|≤0.7) | wall @8 thr | disk |
+|---|---|---|---|---|---|
+| `C01_sky_r0p48` (0.479 m, tight disk) | 2.4e6 | ~1.25e5 | **7 %** | 0.8 h | ~0.3 GB |
+| `C01_sky_r3` (3.0 m, 10 % nested check) | 2.4e5 | ~3.7e2 | — | 0.1 h | ~0.03 GB |
+| total | 2.64e6 | 1.25e5 | | **~0.9 h** (×1.6 margin: 1.4 h) | ~0.35 GB |
+
+Fits the ≤ 8 h / ≤ 5 GB envelope with a factor 5 of headroom. The tight disk is
+justified (§3.4: rate ratio r0.48/r2 = 1.012 ± 0.025, no truncation; r1 §5
+agrees). If the 3° map is required out to |tan| < 1.0 (1125 bins): 4.3e6
+generated, 1.5 h. Two further amendments to the same spec: §Fit "used bins =
+|tan| ≤ 0.6–0.7" (not 1.10) and Δn explicitly *not* delivered until the shape
+mechanism is resolved; the > 10 GeV normalisation enters downstream as a
+±10–15 % nuisance prior.
+
+### 6.6 Files, tests, scope
+
+* `tools/analysis/calibrated_rate.py` (new) — `transmission`, `calibrated_rate`,
+  `totals`, `analytic_error`, `e02_edges`; `tests/test_calibrated_rate.py`
+  (9 tests: identity, scaling, exposure, masks, station-independence of the
+  ratio, replica vs analytic error, total-error quadrature, region mask).
+* `tools/analysis/c01_edge_diag.py` (new) — measured-only diagnostic and the
+  variant comparison; writes `runs/C01_edge_r1/edge_diag_*.json` + PNG.
+* `tools/analysis/digitisation.py` — four **opt-in** options
+  (`flag_floor_adc`, `gain_spread`, `pedestal_neighbour`, `edge_delete_single`);
+  defaults reproduce the previous output bit-for-bit (tested).
+  `digitise_reco.py` gained the matching CLI flags and records them in
+  `summary["inputs"]`. `tests/test_digitisation.py`: 6 new tests (defaults
+  unchanged, flag floor, edge deletion of bar 0/22 vs interior bars, gain spread
+  and its seeding, pedestal neighbour and its adjacency restriction).
+  **90/90 tests pass.**
+* Artefacts: `runs/C01_pilot_{r2,r0p48}/digi_r1{flag,edge,full}/`,
+  `runs/C01_fit_r1/`, `runs/C01_edge_r1/`,
+  `runs/C01_cal_sw_stairs/{digi_under_r1edge,digi_under_r1full,calibrated_sw_stairs*}`
+  (incl. the `_mismatch` run). All under `runs/C01_*`; `runs/E02_*`, `sim/`,
+  `configs/`, the specs and the state files were not modified.
+* `[NEEDS INPUT]` Guan-2015 vs measurements above 10 GeV (the ±10–15 % prior);
+  e±/μ at 0.2–4 GeV for the soft-fraction bound (r1 §7.3).
+EOF
+wc -l experiments/reviews/C01_notes.md
+568 experiments/reviews/C01_notes.md
+> build · deepseek-v4.1-flash
+[0m← [0mEdit experiments/reviews/C01_notes.md
+Index: experiments/reviews/C01_notes.md
+===================================================================
+--- experiments/reviews/C01_notes.md
++++ experiments/reviews/C01_notes.md
+@@ -410,14 +410,16 @@
+ **What each D means.**
+ * The per-axis acceptance is set by the *projection-pair separation*: tx is
+   formed from the two X layers (z = 0 and 31.5 cm), so |tx| < W/31.5 = 1.17.
+   That is what the measured map shows, by three independent estimators.
+-* The cafeteria's D = 38.9 cm is the **outer-plane gap** (z = 37.7 cm here, plus
+-  the 1.2 cm that separates bar-centre planes from the outer faces of the
+-  triangles / the CAD envelope). Their W/D = 35.375/38.9 = 0.909 is therefore a
+-  *conservative per-axis cut*, not the physical edge: with the pair separation
+-  their own numbers give 35.375/31.5 = 1.123, and our W gives 36.8/38.9 = 0.946.
+-  Nothing in the measured map ends at 0.91.
++* The cafeteria's D = 38.9 cm is the **outer-plane gap**. Our outer bar-centre
++  planes are 37.7 cm apart and the outer faces 39.4 cm apart, so 38.9 is either
++  a different (CAD/envelope) definition of the same stack or 1.2 cm of extra
++  spacing; in neither case can it be the X-pair separation, which is the
++  quantity that sets the acceptance. Their W/D = 35.375/38.9 = 0.909 is
++  therefore a *conservative per-axis cut*, not the physical edge: with the pair
++  separation their own numbers give 35.375/31.5 = 1.123, and our W gives
++  36.8/38.9 = 0.946. Nothing in the measured map ends at 0.91.
+ * Independent lever-arm test: the producer quantises the charge centroid on a
+   **0.4 cm grid = pitch/4** (a 4-level sharing ratio; visible as a 0.4 cm comb
+   in `Hit Position` and as a 0.0108 tangent comb in `txty`). The tangent comb
+   period is 0.4/D → D = 37 ± 7 cm (limited by the 0.005 histogram resolution),
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit experiments/reviews/C01_notes.md
+Index: experiments/reviews/C01_notes.md
+===================================================================
+--- experiments/reviews/C01_notes.md
++++ experiments/reviews/C01_notes.md
+@@ -435,10 +435,11 @@
+ * **The DAQ flag is a charge cut, not 3σ.** A per-channel floor of 1056 ADC
+   above the 3σ threshold (= pedestal + 3.2 kADC, T03 §3) reproduces the measured
+   per-layer multiplicity almost exactly: sim 1.83/1.86/1.82/1.74 vs measured
+   1.80/1.85/1.78/1.72 (singles 0.22/0.20/0.22/0.26 vs 0.32/0.28/0.32/0.35).
+-  The `mip` sample is **unchanged** (2078 of 2078 tracks): this cut moves hits
+-  between angular bins, it does not change rates.
++  The `mip` sample is **unchanged** (2078 of 2078 tracks at r = 2 m, 7841 of
++  7844 at the tight disk): this cut moves hits between angular bins, it does not
++  change rates.
+ * **Edge bars 0/22** carry 0.78–0.81 (X layers) and 0.52–0.61 (Y layers) of the
+   inner-bar yield — the documented single-bar deletion. In the sim, an edge-bar
+   *single* hit occurs in 4.8 % of `mip` tracks at 3σ and **16.8 %** with the
+   matched flag cut (the higher cut turns pairs into singles). Deleting them as
+
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run pytest tests/ -q 2>&1 | tail -3; echo ---; git status --porcelain | head -30; echo ---; ls runs/C01_edge_r1 runs/C01_cal_sw_stairs runs/C01_fit_r1 | head -30
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+90 passed, 1 warning in 36.89s
+---
+ M .gitignore
+?? .python-version
+?? AGENT_ROUTING.md
+?? CLAUDE.md
+?? DATA.md
+?? DECISIONS.md
+?? EXPERIMENT_MAP.md
+?? HANDOFF.md
+?? PAPER_EVIDENCE.md
+?? PROMPTS/
+?? README.md
+?? RESEARCH_BRIEF.md
+?? RESEARCH_STATE.md
+?? WORKFLOWS/
+?? configs/
+?? docs/
+?? experiments/
+?? pyproject.toml
+?? reports/
+?? scripts/
+?? sim/
+?? tests/
+?? tools/
+?? uv.lock
+---
+runs/C01_cal_sw_stairs:
+C01_calibrated_sw_stairs_mismatch.png
+C01_calibrated_sw_stairs.png
+calibrated_sw_stairs.json
+calibrated_sw_stairs_mismatch.json
+calibrated_sw_stairs_mismatch.npz
+calibrated_sw_stairs.npz
+digi_under_r1edge
+digi_under_r1full
+
+runs/C01_edge_r1:
+C01_edge_r1.png
+C01_edge_r1_pooled.png
+C01_edge_r1_r0p48.png
+edge_diag.json
+edge_diag_pooled.json
+edge_diag_r0p48.json
+
+runs/C01_fit_r1:
+r0p48_digi_b100
+r0p48_digi_b50
+r0p48_digi_r1edge_b100
+r0p48_digi_r1edge_b50
+r0p48_digi_r1edge_rm0.6
+r0p48_digi_r1edge_rm0.7
+r0p48_digi_r1flag_rm0.6
+r0p48_digi_r1flag_rm0.7
+r0p48_digi_r1full_rm0.6
+r0p48_digi_r1full_rm0.7
+r0p48_digi_rm0.6
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && rm -f runs/C01_edge_r1/edge_diag.json runs/C01_edge_r1/C01_edge_r1.png runs/C01_edge_r1/edge_diag_r0p48.json runs/C01_edge_r1/C01_edge_r1_r0p48.png && ls runs/C01_edge_r1 && uv run python -c "
+import json
+d=json.load(open('runs/C01_cal_sw_stairs/calibrated_sw_stairs.json'))
+t=d['totals']; r=d['robustness']
+print('cal %.4f  raw %.4f  ratio %.3f  bins %d'%(t['calibrated_rate_hz'],t['raw_rate_hz'],t['ratio'],t['n_bins_covered']))
+print('variant cal %.4f  x%.3f   mismatch %.4f'%(r['totals_matched_variant']['calibrated_rate_hz'],r['rate_ratio_variant_over_base'],json.load(open('runs/C01_cal_sw_stairs/calibrated_sw_stairs_mismatch.json'))['totals']['calibrated_rate_hz']))
+print('sky/under count ratios %.4f %.4f  T change median %+.3f'%(r['sky_counts_ratio'],r['under_counts_ratio'],r['T_change_median_rel']))"
+C01_edge_r1_pooled.png
+edge_diag_pooled.json
+cal 0.2626  raw 0.1327  ratio 1.979  bins 109
+variant cal 0.2700  x1.028   mismatch 0.2626
+sky/under count ratios 0.8512 0.8554  T change median +0.034
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run python -c "
+import json
+d=json.load(open('runs/C01_cal_sw_stairs/calibrated_sw_stairs_mismatch.json'))
+print('base', d['totals']['calibrated_rate_hz'], 'mismatch', d['robustness']['mismatched_under_only']['calibrated_rate_hz'])"
+base 0.2626431747386331 mismatch 0.2224506945104393
+> build · deepseek-v4.1-flash
+All deliverables are in place. Final report:
+
+**Geometry verdict** — no real difference; the sim geometry is confirmed, no config change proposed. Measured hit-position support 1.563–36.813 cm = the sim's 23 cells × 1.6 cm pitch exactly. Acceptance edge (three independent measured estimators: `txty` |tx| 1.185 ± 0.132, |ty| 1.202 ± 0.135, `XY02m`/`XY10m` 1.24/1.23) matches the sim (1.10–1.13 ± 0.25) and 36.8/31.5 = 1.168. The cafeteria's 0.909 = W/**outer-plane** gap 38.9 is a conservative cut, not the edge (per-axis uses the X/Y pair separation 31.5 cm). Recorded producer difference: the measured centroid is quantised on a 0.4 cm grid (pitch/4).
+
+**Edge diagnosis** — the DAQ flag is a charge cut: floor 1056 ADC reproduces the measured per-layer multiplicity (1.83/1.86/1.82/1.74 vs 1.80/1.85/1.78/1.72) and leaves `mip` untouched. Edge-bar singles: 4.8 % (3σ) → 16.8 % (matched cut); deleting them removes 16.8 % of tracks. Measured bar 0/22 deficits 0.78–0.81 (X) and 0.52–0.61 (Y).
+
+**Clean-region fit** — k = 1.28 ± 0.02(stat) ± 0.02(model); with the matched edge/flag selection applied to the sim k = 1.54 ± 0.02. Δn = +3.1…+4.0 independent of the fixes (withheld). The fixes explain 0 to −14 % of the 1.75→0.14 fall-off: it is **not** a measured-selection edge artefact — the fixes explain the normalisation (+20 % on k), not the shape.
+
+**sw_stairs calibrated vs raw** — 0.2626 ± 0.0218 Hz (109 bins, |tan| ≤ 0.306) vs raw Guan 0.1327 Hz → ratio 1.98; T median 0.055; per-bin ratio map = sky data/sim (median 1.57, 0.81–11); per-bin error dominated by the pilot sky map (38 %/bin).
+
+**Transmission robustness** — both sim maps fixed: each loses ~15 %, integrated transmission changes +0.5 %, calibrated total +2.8 % (0.2700 Hz). Fixing only one side: T −14 %, calibrated −15.3 % (0.2225 Hz). The ratio cancels when the identical digitiser/selection is used on both maps.
+
+**Full-run proposal** — replace "MC ≤ ½ data error" with "≥100 selected tracks per used 3° bin": 2.4e6 generated at r = 0.479 m → 1.25e5 selected → 7 %/bin (|t| ≤ 0.7), 0.8 h, ~0.3 GB, plus 2.4e5 at r = 3 m; total 2.64e6, ~0.9 h. Not launched.
+
+**Tests** — 90/90 pass (9 new for `calibrated_rate.py`, 6 for the four opt-in digitiser options, defaults bit-identical). Notes appended as `C01_notes.md` §6.

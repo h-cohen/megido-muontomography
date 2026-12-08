@@ -1,0 +1,15 @@
+{
+  "run_id": "E00_deepest_floor_az281_g4check",
+  "exp_id": "E00",
+  "kind": "geometry validation",
+  "command": "build/g4check/g4check data/geometry/deepest_floor_az281/terrain.cfg runs/E00_deepest_floor_az281/rays_g4.csv",
+  "cwd": "<repo root>",
+  "params": {
+    "geant4": "11.4.3",
+    "expected_rays": 2880
+  },
+  "outputs": [
+    "runs/E00_deepest_floor_az281/rays_g4.csv"
+  ],
+  "log": "experiments/logs/E00_deepest_floor_az281_g4check.log"
+}

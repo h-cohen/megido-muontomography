@@ -1,0 +1,87 @@
+[0m
+> build · glm-5.3-flash
+[0m→ [0mRead experiments/reviews/E04_results.md 
+[0m→ [0mRead experiments/reviews/E04_r2.md 
+> build · glm-5.3-flash
+[0m← [0mEdit experiments/reviews/E04_results.md
+Index: experiments/reviews/E04_results.md
+===================================================================
+--- experiments/reviews/E04_results.md
++++ experiments/reviews/E04_results.md
+@@ -1,6 +1,8 @@
+ # E04 results — correlated systematics and systematics-robust blind detection
+ 
++**APPROVED r2 (2026-12-06) — PROVISIONAL (systematics model)**
++
+ **Round 2** (r1 blocker + 6 issues fixed). 11-scenario grid on the **E02 station**, no Geant4;
+ 10^4 null and 10^3 signal toys per exposure, 4 methods, 6 sizes, 11 exposures (6 h - 10 yr). Traces
+ to `runs/E04_main_r1/`, `runs/E04_systematics_r1/`, the registration
+ `runs/E04_registered_r1_20261206T1643Z.json`, the window study `runs/E04_window_r1/`, the record
+
+[0m← [0mEdit experiments/reviews/E04_results.md
+Index: experiments/reviews/E04_results.md
+===================================================================
+--- experiments/reviews/E04_results.md
++++ experiments/reviews/E04_results.md
+@@ -15,9 +15,9 @@
+   L = 2 m ≤ 0.37, peaked at 90-180 d and falling after).
+ * **The r1 "inhomogeneity ≤ 0.11 m, not limiting" claim does not survive.** #4 is sub-dominant for
+   δ ≤ 1 % (ΔL_min ≤ 0.2 m at 30 d, ≤ 0.05 m at 1 yr) and for δ ≤ 5 % at ℓ = 10 m, but is *the*
+   limiting systematic at δ ≥ 3 %, ℓ ≤ 3 m: 0.68-1.11 % projected rms per 1 % δ against a 2 m
+-  void's 6.9 % central signal (9.5 % peak), and the 3 % field's own 99th-percentile peak is 5.8 %.
++  void's 6.9 % central signal (9.5 % peak), and the 3 % field's pooled per-bin p99 is 5.8 % (per-realisation peak p99 = 8.8-9.8 % — the void-like scale).
+ * **Blind power is non-monotonic in exposure** (δ3ℓ3, L = 2 m): (b) 0.02 → 0.89 (90 d) → 0.15
+   (10 yr); (b′) 0.03 → 0.37 (180 d) → 0.01; (c) 0.53 (30 d) → 0.41 (1 yr). The null threshold keeps
+   rising (b′: 6.9 → 8.2 → 10.5 → 13.8 at 30 d / 1 yr / 3 yr / 10 yr) from a residual model-error
+   floor, so **no reach is quoted beyond 1 yr**.
+
+[0m← [0mEdit experiments/reviews/E04_results.md
+Index: experiments/reviews/E04_results.md
+===================================================================
+--- experiments/reviews/E04_results.md
++++ experiments/reviews/E04_results.md
+@@ -16,12 +16,14 @@
+ * **The r1 "inhomogeneity ≤ 0.11 m, not limiting" claim does not survive.** #4 is sub-dominant for
+   δ ≤ 1 % (ΔL_min ≤ 0.2 m at 30 d, ≤ 0.05 m at 1 yr) and for δ ≤ 5 % at ℓ = 10 m, but is *the*
+   limiting systematic at δ ≥ 3 %, ℓ ≤ 3 m: 0.68-1.11 % projected rms per 1 % δ against a 2 m
+   void's 6.9 % central signal (9.5 % peak), and the 3 % field's pooled per-bin p99 is 5.8 % (per-realisation peak p99 = 8.8-9.8 % — the void-like scale).
+-* **Blind power is non-monotonic in exposure** (δ3ℓ3, L = 2 m): (b) 0.02 → 0.89 (90 d) → 0.15
+-  (10 yr); (b′) 0.03 → 0.37 (180 d) → 0.01; (c) 0.53 (30 d) → 0.41 (1 yr). The null threshold keeps
++* **Blind power is non-monotonic in exposure** (δ3ℓ3, L = 2 m): (b) 0.15 (30 d) → 0.64 (90 d) →
++  0.89 (1 yr) → 0.15 (10 yr); (b′) 0.03 (30 d) → 0.26 (90 d) → 0.37 peak (180 d) → 0.34 (1 yr) →
++  0.075 (3 yr) → 0.006 (10 yr); (c) 0.53 (30 d) → 0.41 (1 yr). The null threshold keeps
+   rising (b′: 6.9 → 8.2 → 10.5 → 13.8 at 30 d / 1 yr / 3 yr / 10 yr) from a residual model-error
+-  floor, so **no reach is quoted beyond 1 yr**.
++  floor, so **no blind reach is quoted beyond 1 yr** — the blind reach is flat from ~90 d
++  (systematics-limited saturation), so exposure beyond ~3-6 months buys nothing from one station.
+ * **Targeted channel survives**: Z_A(2 m, 1 yr) = 16.4 (b), 10.9 (b′), 13.9 (c) vs 27.4 at σ = 0;
+   T_det(3σ) 2 m in 2-3 d, 1.5 m in 11-20 d, 1 m in 4-8 mo, 0.7 m in 2.4-8.5 yr.
+ * **σ = 0** 1.47 / 1.22 / 0.91 m (30 d / 90 d / 1 yr); recovery at 1 yr 0.53 (b), 0.53 (b′), 0.55 (c)
+   on the smooth scenario (no-reach cells excluded, so the δ ≥ 3 % loss is understated).
+
+> build · glm-5.3-flash
+[0m← [0mEdit experiments/reviews/E04_results.md
+Index: experiments/reviews/E04_results.md
+===================================================================
+--- experiments/reviews/E04_results.md
++++ experiments/reviews/E04_results.md
+@@ -23,9 +23,11 @@
+   rising (b′: 6.9 → 8.2 → 10.5 → 13.8 at 30 d / 1 yr / 3 yr / 10 yr) from a residual model-error
+   floor, so **no blind reach is quoted beyond 1 yr** — the blind reach is flat from ~90 d
+   (systematics-limited saturation), so exposure beyond ~3-6 months buys nothing from one station.
+ * **Targeted channel survives**: Z_A(2 m, 1 yr) = 16.4 (b), 10.9 (b′), 13.9 (c) vs 27.4 at σ = 0;
+-  T_det(3σ) 2 m in 2-3 d, 1.5 m in 11-20 d, 1 m in 4-8 mo, 0.7 m in 2.4-8.5 yr.
++  T_det(3σ) 2 m in 2-3 d, 1.5 m in 11-20 d, 1 m in 4-8 mo, 0.7 m in 2.4-8.5 yr (**Asimov model
++  extrapolation, optimistic beyond ~1 yr** — the residual model-error floor is not in V; the
++  "no reach beyond 1 yr" scope applies to the blind channel only).
+ * **σ = 0** 1.47 / 1.22 / 0.91 m (30 d / 90 d / 1 yr); recovery at 1 yr 0.53 (b), 0.53 (b′), 0.55 (c)
+   on the smooth scenario (no-reach cells excluded, so the δ ≥ 3 % loss is understated).
+ 
+ ## Round-1 fixes
+
+> build · glm-5.3-flash
+All four r2 wording fixes applied to `experiments/reviews/E04_results.md`:
+- (a) headline power curves corrected — (b) 0.15/0.64/0.89/0.15; (b′) 0.03 → 0.26 → 0.37 peak (180 d) → 0.34 → 0.075 → 0.006.
+- (b) "5.8 %" now defined as pooled per-bin p99, with per-realisation peak p99 = 8.8–9.8 % noted for the void-like argument.
+- (c) "no reach beyond 1 yr" scoped to the blind channel; targeted T_det 0.7 m marked Asimov extrapolation, optimistic beyond ~1 yr.
+- (d) added the saturation line (blind reach flat from ~90 d); plus status line "APPROVED r2 (2026-12-06) — PROVISIONAL (systematics model)" at top. No git.

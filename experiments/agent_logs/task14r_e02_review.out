@@ -1,0 +1,114 @@
+[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/specs/E02_void_resolution.md 
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m✱ [0mGlob "runs/E02*/**" [90m0 matches[0m
+[0m✱ [0mGlob "experiments/reviews/*" [90m7 matches[0m
+> build · mimo-v2.6-pro
+[0m→ [0mRead experiments/reviews/E02_implementation_notes.md 
+[0m$ [0mls runs/ 2>/dev/null; ls -d runs/E02* 2>/dev/null; du -sh runs/E02* 2>/dev/null | head -30
+E00_deepest_floor_az281
+E00_sw_stairs_15m_az61
+E01_analysis
+E01_pilot_full_tunnel_off
+E01_pilot_full_tunnel_on
+E01_pilot_maps
+E01_pilot_maps_all
+E01_pilot_maps_clean
+E01_pilot_maps_signal
+E01_pilot_s1_legacy
+E01_pilot_s2_g4check
+E01_pilot_s3_vertical
+E01_pilot_sky
+E01_pilots_summary.json
+E01_R2
+E01_R3
+E01_R4
+E01_R5
+E02_amendA
+E02_analysis
+E02_analysis_test
+E02_pairtest
+E02_pilot
+E02_pilot_sky_vac
+E02_pilot_timing_vac
+E02_smoke
+E02_stage0
+E02_stage0_sky
+E02_stage0_test
+E02_stage0_test2
+E02_void_centre.json
+T03_measured
+runs/E02_amendA
+runs/E02_analysis
+runs/E02_analysis_test
+runs/E02_pairtest
+runs/E02_pilot
+runs/E02_pilot_sky_vac
+runs/E02_pilot_timing_vac
+runs/E02_smoke
+runs/E02_stage0
+runs/E02_stage0_sky
+runs/E02_stage0_test
+runs/E02_stage0_test2
+runs/E02_void_centre.json
+13M	runs/E02_amendA
+796K	runs/E02_analysis
+128K	runs/E02_analysis_test
+596K	runs/E02_pairtest
+4.8M	runs/E02_pilot
+3.1M	runs/E02_pilot_sky_vac
+844K	runs/E02_pilot_timing_vac
+1.6M	runs/E02_smoke
+6.1M	runs/E02_stage0
+71M	runs/E02_stage0_sky
+48K	runs/E02_stage0_test
+16K	runs/E02_stage0_test2
+4.0K	runs/E02_void_centre.json
+> build · mimo-v2.6-pro
+I have the spec, Amendment A, and the implementation notes. Now I'll delegate the code and output inspection to OpenCode agents in parallel (per CLAUDE.md division of labour), with precise questions, while I hold the scientific judgment.
+[0m✓ [0mInspect E02 generator/geometry code [90mExplore Agent[0m
+[0m✓ [0mInspect E02 analysis code [90mExplore Agent[0m
+[0m✓ [0mVerify E02 output numbers [90mGeneral Agent[0m
+> build · mimo-v2.6-pro
+Three inspection agents are now running in parallel (non-overlapping scopes):
+
+1. **Generator/geometry code** — `DetectorConstruction`, `PrimaryGeneratorAction`, `Actions`, g4check (vacuum validity, void placement/rotation, −L ray check, `gen_disk_center` exposure normalisation).
+2. **Analysis code** — `void_detection.py` + tests (paired flip error, window bias, Z_A with σ_sys/template error, blind look-elsewhere and smoothing, monotonicity guard).
+3. **Output verification** — short Python checks on `runs/E02_*` against the claimed numbers in the implementation notes, plus `scripts/run_e02.sh` run-plan/budget.
+
+While they work I've sketched the physics judgments (vacuum vs sea-level flux consistency, r = 2 m + nested check, the expected-crossing-template omissions, and the three run-plan options). I'll write `experiments/reviews/E02_r1.md` and give the ≤20-line verdict once the evidence lands.
+> build · mimo-v2.6-pro
+Two of three evidence reports are in (generator/geometry code, analysis code). Key findings so far, against my judgment questions:
+
+- **Generator/exposure**: translation of the disk is handled correctly (exposure = N_gen × A_disk × flux integral, same θ/E range as the sampler, `Actions.cc:70-77`); `gen_radius` only sets the start point — harmless in vacuum. Residual caveats: `MuonFlux::Integral()`↔sampler equivalence only sanity-checked, and g4check hard-codes air in the world.
+- **Pairing error**: `√N_cross` window error is implemented correctly (in-window→in-window flips cancel; appear/vanish = ±1).
+- **Windows**: central window is asymmetric (bins 17–21 = [−2, +3]·tan3°) due to the even bin count — deterministic efficiency effect, not a bias, but a monotonicity hazard. Good news: targeted Z_A is a full-map matched filter, so the data-selected peak window does **not** enter the significance.
+- **Blind scan**: no smoothing exists (toys draw from the raw ~1.5–3 tracks/bin map), the null map's own MC error is not propagated, and the KS uniformity check is computed but never gates anything.
+- **Tests**: 16 in `test_void_detection.py` (39 total with digitisation — consistent); several critical paths untested (3σ toy tail, flip cancellation in-window).
+
+Waiting on the third agent (output-number verification + `scripts/run_e02.sh` run plan/budget) before writing `experiments/reviews/E02_r1.md` and the verdict.
+> build · mimo-v2.6-pro
+All evidence is in and the numbers mostly verify. Two narrow follow-ups for missing citations (exact location of the `margin_m` provenance bug and the window radius actually used), then I'll write the review.
+[0m✱ [0mGrep "central_window\(|radius=1|radius=2" [90min runs/E02_amendA · 4 matches[0m
+[0m✱ [0mGrep "margin_m" [90min . · 4 matches[0m
+> build · mimo-v2.6-pro
+Both citations confirmed (`scripts/run_e02.sh:134`, `runs/E02_amendA/checks.py:123,174-175`). Writing the review now.
+[0m← [0mWrite experiments/reviews/E02_r1.md
+Created file successfully: experiments/reviews/E02_r1.md
+> build · mimo-v2.6-pro
+VERDICT: CHANGES_REQUIRED
+
+1. [major] `scripts/run_e02.sh` + notes A.10(1) — driver launches the 25.7 h targeted plan although the measured standard generator is 2.6× more MC-efficient at L = 0.3 with a ~12 h alternative; switch or re-justify before launch.
+2. [major] `tools/analysis/void_detection.py:865-870,1039-1059` — blind toys draw from the raw sparse null map (69% of bins ≤1 track) without its MC error and the KS uniformity check is non-gating (only 17/25 T points pass jointly), so blind T_det stays provisional.
+3. [major] `tools/analysis/void_detection.py:196,306-307` — blind power toys and `targeted_score` omit the template MC error, overstating power for MC-limited templates.
+4. [major] `scripts/run_e02.sh:134` — the results.jsonl writer hardcodes `"margin_m": 0.25` while the driver runs M_S = 0.5, corrupting run-record provenance.
+5. [minor] `tools/analysis/void_detection.py:121-129,590-593` — even bin grid puts tanθ = 0 on a corner, making the central window asymmetric ([−2,+3]·tan3°; A.5 "5×5" vs 3×3 actually used) and risking spurious monotonicity flags.
+6. [minor] `tools/geometry/g4check/g4check.cc:95,253-268` — g4check ignores `outside_air_material`, the −L chord check is manual on one ray, and the cover check samples 15 tunnel directions although the notes claim 26.
+7. [minor] notes §4(c)/A.8 — sky residual (0.941±0.006 incl. decay) and the CSDA amplitude leave a few-% systematic floor absent from the σ_sys = 0/1% columns.
+
+Otherwise verified and sound: vacuum fix physics, r = 2 m (nested check 0/229 recomputed), off-origin exposure normalisation, void placement/rotation, √N_flips paired error, Asimov Z_A with σ_sys/σ_tpl, look-elsewhere machinery, monotonicity guard; the expected crossing template misses the scattering halo and the threshold/energy dependence of A(L) (fine for sizing, not for claims).
+
+Generator: standard generator (disk r = 2 m on detector, vacuum outside, θ ≤ 17°), one shared seed-prefix paired reference + six void runs sized to ≤20% window-flip error at L = 0.3 (~1.2e7 events, ~12 h), plus the 3e6 full-acceptance reference; reject per-L tightened θ_t (halo-truncation bias).
+Binning: 3° tan bins recentred so tanθ = 0 is a bin centre (odd bin count), 1.5° secondary.
+Window: fixed a-priori symmetric 3×3 central window (5×5 spill check) for templates/`mc_limited`, full-map matched filter for targeted Z_A, blind windows {1,2,4,8} unchanged.
