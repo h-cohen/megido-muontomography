@@ -2,7 +2,7 @@
 
 ## NEXT ACTION (for a fresh agent) — 2026-12-08 18:45 UTC
 - **Status report** (user is continuing this): `scripts/make_status_report.sh` → `docs/status/status_report.{html,pdf}`; code `tools/report/build_status_report.py`, config `tools/report/report_config.yaml` (table/figures filtered to ACCEPTED/VALID), tests `tests/test_status_report.py`. v2 applied the user's feedback (only valid experiments; definitions box for L_min and D/D_rock; Fig 1 band = ±15 % flux ⊕ S01 scale; Fig 3 redesigned with schematic; Fig 4 = predicted vs measured deficit). Prompt history: `experiments/agent_logs/task54*`, `task56*`.
-- **E07**: task55 (record-step fix + backfill, per-station closure, two-station void anchor → `experiments/reviews/E07_closure.md`) may still be running/unfinished at commit time — check `experiments/agent_logs/task55_e07_closure.out`. Then E07 Phase C joint analysis.
+- **E07**: closure done (`experiments/reviews/E07_closure.md`): 7/8 stations close (χ²/dof 1.03–1.19); T13 fails (outside S(X) v2). Open: disk-normalisation k ≈ 0.63; E08 anchor must be re-chosen with a rate term. Next: E07 Phase C joint analysis (exclude T13; add second-order pose term to b′).
 - **Awaiting user**: the lever-arm constant in the cafeteria reco (closes s = 0.86, `experiments/reviews/C01_detector_params.md`).
 - Private refs are gitignored (repo is public): see DATA.md.
 - State: `RESEARCH_STATE.md`, `EXPERIMENT_MAP.md`, `DECISIONS.md`.

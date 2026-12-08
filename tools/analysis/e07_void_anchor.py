@@ -360,24 +360,27 @@ def figures(res, outdir=FIG):
     for ax, name in zip(axes[:2], names):
         s = res["stations"][name]
         mu = s["maps"]["mu"]
-        ax.imshow(np.where(np.abs(mu) > 1e-6, mu / np.abs(mu).max(), np.nan).T,
+        peak = np.abs(mu).max()
+        ax.imshow(np.where(np.abs(mu) > 1e-3 * peak, mu / peak, np.nan).T,
                   origin="lower", cmap="inferno", extent=[-1.5, 1.5, -1.5, 1.5])
-        ax.plot([s["direction_tan"][0]], [s["direction_tan"][1]], "c+", ms=12)
         ax.set_title(f"{name}: template K(M(r0(R-1)))\n"
+                     f"predicted excess {s['template']['sum_mu_support_hz'] * s['pairing']['t_void']:.1f} counts; "
                      f"a = {s['amplitude']['a']:.2f} $\\pm$ "
-                     f"{s['amplitude']['sigma']:.2f}, "
-                     f"$\\chi^2$/dof {s['amplitude']['chi2_per_dof']:.2f}",
-                     fontsize=9)
+                     f"{s['amplitude']['sigma']:.2f}", fontsize=9)
+        ax.plot([s["direction_tan"][0]], [s["direction_tan"][1]], "c+", ms=12)
         ax.set_xlabel("detector $t_x$")
         ax.set_ylabel("detector $t_y$")
     ax = axes[2]
     inter = res["intersection"]
     for name, col in zip(names, ("C0", "C3")):
         o = np.array(res["stations"][name]["origin_committed_m"])
-        u = np.array(inter["directions_meas"][name])
-        zz = np.array([o[2], inter["mid_meas"][2]])
-        yy = np.array([o[1], inter["mid_meas"][1]])
-        ax.plot(yy, zz, "o-", color=col, label=f"{name} (measured)")
+        for key, ls, lab in (("directions_pred", "--", "predicted"),
+                             ("directions_meas", "-", "measured")):
+            u = np.array(inter[key][name])
+            p = o + u * (float(np.linalg.norm(VOID_COMMITTED - o)) + 0.0)
+            ax.plot([o[1], p[1]], [o[2], p[2]], ls, color=col, lw=1.0,
+                    alpha=0.55 if lab == "predicted" else 1.0,
+                    label=f"{name.split('_')[0]} ({lab})")
     ax.plot([VOID_COMMITTED[1]], [VOID_COMMITTED[2]], "k*", ms=16,
             label="true centre")
     ax.plot([inter["mid_meas"][1]], [inter["mid_meas"][2]], "rx", ms=10,

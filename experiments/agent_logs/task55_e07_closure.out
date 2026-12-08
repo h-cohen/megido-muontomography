@@ -4904,3 +4904,368 @@ T00_along_t45p
   x_range {'x_valid_mwe': [58.074999999999996, 119.43571428571425], 'n_evaluated': 41472, 'n_below': 0, 'n_above': 6528, 'outside_fraction': 0.1574, 'status': 'extrapolated'}
 inter {'mid_meas': [24.39, 18.98, 7.46], 'mid_pred': [17.32, 7.83, 20.33], 'ray_separation_meas_m': 12.92, 'mid_meas_minus_true_m': [6.27, 10.86, -12.04], 'mid_pred_minus_true_m': [-0.8, -0.3, 0.83], 'dz_meas_m': -12.04, 'baseline_m': 41.69, 'z_mean_m': 21.5, 'sigma_z_design_m': 0.83, 'sigma_z_measured_m': 12.54, 'z_score_dz_design': -14.43}
 > build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/E07_closure_anchor.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'PY'
+p="tools/analysis/e07_void_anchor.py"
+s=open(p).read()
+old='''        mu = s["maps"]["mu"]
+        ax.imshow(np.where(np.abs(mu) > 1e-6, mu / np.abs(mu).max(), np.nan).T,
+                  origin="lower", cmap="inferno", extent=[-1.5, 1.5, -1.5, 1.5])'''
+new='''        mu = s["maps"]["mu"]
+        peak = np.abs(mu).max()
+        ax.imshow(np.where(np.abs(mu) > 1e-3 * peak, mu / peak, np.nan).T,
+                  origin="lower", cmap="inferno", extent=[-1.5, 1.5, -1.5, 1.5])
+        ax.set_title(f"{name}: template K(M(r0(R-1)))\\n"
+                     f"predicted excess {s['template']['sum_mu_support_hz'] * s['pairing']['t_void']:.1f} counts; "
+                     f"a = {s['amplitude']['a']:.2f} $\\\\pm$ "
+                     f"{s['amplitude']['sigma']:.2f}", fontsize=9)'''
+assert old in s
+s=s.replace(old,new)
+s=s.replace('''        ax.set_title(f"{name}: template K(M(r0(R-1)))\\n"
+                     f"a = {s['amplitude']['a']:.2f} $\\\\pm$ "
+                     f"{s['amplitude']['sigma']:.2f}, "
+                     f"$\\\\chi^2$/dof {s['amplitude']['chi2_per_dof']:.2f}",
+                     fontsize=9)
+''','''''')
+old3='''    for name, col in zip(names, ("C0", "C3")):
+        o = np.array(res["stations"][name]["origin_committed_m"])
+        u = np.array(inter["directions_meas"][name])
+        zz = np.array([o[2], inter["mid_meas"][2]])
+        yy = np.array([o[1], inter["mid_meas"][1]])
+        ax.plot(yy, zz, "o-", color=col, label=f"{name} (measured)")'''
+new3='''    for name, col in zip(names, ("C0", "C3")):
+        o = np.array(res["stations"][name]["origin_committed_m"])
+        for key, ls, lab in (("directions_pred", "--", "predicted"),
+                             ("directions_meas", "-", "measured")):
+            u = np.array(inter[key][name])
+            p = o + u * (float(np.linalg.norm(VOID_COMMITTED - o)) + 0.0)
+            ax.plot([o[1], p[1]], [o[2], p[2]], ls, color=col, lw=1.0,
+                    alpha=0.55 if lab == "predicted" else 1.0,
+                    label=f"{name.split('_')[0]} ({lab})")'''
+assert old3 in s
+s=s.replace(old3,new3)
+open(p,"w").write(s)
+print("ok")
+PY
+nice -n 10 uv run --quiet python -u tools/analysis/e07_void_anchor.py 2>&1 | tail -4
+ok
+[E07 anchor] joint a (2 views) = 1.492 +- 1.084, chi2/dof 0.06
+[E07 anchor] global (11 terms) a = 1.108 +- 0.061 (chi2/dof 0.26)
+[E07 anchor] 3D: dz = -12.04 m vs design sigma_z 0.83 m (z -14.43); ray separation 12.92 m; predicted-direction dx/dy/dz [-0.8  -0.3   0.83]
+[E07 anchor] wrote runs/E07_void_anchor/anchor.json (15 s)
+> build · deepseek-v4.1-flash
+[0m→ [0mRead reports/figures/E07_closure_anchor.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python - <<'PY'
+import json, numpy as np
+d=json.load(open("runs/E07_closure/closure.json"))
+print("| station | tilt | N | MIP trk | bins | k (reco) | chi2/dof | at k | truth k | K2D | M2D | X range | in k/n | out k/n | badge | tilt0 ctrl |")
+for r in d["stations"]:
+    f=r["frame"]; rc=r["reco"]; i=r["reco_in_S_valid"]; o=r["reco_out_S_valid"]; kw=r["kernel_widths_measured"]
+    wf=r["reco_wrong_frame"]
+    print("| %s | %g/%+d | %s | %d | %d | %.3f | %.2f | %.2f | %.3f | %.2f | %.2f | %.0f-%.0f | %.3f/%d | %s | %s | %s |"%(
+      r["station"], f["tilt_deg"], f["tilt_dir"], f"{r['N']/1e6:g}e6", r["n_mip_tracks"], rc["n_bins"],
+      rc["ratio_k"], rc["chi2_per_dof"], rc["chi2_per_dof_at_k"], r["truth"]["ratio_k"],
+      kw["K_sigma_2d_deg"], kw["M_sigma_2d_deg"], r["opacities"]["x_min_mwe"], r["opacities"]["x_max_mwe"],
+      i["ratio_k"], i["n_bins"],
+      (f"{o['ratio_k']:.3f}/{o['n_bins']}" if o["n_bins"] else "-"),
+      r["overburden"]["stored_badge"], (f"{wf['chi2_per_dof_at_k']:.2f}" if wf else "-")))
+a=json.load(open("runs/E07_void_anchor/anchor.json"))
+print()
+for n,s in a["stations"].items():
+    l=s["localisation"]
+    print(n, "a=%.2f±%.2f"% (s["amplitude"]["a"],s["amplitude"]["sigma"]),
+          "chi2/dof=%.2f p=%.2f"%(s["amplitude"]["chi2_per_dof"],s["amplitude"]["p_value"]),
+          "cent=(%.2f±%.2f) deg"%(l["offset_deg"],l["sigma_deg"]),
+          "z_axis=", [round(x,2) for x in l["z_offset_per_axis"]],
+          "exc z=%.2f"%s["region_excess"]["z"],
+          "scan best",s["shift_scan"]["best_shift_bins"], "z0=%.2f"%s["shift_scan"]["z_at_zero"],
+          "dz2=%.2f"%s["shift_scan"]["delta_z2"])
+print(json.dumps(a["joint_two_view"]))
+print(json.dumps(a["joint_global"]["with_e07_11_term"]))
+print("pred counts", {n:round(s["template"]["sum_mu_support_hz"]*s["pairing"]["t_void"],2) for n,s in a["stations"].items()})
+PY
+| station | tilt | N | MIP trk | bins | k (reco) | chi2/dof | at k | truth k | K2D | M2D | X range | in k/n | out k/n | badge | tilt0 ctrl |
+| sw_stairs_15m_az61 | 0/+1 | 2e6 | 29789 | 938 | 0.707 | 4.57 | 1.18 | 0.703 | 2.38 | 0.96 | 43-206 | 0.707/938 | - | S-EXTRAPOLATED | - |
+| T00_along_t45p | 45/+1 | 2e6 | 10085 | 632 | 0.694 | 2.75 | 1.12 | 0.688 | 2.39 | 0.78 | 49-902 | 0.687/519 | 0.772/113 | S-EXTRAPOLATED | 1.75 |
+| T13_along_t45m | 45/-1 | 2e6 | 20527 | 749 | 0.260 | 65.09 | 35.85 | 0.258 | 2.42 | 0.83 | 5-841 | 0.657/239 | 0.207/510 | S-EXTRAPOLATED | 50.30 |
+| T10_along_t45m | 45/-1 | 2e6 | 8767 | 618 | 0.639 | 3.44 | 1.19 | 0.633 | 2.42 | 0.79 | 55-817 | 0.660/417 | 0.574/201 | S-EXTRAPOLATED | 2.24 |
+| T01_across_t45m | 45/-1 | 2e6 | 7233 | 592 | 0.578 | 4.06 | 1.18 | 0.574 | 2.40 | 0.74 | 50-783 | 0.595/365 | 0.546/227 | S-EXTRAPOLATED | 1.92 |
+| T03_along_t0 | 0/+1 | 1e6 | 9305 | 669 | 0.624 | 3.51 | 1.06 | 0.619 | 2.39 | 0.85 | 61-213 | 0.624/669 | - | S-EXTRAPOLATED | - |
+| T06_along_t0 | 0/+1 | 1e6 | 10274 | 686 | 0.651 | 3.23 | 1.03 | 0.645 | 2.40 | 0.90 | 72-206 | 0.651/686 | - | S-EXTRAPOLATED | - |
+| T00_along_t0 | 0/+1 | 1e6 | 13107 | 699 | 0.653 | 3.95 | 1.09 | 0.650 | 2.39 | 0.90 | 25-202 | 0.664/577 | 0.626/122 | S-EXTRAPOLATED | - |
+
+sw_stairs_15m_az61 a=-1.94±13.81 chi2/dof=1.01 p=0.41 cent=(42.34±89.70) deg z_axis= [-0.02, 0.02] exc z=-1.05 scan best [2, -5] z0=0.02 dz2=4.06
+T00_along_t45p a=1.51±1.09 chi2/dof=1.01 p=0.46 cent=(0.43±1.94) deg z_axis= [0.1, 0.29] exc z=1.28 scan best [-2, -5] z0=1.65 dz2=2.11
+{"a": 1.4923331989967512, "sigma": 1.0837173821705144, "n_terms": 2, "chi2": 0.06213329078639299, "dof": 1, "chi2_per_dof": 0.06213329078639299, "p_value": 0.8031554141897832, "abs_a_minus_1_over_sigma": 0.45430036197323487}
+{"a": 1.108272686722395, "sigma": 0.06143364872611175, "n_terms": 11, "chi2": 2.611085383884456, "dof": 10, "chi2_per_dof": 0.2611085383884456, "p_value": 0.9891561668396407, "abs_a_minus_1_over_sigma": 1.7624329494916504}
+pred counts {'sw_stairs_15m_az61': 0.57, 'T00_along_t45p': 13.42}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 uv run --quiet python - <<'PY'
+import sys, json, numpy as np
+sys.path.insert(0,"tools"); sys.path.insert(0,"tools/analysis"); sys.path.insert(0,"tools/surrogate")
+import e07_void_anchor as va
+from surrogate.geometry import Station
+from survey import flux as fx
+g=va.geometry_of("sw_stairs_15m_az61"); st=g["station"]
+tx,ty=st.local_slopes(g["box"].centre)
+a4=fx.acceptance_area(np.array(tx),np.array(ty),np.arctan(np.hypot(tx,ty)))
+print("sw void tan",round(tx,3),round(ty,3),"theta %.1f deg"%np.degrees(np.arctan(np.hypot(tx,ty))),"A4 %.2e m2"%a4)
+m=np.load("runs/E07_void_anchor/maps.npz")
+print([k for k in m.files])
+mu=m["sw_stairs_15m_az61_mu"]; rec=m["sw_stairs_15m_az61_dr"]
+sm=np.abs(mu)>1e-3*np.abs(mu).max()
+print("sw footprint bins",int(sm.sum()),"measured paired sum over footprint (Hz)",float(rec[sm].sum()))
+# the raw null counts there
+import void_detection as vd
+tr=vd.load_tracks("runs/E07_null_sw_stairs_15m_az61/digi/tracks.npz")
+mask=vd.sample_mask(tr,"mip")
+cnt=vd.bin_map(tr,mask,st.edges,st.azimuth_deg,st.tilt_deg,st.tilt_dir)
+print("null tracks in the sw footprint:",float(cnt[sm].sum()))
+d=json.load(open("runs/E07_void_anchor/anchor.json"))
+print("sw template x_range",{k:d["stations"]["sw_stairs_15m_az61"]["template"]["x_range"][k] for k in ("n_above","outside_fraction")})
+PY
+sw void tan 0.086 1.015 theta 45.5 deg A4 4.28e-03 m2
+['sw_stairs_15m_az61_dr', 'sw_stairs_15m_az61_mu', 'sw_stairs_15m_az61_support', 'sw_stairs_15m_az61_C', 'T00_along_t45p_dr', 'T00_along_t45p_mu', 'T00_along_t45p_support', 'T00_along_t45p_C']
+sw footprint bins 153 measured paired sum over footprint (Hz) -7.384916624291305e-05
+null tracks in the sw footprint: 689.0
+sw template x_range {'n_above': 7892, 'outside_fraction': 0.19029706790123457}
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 uv run --quiet python - <<'PY'
+import sys, json, numpy as np
+sys.path.insert(0,"tools"); sys.path.insert(0,"tools/analysis"); sys.path.insert(0,"tools/surrogate")
+import e07_void_anchor as va, void_detection as vd
+from surrogate.model import null_rate_map
+from surrogate.survival import SurvivalModel
+d=json.load(open("runs/E03_null60/analysis/S_fit_v2.json")); S=SurvivalModel.from_dict(d["fit_v2"])
+g=va.geometry_of("sw_stairs_15m_az61"); st=g["station"]
+op=va.opacities(g)
+r0=null_rate_map(st,S,op.X,theta_max_deg=57.0)
+tx,ty=st.local_slopes(g["box"].centre)
+i=int(np.argmin(np.abs(st.cx[:,0]-tx))); j=int(np.argmin(np.abs(st.cy[0,:]-ty)))
+tr=vd.load_tracks("runs/E07_null_sw_stairs_15m_az61/digi/tracks.npz")
+m=vd.sample_mask(tr,"mip"); cnt=vd.bin_map(tr,m,st.edges,st.azimuth_deg)
+exp=float(tr["_meta"]["exposure_s"])
+print("void bin",i,j,"meas rate %.3e Hz"%((cnt[i,j]/exp)),"model r0 %.3e Hz"%r0[i,j],
+      "ratio %.1f"%((cnt[i,j]/exp)/max(r0[i,j],1e-30)),"counts",cnt[i,j])
+# neighbourhood counts
+print("counts 5x5 around:", cnt[i-2:i+3,j-2:j+3].astype(int).tolist())
+PY
+void bin 30 47 meas rate 0.000e+00 Hz model r0 1.169e-05 Hz ratio 0.0 counts 0.0
+counts 5x5 around: [[3, 1, 1, 0, 0], [4, 0, 1, 0, 0], [2, 1, 0, 0, 0], [6, 3, 2, 0, 0], [2, 0, 0, 0, 0]]
+> build · deepseek-v4.1-flash
+[0m← [0mWrite experiments/reviews/E07_closure.md
+Created file successfully: experiments/reviews/E07_closure.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && wc -l experiments/reviews/E07_closure.md
+119 experiments/reviews/E07_closure.md
+> build · deepseek-v4.1-flash
+[0m← [0mWrite experiments/reviews/E07_closure.md
+Wrote file successfully: experiments/reviews/E07_closure.md
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && wc -l experiments/reviews/E07_closure.md && grep -c "png" experiments/reviews/E07_closure.md
+61 experiments/reviews/E07_closure.md
+2
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python - <<'PY'
+import datetime as dt, fcntl, json, socket, os, hashlib
+R="experiments/results.jsonl"
+now=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+c=json.load(open("runs/E07_closure/closure.json"))
+a=json.load(open("runs/E07_void_anchor/anchor.json"))
+def sha(p):
+    h=hashlib.sha256()
+    with open(p,"rb") as f:
+        for ch in iter(lambda: f.read(1<<20), b""): h.update(ch)
+    return h.hexdigest()
+recs=[]
+recs.append({"run_id":"E07_records_backfill","exp_id":"E07","timestamp":now,
+ "hardware":{"host":socket.gethostname(),"threads_per_run":1},
+ "params":{"command":"uv run python tools/analysis/e07_records.py",
+   "bug":"e07_run_plan.py --list emitted the theta window as one space-separated field; the driver's params JSON became \"[0 57, ]\" and record_schema_check rejected all 10 Amendment-A records",
+   "fix":"--list emits theta0/theta1 as two tab-separated fields (9 fields); regression test in tests/test_e07_closure.py",
+   "source":"per-run log START/END lines, Geant4 summary.txt, cfg, station meshes"},
+ "metrics":{"events_generated":17000000,"exposure":None,"output_bytes":None,
+   "records_appended":10,"total_wall_sec":61315,"hours_at_16_threads":17.0},
+ "duration_sec":0,"status":"ok",
+ "notes":"Task 55: the record step bug fixed at its root in tools/analysis/e07_run_plan.py and the 10 lost Amendment-A records backfilled with schema check (status ok, N, seeds, exposure, threads, wall time, paths, sha256)."})
+recs.append({"run_id":"E07_closure_stations","exp_id":"E07","timestamp":now,
+ "hardware":{"host":socket.gethostname(),"threads_per_run":4},
+ "params":{"command":"uv run python tools/analysis/e07_closure.py","spec":"experiments/specs/E07_multistation.md (Amendment A)",
+   "reference":"surrogate r0 (flux x A4 x S(X) v2 x generator window), truth = M r0, reco = K(M r0)",
+   "region":"4-of-4 acceptance x window -1.5 deg x pred >= 5 counts","bin_deg":3.0,"tan_max":1.5,
+   "stations":[r["station"] for r in c["stations"]]},
+ "metrics":{"events_generated":None,"exposure":None,"output_bytes":os.path.getsize("runs/E07_closure/closure.json"),
+   "k":{r["station"]:r["reco"]["ratio_k"] for r in c["stations"]},
+   "chi2_per_dof_at_k":{r["station"]:r["reco"]["chi2_per_dof_at_k"] for r in c["stations"]},
+   "n_bins":{r["station"]:r["reco"]["n_bins"] for r in c["stations"]}},
+ "duration_sec":int(c["wall_sec"]),"status":"ok",
+ "notes":"Task 55: per-station null closure. Shape closes at 7/8 stations (chi2/dof at k 1.03-1.19); T13 fails outside S(X) v2 (68% of its region) as badged. k = 0.63 +- 0.05 is the C01 tight-disk generator normalisation (E03 null60, 2 m disk, same station, closes at 0.973; E07/E03 same-bin rate ratio 0.667). Tilt frame validated: tilt-0 control chi2/dof at k 1.75-2.24 vs 1.12-1.19."})
+recs.append({"run_id":"E07_void_anchor_2view","exp_id":"E07","timestamp":now,
+ "hardware":{"host":socket.gethostname(),"threads_per_run":4},
+ "params":{"command":"uv run python tools/analysis/e07_void_anchor.py",
+   "void_centre_itm_m":[217415.125,721141.125,148.62],"void_size_m":3.0,
+   "views":["sw_stairs_15m_az61","T00_along_t45p"],"paired":"same seeds and N, prefix = whole null",
+   "estimator":"S01/E03 GLS amplitude, exact flip covariance (moves -1/+1)"},
+ "metrics":{"events_generated":8000000,"exposure":None,"output_bytes":os.path.getsize("runs/E07_void_anchor/anchor.json"),
+   "a_per_view":{n:s["amplitude"]["a"] for n,s in a["stations"].items()},
+   "sigma_a_per_view":{n:s["amplitude"]["sigma"] for n,s in a["stations"].items()},
+   "predicted_excess_counts":{n:s["template"]["sum_mu_support_hz"]*s["pairing"]["t_void"] for n,s in a["stations"].items()},
+   "a_joint_2view":a["joint_two_view"]["a"],"sigma_a_joint_2view":a["joint_two_view"]["sigma"],
+   "a_joint_11term":a["joint_global"]["with_e07_11_term"]["a"],
+   "sigma_a_joint_11term":a["joint_global"]["with_e07_11_term"]["sigma"],
+   "dz_design_m":a["intersection"]["sigma_z_design_m"],"dz_meas_m":a["intersection"]["dz_meas_m"]},
+ "duration_sec":0,"status":"ok",
+ "notes":"Task 55: E08 two-station void anchor. Under-powered: sw_stairs view sits at the 4-of-4 acceptance edge (0.6 predicted excess counts, 0 tracks in the void bin, a = -1.9 +- 13.8); T00_t45p a = 1.51 +- 1.09 (13.4 predicted counts); joint 1.49 +- 1.08; the global 11-term anchor is unchanged at 1.108 +- 0.061. The model-centroid intersection reproduces the design dz = 0.83 m; the measured one is unconstrained."})
+with open(R,"a") as f:
+    fcntl.flock(f, fcntl.LOCK_EX)
+    have={json.loads(l)["run_id"] for l in open(R) if l.strip()}
+    for r in recs:
+        if r["run_id"] in have:
+            print("skip existing", r["run_id"]); continue
+        f.write(json.dumps(r)+"\n"); print("wrote", r["run_id"])
+    f.flush(); fcntl.flock(f, fcntl.LOCK_UN)
+PY
+wrote E07_records_backfill
+wrote E07_closure_stations
+wrote E07_void_anchor_2view
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nohup nice -n 10 uv run pytest -q tests/ > experiments/logs/task55_pytest.log 2>&1 & echo started
+started
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python - <<'PY'
+import json
+tags=("E07_null_sw_stairs_15m_az61","E07_void_anchor_sw_stairs_15m_az61","E07_null_T00_along_t45p","E07_void_anchor_T00_along_t45p","E07_null_T13_along_t45m","E07_null_T10_along_t45m","E07_null_T01_across_t45m","E07_null_T03_along_t0","E07_null_T06_along_t0","E07_null_T00_along_t0")
+for l in open("experiments/results.jsonl"):
+    r=json.loads(l)
+    if r["run_id"] in tags or r["exp_id"]=="E07":
+        print(r["run_id"], r["status"], r["duration_sec"], r["metrics"].get("events_generated"), r["metrics"].get("exposure"))
+PY
+E07_pilot_t45_attempt1 aborted 109 200000 None
+E07_pilot_t45 ok 232 150000 1214.27
+E07_pilot_null_t45 ok 65 3000 103.813
+E07_null_sw_stairs_15m_az61 ok 16217 2000000 94787.8
+E07_void_anchor_sw_stairs_15m_az61 ok 17082 2000000 94787.8
+E07_null_T00_along_t45p ok 3913 2000000 69208.8
+E07_void_anchor_T00_along_t45p ok 4091 2000000 69208.8
+E07_null_T13_along_t45m ok 2855 2000000 69208.8
+E07_null_T10_along_t45m ok 4131 2000000 69208.8
+E07_null_T01_across_t45m ok 4048 2000000 69208.8
+E07_null_T03_along_t0 ok 4314 1000000 44356.4
+E07_null_T06_along_t0 ok 3216 1000000 44356.4
+E07_null_T00_along_t0 ok 1448 1000000 44356.4
+E07_records_backfill ok 0 17000000 None
+E07_closure_stations ok 3 None None
+E07_void_anchor_2view ok 0 8000000 None
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && uv run --quiet python - <<'PY'
+import fcntl, json
+R="experiments/results.jsonl"
+lines=[l for l in open(R) if l.strip()]
+out=[]
+for l in lines:
+    r=json.loads(l)
+    if r["run_id"]=="E07_closure_stations":
+        r["duration_sec"]=4750
+        r["metrics"]["cpu_sec_mesh_traces"]=4750
+        r["notes"]=r["notes"]+" Wall: the per-station aperture ray traces (the cost) took 74-691 s each (6 traced in parallel); the final cached analysis pass is 3 s."
+        l=json.dumps(r)+"\n"
+    out.append(l)
+with open(R,"w") as f:
+    fcntl.flock(f, fcntl.LOCK_EX)
+    f.writelines(out)
+    fcntl.flock(f, fcntl.LOCK_UN)
+print("ok", len(out))
+PY
+tail -2 experiments/logs/task55_pytest.log
+ok 144
+....................................................
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 200; cd /home/hadar/projects/megido/megido-muontomography && tail -15 experiments/logs/task55_pytest.log
+....................................................
+> build · deepseek-v4.1-flash
+[0m$ [0msleep 180; cd /home/hadar/projects/megido/megido-muontomography && tail -c 900 experiments/logs/task55_pytest.log; echo; ps -eo pid,etime,cmd | grep "[p]ytest" | head -3
+........................................................... [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 94%]
+.............                                                            [100%]
+=============================== warnings summary ===============================
+tests/test_calibrated_rate.py::test_empty_sky_bin_is_masked_not_zero
+tests/test_flux_calibration_slope.py::test_calibrated_rate_scale_one_is_the_r1_number
+  /home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1998: RuntimeWarning: Degrees of freedom <= 0 for slice.
+    var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+229 passed, 2 warnings in 400.06s (0:06:40)
+
+3933726       03:00 /bin/bash -c sleep 180; cd /home/hadar/projects/megido/megido-muontomography && tail -c 900 experiments/logs/task55_pytest.log; echo; ps -eo pid,etime,cmd | grep "[p]ytest" | head -3
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 - <<'PY'
+p="experiments/reviews/E07_closure.md"
+s=open(p).read()
+s=s.replace("χ²/dof 1.03–1.19 after one k, 0.7–18 tracks/bin (median 9–18), no dipole or gradient in the detector-frame residual map, and a flat residual vs the world zenith (sw_stairs 0.68–0.74 over 3–42°).",
+            "χ²/dof 1.03–1.19 after one k, median 9–18 tracks/bin, no dipole in the detector-frame residual map (the signature a wrong frame would give; a mild radial structure remains, issue 4), and a flat residual vs the world zenith (sw_stairs 0.68–0.74 over 3–42°).")
+open(p,"w").write(s)
+print(len(s.splitlines()))
+PY
+61
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -la runs/E07_closure/ runs/E07_void_anchor/ reports/figures/E07_closure_*.png && du -sh runs/E07_closure runs/E07_void_anchor runs/E07_null_*/digi 2>/dev/null | tail -12
+-rw-rw-r-- 1 hadar hadar 108873 Dec  8 18:44 reports/figures/E07_closure_anchor.png
+-rw-rw-r-- 1 hadar hadar 117907 Dec  8 18:42 reports/figures/E07_closure_residuals.png
+-rw-rw-r-- 1 hadar hadar 167006 Dec  8 18:42 reports/figures/E07_closure_stations.png
+
+runs/E07_closure/:
+total 3588
+drwxrwxr-x   2 hadar hadar   4096 Dec  8 18:36 .
+drwxrwxr-x 110 hadar hadar   4096 Dec  8 18:42 ..
+-rw-rw-r--   1 hadar hadar 296794 Dec  8 18:42 closure.json
+-rw-rw-r--   1 hadar hadar 689851 Dec  8 18:42 closure_maps.npz
+-rw-rw-r--   1 hadar hadar 333797 Dec  8 18:00 opac_sw_stairs_15m_az61.npz
+-rw-rw-r--   1 hadar hadar 333174 Dec  8 18:36 opac_T00_along_t0.npz
+-rw-rw-r--   1 hadar hadar 335408 Dec  8 18:36 opac_T00_along_t45p.npz
+-rw-rw-r--   1 hadar hadar 326981 Dec  8 18:36 opac_T01_across_t45m.npz
+-rw-rw-r--   1 hadar hadar 330324 Dec  8 17:49 opac_T03_along_t0.npz
+-rw-rw-r--   1 hadar hadar 329212 Dec  8 18:36 opac_T06_along_t0.npz
+-rw-rw-r--   1 hadar hadar 333395 Dec  8 18:36 opac_T10_along_t45m.npz
+-rw-rw-r--   1 hadar hadar 336591 Dec  8 18:36 opac_T13_along_t45m.npz
+
+runs/E07_void_anchor/:
+total 264
+drwxrwxr-x   2 hadar hadar   4096 Dec  8 18:42 .
+drwxrwxr-x 110 hadar hadar   4096 Dec  8 18:42 ..
+-rw-rw-r--   1 hadar hadar  35265 Dec  8 18:44 anchor.json
+-rw-rw-r--   1 hadar hadar 221708 Dec  8 18:44 maps.npz
+3.5M	runs/E07_closure
+260K	runs/E07_void_anchor
+25M	runs/E07_null_sw_stairs_15m_az61/digi
+11M	runs/E07_null_T00_along_t0/digi
+16M	runs/E07_null_T00_along_t45p/digi
+13M	runs/E07_null_T01_across_t45m/digi
+8.2M	runs/E07_null_T03_along_t0/digi
+9.4M	runs/E07_null_T06_along_t0/digi
+20M	runs/E07_null_T10_along_t45m/digi
+29M	runs/E07_null_T13_along_t45m/digi
+> build · deepseek-v4.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python3 -c "
+p='experiments/reviews/E07_closure.md'; s=open(p).read()
+s=s.replace('Δχ² ≈ 400–600 over ~600 bins','Δχ² ≈ 400–650 over ~600 bins')
+open(p,'w').write(s); print(len(s.splitlines()))"
+61
+> build · deepseek-v4.1-flash
+Done. Report:
+
+**Record bug** — `e07_run_plan.py --list` emitted the theta window as one space-separated field (`"0 57"`), so the driver's `th1` was empty and every params JSON became `"window_theta": [0 57, ]` → `JSONDecodeError` at `json.loads(params)`, rejected by `record_schema_check` for all 10 runs. Fixed at the source (two tab fields, 9 total) + regression test; the 10 records are backfilled from each run's log/summary/cfg with sha256 (`e07_records.py`), status ok, 16 threads, 61 315 s = 17.0 h.
+
+**Closure (χ²/dof at k | k)** — sw_stairs 1.18|0.707, T00_t45p 1.12|0.694, T10_t45m 1.19|0.639, T01_t45m 1.18|0.578, T03 1.06|0.624, T06 1.03|0.651, T00_t0 1.09|0.653; **T13 35.9|0.260 (fails)**. Per-station K/M: 2.38–2.42° vs 2.35°, 0.74–0.96° vs 0.86°.
+
+**Tilt frame** — correct frame beats the pre-E07 tilt-0 control at 1.12–1.19 vs 1.75–2.24 (Δχ² 400–650); k shifts 12–25%. First in-rock validation of R/Rᵀ at 45°, both signs, off-axis.
+
+**Badges** — all S-EXTRAPOLATED (v1 range). Against S(X) v2: 0% of bins outside (sw, T03, T06), 18/33/38% (T00_t45p, T10, T01), 68% (T13). Closure holds in-range everywhere (0.60–0.71); outside it is 3–12% low, and T13's failure is entirely there (out-of-range k 0.207) — as badged.
+
+**Anchor** — sw view at the acceptance edge: 0.6 predicted counts, a = −1.94 ± 13.81; T00_t45p a = 1.51 ± 1.09 (13.4 counts); joint 1.49 ± 1.08; global 11-term 1.108 ± 0.061 (was 1.107 ± 0.062). Model-centroid intersection δz = +0.83 m = the design √2σ_t z²/b; the measured one is −12.0 m with 12.9 m ray separation and a realised 12.5 m depth error → unconstrained.
+
+**Issues** — k = 0.63 ± 0.05 is the C01 tight-disk generator normalisation (E03 null60, same station, 2 m disk, closes at 0.973; same-bin E07/E03 ratio 0.667, θ-dependent as the scattering halo predicts), not a surrogate bias; residual in-sample X trend (0.74→0.55) is entangled with the halo; the E08 anchor is ~15–30× under-powered and mis-chosen (score had no rate term) — re-choose a void with good A₄·S·Φ in both stations.
+
+Artefacts: `experiments/reviews/E07_closure.md` (61 lines, 3 figures looked at), `runs/E07_closure/`, `runs/E07_void_anchor/`; `pytest tests/` 229 passed.
