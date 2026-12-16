@@ -70,7 +70,6 @@ for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
 import argparse
 import datetime as dt
 import fcntl
-import hashlib
 import json
 import math
 import socket
@@ -226,7 +225,7 @@ def null_expected(nmap):
 def config_table(verbose=True):
     """Every (alpha, phi, D/L) cell with its geometry, cover and badges."""
     from surrogate.geometry import BoxVoid, cover_check, load_meshes
-    st = station()
+    _st = station()
     terr, tun = load_meshes()
     zero = np.zeros((1, 3))
     cells = []
@@ -305,7 +304,6 @@ def stage_build(args):
     terr, _ = load_meshes()
     mus, keep = {}, []
     n = st.n
-    jc = n // 2
     for cell in cells:
         for tag, v in cell["voids"].items():
             if v["dropped"]:
@@ -451,7 +449,6 @@ def stage_q1(args):
     Lvals = np.array(Lvals, float)
     frac = np.asarray(frac, float) / np.where(r0 > 0, r0, np.inf)[None, :]
     frac = np.nan_to_num(frac)
-    ncfg = len(cells)
     logT = np.exp(np.linspace(math.log(0.25 * DAY), math.log(3652.0 * DAY), 16))
     print("q1: %d (config,L) templates, %d T points" % (len(ids), len(logT)),
           flush=True)
@@ -573,8 +570,7 @@ def _threshold_boot(cal, p, n_boot, seed_parts):
 def _null_chunk(job):
     """Null max-Z sample for one (row family, scenario label, T)."""
     st, S, K, M, opac, ki, mi = load_core()
-    d = np.load(os.path.join(OUT, "r0.npz"))
-    r0 = d["r0"]
+    _d = np.load(os.path.join(OUT, "r0.npz"))
     kind, label, T, n_toys, nmap = job
     b = null_expected(nmap) * T
     mask = rd.use_mask(b, MASK_MIN_COUNTS)
@@ -1505,7 +1501,7 @@ def figures(rows, q1, logT, q1cfg, q1L, powt, powa, ang, los, cell_by_id,
     import matplotlib as mpl
     import matplotlib.pyplot as plt
     import matplotlib.patheffects as pe
-    from matplotlib.colors import BoundaryNorm, TwoSlopeNorm
+    from matplotlib.colors import BoundaryNorm
     os.makedirs(FIG, exist_ok=True)
     cmap = mpl.colormaps["viridis_r"].copy()
     cmap.set_bad("0.86")
@@ -1797,9 +1793,9 @@ def checks(rows, q1, logT, q1cfg, q1L, powt, powa, ang, los, cell_by_id, meta):
 
     # 3. alpha = 0 (E02 geometry cross-check cell, config 0)
     e02 = np.load(os.path.join(ROOT, E02_TEMPLATES))
-    e02_meta = json.loads(str(e02["meta"][0]))
+    _e02_meta = json.loads(str(e02["meta"][0]))
     tplz = np.load(os.path.join(OUT, "templates.npz"))
-    i0 = int(np.flatnonzero(q1cfg == 0)[0])
+    _i0 = int(np.flatnonzero(q1cfg == 0)[0])
     r0 = load_r0()
     cc = {}
     for L in (2.0, 1.5, 1.0, 0.7, 0.5, 0.3):

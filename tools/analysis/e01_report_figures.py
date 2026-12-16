@@ -63,7 +63,6 @@ def main():
     fig, axs = plt.subplots(1, 2, figsize=(11.5, 4.3))
     r = A["rock"]
     axs[0].plot(tc, r["reco_efficiency_vs_theta"], "o-", label="signal")
-    eff = np.array(r["reco_efficiency_vs_theta"])
     axs[0].set(xlabel="true θ [deg]", ylabel="signal-track efficiency",
                title="reconstruction efficiency vs θ (R3)")
     axs[0].grid(alpha=0.3)
@@ -85,8 +84,8 @@ def main():
     tun = A["tunnel"]
     r3 = arr(tun["rate_ratio_map"])
     exp = arr(tun["expected_ratio_map"])
-    n3 = arr(A["transmission"]["n_rock"])
-    n2 = arr(A["transmission"]["n_sky"])  # not used; keep names explicit
+    _n3 = arr(A["transmission"]["n_rock"])
+    _n2 = arr(A["transmission"]["n_sky"])  # not used; keep names explicit
     rate3 = arr(A["rock"]["rate_map_hz"])
     # tunnel-off rate map is not stored; reconstruct from ratio*rate3
     with np.errstate(invalid="ignore"):

@@ -5,7 +5,6 @@ smooth density as the simulated map, evaluated at s*t, so the injected s and k
 are known.  Fixed seeds, 3 sigma tolerances, deterministic.
 """
 
-import math
 import os
 import sys
 

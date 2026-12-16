@@ -269,9 +269,8 @@ def rebase(station_cfg, out_dir, source=SOURCE_DEFAULT,
             elif sep and key == "det_bars_file":
                 out_lines.append("det_bars_file = detector_bars.csv")
             elif sep and key in ("origin_x", "origin_y", "origin_z"):
-                out_lines.append(f"{key} = {new_origin[{'origin_x': 0,
-                                                        'origin_y': 1,
-                                                        'origin_z': 2}[key]]:.6f}")
+                idx = ("origin_x", "origin_y", "origin_z").index(key)
+                out_lines.append(f"{key} = {new_origin[idx]:.6f}")
             elif sep and key in ("det_azimuth_y_deg", "det_tilt_deg",
                                  "det_tilt_dir"):
                 continue

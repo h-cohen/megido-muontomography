@@ -6,7 +6,6 @@ statistical tests: they use fixed seeds and generous tolerances (3 sigma), so
 they are deterministic.
 """
 
-import json
 import math
 import os
 import sys

@@ -135,7 +135,6 @@ def opacities(geo, refresh=False):
         opac.slices = (slice(0, st.n), slice(0, st.n))
         opac.tx, opac.ty = st.cx, st.cy
         return opac
-    from surrogate.geometry import load_meshes
     raise SystemExit(f"missing {path}: run tools/analysis/e07_closure.py first")
 
 

@@ -1,102 +1,76 @@
 # Muon transmission tomography of Tel Megiddo
 
-Geant4 simulation and analysis of a muon tracker installed in the water-system
-tunnel beneath Tel Megiddo (Israel). The aim is to quantify the angular and
-density resolution of the detector and its capability to detect hidden
-cavities / density anomalies in the tell, as a function of exposure time and
-detector position.
+Geant4 simulation and analysis of a muon tracker (4 × 23 scintillator bars)
+installed in the water-system tunnel beneath Tel Megiddo, Israel. The model
+combines a LiDAR-derived hill/tunnel geometry with Geant4 11.4.3 and a
+sea-level cosmic-muon generator, and is used to quantify angular and density
+resolution and the detection capability for hidden cavities or density
+anomalies.
 
-The simulation combines a LiDAR-derived surface model (terrain) with the
-tunnel cavity and the real 4 × 23 triangular-bar detector, and uses a
-sea-level cosmic-muon generator (Guan et al. 2015). Background, method and
-known limitations are documented in `RESEARCH_BRIEF.md`,
-`RESEARCH_STATE.md` and `docs/legacy_code_review.md`.
-
-## Layout
-
-```
-sim/                    Geant4 application (C++17, FTFP_BERT)
-  megiddo_sim.cc, include/, src/
-  macros/production.mac 200k muons, seeds 12345/67890, cut 1 m
-  macros/vis.mac        interactive viewer
-tools/geometry/         LiDAR -> Geant4 geometry, validation, reports
-  build_geometry.py     OBJ/RTK -> terrain.tmesh, tunnel.tmesh, terrain.cfg,
-                        detector_bars.csv, pathlength.npz (needs raw inputs)
-  build_terrain.py      mesh/cfg/pathlength library (used by build_geometry)
-  g4check/              overlap checks + navigator ray trace (tunnel + bars)
-  run_position.py       one-command chain for one detector position
-  make_report.py        PDF geometry/simulation report
-  scan_qc.py            raw-scan QC / gridding (upstream, optional)
-tools/analysis/
-  analyse_hits.py       hits -> rate / transmission / opacity maps
-  transmission_ratio.py measured-data void search (needs its histogram inputs)
-  compare_baseline.py   E00 acceptance checks against the legacy reference
-configs/positions/      one JSON per detector position
-data/                   symlink into /data: geometry, reference, survey,
-                        measured, docs (see DATA.md; not in Git)
-runs/                   symlink into /data: experiment outputs (not in Git)
-experiments/            specs, run records (results.jsonl), reviews, logs, pids
-scripts/g4env.sh        puts Geant4 11.4.3 + toolchain on PATH
-```
-
-## Setup
+## Quick start
 
 ```bash
+uv sync                      # Python analysis environment
 source scripts/g4env.sh      # Geant4 11.4.3, CMake, gcc 15.3 from .g4env
-uv sync                      # numpy, scipy, matplotlib, uproot, pillow
-```
 
-`.g4env`, `data/` and `runs/` are symlinks into `/data` (gitignored); do not
-replace them with directories.
-
-## Build
-
-```bash
+# Build the Geant4 simulation and the geometry checker
 cmake -S sim -B build/sim -DCMAKE_BUILD_TYPE=Release
 cmake --build build/sim -j
 cmake -S tools/geometry/g4check -B build/g4check -DFULLCHAIN="$PWD/sim"
 cmake --build build/g4check -j
 ```
 
-## Baseline run (spec `experiments/specs/E00_migration_baseline.md`)
+Run Geant4 from the repository root: `terrain.cfg` resolves `mesh` relative
+to the config and its `output` path relative to the working directory.
 
-Run from the repository root; `<pos>` is `sw_stairs_15m_az61` or
-`deepest_floor_az281`.
+## Repo map
+
+- `sim/` — Geant4 C++17 application (FTFP_BERT): `megiddo_sim.cc`,
+  `include/`, `src/`, `macros/`.
+- `tools/` — Python analysis and utilities:
+  - `tools/analysis/` — hit/rate/transmission analysis, digitisation,
+    calibrated-rate and flux calibration, void detection, experiment analyses.
+  - `tools/geometry/` — LiDAR mesh -> Geant4 geometry, `g4check/` overlap and
+    ray checks, station rebasing and geometry report.
+  - `tools/report/` — status-report builder and `report_config.yaml`.
+  - `tools/surrogate/` — fast surrogate model for station response.
+  - `tools/survey/` — tunnel/station coverage, flux, opacity and survey tools.
+  - `tools/viewer/` — scene-viewer builder, studies and verification.
+- `scripts/` — environment and launchers: `run_*.sh` has one launcher per
+  experiment (S01, C01, E01–E04, E07; E04 has `run_e04_main.sh` and
+  `run_e04_r1.sh`), plus `g4env.sh`, `make_status_report.sh`, `launch_run.sh`.
+- `configs/` — detector position JSON (`positions/`), geometry and
+  digitisation configs.
+- `experiments/` — specs, run ledger `results.jsonl`, reviews, configs, logs
+  and agent logs.
+- `docs/` — methods, legacy review, generated status report (`status/`) and
+  references (`reference/`).
+- `reports/` — generated reports, figures and the scene viewer.
+- `tests/` — pytest suite.
+- `build/` — local CMake build tree (gitignored).
+- `WORKFLOWS/` — agent task procedures.
+- `PROMPTS/` — reusable focused agent prompts.
+
+## Status report
 
 ```bash
-POS=sw_stairs_15m_az61
-mkdir -p runs/E00_$POS/sim
-cp sim/macros/production.mac runs/E00_$POS/sim/run.mac
-
-# 200k muons through the rock
-build/sim/megiddo_sim data/geometry/$POS/terrain.cfg runs/E00_$POS/sim/run.mac \
-    -t 8 --out runs/E00_$POS/sim/megiddo_rock.root
-# open-sky reference (rock -> air)
-build/sim/megiddo_sim data/geometry/$POS/terrain.cfg runs/E00_$POS/sim/run.mac \
-    -t 8 --sky --emin 0.2 --out runs/E00_$POS/sim/sky.root
-# maps
-uv run python tools/analysis/analyse_hits.py runs/E00_$POS/sim/megiddo_rock.root \
-    --sky runs/E00_$POS/sim/sky.root --paths data/geometry/$POS/pathlength.npz \
-    -o runs/E00_$POS/muography_maps.png
-# geometry validation (tunnel + 92 bars)
-build/g4check/g4check data/geometry/$POS/terrain.cfg runs/E00_$POS/rays_g4.csv
-# acceptance comparison against data/reference/$POS/
-uv run python tools/analysis/compare_baseline.py --pos $POS
+bash scripts/make_status_report.sh
 ```
 
-The detector position is set in `configs/positions/<pos>.json`; regenerating
-the geometry from scratch additionally needs the raw LiDAR scan and
-`parameters.data`, which are not in this repository (see `DATA.md`).
+Writes `docs/status/status_report.html` and `docs/status/status_report.pdf`,
+appends a summary to `docs/status/GENERATION_LOG.md`, and reads its table and
+figure configuration from `tools/report/report_config.yaml`.
 
-## Conventions
+## Viewer
 
-Frame: detector envelope centre at (0,0,0), X east, Y north, Z up, metres;
-azimuth clockwise from north, zenith from vertical. Geant4 runs must be
-started from the repository root because `terrain.cfg`'s `output` path is
-relative to the working directory while `mesh` is relative to the config.
+Open `reports/scene_viewer.html` in a browser for the interactive scene and
+experiment viewer.
 
-## Working agreements
+## Where to start (agents)
 
-`CLAUDE.md` holds the always-loaded project rules; `WORKFLOWS/` the task
-procedures. Paper numbers must trace to records in
-`experiments/results.jsonl`.
+Read `CLAUDE.md` -> `HANDOFF.md` -> `RESEARCH_STATE.md` -> `EXPERIMENT_MAP.md`
+-> `DECISIONS.md`. Data provenance and checksums are in `DATA.md`.
+
+`data/`, `runs/` and `.g4env` are symlinks into `/data` (gitignored) and are
+not in Git. Some reference files under `docs/reference/` are private and
+gitignored.

@@ -322,7 +322,6 @@ def cover_check(box, terrain=None, tunnel=None, surface_margin=0.0):
     repository's cover definition (the sim's 26-direction check is stronger;
     for these near-vertical boxes the vertical distances dominate).
     """
-    import math as _m
     if terrain is None or tunnel is None:
         terrain, tunnel = load_meshes()
     # 8 corners in the box frame (yaw about Z, as the sim)

@@ -848,7 +848,7 @@ def tracks(rp, tr):
           f"[{inv['theta_deg']['min']:.2f},{inv['theta_deg']['max']:.2f}]")
     print(f"    formula check {inv['formula_check']}")
     for k, v in checks.items():
-        print(f"    {k}: slope(table)-slope(positions) rms {v["slope_table_minus_positions_rms"]:.4f}"
+        print(f"    {k}: slope(table)-slope(positions) rms {v['slope_table_minus_positions_rms']:.4f}"
               f", upper-position rms {v['upper_position_rms_cm']:.3f} cm")
     return inv
 

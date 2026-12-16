@@ -785,7 +785,7 @@ def tail_threshold(null_maxz, p=P_DETECT, min_tail=100, fit_frac=0.98):
     reported alongside; the empirical quantile is unbiased but rests on
     ~n*p toys.
     """
-    from scipy.stats import expon, kstest
+    from scipy.stats import kstest
     x = np.asarray(null_maxz, float)
     x = np.sort(x[np.isfinite(x)])
     n = len(x)
@@ -1241,7 +1241,7 @@ def expected_template(tpl_ref, tr, mask, edges, size_m, amplitude=None,
     """
     amp = float(amplitude) if amplitude is not None else csda_amplitude(size_m)
     cf = crossing_fraction(tr, mask, edges, size_m, z_void_m)
-    g, nc, nt = cf["g"], cf["n_cross"], cf["n_tot"]
+    g, _nc, nt = cf["g"], cf["n_cross"], cf["n_tot"]
     r0 = np.asarray(tpl_ref["r0"], float)
     dr = amp * r0 * g
     n_ct = max(cf["n_cross_total"], 1.0)

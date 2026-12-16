@@ -130,7 +130,7 @@ def stage_prep(args):
     # E06 siting envelope (clearance) check, re-derived from the meshes
     cfgp = os.path.join(ROOT, "configs/geometry/sw_stairs_15m_az61_full.cfg")
     cfg = read_cfg(cfgp)
-    terrain = Mesh(*read_tmesh(resolve_path(cfg, "mesh", cfgp)))
+    _terrain = Mesh(*read_tmesh(resolve_path(cfg, "mesh", cfgp)))
     tunnel = Mesh(*read_tmesh(resolve_path(cfg, "tunnel_mesh", cfgp)))
     raster = C.floor_raster(tunnel)
     wdist = C.wall_distance(raster)

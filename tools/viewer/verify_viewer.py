@@ -837,7 +837,7 @@ def experiment_checks(page):
     settle(page, 350)
     c01 = page.text_content("#expcard-C01") or ""
     need("OPEN QUESTION" in c01, "task 8: C01 badge missing")
-    need("plane-spacing" in c01, f"task 8: C01 open question not stated")
+    need("plane-spacing" in c01, "task 8: C01 open question not stated")
     need("0.86" in c01 and "0.2172" in c01, "task 8: C01 findings missing")
     print("task 8: C01 shows the open question (s = 0.86, awaiting plane spacing)")
 

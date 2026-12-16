@@ -41,7 +41,6 @@ is deliberately not tuned to the measured data: mismatches are reported.
 
 from __future__ import annotations
 
-import json
 import math
 import os
 import re

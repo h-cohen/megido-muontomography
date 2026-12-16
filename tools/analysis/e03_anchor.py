@@ -893,7 +893,6 @@ def main(argv=None):
     from scipy.stats import chi2 as chi2dist
     chi2v = float(np.nansum(z[use] ** 2))
     dof = int(use.sum())
-    from statistics import NormalDist
     trip = {"n_bins": dof, "chi2": chi2v, "dof": dof,
             "chi2_per_dof": chi2v / max(dof, 1),
             "p_value": float(chi2dist.sf(chi2v, max(dof, 1))),

@@ -23,7 +23,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.colors import LogNorm
 
 import build_geometry as mg  # noqa: F401  (kept from the legacy module; unused)
 

@@ -23,9 +23,7 @@ from surrogate.geometry import (BoxVoid, Station, aperture_offsets,  # noqa: E40
                                 rock_opacity_map)
 from surrogate.kernel import (Kernel, build_kernel,  # noqa: E402
                               build_msc_kernel)
-from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
-                             predicted_reco_map, void_ratio_map,
-                             void_template)
+from surrogate.model import (StationOpacities, void_template)
 from surrogate.survival import csda_survival, fit_survival  # noqa: E402
 from survey.mesh import Mesh  # noqa: E402
 
@@ -114,7 +112,6 @@ def test_vertical_chord_equals_size():
 
 
 def test_zero_size_void_is_no_signal():
-    box = BoxVoid((0, 0, Z_VOID), (0.0, 0.0, 0.0), yaw_deg=61.0)
     rng = np.random.default_rng(3)
     o = rng.normal(size=(50, 3)) + np.array([0, 0, 0])
     u = rng.normal(size=(50, 3))

@@ -241,7 +241,7 @@ def test_build_tilt_station(tmp_path, tilt):
     off = -centre
     R = det_rotation(float(kv["det_azimuth_y_deg"]), tilt)
     got = read_bar_csv(str(out / "detector_bars.csv"))
-    ref = read_bar_csv(bars_csv)
+    _ref = read_bar_csv(bars_csv)
     worst = 0.0
     for bar in bars:
         cw = (bar_corners(bar) / 100.0 + off) @ R.T

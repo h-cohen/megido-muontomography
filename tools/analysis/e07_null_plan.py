@@ -34,7 +34,6 @@ No Geant4, no launch.  ~30 s (it loads only the union's E06 sky maps).
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import math
 import os
@@ -212,7 +211,6 @@ def main():
     args = ap.parse_args()
 
     from survey import coverage as cov
-    from survey import opacity as opx
     from surrogate.window import Window, window_flux_integral
 
     lay = json.load(open(args.layouts))
@@ -429,8 +427,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "null_plan.json"), "w") as f:
         json.dump(payload, f, indent=1)
-    log(f"wrote {os.path.relpath(os.path.join(args.out, 'null_plan.json'),
-                                 ROOT)}")
+    log(f"wrote {os.path.relpath(os.path.join(args.out, 'null_plan.json'), ROOT)}")
 
     # ---- station configs (position-config schema + tilt) -------------
     os.makedirs(args.configs, exist_ok=True)

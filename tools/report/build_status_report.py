@@ -5,14 +5,15 @@ Every number comes from a repository artifact through ``report_config.yaml``.
 A missing or stale artifact renders as ``PENDING``; the build never crashes on
 it.
 
-    uv run --with playwright python tools/report/build_status_report.py
+    uv run --with playwright==1.65.2 python tools/report/build_status_report.py
     uv run python tools/report/build_status_report.py --no-pdf
 
 Outputs (overwritten on every run):
     docs/status/status_report.html      self-contained (figures embedded)
-    docs/status/status_report.pdf       A4, <= 2 pages
-    docs/status/figures/*.png           four figures, one style
+    docs/status/status_report.pdf       A4, <= 2 pages (<= 3 with E07 figure)
+    docs/status/figures/*.png           four/five figures, one style
     docs/status/archive/status_<date>.{html,pdf}
+    docs/status/GENERATION_LOG.md       one summary line appended per build
 """
 
 from __future__ import annotations
@@ -200,6 +201,8 @@ class Resolver:
 
     def resolve(self, spec: dict):
         kind = spec["kind"]
+        if kind == "sum":
+            return sum(self.resolve(entry) for entry in spec["of"])
         rel = spec["path"]
         path = self._checked(rel, spec)
 
@@ -253,6 +256,8 @@ class Resolver:
         else:
             raise ValueError(f"unknown source kind {kind!r}")
 
+        if spec.get("length"):
+            value = len(value)
         if spec.get("scale") is not None:
             value = float(value) * float(spec["scale"])
         if spec.get("numeric"):
@@ -346,9 +351,12 @@ def _save(fig, path: Path) -> None:
     plt.close(fig)
 
 
-def _e03_tdet(res: Resolver, spec: dict, variant: str) -> dict[float, float]:
+def _e03_tdet(
+    res: Resolver, spec: dict, variant: str, d_frac: float | None = None
+) -> dict[float, float]:
     """T_det(L) curve [days] for one E03 atlas slice and variant."""
     curve: dict[float, float] = {}
+    target_d_frac = float(spec["d_frac"] if d_frac is None else d_frac)
     for row in res.csv_rows(spec["artifact"]):
         if row.get("channel") != spec["channel"]:
             continue
@@ -358,7 +366,7 @@ def _e03_tdet(res: Resolver, spec: dict, variant: str) -> dict[float, float]:
             continue
         if abs(float(row["alpha_deg"]) - spec["alpha_deg"]) > 1e-6:
             continue
-        if abs(float(row["d_frac"]) - spec["d_frac"]) > 1e-6:
+        if abs(float(row["d_frac"]) - target_d_frac) > 1e-6:
             continue
         if row.get("status") != "ok" or not _finite(row.get("value")):
             continue
@@ -406,6 +414,54 @@ def fig_size(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
         metrics["fig1_expo"] = expo
         metrics["fig1_band_pct"] = 100.0 * eps
 
+        # Match the grey "no systematics" curve to the E02 void depth fraction.
+        e02_depth = float(
+            _dotted(
+                res.json(spec["e02_void_artifact"]),
+                spec["e02_void_depth_field"],
+            )
+        )
+        by_d_frac: dict[float, list[float]] = defaultdict(list)
+        for row in res.csv_rows(spec["artifact"]):
+            if row.get("channel") != spec["channel"]:
+                continue
+            if row.get("metric") != spec["metric"]:
+                continue
+            if abs(float(row["alpha_deg"]) - float(spec["alpha_deg"])) > 1e-6:
+                continue
+            if row.get("status") != "ok" or not _finite(row.get("D_m")):
+                continue
+            by_d_frac[float(row["d_frac"])].append(float(row["D_m"]))
+        if not by_d_frac:
+            raise Pending("no E03 depth grid to match the E02 void")
+        d_frac_nosys, matched_depth = min(
+            (
+                (d_frac, statistics.median(depths))
+                for d_frac, depths in by_d_frac.items()
+            ),
+            key=lambda item: abs(item[1] - e02_depth),
+        )
+        if abs(matched_depth - e02_depth) > 1.0:
+            raise Pending(
+                f"no E03 depth fraction matches E02 depth {e02_depth:.2f} m"
+            )
+        nosys = _e03_tdet(
+            res, spec, spec["variant_nosys"], d_frac=d_frac_nosys
+        )
+        if len(nosys) < 2:
+            raise Pending("no-systematics E03 curve missing")
+        metrics["fig1_nosys_d_frac"] = d_frac_nosys
+        if abs(d_frac_nosys - 0.5) > 1e-6:
+            metrics["fig1_nosys_note"] = (
+                f"E02 void sits at D/D_rock = {d_frac_nosys:.3f} (not 0.50); "
+                "the grey curve uses that depth"
+            )
+        else:
+            metrics["fig1_nosys_note"] = (
+                f"E02 void sits at D/D_rock = {d_frac_nosys:.3f}; "
+                "the grey curve uses that depth"
+            )
+
         t_lo = max(float(spec["t_min_d"]), min(central.values()))
         t_hi = min(float(spec["t_max_d"]), max(central.values()))
         if t_hi <= t_lo:
@@ -437,41 +493,50 @@ def fig_size(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
             "-",
             color=C_STAT,
             linewidth=1.5,
-            label="targeted 3σ L_min (S01 scale applied)",
+            label="fast model, realistic rock errors",
+        )
+
+        curve_nosys = np.array([_invert_curve(nosys, t) for t in t_days], float)
+        keep_n = np.isfinite(curve_nosys)
+        if not keep_n.any():
+            raise Pending("cannot invert the no-systematics curve")
+        ax.plot(
+            t_days[keep_n],
+            curve_nosys[keep_n],
+            "--",
+            color="#6f7d8a",
+            linewidth=0.9,
+            label="fast model, perfect rock",
+            zorder=3,
         )
 
         block = _dotted(res.json(spec["e02_crosscheck"]["artifact"]),
                         spec["e02_crosscheck"]["field"])
-        xs, ys, ylo, yhi, ratios = [], [], [], [], []
+        xs, ys, ratios = [], [], []
         for label, item in block.items():
             if not _finite(item.get("min_L_m")):
                 continue
             days = _exposure_days(label)
             length = float(item["min_L_m"])
-            bracket = item.get("bracket_m") or [length, length]
             xs.append(days)
             ys.append(length)
-            ylo.append(max(0.0, length - float(bracket[0])))
-            yhi.append(max(0.0, float(bracket[1]) - length))
-            model = _invert_curve(central, days)
+            model = _invert_curve(nosys, days)
             if model:
                 ratios.append(length / model)
         if xs:
-            ax.errorbar(
+            ax.plot(
                 xs,
                 ys,
-                yerr=[ylo, yhi],
-                fmt="o",
-                mfc="white",
-                mec=C_PROV,
-                ecolor=C_PROV,
-                elinewidth=0.9,
-                capsize=2,
-                markersize=4.4,
-                label="E02 Geant4 scan, σ_sys = 0 (bar = grid spacing)",
+                "o",
+                color=C_PROV,
+                markersize=5.2,
+                linestyle="none",
+                zorder=4,
+                label="Geant4, perfect rock",
             )
         if ratios:
             metrics["fig1_xcheck"] = f"{min(ratios):.1f}–{max(ratios):.1f}×"
+            metrics["fig1_nosys_ratios"] = ratios
 
         ax.set_xscale("log")
         ax.set_xticks(spec["xticks"])
@@ -892,6 +957,167 @@ def fig_model(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
     return metrics
 
 
+def fig_stations(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
+    metrics: dict = {}
+    fig, ax = _axes()
+    ax.set_title(spec["title"], loc="left")
+    try:
+        block = res.json(spec["artifact"])
+        stations = []
+        for entry in block.get("stations", []):
+            reco = entry.get("reco") or {}
+            chi2 = reco.get("chi2_per_dof_at_k")
+            if not _finite(chi2):
+                continue
+            frame = entry.get("frame") or {}
+            region = entry.get("region") or {}
+            overburden = entry.get("overburden") or {}
+            frac = region.get("frac_bins_out_valid")
+            if not _finite(frac):
+                frac = overburden.get("frac_bins_outside_s_v2_in_region")
+            p_value = reco.get("p_value_at_k")
+            stations.append(
+                {
+                    "name": str(entry.get("station", "?")),
+                    "chi2": float(chi2),
+                    "tilt": float(frame.get("tilt_deg", 0.0)),
+                    "frac_out": float(frac) if _finite(frac) else float("nan"),
+                    "p": float(p_value) if _finite(p_value) else None,
+                }
+            )
+        if not stations:
+            raise Pending("no station closure entries")
+
+        chi_max = float(spec["chi2_max_agree"])
+        passing = [s for s in stations if s["chi2"] <= chi_max]
+        failing = [s for s in stations if s["chi2"] > chi_max]
+        if not passing:
+            raise Pending("no station agrees with the fast model")
+        values["e07_stations_pass"] = len(passing)
+        values["e07_stations_total"] = len(stations)
+        values["e07_chi2_min"] = min(s["chi2"] for s in passing)
+        values["e07_chi2_max"] = max(s["chi2"] for s in passing)
+        if all(s["p"] is not None for s in passing):
+            n_sig = sum(1 for s in passing if s["p"] < 0.05)
+            values["e07_p_sig"] = f"{n_sig}/{len(stations)}"
+        else:
+            values["e07_p_sig"] = "PENDING"
+        metrics.update(values)
+
+        for group, label, color, marker in (
+            (
+                [s for s in stations if s["tilt"] == 0.0],
+                "untilted",
+                C_STAT,
+                "o",
+            ),
+            (
+                [s for s in stations if s["tilt"] != 0.0],
+                "tilted (±45°)",
+                C_PROV,
+                "s",
+            ),
+        ):
+            xs = [stations.index(s) for s in group]
+            if not xs:
+                continue
+            ax.plot(
+                xs,
+                [s["chi2"] for s in group],
+                marker,
+                color=color,
+                markersize=5.6,
+                linestyle="none",
+                label=label,
+                zorder=3,
+            )
+        ax.axhline(
+            1.0,
+            color="#333333",
+            linestyle="--",
+            linewidth=0.9,
+            label="χ²/dof = 1",
+            zorder=1,
+        )
+
+        chi_values = [s["chi2"] for s in stations]
+        low, high = min(chi_values), max(chi_values)
+        ax.set_yscale("log")
+        ax.set_ylim(max(0.6, low * 0.7), high * 4.0)
+        xs = list(range(len(stations)))
+        ax.set_xticks(xs)
+        ax.set_xticklabels(
+            [s["name"] for s in stations],
+            rotation=32,
+            ha="right",
+            rotation_mode="anchor",
+        )
+        ax.set_xlim(-0.6, len(stations) - 0.4)
+        ax.set_xlabel(spec["xlabel"])
+        ax.set_ylabel(spec["ylabel"])
+
+        for station in failing:
+            index = stations.index(station)
+            ax.plot(
+                [index],
+                [station["chi2"]],
+                "o",
+                markerfacecolor="none",
+                markeredgecolor="#8a2a1c",
+                markersize=8.4,
+                markeredgewidth=0.9,
+                linestyle="none",
+                zorder=4,
+            )
+            frac = station["frac_out"]
+            if _finite(frac) and frac > 0:
+                reason = (
+                    "outside the fitted rock-thickness range "
+                    f"({100.0 * frac:.0f} % of bins)"
+                )
+            else:
+                reason = f"χ²/dof above {chi_max:g}"
+            ax.annotate(
+                f"{station['name']} fails:\n{reason}",
+                (index, station["chi2"]),
+                textcoords="offset points",
+                xytext=(9, 5),
+                ha="left",
+                va="bottom",
+                fontsize=5.9,
+                color="#8a2a1c",
+                arrowprops={"arrowstyle": "-", "color": "#8a2a1c", "lw": 0.6},
+            )
+        for station in stations:
+            index = stations.index(station)
+            p = station["p"]
+            if p is None:
+                label = "p=PENDING"
+            elif p <= 0:
+                label = "p=0"
+            elif p < 1e-3:
+                label = f"p={p:.1e}"
+            elif p < 0.01:
+                label = f"p={p:.3f}"
+            else:
+                label = f"p={p:.2f}"
+            ax.annotate(
+                label,
+                (index, station["chi2"]),
+                textcoords="offset points",
+                xytext=(0, 7 if station not in failing else -13),
+                ha="center",
+                va="bottom" if station not in failing else "top",
+                fontsize=5.4,
+                color="#8a2a1c" if station in failing else "#3c4c5e",
+            )
+        ax.legend(loc="upper right", handlelength=1.8)
+    except (Pending, OSError, KeyError, TypeError, ValueError) as exc:
+        _pending(ax, f"{spec['artifact']} — {exc}")
+    _save(fig, out)
+    return metrics
+
+
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
@@ -903,14 +1129,44 @@ def _as_list(value) -> list:
     return value if isinstance(value, list) else [value]
 
 
+def _latest_review_path(res: Resolver, rel: str) -> Path | None:
+    """Latest review round for a literal path or an ``_r*.md`` glob."""
+    path = res.path(rel)
+    if not any(ch in rel for ch in "*?["):
+        return path if path.exists() else None
+    matches = list(path.parent.glob(path.name))
+    if not matches:
+        return None
+
+    def round_key(item: Path) -> tuple[int, float, str]:
+        match = re.search(r"_r(\d+)\.md$", item.name)
+        return (
+            int(match.group(1)) if match else -1,
+            item.stat().st_mtime,
+            item.name,
+        )
+
+    return max(matches, key=round_key)
+
+
 def _status(row: dict, res: Resolver, values: dict) -> str:
+    for gate in _as_list(row.get("gate")):
+        res._checked(gate, {})
     spec = row.get("status_from")
     if not spec:
-        for gate in _as_list(row.get("gate")):
-            res._checked(gate, {})
         return str(row.get("status", "PENDING"))
 
     kind = spec["kind"]
+    if kind == "text_contains":
+        path = _latest_review_path(res, spec["path"])
+        if path is None:
+            return str(spec["false"])
+        try:
+            text = path.read_text()
+        except OSError:
+            return str(spec["false"])
+        return str(spec["true"]) if spec["pattern"] in text else str(spec["false"])
+
     if kind == "json_bool_all":
         checks = []
         for entry in spec["paths"]:
@@ -995,6 +1251,20 @@ def _git_commit() -> str:
         return "unknown"
 
 
+def _git_dirty() -> bool:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        return bool(result.stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def _b64_png(path: Path) -> str:
     return base64.b64encode(path.read_bytes()).decode("ascii")
 
@@ -1006,6 +1276,7 @@ BADGE_CLASS = {
     "RUNNING": "b-running",
     "OPEN": "b-open",
     "PENDING": "b-pending",
+    "PENDING REVIEW": "b-pending",
 }
 
 CSS = """
@@ -1131,7 +1402,7 @@ def _html(cfg: dict, values: dict, rows: list[dict], figures: list[dict],
 </header>
 
 <section>
-<h2>Data</h2>
+<h2>Data &amp; method</h2>
 {data_html}
 </section>
 
@@ -1254,6 +1525,7 @@ def build(
         "direction": fig_direction,
         "depth": fig_depth,
         "model": fig_model,
+        "stations": fig_stations,
     }
     for name, drawer in drawers.items():
         spec = figure_specs.get(name)
@@ -1265,6 +1537,8 @@ def build(
             exp for exp in required
             if allowed and statuses.get(exp, "PENDING") not in allowed
         ]
+        if blocked and spec.get("omit_when_blocked"):
+            continue
         try:
             if blocked:
                 fig, ax = _axes()
@@ -1304,19 +1578,32 @@ def build(
 
     now = datetime.now(timezone.utc)
     source_list = []
+    expanded: list[str] = []
+    root_path = Path(data_root)
     for rel in sorted(sources):
+        if any(ch in rel for ch in "*?["):
+            for match in sorted(root_path.glob(rel)):
+                try:
+                    expanded.append(str(match.relative_to(root_path)))
+                except ValueError:
+                    expanded.append(str(match))
+        else:
+            expanded.append(rel)
+    for rel in sorted(set(expanded)):
         path = Path(data_root) / rel
         if path.exists():
             stamp = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
             source_list.append({"path": rel, "mtime": stamp.strftime("%Y-%m-%d %H:%MZ")})
         else:
             source_list.append({"path": rel, "mtime": "missing"})
+    commit = _git_commit()
+    dirty = _git_dirty()
     provenance = {
         "generated": {
             "date": now.strftime("%Y-%m-%d"),
             "long": now.strftime("%Y-%m-%d %H:%M UTC"),
         },
-        "commit": _git_commit(),
+        "commit": commit,
         "sources": source_list,
     }
 
@@ -1326,14 +1613,54 @@ def build(
 
     # Dated archive copy; the live HTML is already self-contained.
     archive_stem = f"{meta['archive_stem']}_{now.strftime('%Y-%m-%d')}"
-    (archive_dir / f"{archive_stem}.html").write_text(page)
+    archive_html = archive_dir / f"{archive_stem}.html"
+    archive_pdf = archive_dir / f"{archive_stem}.pdf"
+    archive_html.write_text(page)
 
     pdf_path = out_dir / "status_report.pdf"
     pages = 0
     if make_pdf:
         _render_pdf(html_path, pdf_path)
         pages = _pdf_pages(pdf_path)
-        (archive_dir / f"{archive_stem}.pdf").write_bytes(pdf_path.read_bytes())
+        archive_pdf.write_bytes(pdf_path.read_bytes())
+
+    def display(path: Path) -> str:
+        try:
+            return str(Path(path).resolve().relative_to(ROOT.resolve()))
+        except ValueError:
+            return str(path)
+
+    outputs = [display(html_path)]
+    if make_pdf:
+        outputs.append(f"{display(pdf_path)} ({pages} pp)")
+    outputs.append(f"{display(archive_html)}")
+    if make_pdf:
+        outputs.append(display(archive_pdf))
+    outputs.append(f"{display(fig_dir)}/ ({len(figures)} figures)")
+
+    visible_ids = {row["id"] for row in visible}
+    included = ", ".join(
+        f"{row['id']}({row['_status']})" for row in rows if row["id"] in visible_ids
+    ) or "none"
+    excluded = ", ".join(
+        f"{row['id']}({row['_status']})" for row in rows if row["id"] not in visible_ids
+    ) or "none"
+    pending_text = "; ".join(
+        f"{key}: {reason}" for key, reason in pending.items()
+    ) or "none"
+    pending_text = pending_text.replace("\n", " ")
+    summary = (
+        f"- {now.strftime('%Y-%m-%d %H:%M UTC')} | commit {commit} | "
+        f"dirty: {'yes' if dirty else 'no'} | "
+        f"outputs: {', '.join(outputs)} | "
+        f"included: {included} | excluded: {excluded} | "
+        f"pending: {pending_text}"
+    )
+    log_path = out_dir / meta.get("log_file", "GENERATION_LOG.md")
+    if not log_path.exists():
+        log_path.write_text("# Generation log\n\n")
+    with log_path.open("a") as handle:
+        handle.write(summary + "\n")
 
     result = {
         "html": html_path,
@@ -1342,7 +1669,10 @@ def build(
         "pages": pages,
         "pending": pending,
         "sources": source_list,
-        "commit": provenance["commit"],
+        "commit": commit,
+        "dirty": dirty,
+        "summary": summary,
+        "log": log_path,
     }
     return result
 
@@ -1367,6 +1697,7 @@ def main(argv: list[str] | None = None) -> int:
         out_dir=args.out_dir,
         make_pdf=not args.no_pdf,
     )
+    print(result["summary"])
     if not args.quiet:
         print(f"HTML  {result['html']}")
         if result["pdf"]:
@@ -1378,9 +1709,9 @@ def main(argv: list[str] | None = None) -> int:
             print("PENDING:")
             for key, reason in result["pending"].items():
                 print(f"  - {key}: {reason}")
-    if result["pdf"] and result["pages"] > 2:
+    if result["pdf"] and result["pages"] > 3:
         print(
-            f"WARNING: PDF has {result['pages']} pages (target <= 2)",
+            f"WARNING: PDF has {result['pages']} pages (target <= 2, <= 3 with E07 figure)",
             file=sys.stderr,
         )
     return 0

@@ -185,7 +185,6 @@ class Experiments:
     # ----------------------------------------------------------- results
     def _e02_tdet(self) -> dict:
         rows = _load(E02 / "summary" / "T_det_table.json")
-        want = {("targeted", "Z3"): "targeted 3σ", ("blind", "50"): "blind 50 %"}
 
         def get(L, sigma, chan, lvl):
             for r in rows:

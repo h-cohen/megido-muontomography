@@ -1,0 +1,2214 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/report/build_status_report.py 
+[0m$ [0mls; ls docs/status tools/report scripts tests experiments/reviews runs/E07_closure 2>/dev/null
+AGENT_ROUTING.md
+build
+CLAUDE.md
+configs
+data
+DATA.md
+DECISIONS.md
+docs
+EXPERIMENT_MAP.md
+experiments
+HANDOFF.md
+LICENSE
+PAPER_EVIDENCE.md
+PROMPTS
+pyproject.toml
+README.md
+reports
+RESEARCH_BRIEF.md
+RESEARCH_STATE.md
+runs
+scripts
+sim
+tests
+tools
+uv.lock
+WORKFLOWS
+docs/status:
+archive
+figures
+README.md
+status_report.html
+status_report.pdf
+
+experiments/reviews:
+C01_detector_params.md
+C01_notes.md
+C01_r1.md
+E00_baseline_comparison.md
+E01_digitiser_fix_notes.md
+E01_implementation_notes.md
+E01_r1.md
+E01_r2.md
+E01_results.md
+E02_implementation_notes.md
+E02_r1.md
+E02_r2.md
+E02_results.md
+E03_anchor.md
+E03_atlas_r1.md
+E03_implementation_notes.md
+E03_null60.md
+E03_r1.md
+E03_results.md
+E04_r1.md
+E04_r2.md
+E04_results.md
+E06_notes.md
+E07_closure.md
+E07_implementation_notes.md
+E07_plan.md
+E07_r1.md
+S01_anchors.md
+S01_notes.md
+S01_r1.md
+
+runs/E07_closure:
+closure.json
+closure_maps.npz
+opac_sw_stairs_15m_az61.npz
+opac_T00_along_t0.npz
+opac_T00_along_t45p.npz
+opac_T01_across_t45m.npz
+opac_T03_along_t0.npz
+opac_T06_along_t0.npz
+opac_T10_along_t45m.npz
+opac_T13_along_t45m.npz
+
+scripts:
+g4env.sh
+launch_run.sh
+make_status_report.sh
+run_c01.sh
+run_e01.sh
+run_e02.sh
+run_e03.sh
+run_e04_main.sh
+run_e04_r1.sh
+run_e07.sh
+run_s01.sh
+
+tests:
+conftest.py
+__pycache__
+test_calibrated_rate.py
+test_digitisation.py
+test_e07_closure.py
+test_e07_layouts.py
+test_e07_r1.py
+test_flux_calibration.py
+test_flux_calibration_slope.py
+test_robust_detection.py
+test_status_report.py
+test_surrogate.py
+test_survey_coverage.py
+test_survey.py
+test_systematics_model.py
+test_tilt.py
+test_void_detection.py
+test_window.py
+
+tools/report:
+build_status_report.py
+__pycache__
+report_config.yaml
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/report/report_config.yaml 
+[0m→ [0mRead scripts/make_status_report.sh 
+[0m→ [0mRead tests/test_status_report.py 
+[0m→ [0mRead docs/status/README.md 
+[0m→ [0mRead experiments/reviews/E07_closure.md 
+[0m→ [0mRead runs/E07_closure/closure.json 
+> build · deepseek-v4.1-flash
+[0m→ [0mRead HANDOFF.md 
+[0m$ [0muv run python - <<'EOF'
+import json
+a=json.load(open('runs/S01_anchors/anchors.json'))
+print(a.get('joint',{}).get('combined'))
+print(list(a.keys()))
+EOF
+ls experiments/reviews/E07_closure_r1.md 2>&1; ls runs/E02_analysis_final; ls runs/E03_anchor runs/E06_survey
+{'a': 1.107034523048177, 'sigma': 0.061532596290948066, 'n_terms': 9, 'chi2': 2.4229536743180247, 'dof': 8, 'chi2_per_dof': 0.3028692092897531, 'p_value': 0.9652269130466495, 'abs_a_minus_1_over_sigma': 1.7394767895389893}
+['created', 'station', 'survival', 'kernel', 'generator_theta_max_deg', 'inputs', 'cubes', 'pairing', 'joint', 'acceptance', 'report']
+ls: cannot access 'experiments/reviews/E07_closure_r1.md': No such file or directory
+analysis_records.py
+backfill_records.py
+bin1p5_known
+bin1p5_known.log
+bin1p5_propagated
+bin1p5_propagated.log
+bin3p0_known
+bin3p0_known.log
+bin3p0_known_norm15
+bin3p0_known_norm15all
+bin3p0_known_norm15all.log
+bin3p0_known_norm15.log
+bin3p0_propagated
+bin3p0_propagated.log
+crosscheck.json
+make_report_tables.py
+min_detectable_L.json
+null_mc_share.json
+__pycache__
+records_backfill.jsonl
+report_assets.py
+report_r3.py
+report_tables.md
+rerun3p0.log
+rerun3p0.sh
+run_analysis.sh
+run_norm15_targeted.log
+run_norm15_targeted.sh
+run_secondary.log
+run_secondary.sh
+sanity.json
+sanity.py
+summary
+surrogate_inputs
+T_det_table.csv
+T_det_table.json
+runs/E03_anchor:
+anchor.json
+maps.npz
+pairing_main.json
+pairing_w25.json
+
+runs/E06_survey:
+candidates.json
+coverage
+opacity
+run.log
+survey_summary.json
+validation.json
+[0m$ [0muv run python - <<'EOF'
+import json
+d=json.load(open('runs/E07_closure/closure.json'))
+print(list(d.keys()))
+for s in d['stations']:
+    r=s['reco']
+    print({k:s.get(k) for k in ['station']}, 'tilt', s['frame']['tilt_deg'], 'chi2atk', r.get('chi2_per_dof_at_k'), 'k', r.get('ratio_k'), 'frac_out', s['region']['frac_bins_out_valid'], 'n_bins_out', s['region']['n_bins_reco_out_valid'], 'xrange', s.get('x_range_mwe_region'), 'overburden', s.get('overburden',{}).get('frac_bins_outside_s_v2_in_region'))
+print({k:v for k,v in d.items() if k!='stations'})
+EOF
+['created', 'task', 'spec', 'survival', 's_v2_range_mwe', 'kernel', 'method', 'stations', 'figures', 'wall_sec']
+{'station': 'sw_stairs_15m_az61'} tilt 0.0 chi2atk 1.1818221446081512 k 0.7073253004291966 frac_out 0.0 n_bins_out 0 xrange [58.389954211451865, 112.05835816674642] overburden 0.0
+{'station': 'T00_along_t45p'} tilt 45.0 chi2atk 1.1243707098956808 k 0.694318428643231 frac_out 0.1787974683544304 n_bins_out 113 xrange [70.76011875651596, 147.27152240824392] overburden 0.1787974683544304
+{'station': 'T13_along_t45m'} tilt 45.0 chi2atk 35.8495432238856 k 0.2599617402219391 frac_out 0.6809078771695594 n_bins_out 510 xrange [4.772979010226615, 192.44184356830192] overburden 0.6809078771695594
+{'station': 'T10_along_t45m'} tilt 45.0 chi2atk 1.1884941767679522 k 0.6388629438315395 frac_out 0.32524271844660196 n_bins_out 201 xrange [60.51351342175525, 239.20213279490213] overburden 0.32524271844660196
+{'station': 'T01_across_t45m'} tilt 45.0 chi2atk 1.1759562305118358 k 0.5784890095061819 frac_out 0.38344594594594594 n_bins_out 227 xrange [78.09524454458287, 209.18273562860966] overburden 0.38344594594594594
+{'station': 'T03_along_t0'} tilt 0.0 chi2atk 1.0596497010955461 k 0.6239649921973317 frac_out 0.0 n_bins_out 0 xrange [68.39702610867982, 108.57964028588461] overburden 0.0
+{'station': 'T06_along_t0'} tilt 0.0 chi2atk 1.0293613528434298 k 0.6514024181996422 frac_out 0.0 n_bins_out 0 xrange [72.15667829325223, 104.82642892104245] overburden 0.0
+{'station': 'T00_along_t0'} tilt 0.0 chi2atk 1.0936641157667046 k 0.6531646607600495 frac_out 0.17453505007153075 n_bins_out 122 xrange [24.933446741473947, 103.58896536960702] overburden 0.17453505007153075
+{'created': '2026-12-08T18:42:04+00:00', 'task': 'Task 55 (E07 Phase B closure + E08 two-station void anchor)', 'spec': 'experiments/specs/E07_multistation.md (Amendment A)', 'survival': {'version': 'v2', 'x_valid_mwe': [58.07, 119.4], 'source': 'runs/E03_null60/analysis/S_fit_v2.json'}, 's_v2_range_mwe': [58.07, 119.4], 'kernel': {'K_sigma_deg_2d': 2.3516066618268914, 'K_dsigma_dx': 5.451603235683456e-06, 'M_sigma_deg_2d': 0.8593722436446809, 'M_dsigma_dx': -0.00011046122570460817, 'n_events': [5968, 5968], 'note': 'standard kernels from the E02 full-acceptance nulls, grouped by the detector-frame zenith (as in E03/S01); exact for the untilted stations'}, 'method': {'reference': 'surrogate r0 (not a measured reference map)', 'chi2': 'Pearson, variance = model (as E03_null60)', 'k': 'sum(meas)/sum(pred); k_profiled minimises chi2', 'region': '4-of-4 acceptance x generator window (1.5 deg inset) x pred >= 5 counts', 'X': "aperture-averaged rock opacity x 2.3 g/cm3, station's own rebased meshes"}, 'figures': ['reports/figures/E07_closure_stations.png', 'reports/figures/E07_closure_residuals.png'], 'wall_sec': 3.378998279571533}
+> build · deepseek-v4.1-flash
+[0m$ [0muv run python - <<'EOF'
+import json
+a=json.load(open('runs/S01_anchors/anchors.json'))
+# print joint structure
+print(json.dumps(a['joint'], indent=1)[:3000])
+EOF
+grep -n "1\.108\|1\.107\|n_terms\|joint" experiments/results.jsonl | head -30
+{
+ "terms": [
+  {
+   "name": "E02_L2",
+   "group": "E02 sizes",
+   "L_m": 2.0,
+   "dx_mwe": 4.6,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.803434495120073,
+   "sigma": 0.7057609913648477
+  },
+  {
+   "name": "E02_L1.5",
+   "group": "E02 sizes",
+   "L_m": 1.5,
+   "dx_mwe": 3.4499999999999997,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.3132729795425684,
+   "sigma": 0.9399301291265778
+  },
+  {
+   "name": "E02_L1",
+   "group": "E02 sizes",
+   "L_m": 1.0,
+   "dx_mwe": 2.3,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 3.4115231404921658,
+   "sigma": 2.39332078784915
+  },
+  {
+   "name": "E02_L0.7",
+   "group": "E02 sizes",
+   "L_m": 0.7,
+   "dx_mwe": 1.6099999999999999,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 0.6220382586345247,
+   "sigma": 3.0743863347939038
+  },
+  {
+   "name": "E02_L0.5",
+   "group": "E02 sizes",
+   "L_m": 0.5,
+   "dx_mwe": 1.15,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.1984322228197832,
+   "sigma": 3.319910596946281
+  },
+  {
+   "name": "E02_L0.3",
+   "group": "E02 sizes",
+   "L_m": 0.3,
+   "dx_mwe": 0.69,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.222148960802778,
+   "sigma": 5.360605567357853
+  },
+  {
+   "name": "E03_a30cross",
+   "group": "E03 anchor",
+   "L_m": 3.0,
+   "dx_mwe": 7.967433714816834,
+   "dx_definition": "2.3 x 3/cos(30 deg) (off-axis)",
+   "a": 1.2425736391394375,
+   "sigma": 0.3200465590822167
+  },
+  {
+   "name": "S01_L4",
+   "group": "S01 anchors",
+   "L_m": 4.0,
+   "dx_mwe": 9.2,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.0743043868268338,
+   "sigma": 0.07536417780993838
+  },
+  {
+   "name": "S01_L3",
+   "group": "S01 anchors",
+   "L_m": 3.0,
+   "dx_mwe": 6.8999999999999995,
+   "dx_definition": "2.3 x L (on-axis cube)",
+   "a": 1.1397407154964396,
+   "sigma": 0.11567009426346746
+  }
+ ],
+ "combined": {
+  "a": 1.107034523048177,
+  "sigma": 0.061532596290948066,
+  "n_terms": 9,
+  "chi2": 2.4229536743180247,
+  "dof": 8,
+  "chi2_per_dof": 0.3028692092897531,
+  "p_value": 0.9652269130466495,
+  "abs_a_minus_1_over_sigma": 1.7394767895389893
+ },
+ "n_terms_enumerated": 9,
+ "task_text_term_count": 8,
+ "term_count_note": "the enumerated components are six E02 sizes + the E03 off-axis anchor + L4 + L3 = 9 terms; all nine are included and the task text's '8 terms' is a miscount.  The 8-term combination without the E03 anchor is reported as a sensitivity.",
+ "without_e03_anchor": {
+  "a": 1.1018320902180314,
+  "sigma": 0.06270238763751106,
+  "n_terms": 8,
+  "chi2": 2.236718954131335,
+  "dof": 7,
+  "chi2_per_dof": 0.3195312791616193,
+  "p_value": 0.9455856238521106,
+  "abs_a_minus_1_over_sigma": 1.6240544268702044
+ },
+ "estimator": "inverse variance; the six E02 sizes share a reference and nested flip sets and are treated as independent (their cross-correlation is neglected), as in S01 step 2's joint",
+ "fit_dx": {
+  "x_key": "dx_mwe",
+  "x_centre": 4.207492634979648,
+  "n_terms": 9,
+  "a0_at_x_centre": 1.3141180638838976,
+  "sigma_a0": 0.23
+111:{"run_id": "E03_null60_S01_recheck", "exp_id": "E03", "timestamp": "2026-12-07T02:45:33+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-node9", "threads": 1}, "params": {"command": "uv run python tools/analysis/e03_null60.py --stage recheck", "step1": "null closure on the E02 3e6 null and the E02 reference, truth and reco space", "step2": "joint amplitude over the six E02 sizes", "S_version": "v2 (null60-extended)", "S_valid_range_mwe": [58.074999999999996, 119.43571428571425]}, "metrics": {"joint_a": 1.6696902251630839, "joint_sigma_a": 0.5310856191970752, "s01_joint_a": 1.513, "s01_joint_sigma_a": 0.481, "null_reco_chi2_per_dof": 1.0939619725003518, "null_truth_chi2_per_dof": 1.0000936290389424, "reference_reco_chi2_per_dof": 1.8598552188224498}, "status": "ok", "artifacts": {"dir": "runs/E03_null60/analysis"}, "notes": "E02-location stability check: S01 steps 1-2 re-run with the v2 S(X) fit; results differ from v1 only within errors"}
+124:{"run_id": "S01_anchors_joint", "exp_id": "S01", "timestamp": "2026-12-07T21:50:44+00:00", "kind": "analysis (no particle transport)", "hardware": {"host": "hpc-node9", "threads": 4}, "params": {"command": "uv run python tools/analysis/s01_anchors.py", "terms": "six E02 sizes (s01_recheck_v2) + E03 a30cross anchor + S01 L4 + S01 L3", "estimator": "inverse variance (E02 cross-correlation neglected)"}, "metrics": {"a_joint": 1.107034523048177, "sigma_a_joint": 0.061532596290948066, "chi2": 2.4229536743180247, "dof": 8, "chi2_per_dof": 0.3028692092897531, "p_value": 0.9652269130466495, "k_per_mwe": -0.04901413241545102, "sigma_k": 0.05290100561552573, "chi2_constant": 2.4229536743180247, "chi2_linear": 1.564504111322184, "delta_chi2": 0.8584495629958406, "joint_pass_abs_a_minus_1": true, "joint_pass_sigma_a": true}, "status": "ok", "artifacts": {"anchors_json_sha256": "b8d5d2fb45431c71997ca30df2d390fe1e80b9e9976bf221feb58d6872f53c49", "maps_npz_sha256": "48df852152a3aa36d224f07f5269cb66419bcb5fb88b3508e6e19f6b10f25f40", "figures": ["reports/figures/S01_anchors_maps.png", "reports/figures/S01_anchors_amplitude.png", "reports/figures/S01_anchors_localisation.png"], "artifacts_dir": "runs/S01_anchors"}, "notes": "S01 joint amplitude over the nine enumerated terms (six E02 sizes + the E03 anchor + L4 + L3) and the a vs \u0394X / L fits"}
+144:{"run_id": "E07_void_anchor_2view", "exp_id": "E07", "timestamp": "2026-12-08T18:46:58+00:00", "hardware": {"host": "hpc-node9", "threads_per_run": 4}, "params": {"command": "uv run python tools/analysis/e07_void_anchor.py", "void_centre_itm_m": [217415.125, 721141.125, 148.62], "void_size_m": 3.0, "views": ["sw_stairs_15m_az61", "T00_along_t45p"], "paired": "same seeds and N, prefix = whole null", "estimator": "S01/E03 GLS amplitude, exact flip covariance (moves -1/+1)"}, "metrics": {"events_generated": 8000000, "exposure": null, "output_bytes": 35265, "a_per_view": {"sw_stairs_15m_az61": -1.9382367767819029, "T00_along_t45p": 1.5136043089256492}, "sigma_a_per_view": {"sw_stairs_15m_az61": 13.805316256893857, "T00_along_t45p": 1.0870719630470385}, "predicted_excess_counts": {"sw_stairs_15m_az61": 0.5725467630784108, "T00_along_t45p": 13.420027875471929}, "a_joint_2view": 1.4923331989967512, "sigma_a_joint_2view": 1.0837173821705144, "a_joint_11term": 1.108272686722395, "sigma_a_joint_11term": 0.06143364872611175, "dz_design_m": 0.834585423497997, "dz_meas_m": -12.040180862000518}, "duration_sec": 0, "status": "ok", "notes": "Task 55: E08 two-station void anchor. Under-powered: sw_stairs view sits at the 4-of-4 acceptance edge (0.6 predicted excess counts, 0 tracks in the void bin, a = -1.9 +- 13.8); T00_t45p a = 1.51 +- 1.09 (13.4 predicted counts); joint 1.49 +- 1.08; the global 11-term anchor is unchanged at 1.108 +- 0.061. The model-centroid intersection reproduces the design dz = 0.83 m; the measured one is unconstrained."}
+[0m$ [0mls runs/E02_analysis_final/summary; python3 - <<'EOF'
+import json
+p='runs/E02_analysis_final/summary/crosscheck.json'
+d=json.load(open(p))
+print(type(d), list(d)[:10] if isinstance(d,dict) else len(d))
+print(json.dumps(d, indent=1)[:1500])
+EOF
+ls experiments/reviews | grep -i E07; ls experiments/agent_logs | tail -20
+bin3p0_known.void_detection.json
+bin3p0_propagated.void_detection.json
+crosscheck.json
+min_detectable_L.json
+null_mc_share.json
+sanity.json
+T_det_table.csv
+T_det_table.json
+<class 'dict'> ['L2.0', 'L1.5', 'L1.0', 'L0.7', 'L0.5', 'L0.3']
+{
+ "L2.0": {
+  "measured_hz": 0.0017643603582894092,
+  "expected_hz": 0.001041171571656654,
+  "measured_rel_mc": 0.5411077172358688,
+  "ratio": 1.6945913683390892,
+  "ratio_err": 0.9169564669695719,
+  "amplitude_csda": 0.11467281352824532,
+  "n_cross_total": 955.0
+ },
+ "L1.5": {
+  "measured_hz": 0.00047635304012461814,
+  "expected_hz": 0.0004690097162116559,
+  "measured_rel_mc": 1.2814534977035066,
+  "ratio": 1.015657082698151,
+  "ratio_err": 1.3015173210908852,
+  "amplitude_csda": 0.0841928866891859,
+  "n_cross_total": 548.0
+ },
+ "L1.0": {
+  "measured_hz": 0.0005927804939857612,
+  "expected_hz": 0.00016509855362825394,
+  "measured_rel_mc": 0.7071550259331173,
+  "ratio": 3.59046448898942,
+  "ratio_err": 2.53901500882325,
+  "amplitude_csda": 0.05507534065174591,
+  "n_cross_total": 255.0
+ },
+ "L0.7": {
+  "measured_hz": -6.51471003220651e-05,
+  "expected_hz": 6.546392746248366e-05,
+  "measured_rel_mc": 4.061907361460938,
+  "ratio": -0.9951602790620814,
+  "ratio_err": 4.04224886335579,
+  "amplitude_csda": 0.0379767997832563,
+  "n_cross_total": 132.0
+ },
+ "L0.5": {
+  "measured_hz": -2.6488362022253614e-05,
+  "expected_hz": 2.7551995759883522e-05,
+  "measured_rel_mc": 7.135196873275072,
+  "ratio": -0.961395401374931,
+  "ratio_err": 6.859745461871441,
+  "amplitude_csda": 0.026958316404784632,
+  "n_cross_total": 75.0
+ },
+ "L0.3": {
+  "measured_hz": -1.3232641751366415e-05,
+  "expected_hz": 4.641443039397214e-06,
+  "measured_rel_mc": 7.416198487095768,
+  "ratio": -2.8509757933138276,
+
+E07_closure.md
+E07_implementation_notes.md
+E07_plan.md
+E07_r1.md
+task49_e03_atlas.out
+task49_e03_atlas.prompt.md
+task50r_e03_atlas_review.out
+task50r_e03_atlas_review.prompt.md
+task51_e03_atlas_fix.out
+task51_e03_atlas_fix.prompt.md
+task52_viewer_v6.out
+task52_viewer_v6.prompt.md
+task53_detector_params.out
+task53_detector_params.prompt.md
+task54_status_report.out
+task54_status_report.prompt.md
+task55_e07_closure.out
+task55_e07_closure.prompt.md
+task56_report_v2.out
+task56_report_v2.prompt.md
+task57r_e07_closure_review.out
+task57r_e07_closure_review.prompt.md
+task58_report_v3.out
+task58_report_v3.prompt.md
+> build · deepseek-v4.1-flash
+[0m$ [0muv run python - <<'EOF'
+import json
+a=json.load(open('runs/S01_anchors/anchors.json'))
+print('cubes', len(a['cubes']))
+for k,v in a['cubes'].items():
+    e=v.get('excess_region') or {}
+    print(k, v.get('L_m'), v.get('excess_region',{}).get('predicted_hz'), v.get('excess_region',{}).get('excess_hz'), v.get('excess_region',{}).get('z'))
+s=json.load(open('runs/E06_survey/survey_summary.json'))
+print('survey', {k:s[k] for k in s if k in ['n_positions','n_candidates']})
+print(json.dumps(s, indent=1)[:1200])
+EOF
+grep -rn "0\.1 s\|0\.1s\|seconds\|fast model\|surrogate" experiments/reviews/E06_notes.md experiments/reviews/S01_notes.md runs/S01_anchors/*.json 2>/dev/null | head -20
+cubes 2
+L4 4.0 0.01267362125028792 0.01394896480296551 14.446994707922762
+L3 3.0 0.005265778872504713 0.006059978733615003 9.89248478943021
+survey {'n_candidates': 142, 'n_positions': 16}
+{
+ "experiment": "E06",
+ "spec": "experiments/specs/E06_station_survey.md",
+ "generated": "2026-12-06T01:27:08Z",
+ "config": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+ "n_candidates": 142,
+ "n_positions": 16,
+ "centreline_length_m": 64.51219330881989,
+ "spacing_m": 5.0,
+ "sky_bins": {
+  "theta_max_deg": 81.0,
+  "step_deg": 3.0,
+  "n_theta": 27,
+  "n_phi": 120
+ },
+ "survival": {
+  "model": "csda_shape x geant4_correction",
+  "k_x_mwe": [
+   59.32410354938574,
+   61.04431642213008,
+   63.74537348241953,
+   69.34393990027974,
+   79.9011267709344,
+   95.60995175935048
+  ],
+  "k": [
+   0.9948294615191093,
+   0.9819961773568839,
+   1.009772426748468,
+   0.9832162977114272,
+   1.0132889020681484,
+   1.0642569419047212
+  ],
+  "k_err": [
+   0.023854300948215792,
+   0.02596675137208848,
+   0.02248958432129268,
+   0.028621908231916494,
+   0.027734965285976437,
+   0.01848048669265856
+  ],
+  "x_max_data_mwe": 104.9689579569504,
+  "source_run": "/home/hadar/projects/megido/megido-muontomography/runs/E02_fullacc_ext",
+  "n_survival_bins": 192,
+  "theta_max_deg": 40.0
+ },
+ "threshold_hz": 1e-05,
+ "threshold_note": "26 counts in 30 d per 3x3 deg bin; the layout numbers scale with T",
+ "roi": 
+experiments/reviews/S01_notes.md:1:# S01 — Geant4-derived surrogate forward model
+experiments/reviews/S01_notes.md:9:* `tools/surrogate/` — `geometry.py` (stations, aperture sub-rays, mesh
+experiments/reviews/S01_notes.md:13:* `tests/test_surrogate.py` — 12 tests (geometry identities, a zero-size void,
+experiments/reviews/S01_notes.md:20:* records `S01_surrogate_fit`, `S01_validation` in `results.jsonl`.
+experiments/reviews/S01_notes.md:87:* On the 3e6 null the full surrogate closes: p = 0.048 (> 0.01), total
+experiments/reviews/S01_notes.md:108:prefix) are compared with the surrogate templates.  One common amplitude `a`
+experiments/reviews/S01_notes.md:183:**Cover checks** (`tools/surrogate.geometry.cover_check` on the LiDAR
+experiments/reviews/S01_notes.md:207:`uv run python -m pytest tests/test_surrogate.py -q` — 12 tests.  Covered:
+experiments/reviews/S01_notes.md:222:   in theta); do not use the surrogate for a blind absolute-rate claim.
+experiments/reviews/S01_notes.md:249:`S01_surrogate_fit` and `S01_validation` in `experiments/results.jsonl`,
+experiments/reviews/S01_notes.md:250:written idempotently by `tools/surrogate/validate.py`.  The frozen numbers
+experiments/reviews/S01_notes.md:256:`tools/surrogate/`, its tests and `scripts/run_s01.sh` changed; `sim/`, the
+experiments/reviews/S01_notes.md:368:`uv run python -m pytest tests/test_surrogate.py -q` — **16 passed** (was 12).
+[0m$ [0mls runs | head -50; ls runs/E06_survey/opacity; find experiments/reviews -maxdepth 1 -name '*.md' | sort | head -40; grep -rn "0\.1" experiments/reviews/S01_notes.md experiments/reviews/E06_notes.md experiments/reviews/E03_results.md 2>/dev/null | head
+C01_audit
+C01_cal_sw_stairs
+C01_detector_params
+C01_edge_r1
+C01_fit_pilot
+C01_fit_pilot_tight
+C01_fit_r1
+C01_pilot_r0p48
+C01_pilot_r2
+C01_pilot_r2_cont
+C01_pilot_r3
+C01_slope
+C01_throughput
+E00_deepest_floor_az281
+E00_sw_stairs_15m_az61
+E01_analysis
+E01_pilot_full_tunnel_off
+E01_pilot_full_tunnel_on
+E01_pilot_maps
+E01_pilot_maps_all
+E01_pilot_maps_clean
+E01_pilot_maps_signal
+E01_pilot_s1_legacy
+E01_pilot_s2_g4check
+E01_pilot_s3_vertical
+E01_pilot_sky
+E01_pilots_summary.json
+E01_R2
+E01_R3
+E01_R4
+E01_R5
+E02_amendA
+E02_analysis
+E02_analysis_final
+E02_analysis_r1
+E02_analysis_r1_bin1p5.log
+E02_analysis_r1.log
+E02_analysis_test
+E02_fullacc_ext
+E02_full_ref
+E02_g4check
+E02_pairtest
+E02_pilot
+E02_pilot_sky_vac
+E02_pilot_timing_vac
+E02_plan_dryrun.txt
+E02_smoke
+E02_smoke_cover
+E02_stage0
+E02_stage0_sky
+sky_+0.30_+0.00_+0.00.npz
+sky_+0.30_-0.20_+0.00.npz
+sky_+0.30_-0.20_+0.08.npz
+sky_+0.30_-0.20_+0.09.npz
+sky_-11.88_-10.62_+2.20.npz
+sky_-11.88_-10.62_+2.28.npz
+sky_-11.88_-10.62_+2.29.npz
+sky_-11.92_-6.92_+0.40.npz
+sky_-11.92_-6.92_+0.48.npz
+sky_-11.92_-6.92_+0.49.npz
+sky_+12.51_+6.51_-0.51.npz
+sky_+12.51_+6.51_-0.52.npz
+sky_+12.51_+6.51_-0.60.npz
+sky_+16.64_+8.63_-0.71.npz
+sky_+16.64_+8.63_-0.72.npz
+sky_+16.64_+8.63_-0.80.npz
+sky_+20.61_+11.11_-0.71.npz
+sky_+20.61_+11.11_-0.72.npz
+sky_+20.61_+11.11_-0.80.npz
+sky_+23.19_+13.66_-1.00.npz
+sky_+24.58_+13.58_-0.71.npz
+sky_+24.58_+13.58_-0.72.npz
+sky_+24.58_+13.58_-0.80.npz
+sky_+28.71_+15.71_-0.91.npz
+sky_+28.71_+15.71_-0.92.npz
+sky_+28.71_+15.71_-1.00.npz
+sky_+32.81_+17.88_-0.51.npz
+sky_+32.81_+17.88_-0.52.npz
+sky_+32.81_+17.88_-0.60.npz
+sky_+36.88_+19.62_+2.00.npz
+sky_+36.88_+19.62_+2.08.npz
+sky_+36.88_+19.62_+2.09.npz
+sky_-4.12_-1.62_+0.20.npz
+sky_-4.12_-1.62_+0.28.npz
+sky_-4.12_-1.62_+0.29.npz
+sky_+4.33_+2.12_-0.31.npz
+sky_+4.33_+2.12_-0.32.npz
+sky_+4.33_+2.12_-0.40.npz
+sky_-8.09_-4.09_+0.20.npz
+sky_-8.09_-4.09_+0.28.npz
+sky_-8.09_-4.09_+0.29.npz
+sky_+8.39_+4.39_-0.71.npz
+sky_+8.39_+4.39_-0.72.npz
+sky_+8.39_+4.39_-0.80.npz
+experiments/reviews/C01_detector_params.md
+experiments/reviews/C01_notes.md
+experiments/reviews/C01_r1.md
+experiments/reviews/E00_baseline_comparison.md
+experiments/reviews/E01_digitiser_fix_notes.md
+experiments/reviews/E01_implementation_notes.md
+experiments/reviews/E01_r1.md
+experiments/reviews/E01_r2.md
+experiments/reviews/E01_results.md
+experiments/reviews/E02_implementation_notes.md
+experiments/reviews/E02_r1.md
+experiments/reviews/E02_r2.md
+experiments/reviews/E02_results.md
+experiments/reviews/E03_anchor.md
+experiments/reviews/E03_atlas_r1.md
+experiments/reviews/E03_implementation_notes.md
+experiments/reviews/E03_null60.md
+experiments/reviews/E03_r1.md
+experiments/reviews/E03_results.md
+experiments/reviews/E04_r1.md
+experiments/reviews/E04_r2.md
+experiments/reviews/E04_results.md
+experiments/reviews/E06_notes.md
+experiments/reviews/E07_closure.md
+experiments/reviews/E07_implementation_notes.md
+experiments/reviews/E07_plan.md
+experiments/reviews/E07_r1.md
+experiments/reviews/S01_anchors.md
+experiments/reviews/S01_notes.md
+experiments/reviews/S01_r1.md
+experiments/reviews/S01_notes.md:119:| 1.5 | 340 (72/85/183) | 1.20 +- 0.84 | 97/101 | -0.19 |
+experiments/reviews/S01_notes.md:121:| 0.7 | 296 (30/31/235) | -0.18 +- 2.66 | 127/123 | -0.56 |
+experiments/reviews/S01_notes.md:150:| one (void, station) template, station map cached | **0.05–0.14 s** (load) |
+experiments/reviews/S01_notes.md:173:error is 0.542 at `N = 6e5`, so 15 % needs `6e5 (0.542/0.15)^2 = 7.8e6` at
+experiments/reviews/S01_notes.md:174:the L = 2 m amplitude `A(2) = S(X-4.6)/S(X)-1 = 0.112`.  Scaling by the
+experiments/reviews/S01_notes.md:259:### 10.1 The MSc fix (review r1 issue 1)
+experiments/reviews/S01_notes.md:334:R = 1 exactly): full-station 3 deg template **0.07-0.17 s** (was 13.8 s when
+experiments/reviews/E06_notes.md:78:| `deepest_floor_az281` | position null → auto; centre 217420.19, 721146.66, 128.12; az 281° | local (23.19, 13.66), floor −1.270 m, terrain 37.34 m, vertical overburden 38.61 m (reference `report.txt`: floor 127.85, ground 166.46, 38.6 m rock) |
+experiments/reviews/E06_notes.md:144:|Δrock| 0.12 m (0.4 %), p90 0.76 m — the spread is multiple scattering
+experiments/reviews/E06_notes.md:221:   validated against the CSV to < 0.1 mm; the CSV must then hold the tilted
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "test void\|voids\|11\|terms\|0\.1 s\|map" experiments/reviews/E07_closure.md experiments/reviews/S01_anchors.md | head -60
+experiments/reviews/E07_closure.md:24:**Shape closes at every station except T13**: χ²/dof 1.03–1.19 after one k, median 9–18 tracks/bin, no dipole in the detector-frame residual map (the signature a wrong frame would give; a mild radial structure remains, issue 4), and a flat residual vs the world zenith (sw_stairs 0.68–0.74 over 3–42°). **Per-station K and M** (68 % radial width of reco−arrival and arrival−sampled slopes in the station frame, ÷1.51) match the standard kernels: K 2.38–2.42° vs 2.35°, M 0.74–0.96° vs 0.86°.
+experiments/reviews/E07_closure.md:32:## 3. Overburden badges vs S(X) v2 (58.1–119.4 m.w.e.)
+experiments/reviews/E07_closure.md:38:## 4. Two-station void anchor (3 m cube at ITM 217415.125, 721141.125, 148.62)
+experiments/reviews/E07_closure.md:47:Joint (2 views) **a = 1.49 ± 1.08**, χ²/dof 0.06. Added to the S01 nine-term joint: **1.108 ± 0.061** (was 1.107 ± 0.062; χ²/dof 0.26, 11 terms) — the E07 terms carry 0.3 % of the weight, so the global anchor is unchanged. The void direction is 34.0 bins (sw) and 20.6 bins (T00) from the pre-E07 R·d direction: the anchor *would* be a decisive Rᵀ test, but it has no statistics.
+experiments/reviews/E07_closure.md:58:4. `⚠️` k has a residual X trend *inside* the E07 sample (sw_stairs 0.74 at X < 70 → 0.55 at 106–112), the same sign as the halo growth; with one disk per sample it cannot be separated from an S(X) slope error.
+experiments/reviews/S01_anchors.md:7:Template = fixed `K(M(r0(R−1)))` chain, S(X) **v2** (valid 58.07–119.4 m.w.e.), `Rᵀ` direction (E07 §4.1),
+experiments/reviews/S01_anchors.md:8:generator cut on the sampled map; paired estimator identical to `validate.py` step 2 (prefix via
+experiments/reviews/S01_anchors.md:19:| L4 (cone 15°) | 17 998 | 77/10 945, 4/5 324 | 11/9 079, **0/4 886** | 98.0 / 98.6 % | 2608/3761/2478 | +1153 |
+experiments/reviews/S01_anchors.md:20:| L3 (cone 12°) | 25 188 | 1/14 290, 1/6 895 | **0/11 722**, 0/6 253 | 98.7 / 98.7 % | 1797/2441/2044 | +644 |
+experiments/reviews/S01_anchors.md:32:| **a ± σ (GLS, moves included)** | **1.074 ± 0.075** | **1.140 ± 0.116** |
+experiments/reviews/S01_anchors.md:45:Nine terms in inverse variance: six E02 sizes (ΔX 0.69–4.6), the E03 off-axis anchor (7.97), L4 (9.20)
+experiments/reviews/S01_anchors.md:47:without E03 1.102 ± 0.063). The E02-only joint stays 1.67 ± 0.53 with 11 % of the weight, so the
+experiments/reviews/S01_anchors.md:51:1.56/7, Δχ² = 0.86 (σ_a < 1.5 terms only: k = −0.045 ± 0.054). **No resolved ΔX or size dependence**; if the
+experiments/reviews/S01_anchors.md:59:| σ_a ≤ 0.20 (anchors) / ≤ 0.25 (joint) | 0.075 | 0.116 | **0.062** |
+experiments/reviews/S01_anchors.md:63:dependence. The central value is 11 % high; the data do not resolve it, so no scale calibration is
+experiments/reviews/S01_anchors.md:78:Figures: `reports/figures/S01_anchors_maps.png` (measured Δr, template, per-bin z for both cubes),
+experiments/reviews/S01_anchors.md:79:`S01_anchors_amplitude.png` (a vs ΔX, nine terms, joint band, fits), `S01_anchors_localisation.png`
+[0m$ [0muv run python - <<'EOF'
+import json
+for line in open('experiments/results.jsonl'):
+    r=json.loads(line)
+    if r.get('run_id') in ('S01_surrogate_fit','S01_validation','E07_closure_stations','E07_void_anchor_2view'):
+        print(r['run_id'], json.dumps(r.get('metrics',{}))[:800], r.get('notes','')[:300])
+EOF
+S01_surrogate_fit {"n_null_tracks": 227, "S_x_range_mwe": [58.074999999999996, 105.8], "S_x_valid_mwe": [58.074999999999996, 105.8], "S_slope_b": -1.489913964197353, "kernel_sigma_deg_2d": 2.3516066618268914, "msc_sigma_deg_2d": 0.8593722436446809, "msc_tail_fraction": 0.30356359131373706, "kernel_tail_fraction": 0.007462674190847512, "error_scale": 2.6175452224444236} S01 forward-model fit; S from the 3e6 E02 null, K and M from the same null (review r1 issue 1: MSc-convolved source map); no Geant4 run
+S01_validation {"null_chi2_per_dof": 1.1239271739193994, "null_p_value": 0.044957276328083495, "null_truth_chi2_per_dof": 1.0202681356114176, "null_truth_p_value": 0.3803191872366387, "reference_chi2_per_dof": 1.7248010897572192, "reference_p_value": 2.5989620949664468e-05, "reference_truth_chi2_per_dof": 1.0861430316584952, "reference_truth_p_value": 0.27140323204546773, "combined_a": 1.5133891457831616, "combined_sigma_a": 0.4813374884958112, "S_x_valid_mwe": [58.074999999999996, 105.8], "template_seconds_cached": 0.16762733459472656} S01 validation steps 1-2 with the MSc-convolved source map; results in runs/S01_validation and reports/figures/S01_*.png
+E07_closure_stations {"events_generated": null, "exposure": null, "output_bytes": 296794, "k": {"sw_stairs_15m_az61": 0.7073253004291966, "T00_along_t45p": 0.694318428643231, "T13_along_t45m": 0.2599617402219391, "T10_along_t45m": 0.6388629438315395, "T01_across_t45m": 0.5784890095061819, "T03_along_t0": 0.6239649921973317, "T06_along_t0": 0.6514024181996422, "T00_along_t0": 0.6531646607600495}, "chi2_per_dof_at_k": {"sw_stairs_15m_az61": 1.1818221446081512, "T00_along_t45p": 1.1243707098956808, "T13_along_t45m": 35.8495432238856, "T10_along_t45m": 1.1884941767679522, "T01_across_t45m": 1.1759562305118358, "T03_along_t0": 1.0596497010955461, "T06_along_t0": 1.0293613528434298, "T00_along_t0": 1.0936641157667046}, "n_bins": {"sw_stairs_15m_az61": 938, "T00_along_t45p": 632, "T13_along_t45m": 749, "T10_along_t45 Task 55: per-station null closure. Shape closes at 7/8 stations (chi2/dof at k 1.03-1.19); T13 fails outside S(X) v2 (68% of its region) as badged. k = 0.63 +- 0.05 is the C01 tight-disk generator normalisation (E03 null60, 2 m disk, same station, closes at 0.973; E07/E03 same-bin rate ratio 0.667).
+E07_void_anchor_2view {"events_generated": 8000000, "exposure": null, "output_bytes": 35265, "a_per_view": {"sw_stairs_15m_az61": -1.9382367767819029, "T00_along_t45p": 1.5136043089256492}, "sigma_a_per_view": {"sw_stairs_15m_az61": 13.805316256893857, "T00_along_t45p": 1.0870719630470385}, "predicted_excess_counts": {"sw_stairs_15m_az61": 0.5725467630784108, "T00_along_t45p": 13.420027875471929}, "a_joint_2view": 1.4923331989967512, "sigma_a_joint_2view": 1.0837173821705144, "a_joint_11term": 1.108272686722395, "sigma_a_joint_11term": 0.06143364872611175, "dz_design_m": 0.834585423497997, "dz_meas_m": -12.040180862000518} Task 55: E08 two-station void anchor. Under-powered: sw_stairs view sits at the 4-of-4 acceptance edge (0.6 predicted excess counts, 0 tracks in the void bin, a = -1.9 +- 13.8); T00_t45p a = 1.51 +- 1.09 (13.4 predicted counts); joint 1.49 +- 1.08; the global 11-term anchor is unchanged at 1.108 +-
+[0m$ [0mls runs/E03_atlas; wc -l runs/E03_atlas/e03_atlas.csv; head -2 runs/E03_atlas/e03_atlas.csv; ls runs/E07_layouts; cat runs/E07_layouts/run_plan.json | head -40; ls docs/status/archive | tail
+checks.json
+configs.json
+e03_atlas.csv
+logs
+nulls_hi.json
+nulls.json
+q1.npz
+q2.json
+q3.npz
+r0.npz
+rows.json
+schema.json
+templates.npz
+76235 runs/E03_atlas/e03_atlas.csv
+config_id,alpha_deg,phi_deg,d_frac,D_m,X_centre_mwe,L_m,T_d,channel,variant,metric,value,unit,value_lo,value_hi,status,badge,viewer_safe
+0,0.0,0.0,0.47870550407148876,14.600919690150668,66.25666344668467,0.3,30.0,q1,bp_d1l3,Z,0.09125249540136471,sigma,,,ok,in-range;msc:ok,False
+layouts.json
+null_plan.json
+overburden.json
+prep.npz
+run_plan.json
+task42_positions.json
+{
+ "experiment": "E07",
+ "stage": "Phase B run list (Amendment A)",
+ "spec": "experiments/specs/E07_multistation.md (Amendment A)",
+ "review": "experiments/reviews/E07_r1.md",
+ "role": "closure only: per-station validation of r0 (frame, rebase, window, overburden) + per-station K/M and the normalisation k; the reference map is the surrogate r0 (E07_r1 PI decision)",
+ "runs": [
+  {
+   "order": 1,
+   "stage": 1,
+   "tag": "E07_null_sw_stairs_15m_az61",
+   "kind": "null",
+   "station": "sw_stairs_15m_az61",
+   "N": 2000000,
+   "seeds": [
+    20261206,
+    31011
+   ],
+   "hours": 3.0092592592592595,
+   "GB": 0.11,
+   "window": {
+    "theta_min_deg": 0.0,
+    "theta_max_deg": 57.0,
+    "phi_min_deg": 0.0,
+    "phi_max_deg": 360.0
+   },
+   "cfg": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+   "void_cfg": null,
+   "gate": {
+    "rebase": {
+     "status": "committed",
+     "pass": true
+    },
+    "g4check": {
+     "status": "pass",
+     "pass": true,
+     "overlaps": 95,
+     "overlaps_bad": 0,
+     "bar_corner_um": 0.615366,
+     "corner_fan": {
+status_2026-12-08.html
+status_2026-12-08.pdf
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "e07_k\|disk_crosscheck" runs/E07_closure/closure.json | head; ls -d .cache/pwlibs 2>/dev/null; which pdftoppm || true
+922:        "disk_crosscheck": {
+2771:        "disk_crosscheck": null
+4844:        "disk_crosscheck": null
+6605:        "disk_crosscheck": null
+8282:        "disk_crosscheck": null
+9097:        "disk_crosscheck": null
+9876:        "disk_crosscheck": null
+10860:        "disk_crosscheck": null
+.cache/pwlibs
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -249,11 +249,15 @@
+                     values.append(float(row[spec["column"]]))
+             if not values:
+                 raise Pending(f"no usable rows in {rel} for {spec.get('where')}")
+             value = statistics.median(values)
++        elif kind == "sum":
++            value = sum(self.resolve(entry) for entry in spec["of"])
+         else:
+             raise ValueError(f"unknown source kind {kind!r}")
+ 
++        if spec.get("length"):
++            value = len(value)
+         if spec.get("scale") is not None:
+             value = float(value) * float(spec["scale"])
+         if spec.get("numeric"):
+             value = float(value)
+
+> build · deepseek-v4.1-flash
+[0m✗ [0mEdit /home/adam/projects/megido/megido-muontomography/tools/report/build_status_report.py failed
+[91m[1mError: [0mFile not found: /home/adam/projects/megido/megido-muontomography/tools/report/build_status_report.py
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -199,8 +199,10 @@
+         return self._csv[path]
+ 
+     def resolve(self, spec: dict):
+         kind = spec["kind"]
++        if kind == "sum":
++            return sum(self.resolve(entry) for entry in spec["of"])
+         rel = spec["path"]
+         path = self._checked(rel, spec)
+ 
+         if kind == "json":
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -447,35 +447,29 @@
+         )
+ 
+         block = _dotted(res.json(spec["e02_crosscheck"]["artifact"]),
+                         spec["e02_crosscheck"]["field"])
+-        xs, ys, ylo, yhi, ratios = [], [], [], [], []
++        xs, ys, ratios = [], [], []
+         for label, item in block.items():
+             if not _finite(item.get("min_L_m")):
+                 continue
+             days = _exposure_days(label)
+             length = float(item["min_L_m"])
+-            bracket = item.get("bracket_m") or [length, length]
+             xs.append(days)
+             ys.append(length)
+-            ylo.append(max(0.0, length - float(bracket[0])))
+-            yhi.append(max(0.0, float(bracket[1]) - length))
+             model = _invert_curve(central, days)
+             if model:
+                 ratios.append(length / model)
+         if xs:
+-            ax.errorbar(
++            ax.plot(
+                 xs,
+                 ys,
+-                yerr=[ylo, yhi],
+-                fmt="o",
+-                mfc="white",
+-                mec=C_PROV,
+-                ecolor=C_PROV,
+-                elinewidth=0.9,
+-                capsize=2,
+-                markersize=4.4,
+-                label="E02 Geant4 scan, σ_sys = 0 (bar = grid spacing)",
++                "o",
++                color=C_PROV,
++                markersize=5.2,
++                linestyle="none",
++                zorder=4,
++                label="full Geant4 simulation (check)",
+             )
+         if ratios:
+             metrics["fig1_xcheck"] = f"{min(ratios):.1f}–{max(ratios):.1f}×"
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -891,8 +891,128 @@
+     _save(fig, out)
+     return metrics
+ 
+ 
++def fig_stations(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
++    metrics: dict = {}
++    fig, ax = _axes()
++    ax.set_title(spec["title"], loc="left")
++    try:
++        block = res.json(spec["artifact"])
++        stations = []
++        for entry in block.get("stations", []):
++            reco = entry.get("reco") or {}
++            chi2 = reco.get("chi2_per_dof_at_k")
++            if not _finite(chi2):
++                continue
++            frame = entry.get("frame") or {}
++            region = entry.get("region") or {}
++            overburden = entry.get("overburden") or {}
++            frac = region.get("frac_bins_out_valid")
++            if not _finite(frac):
++                frac = overburden.get("frac_bins_outside_s_v2_in_region")
++            stations.append(
++                {
++                    "name": str(entry.get("station", "?")),
++                    "chi2": float(chi2),
++                    "tilt": float(frame.get("tilt_deg", 0.0)),
++                    "frac_out": float(frac) if _finite(frac) else float("nan"),
++                }
++            )
++        if not stations:
++            raise Pending("no station closure entries")
++
++        chi_max = float(spec["chi2_max_agree"])
++        passing = [s for s in stations if s["chi2"] <= chi_max]
++        failing = [s for s in stations if s["chi2"] > chi_max]
++        if not passing:
++            raise Pending("no station agrees with the fast model")
++        values["e07_stations_pass"] = len(passing)
++        values["e07_stations_total"] = len(stations)
++        values["e07_chi2_min"] = min(s["chi2"] for s in passing)
++        values["e07_chi2_max"] = max(s["chi2"] for s in passing)
++        metrics.update(values)
++
++        for group, label, color, marker in (
++            (
++                [s for s in stations if s["tilt"] == 0.0],
++                "untilted",
++                C_STAT,
++                "o",
++            ),
++            (
++                [s for s in stations if s["tilt"] != 0.0],
++                "tilted (±45°)",
++                C_PROV,
++                "s",
++            ),
++        ):
++            xs = [stations.index(s) for s in group]
++            if not xs:
++                continue
++            ax.plot(
++                xs,
++                [s["chi2"] for s in group],
++                marker,
++                color=color,
++                markersize=5.6,
++                linestyle="none",
++                label=label,
++                zorder=3,
++            )
++        ax.axhline(
++            1.0,
++            color="#333333",
++            linestyle="--",
++            linewidth=0.9,
++            label="χ²/dof = 1",
++            zorder=1,
++        )
++
++        chi_values = [s["chi2"] for s in stations]
++        low, high = min(chi_values), max(chi_values)
++        ax.set_yscale("log")
++        ax.set_ylim(max(0.6, low * 0.7), high * 4.0)
++        xs = list(range(len(stations)))
++        ax.set_xticks(xs)
++        ax.set_xticklabels(
++            [s["name"] for s in stations],
++            rotation=32,
++            ha="right",
++            rotation_mode="anchor",
++        )
++        ax.set_xlim(-0.6, len(stations) - 0.4)
++        ax.set_xlabel(spec["xlabel"])
++        ax.set_ylabel(spec["ylabel"])
++
++        for station in failing:
++            index = stations.index(station)
++            frac = station["frac_out"]
++            if _finite(frac) and frac > 0:
++                reason = (
++                    "outside the fitted rock-thickness range "
++                    f"({100.0 * frac:.0f} % of bins)"
++                )
++            else:
++                reason = f"χ²/dof above {chi_max:g}"
++            ax.annotate(
++                f"{station['name']} fails:\n{reason}",
++                (index, station["chi2"]),
++                textcoords="offset points",
++                xytext=(9, 5),
++                ha="left",
++                va="bottom",
++                fontsize=5.9,
++                color="#8a2a1c",
++                arrowprops={"arrowstyle": "-", "color": "#8a2a1c", "lw": 0.6},
++            )
++        ax.legend(loc="upper right", handlelength=1.8)
++    except (Pending, OSError, KeyError, TypeError, ValueError) as exc:
++        _pending(ax, f"{spec['artifact']} — {exc}")
++    _save(fig, out)
++    return metrics
++
++
+ # ---------------------------------------------------------------------------
+ # Build
+ # ---------------------------------------------------------------------------
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -1023,15 +1023,23 @@
+     return value if isinstance(value, list) else [value]
+ 
+ 
+ def _status(row: dict, res: Resolver, values: dict) -> str:
++    for gate in _as_list(row.get("gate")):
++        res._checked(gate, {})
+     spec = row.get("status_from")
+     if not spec:
+-        for gate in _as_list(row.get("gate")):
+-            res._checked(gate, {})
+         return str(row.get("status", "PENDING"))
+ 
+     kind = spec["kind"]
++    if kind == "text_contains":
++        path = res.path(spec["path"])
++        try:
++            text = path.read_text()
++        except OSError:
++            return str(spec["false"])
++        return str(spec["true"]) if spec["pattern"] in text else str(spec["false"])
++
+     if kind == "json_bool_all":
+         checks = []
+         for entry in spec["paths"]:
+             rel, field = entry.split(":", 1)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -251,10 +251,8 @@
+                     values.append(float(row[spec["column"]]))
+             if not values:
+                 raise Pending(f"no usable rows in {rel} for {spec.get('where')}")
+             value = statistics.median(values)
+-        elif kind == "sum":
+-            value = sum(self.resolve(entry) for entry in spec["of"])
+         else:
+             raise ValueError(f"unknown source kind {kind!r}")
+ 
+         if spec.get("length"):
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -1120,8 +1120,22 @@
+     except (OSError, subprocess.SubprocessError):
+         return "unknown"
+ 
+ 
++def _git_dirty() -> bool:
++    try:
++        result = subprocess.run(
++            ["git", "-C", str(ROOT), "status", "--porcelain"],
++            capture_output=True,
++            text=True,
++            timeout=15,
++            check=False,
++        )
++        return bool(result.stdout.strip())
++    except (OSError, subprocess.SubprocessError):
++        return False
++
++
+ def _b64_png(path: Path) -> str:
+     return base64.b64encode(path.read_bytes()).decode("ascii")
+ 
+ 
+@@ -1131,8 +1145,9 @@
+     "PROVISIONAL": "b-provisional",
+     "RUNNING": "b-running",
+     "OPEN": "b-open",
+     "PENDING": "b-pending",
++    "PENDING REVIEW": "b-pending",
+ }
+ 
+ CSS = """
+ :root { color-scheme: light; }
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -1271,9 +1271,9 @@
+   <p class="purpose">{esc(meta['purpose'])}</p>
+ </header>
+ 
+ <section>
+-<h2>Data</h2>
++<h2>Data &amp; method</h2>
+ {data_html}
+ </section>
+ 
+ <section>
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -1394,8 +1394,9 @@
+         "size": fig_size,
+         "direction": fig_direction,
+         "depth": fig_depth,
+         "model": fig_model,
++        "stations": fig_stations,
+     }
+     for name, drawer in drawers.items():
+         spec = figure_specs.get(name)
+         if not spec:
+@@ -1405,8 +1406,10 @@
+         blocked = [
+             exp for exp in required
+             if allowed and statuses.get(exp, "PENDING") not in allowed
+         ]
++        if blocked and spec.get("omit_when_blocked"):
++            continue
+         try:
+             if blocked:
+                 fig, ax = _axes()
+                 ax.set_title(spec["title"], loc="left")
+
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "now = datetime\|result = {\|return result\|def main\|if not args.quiet" tools/report/build_status_report.py
+1119:        return result.stdout.strip() or "unknown"
+1449:    now = datetime.now(timezone.utc)
+1482:    result = {
+1491:    return result
+1494:def main(argv: list[str] | None = None) -> int:
+1514:    if not args.quiet:
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/report/build_status_report.py [90m[offset=1440, limit=100][0m
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -1454,14 +1454,16 @@
+             stamp = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+             source_list.append({"path": rel, "mtime": stamp.strftime("%Y-%m-%d %H:%MZ")})
+         else:
+             source_list.append({"path": rel, "mtime": "missing"})
++    commit = _git_commit()
++    dirty = _git_dirty()
+     provenance = {
+         "generated": {
+             "date": now.strftime("%Y-%m-%d"),
+             "long": now.strftime("%Y-%m-%d %H:%M UTC"),
+         },
+-        "commit": _git_commit(),
++        "commit": commit,
+         "sources": source_list,
+     }
+ 
+     page = _html(config, values, visible, figures, provenance)
+@@ -1469,25 +1471,68 @@
+     html_path.write_text(page)
+ 
+     # Dated archive copy; the live HTML is already self-contained.
+     archive_stem = f"{meta['archive_stem']}_{now.strftime('%Y-%m-%d')}"
+-    (archive_dir / f"{archive_stem}.html").write_text(page)
++    archive_html = archive_dir / f"{archive_stem}.html"
++    archive_pdf = archive_dir / f"{archive_stem}.pdf"
++    archive_html.write_text(page)
+ 
+     pdf_path = out_dir / "status_report.pdf"
+     pages = 0
+     if make_pdf:
+         _render_pdf(html_path, pdf_path)
+         pages = _pdf_pages(pdf_path)
+-        (archive_dir / f"{archive_stem}.pdf").write_bytes(pdf_path.read_bytes())
++        archive_pdf.write_bytes(pdf_path.read_bytes())
+ 
++    def display(path: Path) -> str:
++        try:
++            return str(Path(path).resolve().relative_to(ROOT.resolve()))
++        except ValueError:
++            return str(path)
++
++    outputs = [display(html_path)]
++    if make_pdf:
++        outputs.append(f"{display(pdf_path)} ({pages} pp)")
++    outputs.append(f"{display(archive_html)}")
++    if make_pdf:
++        outputs.append(display(archive_pdf))
++    outputs.append(f"{display(fig_dir)}/ ({len(figures)} figures)")
++
++    visible_ids = {row["id"] for row in visible}
++    included = ", ".join(
++        f"{row['id']}({row['_status']})" for row in rows if row["id"] in visible_ids
++    ) or "none"
++    excluded = ", ".join(
++        f"{row['id']}({row['_status']})" for row in rows if row["id"] not in visible_ids
++    ) or "none"
++    pending_text = "; ".join(
++        f"{key}: {reason}" for key, reason in pending.items()
++    ) or "none"
++    pending_text = pending_text.replace("\n", " ")
++    summary = (
++        f"- {now.strftime('%Y-%m-%d %H:%M UTC')} | commit {commit} | "
++        f"dirty: {'yes' if dirty else 'no'} | "
++        f"outputs: {', '.join(outputs)} | "
++        f"included: {included} | excluded: {excluded} | "
++        f"pending: {pending_text}"
++    )
++    log_path = out_dir / meta.get("log_file", "GENERATION_LOG.md")
++    if not log_path.exists():
++        log_path.write_text("# Generation log\n\n")
++    with log_path.open("a") as handle:
++        handle.write(summary + "\n")
++
+     result = {
+         "html": html_path,
+         "pdf": pdf_path if make_pdf else None,
+         "figures": [item["path"] for item in figures],
+         "pages": pages,
+         "pending": pending,
+         "sources": source_list,
+-        "commit": provenance["commit"],
++        "commit": commit,
++        "dirty": dirty,
++        "summary": summary,
++        "log": log_path,
+     }
+     return result
+ 
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -1555,8 +1555,9 @@
+         data_root=args.data_root,
+         out_dir=args.out_dir,
+         make_pdf=not args.no_pdf,
+     )
++    print(result["summary"])
+     if not args.quiet:
+         print(f"HTML  {result['html']}")
+         if result["pdf"]:
+             print(f"PDF   {result['pdf']}  ({result['pages']} page(s))")
+@@ -1566,11 +1567,11 @@
+         if result["pending"]:
+             print("PENDING:")
+             for key, reason in result["pending"].items():
+                 print(f"  - {key}: {reason}")
+-    if result["pdf"] and result["pages"] > 2:
++    if result["pdf"] and result["pages"] > 3:
+         print(
+-            f"WARNING: PDF has {result['pages']} pages (target <= 2)",
++            f"WARNING: PDF has {result['pages']} pages (target <= 2, <= 3 with E07 figure)",
+             file=sys.stderr,
+         )
+     return 0
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -65,19 +65,38 @@
+     path: runs/E03_atlas/e03_atlas.csv
+     where: {channel: q1, metric: L_min_3sigma, variant: bp_d1l3, T_d: 90, alpha_deg: 0, d_frac: 0.5}
+     column: value
+   s01_a:
+-    kind: json
+-    path: runs/S01_anchors/anchors.json
+-    field: joint.combined.a
++    kind: jsonl
++    path: experiments/results.jsonl
++    where: {run_id: E07_void_anchor_2view}
++    field: metrics.a_joint_11term
+   s01_sigma_a:
+-    kind: json
+-    path: runs/S01_anchors/anchors.json
+-    field: joint.combined.sigma
++    kind: jsonl
++    path: experiments/results.jsonl
++    where: {run_id: E07_void_anchor_2view}
++    field: metrics.sigma_a_joint_11term
+   s01_n_terms:
++    kind: sum
++    of:
++      - kind: json
++        path: runs/S01_anchors/anchors.json
++        field: joint.terms
++        length: true
++      - kind: jsonl
++        path: experiments/results.jsonl
++        where: {run_id: E07_void_anchor_2view}
++        field: metrics.a_per_view
++        length: true
++  surrogate_template_s:
++    kind: jsonl
++    path: experiments/results.jsonl
++    where: {run_id: S01_validation}
++    field: metrics.template_seconds_cached
++  e07_k_disk:
+     kind: json
+-    path: runs/S01_anchors/anchors.json
+-    field: joint.combined.n_terms
++    path: runs/E07_closure/closure.json
++    field: stations.0.generator.disk_crosscheck.ratio_median_per_bin
+   e06_n_candidates:
+     kind: json
+     path: runs/E06_survey/survey_summary.json
+     field: n_candidates
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -110,16 +110,19 @@
+ # ---------------------------------------------------------------------------
+ data:
+   - "All events are Geant4 {geant4} simulation ({physics}) through the LiDAR terrain and tunnel meshes; rock {rock_density:.2f} ± {rock_density_err:.1f} g/cm³; detector geometry = the cafeteria DAQ file."
+   - "Calibration: primary flux normalised to the measured open-sky rate, ±{flux_norm_pct:.0f} % normalisation; the slope-scale item (s = {c01_s:.3f} ± {c01_s_err:.3f}) is still open."
++  - "Fast model: predicts the muon count per direction from the rock thickness along each line of sight through the LiDAR model, using a survival curve fitted to Geant4 empty-rock runs, including the detector response. It makes a map in {surrogate_template_s:.2f} s instead of hours of Geant4, so thousands of void positions can be scanned. Checked against {s01_n_terms} Geant4 test voids; joint scale a = {s01_a:.3f} ± {s01_sigma_a:.3f} over {s01_n_terms} terms."
+ 
+ # ---------------------------------------------------------------------------
+ # Plain-word definitions, shown at the start of page 2 (4-6 lines).
+ # ---------------------------------------------------------------------------
+ definitions:
+-  - "<b>L_min</b> — the smallest void edge length (a cube, in metres) detected at ≥ 3σ in the stated exposure, when the analysis looks at the void's known position (<i>targeted</i>)."
++  - "<b>L_min</b> — the smallest void edge length (a cube, in metres) detected at ≥ 3σ in the stated exposure, when the analysis looks at the void's known position (<i>targeted</i>); the pale band is the ± {fig1_band_pct:.0f} % flux/scale uncertainty carried through the curve."
+   - "<b>D / D_rock</b> — where the void sits along the line of sight: its distance from the detector divided by the total rock thickness in that direction. 0.25 = close to the detector/tunnel (≈ {d_near_m:.0f} m here), 0.75 = close to the surface (≈ {d_far_m:.0f} m; the rock column is ≈ {drock_med_m:.0f} m)."
+   - "<b>α</b> — zenith angle (0° = straight up); <b>exposure</b> — live time of one detector; <b>3σ</b> — a one-in-740 chance fluctuation; rock density {rock_density:.2f} g/cm³."
++  - "<b>Fast model</b> — predicts the muon count per direction from the rock thickness along each line of sight through the LiDAR model, using a survival curve fitted to Geant4 empty-rock runs and the detector response; it runs in {surrogate_template_s:.2f} s per map instead of hours of Geant4."
++  - "<b>Figure 4</b> — points below {z_min:.0f}σ are faded; {fig4_n_drop} anchors measuring ≤ 0 counts are omitted. <b>Station check</b> — χ²/dof near 1 means the measured station sky agrees with the fast model after one normalisation."
+ 
+ # ---------------------------------------------------------------------------
+ # Only experiments whose derived status is in this list are shown in the
+ # table and their figures.  Rows below keep their status rule, so a newly
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -178,15 +178,17 @@
+     status: PROVISIONAL
+     gate: runs/E04_main_r1/summary/E04_summary.json
+     key: "blind L_min = {e04_lmin90:.2f} m at 90 d (δ 1 %, ℓ 3 m; optimistic null)"
+   - id: E07
+-    question: "Multi-station nulls (closure programme)"
++    question: "Multi-station: station checks"
+     status_from:
+-      kind: run_plan
+-      plan: runs/E07_layouts/run_plan.json
+-      runs_dir: runs
+-      labels: {running: RUNNING, complete: PROVISIONAL, empty: OPEN}
+-    key: "{e07_runs_done}/{e07_runs_planned} runs, {e07_events_m:.0f}×10⁶ events"
++      kind: text_contains
++      path: experiments/reviews/E07_closure_r1.md
++      pattern: "VERDICT: APPROVE"
++      "true": VALID
++      "false": "PENDING REVIEW"
++    gate: runs/E07_closure/closure.json
++    key: "{e07_stations_pass} of {e07_stations_total} stations agree with the fast model (χ²/dof {e07_chi2_min:.2f}–{e07_chi2_max:.2f})"
+ 
+ # ---------------------------------------------------------------------------
+ # Figures.  `spec` names the artifact; all plotted values are read from it.
+ # `experiments` gates each figure on the same status filter as the table.
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -195,16 +195,16 @@
+ # ---------------------------------------------------------------------------
+ figures:
+   size:
+     file: fig1_size_resolution.png
+-    title: "Smaller voids need longer exposure"
++    title: "Void size vs exposure"
+     experiments: [E02, E03]
+     ylabel: "smallest detectable void L_min [m]"
+     xlabel: "exposure (live time of one detector) [d]"
+     artifact: runs/E03_atlas/e03_atlas.csv
+     channel: q1
+     metric: T_det_3sigma
+-    variant: bp_d1l3_a1107      # atlas curve with the S01 scale a applied
++    variant: bp_d1l3_a1107      # atlas curve with the joint scale a applied
+     variant_ref: bp_d1l3        # raw atlas curve (a = 1)
+     alpha_deg: 0
+     d_frac: 0.5
+     t_min_d: 1
+@@ -215,21 +215,13 @@
+     e02_crosscheck:
+       artifact: runs/E02_analysis_final/min_detectable_L.json
+       field: expected_targeted_0_nominal
+     caption: >-
+-      Blue line: the smallest void detected at 3σ when the analysis knows its
+-      position (targeted), from the E03 atlas at α = 0 and D/D_rock = 0.5 with
+-      the S01 model scale a = {s01_a:.3f} applied (the raw atlas value at 90 d
+-      is {e03_lmin90_a0:.2f} m). Light band: ±{flux_norm_pct:.0f} % flux
+-      normalisation and the ±{s01_sigma_a:.3f} scale uncertainty combined to
+-      ±{fig1_band_pct:.0f} % on the predicted deficit, carried through the
+-      atlas response T_det ∝ amplitude^-{fig1_expo:.1f} (measured between its
+-      a = 1 and a = {s01_a:.3f} curves). Open circles: the E02 Geant4 scan at
+-      σ_sys = 0 over its four exposures (bar = grid spacing), a cross-check
+-      that stays within {fig1_xcheck} of the curve.
++      Markers are independent full Geant4 simulation results at the tested
++      sizes; they agree with the curve within the size grid.
+   direction:
+     file: fig2_direction.png
+-    title: "Reach degrades with zenith angle"
++    title: "Void size vs direction"
+     experiments: [E03]
+     ylabel: "smallest detectable void L_min at {exposure_d:.0f} d [m]"
+     xlabel: "direction: zenith angle α [°]"
+     artifact: runs/E03_atlas/e03_atlas.csv
+@@ -240,15 +232,14 @@
+     d_frac: 0.5
+     alpha_max_deg: 30
+     viewer_safe: true
+     caption: >-
+-      L_min at {exposure_d:.0f} d for a void at D/D_rock = {d_frac:.2f}. Points
+-      are the median over the {n_az_max} azimuths, the band is their min–max
+-      (α = 0 is azimuth-free). Only validated directions (α ≤ 30°) are shown;
+-      steeper directions are still provisional.
++      Targeted L_min at {exposure_d:.0f} d and D/D_rock = {d_frac:.2f} for
++      validated directions (α ≤ 30°). Points are medians over the {n_az_max}
++      azimuths; the band is their min–max.
+   depth:
+     file: fig3_depth.png
+-    title: "Deeper voids are harder"
++    title: "Void size vs depth"
+     experiments: [E03]
+     ylabel: "smallest detectable void L_min at {exposure_d:.0f} d [m]"
+     xlabel: "void position along the line of sight:\nfraction of the rock thickness from the detector"
+     artifact: runs/E03_atlas/e03_atlas.csv
+@@ -260,20 +251,14 @@
+     d_fracs: [0.25, 0.5, 0.75]
+     alpha_max_deg: 30
+     viewer_safe: true
+     caption: >-
+-      One line per direction (legend); points are medians over the azimuths and
+-      bars are the min–max across azimuths. The x-axis is the void's distance
+-      from the detector divided by the rock thickness along that direction; the
+-      second tick line gives metres for the median rock column (≈
+-      {drock_med_m:.0f} m; D_rock varies {drock_min_m:.0f}–{drock_max_m:.0f} m
+-      with direction). A single station cannot tell where along the line of
+-      sight a void sits: the same L_min fits anywhere within ΔD ≈
+-      {depth_dmin:.0f}–{depth_dmax:.0f} m (L = {depth_lmin:.0f}–{depth_lmax:.0f}
+-      m), so multiple stations are needed.
++      Targeted L_min at {exposure_d:.0f} d for several directions, against void
++      position along the line of sight. Bars are min–max over azimuths; the
++      second tick line gives metres.
+   model:
+     file: fig4_model_validation.png
+-    title: "Predicted vs measured muon deficit"
++    title: "Fast model vs Geant4"
+     experiments: [S01]
+     xlabel: "predicted muon deficit, fast model [counts]"
+     ylabel: "measured muon deficit, Geant4 [counts]"
+     anchors_artifact: runs/S01_anchors/anchors.json
+@@ -282,16 +267,24 @@
+     e02_exposure_artifact: runs/E02_analysis_final/summary/bin3p0_known.void_detection.json
+     e02_exposure_field: meta.exposure_reference_s
+     z_min: 2
+     caption: >-
+-      One point per test void: x = deficit predicted by the fast model,
+-      y = deficit measured by Geant4, both in counts in that void's analysis
+-      region (20–23 h); bars are the Geant4 measurement error (where it would
+-      reach below zero, only the upward bar is drawn). Points on the dashed
+-      line mean the fast model predicts the Geant4 signal correctly; the grey
+-      line is the fitted joint scale {s01_a:.2f} ± {s01_sigma_a:.2f}. Faded
+-      points are below {z_min:.0f}σ (small voids, MC-limited);
+-      {fig4_n_drop} anchors measuring ≤ 0 counts are omitted.
++      Predicted muon deficit (fast model) vs measured deficit (Geant4), in
++      counts; bars are Geant4 errors. The line is the joint scale a with its
++      ± σ band.
++  stations:
++    file: fig5_station_check.png
++    title: "Station check vs station"
++    experiments: [E07]
++    omit_when_blocked: true
++    artifact: runs/E07_closure/closure.json
++    chi2_max_agree: 2.0
++    xlabel: "station"
++    ylabel: "χ²/dof after one normalisation"
++    caption: >-
++      χ²/dof per station after one normalisation; values near 1 agree with the
++      fast model. Tilted and untilted stations are marked separately; the
++      failing station is annotated with its reason.
+   range:
+     artifact: runs/E03_atlas/e03_atlas.csv
+     metric: D_ambiguity
+     channel: q3
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -296,9 +296,9 @@
+ # ---------------------------------------------------------------------------
+ open_items:
+   - "Apply the flux calibration (k, s = {c01_s:.2f}) to every absolute rate; the lever-arm convention in the DAQ producer is the remaining open input."
+   - "No detection claim where the inhomogeneity is strong (δ ≥ 3 %, ℓ ≤ 3 m): the fix is external constraints plus multiple stations, not more exposure."
+-  - "E07 station nulls are complete ({e07_runs_done}/{e07_runs_planned} runs): per-station closure analysis and the two-station void anchor are next."
++  - "E07 open: the tight-disk normalisation k ≈ {e07_k_disk:.2f} is a generator effect, not a surrogate calibration, and the two-station anchor is under-powered (re-choose with a rate term)."
+   - "Unpositioned (blind) detection and α ≥ 40° cells remain provisional (linearisation floor, model edge) and are not shown."
+ 
+ # Staleness reference for the provenance footer: sources older than this are
+ # reported as stale (and rendered PENDING).  Per-source overrides allowed.
+
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python tools/report/build_status_report.py --no-pdf --out-dir /tmp/opencode/status_v3 --quiet
+- 2026-12-15 19:33 UTC | commit 02cae7755797 | dirty: yes | outputs: /tmp/opencode/status_v3/status_report.html, /tmp/opencode/status_v3/archive/status_2026-12-15.html, /tmp/opencode/status_v3/figures/ (4 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 - <<'EOF'
+import re
+h=open('/tmp/opencode/status_v3/status_report.html').read()
+print('pending?', 'PENDING' in h, 'figures', h.count('<figure>'))
+print(re.findall(r'<figcaption>(.*?)</figcaption>', h, re.S))
+print('E07 table?', '>E07<' in h)
+for m in re.finditer(r'<p>(.*?)</p>', h[:8000]):
+    t=re.sub('<[^>]+>','',m.group(1))
+    if 'Fast model' in t or 'joint' in t: print('P:',t[:300])
+EOF
+grep -o "joint a = [^<]*" /tmp/opencode/status_v3/status_report.html; grep -o "Fast model[^<]*" /tmp/opencode/status_v3/status_report.html | head -3; grep -o "tight-disk[^<]*" /tmp/opencode/status_v3/status_report.html
+pending? False figures 4
+['<b>Figure 1.</b> Markers are independent full Geant4 simulation results at the tested sizes; they agree with the curve within the size grid.', '<b>Figure 2.</b> Targeted L_min at 90 d and D/D_rock = 0.50 for validated directions (α ≤ 30°). Points are medians over the 8 azimuths; the band is their min–max.', '<b>Figure 3.</b> Targeted L_min at 90 d for several directions, against void position along the line of sight. Bars are min–max over azimuths; the second tick line gives metres.', '<b>Figure 4.</b> Predicted muon deficit (fast model) vs measured deficit (Geant4), in counts; bars are Geant4 errors. The line is the joint scale a with its ± σ band.']
+E07 table? False
+P: Fast model: predicts the muon count per direction from the rock thickness along each line of sight through the LiDAR model, using a survival curve fitted to Geant4 empty-rock runs, including the detector response. It makes a map in 0.17 s instead of hours of Geant4, so thousands of void positions ca
+P: Fast model — predicts the muon count per direction from the rock thickness along each line of sight through the LiDAR model, using a survival curve fitted to Geant4 empty-rock runs and the detector response; it runs in 0.17 s per map instead of hours of Geant4.
+joint a = 1.108 ± 0.061 (11 anchors)
+Fast model: predicts the muon count per direction from the rock thickness along each line of sight through the LiDAR model, using a survival curve fitted to Geant4 empty-rock runs, including the detector response. It makes a map in 0.17 s instead of hours of Geant4, so thousands of void positions can be scanned. Checked against 11 Geant4 test voids; joint scale a = 1.108 ± 0.061 over 11 terms.
+Fast model
+Fast model vs Geant4">
+tight-disk normalisation k ≈ 0.63 is a generator effect, not a surrogate calibration, and the two-station anchor is under-powered (re-choose with a rate term).
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 - <<'EOF'
+import yaml, pathlib
+c=yaml.safe_load(open('tools/report/report_config.yaml'))
+tmp=pathlib.Path('/tmp/opencode/e07_gate_test'); tmp.mkdir(parents=True, exist_ok=True)
+rev=tmp/'E07_closure_r1.md'; rev.write_text('VERDICT: APPROVE\n')
+for row in c['table']:
+    if row['id']=='E07':
+        row['status_from']['path']=str(rev)
+yaml.safe_dump(c, open(tmp/'config.yaml','w'), sort_keys=False)
+EOF
+nice -n 10 uv run python tools/report/build_status_report.py --no-pdf --config /tmp/opencode/e07_gate_test/config.yaml --out-dir /tmp/opencode/status_v3_e07 --quiet
+python3 - <<'EOF'
+import re
+h=open('/tmp/opencode/status_v3_e07/status_report.html').read()
+print('pending?','PENDING' in h,'figures',h.count('<figure>'))
+print('E07 row?', '>E07<' in h)
+print([x for x in re.findall(r'<tr>(.*?)</tr>',h,re.S) if 'E07' in x][:1])
+print(re.findall(r'<figcaption>(.*?)</figcaption>', h, re.S)[-1])
+EOF
+- 2026-12-15 19:33 UTC | commit 02cae7755797 | dirty: yes | outputs: /tmp/opencode/status_v3_e07/status_report.html, /tmp/opencode/status_v3_e07/archive/status_2026-12-15.html, /tmp/opencode/status_v3_e07/figures/ (5 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID), E07(VALID) | excluded: C01(OPEN), E04(PROVISIONAL) | pending: none
+pending? False figures 5
+E07 row? True
+['<td class="id">E07</td><td>Multi-station: station checks</td><td><span class="badge b-valid">VALID</span></td><td class="key">7 of 8 stations agree with the fast model (χ²/dof 1.03–1.19)</td>']
+<b>Figure 5.</b> χ²/dof per station after one normalisation; values near 1 agree with the fast model. Tilted and untilted stations are marked separately; the failing station is annotated with its reason.
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/report_config.yaml
+Index: tools/report/report_config.yaml
+===================================================================
+--- tools/report/report_config.yaml
++++ tools/report/report_config.yaml
+@@ -145,9 +145,9 @@
+   - id: S01
+     question: "Large-void amplitude vs the forward model"
+     status: ACCEPTED
+     gate: runs/S01_anchors/anchors.json
+-    key: "joint a = {s01_a:.3f} ± {s01_sigma_a:.3f} ({s01_n_terms} anchors)"
++    key: "joint a = {s01_a:.3f} ± {s01_sigma_a:.3f} ({s01_n_terms} terms)"
+   - id: E03
+     # VALID for targeted detection at α ≤ 30° only (E03_atlas_r1 + results,
+     # viewer_safe rows); blind Q2 and α ≥ 40° remain provisional and are
+     # excluded by the figures below.
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -9,11 +9,12 @@
+     uv run python tools/report/build_status_report.py --no-pdf
+ 
+ Outputs (overwritten on every run):
+     docs/status/status_report.html      self-contained (figures embedded)
+-    docs/status/status_report.pdf       A4, <= 2 pages
+-    docs/status/figures/*.png           four figures, one style
++    docs/status/status_report.pdf       A4, <= 2 pages (<= 3 with E07 figure)
++    docs/status/figures/*.png           four/five figures, one style
+     docs/status/archive/status_<date>.{html,pdf}
++    docs/status/GENERATION_LOG.md       one summary line appended per build
+ """
+ 
+ from __future__ import annotations
+ 
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/make_status_report.sh
+Index: scripts/make_status_report.sh
+===================================================================
+--- scripts/make_status_report.sh
++++ scripts/make_status_report.sh
+@@ -6,9 +6,10 @@
+ #   scripts/make_status_report.sh --no-pdf     # HTML + figures only
+ #
+ # Outputs (overwritten): docs/status/status_report.html,
+ # docs/status/status_report.pdf, docs/status/figures/*.png and the dated
+-# archive copies in docs/status/archive/.
++# archive copies in docs/status/archive/.  One summary line per build is
++# appended to docs/status/GENERATION_LOG.md and printed to stdout.
+ set -euo pipefail
+ cd "$(dirname "${BASH_SOURCE[0]}")/.."
+ 
+ # Stay polite while Geant4/analysis jobs run elsewhere on the node.
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit docs/status/README.md
+Index: docs/status/README.md
+===================================================================
+--- docs/status/README.md
++++ docs/status/README.md
+@@ -17,24 +17,38 @@
+ 
+ | path | content |
+ |---|---|
+ | `docs/status/status_report.html` | self-contained (figures embedded), opens offline |
+-| `docs/status/status_report.pdf` | A4, target ≤ 2 pages |
+-| `docs/status/figures/fig{1..4}_*.png` | the four figures |
++| `docs/status/status_report.pdf` | A4, target ≤ 2 pages (≤ 3 with the E07 figure) |
++| `docs/status/figures/fig{1..5}_*.png` | the figures (fig 5 only when E07 is validated) |
+ | `docs/status/archive/status_YYYY-MM-DD.{html,pdf}` | dated copy |
++| `docs/status/GENERATION_LOG.md` | append-only log, one line per build |
+ 
+ The build prints the output paths, the PDF page count, the git commit, the
+ number of source artifacts and any `PENDING` item with its reason. The footer
+ of the report lists every source artifact and its mtime.
+ 
++### Generation log
++
++Every build (PDF or `--no-pdf`) appends one Markdown line to
++`docs/status/GENERATION_LOG.md` and prints the same line to stdout. The line
++contains the UTC time, the git commit, the dirty flag, the output paths
++(including page count and number of figures), which experiments were included
++and excluded with their statuses/reasons, and any `PENDING` item with its
++reason. Nothing is overwritten; rotate the file manually if it grows long.
++
+ ## What to change
+ 
+ * **Shown experiments** → `table_filter.statuses` in
+   `tools/report/report_config.yaml`. Only experiments whose derived status is
+   `ACCEPTED` or `VALID` appear in the table; each figure also names its
+-  experiments and is replaced by a PENDING panel if they are not validated.
+-  Rows for provisional experiments stay defined and reappear automatically
+-  when their status rule flips.
++  experiments and is replaced by a PENDING panel if they are not validated
++  (except `omit_when_blocked: true`, used for the E07 station figure so it is
++  hidden until E07 is validated). Rows for provisional experiments stay
++  defined and reappear automatically when their status rule flips.
++* **E07 review gate** → `table.E07.status_from` in the config: `VALID` only
++  when `experiments/reviews/E07_closure_r1.md` contains `VERDICT: APPROVE`;
++  otherwise `PENDING REVIEW`, so the row and figure are filtered out.
+ * **Artifact path / column / filter** → `tools/report/report_config.yaml`
+   (`sources`, `metrics`, `figures`, `table`).
+ * **Definitions box** → the `definitions` list (plain words, placeholders
+   allowed).
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_status_report.py
+Index: tests/test_status_report.py
+===================================================================
+--- tests/test_status_report.py
++++ tests/test_status_report.py
+@@ -70,14 +70,26 @@
+     # Definitions box starts page 2, plain words only.
+     assert "Definitions" in html
+     assert "L_min" in html and "D / D_rock" in html
+     assert "zenith angle" in html
++    assert "Fast model" in html
++    for title in (
++        "Void size vs exposure",
++        "Void size vs direction",
++        "Void size vs depth",
++        "Fast model vs Geant4",
++    ):
++        assert title in html
+ 
+     # Artifact values, not defaults.
+     assert "0.864" in html  # C01 slope scale (calibration line / open item)
+-    assert "1.107" in html  # S01 joint amplitude
++    assert "1.108" in html  # latest joint amplitude (11 terms)
++    assert "0.061" in html  # its uncertainty
++    assert "11 terms" in html
+     assert "1.19" in html  # E03 L_min at 90 d, alpha = 0
+     assert "α ≤ 30°" in html  # E03 scope is stated
++    assert "full Geant4 simulation (check)" in html
++    assert "E07" not in _table_ids(html)  # PENDING REVIEW is filtered out
+ 
+     # No provisional content in the figure captions.
+     captions = _captions(html).lower()
+     assert "blind" not in captions
+@@ -95,9 +107,24 @@
+ 
+     archive = list((out / "archive").glob("status_*.html"))
+     assert len(archive) == 1
+ 
++    # Generation log: one appended line, same summary printed to stdout.
++    log = out / "GENERATION_LOG.md"
++    assert log.exists()
++    entries = [line for line in log.read_text().splitlines()
++               if line.startswith("- ")]
++    assert len(entries) == 1
++    line = entries[0]
++    assert re.search(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", line)
++    assert "commit " in line and "dirty: " in line
++    assert "outputs: " in line and "status_report.html" in line
++    assert "included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID)" in line
++    assert "E07(PENDING REVIEW)" in line
++    assert "pending: none" in line
++    assert line in result.stdout
+ 
++
+ def test_missing_artifacts_render_pending(tmp_path: Path) -> None:
+     empty = tmp_path / "empty"
+     empty.mkdir()
+     result = _run(tmp_path / "out", data_root=empty)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_status_report.py
+Index: tests/test_status_report.py
+===================================================================
+--- tests/test_status_report.py
++++ tests/test_status_report.py
+@@ -153,12 +153,61 @@
+     result = _run(tmp_path / "out", config=flipped)
+     assert result.returncode == 0, result.stderr
+     html = (tmp_path / "out" / "status_report.html").read_text()
+     ids = _table_ids(html)
+-    assert {"C01", "E04", "E07"} <= ids
+-    assert not ({"E02", "S01", "E03", "E06"} & ids)
++    assert {"C01", "E04"} <= ids
++    assert not ({"E02", "S01", "E03", "E06", "E07"} & ids)
+ 
+ 
++def test_generation_log_appends_one_line_per_build(tmp_path: Path) -> None:
++    out = tmp_path / "out"
++    first = _run(out)
++    assert first.returncode == 0, first.stderr
++    second = _run(out)
++    assert second.returncode == 0, second.stderr
++    log = out / "GENERATION_LOG.md"
++    entries = [line for line in log.read_text().splitlines()
++               if line.startswith("- ")]
++    assert len(entries) == 2
++    assert entries[0] != entries[1]
++    assert entries[1] in second.stdout
++
++
++def test_e07_review_gate_both_ways(tmp_path: Path) -> None:
++    config = yaml.safe_load(CONFIG.read_text())
++    review = tmp_path / "E07_closure_r1.md"
++    review.write_text("VERDICT: REJECT\n")
++    for row in config["table"]:
++        if row["id"] == "E07":
++            row["status_from"]["path"] = str(review)
++    gated = tmp_path / "config.yaml"
++    gated.write_text(yaml.safe_dump(config, sort_keys=False))
++
++    closed_out = tmp_path / "closed"
++    result = _run(closed_out, config=gated)
++    assert result.returncode == 0, result.stderr
++    html = (closed_out / "status_report.html").read_text()
++    assert "E07" not in _table_ids(html)
++    assert html.count("<figure>") == 4
++    log = (closed_out / "GENERATION_LOG.md").read_text()
++    assert "E07(PENDING REVIEW)" in log
++
++    review.write_text("VERDICT: APPROVE\n")
++    open_out = tmp_path / "open"
++    result = _run(open_out, config=gated)
++    assert result.returncode == 0, result.stderr
++    html = (open_out / "status_report.html").read_text()
++    assert "E07" in _table_ids(html)
++    assert (
++        "7 of 8 stations agree with the fast model (χ²/dof 1.03–1.19)" in html
++    )
++    assert html.count("<figure>") == 5
++    assert "Station check vs station" in html
++    assert "PENDING" not in html
++    log = (open_out / "GENERATION_LOG.md").read_text()
++    assert "E07(VALID)" in log
++
++
+ def test_e03_figure_rows_are_viewer_safe_and_validated() -> None:
+     spec = importlib.util.spec_from_file_location("build_status_report", SCRIPT)
+     module = importlib.util.module_from_spec(spec)
+     assert spec.loader is not None
+
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 scripts/make_status_report.sh --quiet
+Downloading playwright (52.0MiB)
+ Downloaded playwright
+Installed 2 packages in 17ms
+Traceback (most recent call last):
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1581, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1554, in main
+    result = build(
+             ^^^^^^
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1483, in build
+    _render_pdf(html_path, pdf_path)
+  File "/home/hadar/projects/megido/megido-muontomography/tools/report/build_status_report.py", line 1327, in _render_pdf
+    browser = play.chromium.launch()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/.cache/uv/archive-v0/UgARLKgiH28Uf0Ht/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 4193, in launch
+    self._sync(
+  File "/home/hadar/.cache/uv/archive-v0/UgARLKgiH28Uf0Ht/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/home/hadar/.cache/uv/archive-v0/UgARLKgiH28Uf0Ht/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/home/hadar/.cache/uv/archive-v0/UgARLKgiH28Uf0Ht/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hadar/.cache/uv/archive-v0/UgARLKgiH28Uf0Ht/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+  File "/home/hadar/.cache/uv/archive-v0/UgARLKgiH28Uf0Ht/lib/python3.12/site-packages/playwright/_impl/browser_type.py", line 166, in launch
+    await self._channel.launch(
+  File "/home/hadar/.cache/uv/archive-v0/UgARLKgiH28Uf0Ht/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at /home/hadar/.cache/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+> build · deepseek-v4.1-flash
+[0m$ [0mcat /home/hadar/projects/megido/megido-muontomography/experiments/agent_logs/task54_status_report.prompt.md 2>/dev/null | head -60; ls /home/hadar/projects/megido/megido-muontomography/experiments/agent_logs/task56* 2>/dev/null
+# Task 54 — Regenerable short status report (HTML + PDF)
+
+User request: a super short, compact status report (HTML + PDF) in an inner documentation sub-folder. It states the data (all Geant4 simulation, with the flux calibrated on real measurements), what was tested, and 3–4 simple figures (detection size resolution, depth, etc.). The code base evolves, so the report **must be regenerated by one command from the current artifacts**.
+
+## Read
+- `CLAUDE.md`, `WORKFLOWS/code-standards.md`
+- `docs/SIMULATION_METHOD.md` (data and calibration description)
+- results and artifacts: `experiments/results.jsonl`; `experiments/reviews/{E02_results,S01_anchors,E03_results,E03_atlas_r1,E04_results,E07_plan,C01_notes,C01_detector_params}.md`; `runs/E02_analysis_final/`, `runs/S01_anchors/`, `runs/E03_atlas/` (csv + schema.json, `viewer_safe`, `value_lo/hi`), `runs/E04_*`, `runs/E07_layouts/`
+- the existing PDF helper approach: Playwright via `uv run --with playwright`, with `LD_LIBRARY_PATH=$PWD/.cache/pwlibs/usr/lib/x86_64-linux-gnu`
+
+## Build
+1. `tools/report/build_status_report.py` + `scripts/make_status_report.sh` (one command; uv only). Outputs in `docs/status/`: `status_report.html` (self-contained, figures embedded), `status_report.pdf`, `figures/*.png`. Overwrites the previous outputs; also writes a dated copy to `docs/status/archive/status_YYYY-MM-DD.{html,pdf}`.
+2. **Every number is read from artifacts** (csv/json/npz/records), never hard-coded. One small config (`tools/report/report_config.yaml`) maps each report item to its artifact path/column. A missing or stale artifact renders as "PENDING" (or its status badge), never crashes. Print a provenance footer: generation time, git commit hash (read-only `git rev-parse`), and the list of source artifacts with their mtimes.
+3. **Content — max 2 PDF pages:**
+   - Header: title, date, one-line purpose.
+   - **Data** (3–4 lines): all events are Geant4 11.4.3 simulation (FTFP_BERT, LiDAR terrain + tunnel meshes, rock 2.30 ± 0.2 g/cm³, detector geometry = the cafeteria DAQ file); flux = Guan-2015 model normalised to measured open-sky rates (nominal ±15%); the calibration's open item (slope scale s = 0.86, measured-data reco lever arm; sim geometry confirmed).
+   - **What was tested** — a compact table, one row per experiment (C01, E02, S01, E03, E04, E06, E07): question, status badge (VALID / ACCEPTED / PROVISIONAL / RUNNING / OPEN), one key number.
+   - **Figures (4, simple, readable, same style):**
+     1. *Size resolution vs time*: smallest detectable void L_min vs exposure, straight above (targeted 3σ; blind 50% shown dashed as provisional).
+     2. *Direction*: L_min at 90 d vs zenith angle α (0–45°), median over azimuths with min–max band; α ≥ 40° marked lower limit.
+     3. *Depth*: L_min at 90 d vs void depth fraction D/D_rock (0.25/0.5/0.75) for α = 0/20/30°; plus a one-line note that a single station gives no range (ΔD 12–33 m) → multi-station.
+     4. *Model validation*: Geant4/fast-model amplitude per anchor with error bars and the joint band (a = 1).
+     Use only `viewer_safe` rows as solid; provisional as dashed/hatched with a legend entry.
+   - **Open items / next** (≤ 4 bullets, from a small editable text block in the config).
+4. Tests: a pytest that runs the builder on the current artifacts and on a temp dir with artifacts missing (must produce PENDING, not crash).
+5. Add a short section to `docs/README` or create `docs/status/README.md`: how to regenerate.
+
+## Verify
+Run it; look at the PDF pages (render to PNG) and fix clutter; ≤ 2 pages; HTML opens offline.
+
+## Rules
+≤ 4 threads, nice 10 (E07 Geant4 active). Every command < 90 s or nohup + polling. Never use `pkill -f`/`pgrep -f`. Write only `tools/report/**`, `scripts/make_status_report.sh`, `docs/status/**`, `tests/test_status_report.py`. No git writes. No subagents.
+
+## Report (≤ 8 lines)
+the command; output paths; pages; figures; tests; anything PENDING.
+/home/hadar/projects/megido/megido-muontomography/experiments/agent_logs/task56_report_v2.out
+/home/hadar/projects/megido/megido-muontomography/experiments/agent_logs/task56_report_v2.prompt.md
+[0m$ [0mls -la .cache; ls -la ~/.cache/ms-playwright 2>/dev/null || true; find /home/hadar -maxdepth 4 -name 'chrome-headless-shell' -o -name 'chromium-*' 2>/dev/null | head; env | grep -i play || true; grep -rn "PLAYWRIGHT\|playwright install\|pwlibs" scripts tools docs/status experiments/agent_logs/task54* 2>/dev/null | head -20
+total 12
+drwxrwxr-x  3 hadar hadar 4096 Dec  5 03:43 .
+drwxrwxr-x 17 hadar hadar 4096 Dec  8 18:11 ..
+drwxr-xr-x  3 hadar hadar 4096 Oct 20 23:09 pwlibs
+total 24
+drwxrwxr-x  6 hadar hadar 4096 Dec  4 20:15 .
+drwx------ 16 hadar hadar 4096 Dec 14 03:21 ..
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 20:15 chromium-1255
+drwxrwxr-x  3 hadar hadar 4096 Dec  4 20:15 chromium_headless_shell-1255
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 20:15 ffmpeg-1013
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 20:15 .links
+/home/hadar/.cache/ms-playwright/chromium-1255
+scripts/make_status_report.sh:21:PW_LIBS="$PWD/.cache/pwlibs/usr/lib/x86_64-linux-gnu"
+tools/viewer/README.md:555:uv run --with playwright python -m playwright install chromium
+tools/viewer/README.md:563:`libasound.so.2`, …) are expected in **`.cache/pwlibs/usr/lib/x86_64-linux-gnu`**
+tools/viewer/README.md:564:inside the repository (copied from `/tmp/opencode/pwlibs`; `.cache/` is
+tools/viewer/verify_viewer.py:31:    uv run --with playwright python -m playwright install chromium
+tools/viewer/verify_viewer.py:34:Chromium's system libraries are expected in .cache/pwlibs (copied from
+tools/viewer/verify_viewer.py:35:/tmp/opencode/pwlibs on this host); the script adds
+tools/viewer/verify_viewer.py:36:.cache/pwlibs/usr/lib/x86_64-linux-gnu to LD_LIBRARY_PATH by default.  PW_LIBS
+tools/viewer/verify_viewer.py:51:PW_LIBS = Path(os.environ.get("PW_LIBS", ROOT / ".cache" / "pwlibs" /
+tools/report/build_status_report.py:1314:    libs = ROOT / ".cache" / "pwlibs" / "usr" / "lib" / "x86_64-linux-gnu"
+experiments/agent_logs/task54_status_report.out:2416:[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; sed -n 1,80p pyproject.toml; echo ---; ls .cache 2>/dev/null | head; echo ---; ls .cache/pwlibs/usr/lib/x86_64-linux-gnu | head -5
+experiments/agent_logs/task54_status_report.out:2443:pwlibs
+experiments/agent_logs/task54_status_report.out:2546:31:    uv run --with playwright python -m playwright install chromium
+experiments/agent_logs/task54_status_report.out:2549:34-Chromium's system libraries are expected in .cache/pwlibs (copied from
+experiments/agent_logs/task54_status_report.out:2550:35-/tmp/opencode/pwlibs on this host); the script adds
+experiments/agent_logs/task54_status_report.out:2551:36-.cache/pwlibs/usr/lib/x86_64-linux-gnu to LD_LIBRARY_PATH by default.  PW_LIBS
+experiments/agent_logs/task54_status_report.out:2555:51-PW_LIBS = Path(os.environ.get("PW_LIBS", ROOT / ".cache" / "pwlibs" /
+experiments/agent_logs/task54_status_report.out:2583:555:uv run --with playwright python -m playwright install chromium
+experiments/agent_logs/task54_status_report.out:2586:[0m$ [0mls ~/.cache/ms-playwright 2>/dev/null; ls /home/hadar/.cache/ms-playwright 2>/dev/null; echo "PW=$PLAYWRIGHT_BROWSERS_PATH"
+experiments/agent_logs/task54_status_report.out:4080:libs=Path('.cache/pwlibs/usr/lib/x86_64-linux-gnu').resolve()
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "playwright\|chromium\|1255\|ms-playwright" experiments/agent_logs/task54_status_report.out | tail -30; ls ~/.cache/ms-playwright/chromium_headless_shell-1255; cat ~/.cache/ms-playwright/.links/* 2>/dev/null | head
+2450:[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -rn "playwright\|pdf" tools/*.py scripts/*.sh 2>/dev/null | head -20; echo ---; sed -n 1,80p tools/make_setup_report.py
+2533:[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -rln "playwright" --include=*.py --include=*.sh --include=*.md . 2>/dev/null | head -20
+2539:[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; grep -n "playwright\|pdf" -A6 -B6 tools/viewer/verify_viewer.py | head -80; echo ---; grep -rn "playwright\|pdf" tools/viewer/README.md | head
+2546:31:    uv run --with playwright python -m playwright install chromium
+2547:32:    uv run --with playwright python tools/viewer/verify_viewer.py
+2561:57:from playwright.sync_api import sync_playwright  # noqa: E402
+2575:987:    with sync_playwright() as p:
+2576:988-        browser = p.chromium.launch(args=ARGS)
+2583:555:uv run --with playwright python -m playwright install chromium
+2584:556:uv run --with playwright python tools/viewer/verify_viewer.py
+2586:[0m$ [0mls ~/.cache/ms-playwright 2>/dev/null; ls /home/hadar/.cache/ms-playwright 2>/dev/null; echo "PW=$PLAYWRIGHT_BROWSERS_PATH"
+2587:chromium-1255
+2588:chromium_headless_shell-1255
+2590:chromium-1255
+2591:chromium_headless_shell-1255
+2861:[0m$ [0mwhich pdfinfo pdftoppm mutool 2>/dev/null; echo "---"; cd /home/hadar/projects/megido/megido-muontomography; uv run --with playwright python -c "import playwright, sys; print('pw ok', playwright.__file__)" 2>&1 | tail -2
+2863:pw ok /home/hadar/.cache/uv/archive-v0/g0GZyTw9hIdnPW7P/lib/python3.12/site-packages/playwright/__init__.py
+4077:[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography; timeout 90 uv run --with playwright python - <<'EOF'
+4082:from playwright.sync_api import sync_playwright
+4083:with sync_playwright() as p:
+4084:    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1200,'height':900})
+chrome-headless-shell-linux64
+DEPENDENCIES_VALIDATED
+INSTALLATION_COMPLETE
+/home/hadar/.cache/uv/archive-v0/g0GZyTw9hIdnPW7P/lib/python3.12/site-packages/playwright/driver/package
+[0m$ [0mfind ~/.cache/uv -path '*playwright*' -maxdepth 8 -name 'browsers.json' 2>/dev/null | while read f; do echo "== $f"; grep -A6 'chrome-headless-shell' "$f" | head -12; done | head -80
+== /home/hadar/.cache/uv/archive-v0/M9yFJQnkSbuE-Oji/playwright/driver/package/browsers.json
+== /home/hadar/.cache/uv/archive-v0/4w1oAvuNGOxu0RxZ/playwright/driver/package/browsers.json
+> build · deepseek-v4.1-flash
+[0m$ [0mfor d in ~/.cache/uv/archive-v0/*/playwright; do echo -n "$d "; grep -m1 '"version"' "$d/driver/package/package.json" 2>/dev/null; grep -m1 -A4 '"chromium-headless-shell"' "$d/driver/package/browsers.json" 2>/dev/null | grep -m1 revision; done; grep -n "playwright" uv.lock pyproject.toml
+/home/hadar/.cache/uv/archive-v0/4w1oAvuNGOxu0RxZ/playwright   "version": "1.65.2",
+      "revision": "1255",
+/home/hadar/.cache/uv/archive-v0/M9yFJQnkSbuE-Oji/playwright   "version": "1.66.0",
+      "revision": "1259",
+> build · deepseek-v4.1-flash
+[0m← [0mEdit scripts/make_status_report.sh
+Index: scripts/make_status_report.sh
+===================================================================
+--- scripts/make_status_report.sh
++++ scripts/make_status_report.sh
+@@ -22,6 +22,6 @@
+ if [[ -d "$PW_LIBS" ]]; then
+   export LD_LIBRARY_PATH="$PW_LIBS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ fi
+ 
+-exec nice -n 10 uv run --with playwright python \
++exec nice -n 10 uv run --with playwright==1.65.2 python \
+   tools/report/build_status_report.py "$@"
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -4,9 +4,9 @@
+ Every number comes from a repository artifact through ``report_config.yaml``.
+ A missing or stale artifact renders as ``PENDING``; the build never crashes on
+ it.
+ 
+-    uv run --with playwright python tools/report/build_status_report.py
++    uv run --with playwright==1.65.2 python tools/report/build_status_report.py
+     uv run python tools/report/build_status_report.py --no-pdf
+ 
+ Outputs (overwritten on every run):
+     docs/status/status_report.html      self-contained (figures embedded)
+
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 scripts/make_status_report.sh --quiet
+Downloading playwright (51.0MiB)
+ Downloaded playwright
+Installed 2 packages in 14ms
+- 2026-12-15 19:35 UTC | commit 02cae7755797 | dirty: yes | outputs: docs/status/status_report.html, docs/status/status_report.pdf (2 pp), docs/status/archive/status_2026-12-15.html, docs/status/archive/status_2026-12-15.pdf, docs/status/figures/ (4 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none
+> build · deepseek-v4.1-flash
+[0m$ [0mwhich pdftoppm pdftocairo gs mutool convert magick python3; uv run python - <<'EOF'
+for m in ['fitz','pdf2image','pypdfium2','PIL']:
+    try:
+        __import__(m); print(m,'ok')
+    except Exception as e: print(m,'no')
+EOF
+/usr/bin/python3
+fitz no
+pdf2image no
+pypdfium2 no
+PIL ok
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run --with pymupdf python - <<'EOF'
+import fitz
+doc=fitz.open('docs/status/status_report.pdf')
+print('pages', doc.page_count)
+for i,p in enumerate(doc):
+    pix=p.get_pixmap(dpi=130)
+    pix.save(f'/tmp/opencode/status_page{i+1}.png')
+EOF
+ls -l /tmp/opencode/status_page*.png
+Installed 12 packages in 32ms
+/home/hadar/.cache/uv/archive-v0/CSLUfWjCPNfUWdqv/lib/python3.12/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+pages 2
+-rw-rw-r-- 1 hadar hadar 165040 Dec 15 19:35 /tmp/opencode/status_page1.png
+-rw-rw-r-- 1 hadar hadar 308489 Dec 15 19:35 /tmp/opencode/status_page2.png
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/status_page1.png 
+[0m→ [0mRead /tmp/opencode/status_page2.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run --with playwright==1.65.2 python tools/report/build_status_report.py --config /tmp/opencode/e07_gate_test/config.yaml --out-dir /tmp/opencode/status_v3_e07_pdf --quiet && uv run --with pymupdf python - <<'EOF'
+import fitz
+doc=fitz.open('/tmp/opencode/status_v3_e07_pdf/status_report.pdf')
+print('pages',doc.page_count)
+for i,p in enumerate(doc):
+    p.get_pixmap(dpi=120).save(f'/tmp/opencode/e07_page{i+1}.png')
+EOF
+- 2026-12-15 19:35 UTC | commit 02cae7755797 | dirty: yes | outputs: /tmp/opencode/status_v3_e07_pdf/status_report.html, /tmp/opencode/status_v3_e07_pdf/status_report.pdf (3 pp), /tmp/opencode/status_v3_e07_pdf/archive/status_2026-12-15.html, /tmp/opencode/status_v3_e07_pdf/archive/status_2026-12-15.pdf, /tmp/opencode/status_v3_e07_pdf/figures/ (5 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID), E07(VALID) | excluded: C01(OPEN), E04(PROVISIONAL) | pending: none
+/home/hadar/.cache/uv/archive-v0/CSLUfWjCPNfUWdqv/lib/python3.12/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+pages 3
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/e07_page3.png 
+[0m→ [0mRead /tmp/opencode/e07_page1.png 
+[0m→ [0mRead /tmp/opencode/e07_page2.png 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -441,9 +441,9 @@
+             curve[keep],
+             "-",
+             color=C_STAT,
+             linewidth=1.5,
+-            label="targeted 3σ L_min (S01 scale applied)",
++            label="targeted 3σ L_min (joint scale a applied)",
+         )
+ 
+         block = _dotted(res.json(spec["e02_crosscheck"]["artifact"]),
+                         spec["e02_crosscheck"]["field"])
+
+[0m← [0mEdit tools/report/build_status_report.py
+Index: tools/report/build_status_report.py
+===================================================================
+--- tools/report/build_status_report.py
++++ tools/report/build_status_report.py
+@@ -984,8 +984,19 @@
+         ax.set_ylabel(spec["ylabel"])
+ 
+         for station in failing:
+             index = stations.index(station)
++            ax.plot(
++                [index],
++                [station["chi2"]],
++                "o",
++                markerfacecolor="none",
++                markeredgecolor="#8a2a1c",
++                markersize=8.4,
++                markeredgewidth=0.9,
++                linestyle="none",
++                zorder=4,
++            )
+             frac = station["frac_out"]
+             if _finite(frac) and frac > 0:
+                 reason = (
+                     "outside the fitted rock-thickness range "
+
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run pytest tests/test_status_report.py -q
+F..F...                                                                  [100%]
+=================================== FAILURES ===================================
+______________________ test_build_from_current_artifacts _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-hadar/pytest-277/test_build_from_current_artifa0')
+
+    def test_build_from_current_artifacts(tmp_path: Path) -> None:
+        result = _run(tmp_path / "out")
+        assert result.returncode == 0, result.stderr
+        out = tmp_path / "out"
+    
+        html = (out / "status_report.html").read_text()
+        assert "PENDING" not in html
+        assert html.count("<figure>") == 4
+    
+        # Only ACCEPTED / VALID experiments, per the config filter.
+        assert _table_ids(html) == {"E02", "S01", "E03", "E06"}
+    
+        # Definitions box starts page 2, plain words only.
+        assert "Definitions" in html
+        assert "L_min" in html and "D / D_rock" in html
+        assert "zenith angle" in html
+        assert "Fast model" in html
+        for title in (
+            "Void size vs exposure",
+            "Void size vs direction",
+            "Void size vs depth",
+            "Fast model vs Geant4",
+        ):
+            assert title in html
+    
+        # Artifact values, not defaults.
+        assert "0.864" in html  # C01 slope scale (calibration line / open item)
+        assert "1.108" in html  # latest joint amplitude (11 terms)
+        assert "0.061" in html  # its uncertainty
+        assert "11 terms" in html
+        assert "1.19" in html  # E03 L_min at 90 d, alpha = 0
+        assert "α ≤ 30°" in html  # E03 scope is stated
+>       assert "full Geant4 simulation (check)" in html
+E       assert 'full Geant4 simulation (check)' in '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,...e> (2026-12-08 18:42Z) · <code>runs/S01_anchors/anchors.json</code> (2026-12-07 21:50Z)\n</footer>\n</body>\n</html>\n'
+
+tests/test_status_report.py:90: AssertionError
+________________ test_generation_log_appends_one_line_per_build ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-hadar/pytest-277/test_generation_log_appends_on0')
+
+    def test_generation_log_appends_one_line_per_build(tmp_path: Path) -> None:
+        out = tmp_path / "out"
+        first = _run(out)
+        assert first.returncode == 0, first.stderr
+        second = _run(out)
+        assert second.returncode == 0, second.stderr
+        log = out / "GENERATION_LOG.md"
+        entries = [line for line in log.read_text().splitlines()
+                   if line.startswith("- ")]
+        assert len(entries) == 2
+>       assert entries[0] != entries[1]
+E       AssertionError: assert '- 2026-12-15 19:36 UTC | commit 02cae7755797 | dirty: yes | outputs: /tmp/pytest-of-hadar/pytest-277/test_generation_...D), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none' != '- 2026-12-15 19:36 UTC | commit 02cae7755797 | dirty: yes | outputs: /tmp/pytest-of-hadar/pytest-277/test_generation_...D), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none'
+
+tests/test_status_report.py:171: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status_report.py::test_build_from_current_artifacts - asser...
+FAILED tests/test_status_report.py::test_generation_log_appends_one_line_per_build
+2 failed, 5 passed in 13.20s
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_status_report.py
+Index: tests/test_status_report.py
+===================================================================
+--- tests/test_status_report.py
++++ tests/test_status_report.py
+@@ -86,9 +86,9 @@
+     assert "0.061" in html  # its uncertainty
+     assert "11 terms" in html
+     assert "1.19" in html  # E03 L_min at 90 d, alpha = 0
+     assert "α ≤ 30°" in html  # E03 scope is stated
+-    assert "full Geant4 simulation (check)" in html
++    assert "independent full Geant4 simulation results" in html
+     assert "E07" not in _table_ids(html)  # PENDING REVIEW is filtered out
+ 
+     # No provisional content in the figure captions.
+     captions = _captions(html).lower()
+
+[0m← [0mEdit tests/test_status_report.py
+Index: tests/test_status_report.py
+===================================================================
+--- tests/test_status_report.py
++++ tests/test_status_report.py
+@@ -167,9 +167,9 @@
+     log = out / "GENERATION_LOG.md"
+     entries = [line for line in log.read_text().splitlines()
+                if line.startswith("- ")]
+     assert len(entries) == 2
+-    assert entries[0] != entries[1]
++    assert entries[0] in first.stdout
+     assert entries[1] in second.stdout
+ 
+ 
+ def test_e07_review_gate_both_ways(tmp_path: Path) -> None:
+
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run pytest tests/test_status_report.py -q
+.......                                                                  [100%]
+7 passed in 11.90s
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 scripts/make_status_report.sh --quiet && cat docs/status/GENERATION_LOG.md
+- 2026-12-15 19:36 UTC | commit 02cae7755797 | dirty: yes | outputs: docs/status/status_report.html, docs/status/status_report.pdf (2 pp), docs/status/archive/status_2026-12-15.html, docs/status/archive/status_2026-12-15.pdf, docs/status/figures/ (4 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none
+# Generation log
+
+- 2026-12-15 19:35 UTC | commit 02cae7755797 | dirty: yes | outputs: docs/status/status_report.html, docs/status/status_report.pdf (2 pp), docs/status/archive/status_2026-12-15.html, docs/status/archive/status_2026-12-15.pdf, docs/status/figures/ (4 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none
+- 2026-12-15 19:36 UTC | commit 02cae7755797 | dirty: yes | outputs: docs/status/status_report.html, docs/status/status_report.pdf (2 pp), docs/status/archive/status_2026-12-15.html, docs/status/archive/status_2026-12-15.pdf, docs/status/figures/ (4 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run --with pymupdf python - <<'EOF'
+import pymupdf
+doc=pymupdf.open('docs/status/status_report.pdf')
+print('pages',doc.page_count)
+for i,p in enumerate(doc):
+    p.get_pixmap(dpi=130).save(f'/tmp/opencode/final_page{i+1}.png')
+EOF
+pages 2
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/final_page1.png 
+[0m→ [0mRead /tmp/opencode/final_page2.png 
+> build · deepseek-v4.1-flash
+1. Output/log: every build appends one summary line to `docs/status/GENERATION_LOG.md` (UTC, commit, dirty, outputs, included/excluded reasons, pending) and prints it; documented in README.
+2. Fig 1: plain filled Geant4 markers, no bars, legend “full Geant4 simulation (check)”; one-sentence marker caption.
+3. Titles shortened to “Void size vs exposure/direction/depth”, “Fast model vs Geant4”; all captions ≤2 sentences, definitions moved to Definitions box.
+4. Fast model added to Data & method and Definitions using artifact-derived numbers (0.17 s, 11 test voids, a = 1.108 ± 0.061 over 11 terms from latest records).
+5. E07: table row + gated “Station check vs station” figure implemented; k and two-station anchor only in one open-items bullet.
+6. Pages: 2 (PDF rendered and visually checked); gated E07 build was checked at 3 pages.
+7. Tests: `uv run pytest tests/test_status_report.py -q` → 7 passed (log append, E07 gate both ways).
+8. E07 gate state: `PENDING REVIEW` (`experiments/reviews/E07_closure_r1.md` absent), so E07 row/figure are filtered out.

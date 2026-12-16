@@ -348,7 +348,6 @@ def main(argv=None):
     # recommended: null + the cheapest anchor pair + its nested-window pair at
     # N/8 (the check only has to resolve a width-dependence of the signal),
     # fitted to the cap
-    base_nested = nested
     h_null = hours(n_null, ms_null)
     ms = args.ms_per_event / 1000.0 / 3600.0        # h per event
     n_fit = (args.hours_cap - h_null) / (2.0 * ms * (1.0 + 1.0 / 8.0))
@@ -396,7 +395,6 @@ def main(argv=None):
             sg = SIGMA0 * math.sqrt(N0 / it["N_plan"]) * math.sqrt(
                 A_L[2.0] / A_L[VOID_L_M]) * math.sqrt(c0 / a["counts_per_event"])
             extra = f", sigma_tpl {sg:.2f}"
-        ms_show = ms_null if it["kind"] == "null" else args.ms_per_event
         print(f"{state} {it['tag']:12s} N {it['N_plan']/1e6:7.2f}e6 x{it['runs']} "
               f"= {it['hours_plan']:6.1f} h, {it['GB_plan']:5.2f} GB{extra}"
               + (f"  (scaled x{it['scale']:.2f})"

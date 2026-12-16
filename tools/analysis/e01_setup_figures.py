@@ -181,7 +181,6 @@ def overburden(rays_path, out):
 
 
 def detector_layout(bars_csv, out):
-    import csv as _csv
     rows = []
     with open(bars_csv) as f:
         for line in f:
@@ -195,7 +194,6 @@ def detector_layout(bars_csv, out):
     colors = ["#d33", "#e80", "#33d", "#0a8"]
     for row in data:
         layer = int(row[col["layer"]])
-        dirn = row[col["dir"]]
         p = np.array([float(row[col[f"x{i}"]]) for i in range(6)])
         q = np.array([float(row[col[f"y{i}"]]) for i in range(6)])
         rr = np.array([float(row[col[f"z{i}"]]) for i in range(6)])

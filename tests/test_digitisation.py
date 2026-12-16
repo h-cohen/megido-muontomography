@@ -78,7 +78,6 @@ def test_position_formula_roundtrip(cfg):
 
 def test_physical_pair_position_phase(cfg):
     """as_fitted steps by +-0.8 cm; continuous closes onto the crossing."""
-    pitch = cfg["position"]["pitch_cm"]
     c_as = copy.deepcopy(cfg)
     c_as["position"]["branch_mode"] = "as_fitted"
     c_cont = copy.deepcopy(cfg)
@@ -402,7 +401,6 @@ def _with_truth(event_bars, cfg):
     """Add the truth columns the events ntuple has (mutates the events dict)."""
     events, bars = event_bars
     n = len(events["event"])
-    z = cfg["geometry"]["layer_z_cm"]
     sx, sy = 0.25, -0.15
     theta = math.degrees(math.atan(math.hypot(sx, sy)))
     a = math.radians(cfg["geometry"]["det_azimuth_y_deg"])

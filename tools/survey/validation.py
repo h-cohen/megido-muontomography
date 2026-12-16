@@ -12,7 +12,6 @@ E02 ndtuples are read-only: nothing here writes outside ``out``.
 
 from __future__ import annotations
 
-import math
 
 import numpy as np
 

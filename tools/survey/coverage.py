@@ -61,8 +61,6 @@ def roi_voxels(terrain, tunnel, raster, radius=ROI_RADIUS_M, voxel=1.0,
     surf = terrain.surface_z(X.ravel(), Y.ravel()).reshape(X.shape)
     ix = np.clip(((X - x[0]) / h).astype(int), 0, len(x) - 1)
     iy = np.clip(((Y - y[0]) / h).astype(int), 0, len(y) - 1)
-    floor = raster["floor"][ix, iy]
-    ceil = raster["ceil"][ix, iy]
     d2 = dist2d[ix, iy]
     cell = []
     fcell = []

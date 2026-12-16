@@ -1,0 +1,1843 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead HANDOFF.md 
+[0m→ [0mRead tools/report/build_status_report.py 
+[0m→ [0mRead tools/report/report_config.yaml 
+[0m$ [0mls -la && ls -la tools/report docs/status runs/E07_closure 2>/dev/null
+total 576
+drwxrwxr-x 17 hadar hadar   4096 Dec  8 18:11 .
+drwxrwxr-x  4 hadar hadar   4096 Dec  6 20:05 ..
+-rw-r--r--  1 hadar hadar   2359 Dec  4 02:48 AGENT_ROUTING.md
+drwxrwxr-x  4 hadar hadar   4096 Dec  4 03:16 build
+drwxrwxr-x  3 hadar hadar   4096 Dec  5 03:43 .cache
+-rw-r--r--  1 hadar hadar   7220 Dec  4 03:54 CLAUDE.md
+drwxrwxr-x  5 hadar hadar   4096 Dec  4 16:02 configs
+lrwxrwxrwx  1 hadar hadar     38 Dec  4 02:58 data -> /data/hadar/megido-muontomography/data
+-rw-rw-r--  1 hadar hadar   9579 Dec  8 18:41 DATA.md
+-rw-r--r--  1 hadar hadar  25516 Dec  8 18:54 DECISIONS.md
+drwxrwxr-x  4 hadar hadar   4096 Dec  8 17:30 docs
+-rw-r--r--  1 hadar hadar   1734 Dec  8 18:11 EXPERIMENT_MAP.md
+drwxrwxr-x  8 hadar hadar   4096 Dec  4 02:48 experiments
+lrwxrwxrwx  1 hadar hadar     39 Dec  4 02:58 .g4env -> /data/hadar/megido-muontomography/g4env
+drwxrwxr-x  8 hadar hadar   4096 Dec 15 19:36 .git
+-rw-rw-r--  1 hadar hadar   1099 Dec  8 18:40 .gitignore
+-rw-r--r--  1 hadar hadar   6282 Dec  8 18:54 HANDOFF.md
+-rw-rw-r--  1 hadar hadar   1062 Dec  4 02:41 LICENSE
+-rw-r--r--  1 hadar hadar   1407 Dec  4 02:48 PAPER_EVIDENCE.md
+drwxrwxr-x  2 hadar hadar   4096 Dec  4 02:48 PROMPTS
+-rw-rw-r--  1 hadar hadar    477 Dec  4 15:35 pyproject.toml
+drwxrwxr-x  3 hadar hadar   4096 Dec  4 15:36 .pytest_cache
+-rw-rw-r--  1 hadar hadar      5 Dec  4 03:14 .python-version
+-rw-r--r--  1 hadar hadar   4386 Dec  4 03:16 README.md
+drwxrwxr-x  3 hadar hadar   4096 Dec  6 09:20 reports
+-rw-r--r--  1 hadar hadar    438 Dec  4 02:48 RESEARCH_BRIEF.md
+-rw-r--r--  1 hadar hadar   2185 Dec  8 18:11 RESEARCH_STATE.md
+lrwxrwxrwx  1 hadar hadar     38 Dec  4 02:58 runs -> /data/hadar/megido-muontomography/runs
+drwxrwxr-x  2 hadar hadar   4096 Dec  8 17:30 scripts
+drwxrwxr-x  7 hadar hadar   4096 Dec  6 18:11 sim
+drwxrwxr-x  3 hadar hadar   4096 Dec  8 18:10 tests
+drwxrwxr-x  8 hadar hadar   4096 Dec  8 17:27 tools
+-rw-rw-r--  1 hadar hadar 411603 Dec  4 15:35 uv.lock
+drwxrwxr-x  5 hadar hadar   4096 Dec  4 03:14 .venv
+drwxrwxr-x  2 hadar hadar   4096 Dec  4 02:48 WORKFLOWS
+docs/status:
+total 692
+drwxrwxr-x 4 hadar hadar   4096 Dec 15 19:35 .
+drwxrwxr-x 4 hadar hadar   4096 Dec  8 17:30 ..
+drwxrwxr-x 2 hadar hadar   4096 Dec 15 19:35 archive
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 17:36 figures
+-rw-rw-r-- 1 hadar hadar    814 Dec 15 19:36 GENERATION_LOG.md
+-rw-rw-r-- 1 hadar hadar   3073 Dec 15 19:33 README.md
+-rw-rw-r-- 1 hadar hadar 377205 Dec 15 19:36 status_report.html
+-rw-rw-r-- 1 hadar hadar 301360 Dec 15 19:36 status_report.pdf
+
+runs/E07_closure:
+total 3588
+drwxrwxr-x   2 hadar hadar   4096 Dec  8 18:36 .
+drwxrwxr-x 110 hadar hadar   4096 Dec  8 18:42 ..
+-rw-rw-r--   1 hadar hadar 296794 Dec  8 18:42 closure.json
+-rw-rw-r--   1 hadar hadar 689851 Dec  8 18:42 closure_maps.npz
+-rw-rw-r--   1 hadar hadar 333797 Dec  8 18:00 opac_sw_stairs_15m_az61.npz
+-rw-rw-r--   1 hadar hadar 333174 Dec  8 18:36 opac_T00_along_t0.npz
+-rw-rw-r--   1 hadar hadar 335408 Dec  8 18:36 opac_T00_along_t45p.npz
+-rw-rw-r--   1 hadar hadar 326981 Dec  8 18:36 opac_T01_across_t45m.npz
+-rw-rw-r--   1 hadar hadar 330324 Dec  8 17:49 opac_T03_along_t0.npz
+-rw-rw-r--   1 hadar hadar 329212 Dec  8 18:36 opac_T06_along_t0.npz
+-rw-rw-r--   1 hadar hadar 333395 Dec  8 18:36 opac_T10_along_t45m.npz
+-rw-rw-r--   1 hadar hadar 336591 Dec  8 18:36 opac_T13_along_t45m.npz
+
+tools/report:
+total 88
+drwxrwxr-x 3 hadar hadar  4096 Dec  8 18:30 .
+drwxrwxr-x 8 hadar hadar  4096 Dec  8 17:27 ..
+-rwxrwxr-x 1 hadar hadar 55389 Dec 15 19:36 build_status_report.py
+drwxrwxr-x 2 hadar hadar  4096 Dec 15 19:36 __pycache__
+-rw-rw-r-- 1 hadar hadar 14036 Dec 15 19:33 report_config.yaml
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tests/test_status_report.py 
+[0m→ [0mRead tools/report/build_status_report.py [90m[offset=1469, limit=250][0m
+[0m$ [0mls experiments/reviews/ | grep E07 && ls docs/status/figures && cat scripts/make_status_report.sh && tail -20 docs/status/GENERATION_LOG.md
+E07_closure.md
+E07_closure_r1.md
+E07_implementation_notes.md
+E07_plan.md
+E07_r1.md
+fig1_size_resolution.png
+fig2_direction.png
+fig3_depth.png
+fig4_model_validation.png
+#!/usr/bin/env bash
+# Regenerate the short status report (HTML + PDF + figures) from the current
+# repository artifacts.  One command, uv only:
+#
+#   scripts/make_status_report.sh              # full build
+#   scripts/make_status_report.sh --no-pdf     # HTML + figures only
+#
+# Outputs (overwritten): docs/status/status_report.html,
+# docs/status/status_report.pdf, docs/status/figures/*.png and the dated
+# archive copies in docs/status/archive/.  One summary line per build is
+# appended to docs/status/GENERATION_LOG.md and printed to stdout.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+# Stay polite while Geant4/analysis jobs run elsewhere on the node.
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-4}"
+export MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}"
+export NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-4}"
+
+PW_LIBS="$PWD/.cache/pwlibs/usr/lib/x86_64-linux-gnu"
+if [[ -d "$PW_LIBS" ]]; then
+  export LD_LIBRARY_PATH="$PW_LIBS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
+exec nice -n 10 uv run --with playwright==1.65.2 python \
+  tools/report/build_status_report.py "$@"
+# Generation log
+
+- 2026-12-15 19:35 UTC | commit 02cae7755797 | dirty: yes | outputs: docs/status/status_report.html, docs/status/status_report.pdf (2 pp), docs/status/archive/status_2026-12-15.html, docs/status/archive/status_2026-12-15.pdf, docs/status/figures/ (4 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none
+- 2026-12-15 19:36 UTC | commit 02cae7755797 | dirty: yes | outputs: docs/status/status_report.html, docs/status/status_report.pdf (2 pp), docs/status/archive/status_2026-12-15.html, docs/status/archive/status_2026-12-15.pdf, docs/status/figures/ (4 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E02_analysis_final/min_detectable_L.json'))
+print(list(d.keys()))
+print(json.dumps(d.get('expected_targeted_0_nominal'),indent=1)[:1200])
+c=json.load(open('runs/E07_closure/closure.json'))
+print('closure keys',list(c.keys()))
+st=c['stations'][0]
+print('station keys',list(st.keys()))
+print(json.dumps({k:v for k,v in st.items() if k not in ('reco','bins','maps')},indent=1)[:1500])
+print('reco keys', list((st.get('reco') or {}).keys()))
+"
+['expected_targeted_0_nominal', 'expected_blind_0_nominal', 'measured_targeted_0_nominal', 'measured_blind_0_nominal', 'expected_targeted_0_optimistic', 'expected_blind_0_optimistic', 'measured_targeted_0_optimistic', 'measured_blind_0_optimistic', 'expected_targeted_0.01_nominal', 'expected_blind_0.01_nominal', 'measured_targeted_0.01_nominal', 'measured_blind_0.01_nominal', 'expected_targeted_0.01_optimistic', 'expected_blind_0.01_optimistic', 'measured_targeted_0.01_optimistic', 'measured_blind_0.01_optimistic', 'expected_targeted_0.02_nominal', 'expected_blind_0.02_nominal', 'measured_targeted_0.02_nominal', 'measured_blind_0.02_nominal', 'expected_targeted_0.02_optimistic', 'expected_blind_0.02_optimistic', 'measured_targeted_0.02_optimistic', 'measured_blind_0.02_optimistic', 'expected_targeted_floor_nominal', 'expected_blind_floor_nominal', 'measured_targeted_floor_nominal', 'measured_blind_floor_nominal', 'expected_targeted_floor_optimistic', 'expected_blind_floor_optimistic', 'measured_targeted_floor_optimistic', 'measured_blind_floor_optimistic']
+{
+ "7 d": {
+  "detectable": [
+   true,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "min_L_m": 1.5,
+  "bracket_m": [
+   1.0,
+   1.5
+  ]
+ },
+ "30 d": {
+  "detectable": [
+   true,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "min_L_m": 1.5,
+  "bracket_m": [
+   1.0,
+   1.5
+  ]
+ },
+ "90 d": {
+  "detectable": [
+   true,
+   true,
+   true,
+   false,
+   false,
+   false
+  ],
+  "min_L_m": 1.0,
+  "bracket_m": [
+   0.7,
+   1.0
+  ]
+ },
+ "1 yr": {
+  "detectable": [
+   true,
+   true,
+   true,
+   true,
+   false,
+   false
+  ],
+  "min_L_m": 0.7,
+  "bracket_m": [
+   0.5,
+   0.7
+  ]
+ }
+}
+closure keys ['created', 'task', 'spec', 'survival', 's_v2_range_mwe', 'kernel', 'method', 'stations', 'figures', 'wall_sec']
+station keys ['station', 'run', 'frame', 'generator_window_deg', 'N', 'seeds', 'exposure_s', 'n_mip_tracks', 'opacities', 'overburden_badge', 'region', 'reco', 'truth', 'reco_in_S_valid', 'reco_out_S_valid', 'reco_wrong_frame', 'kernel_widths_measured', 'kernel_nominal', 'generator', 'theta_world_range_deg', 'x_range_mwe_region', 'maps', 'overburden']
+{
+ "station": "sw_stairs_15m_az61",
+ "run": "runs/E07_null_sw_stairs_15m_az61",
+ "frame": {
+  "name": "sw_stairs_15m_az61",
+  "origin_m": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "azimuth_deg": 61.0,
+  "tilt_deg": 0.0,
+  "tilt_dir": 1,
+  "bin_deg": 3.0,
+  "tan_max": 1.5,
+  "n_bins": 57,
+  "central_bin": 28
+ },
+ "generator_window_deg": {
+  "theta_min_deg": 0.0,
+  "theta_max_deg": 57.0,
+  "phi_min_deg": 0.0,
+  "phi_max_deg": 360.0
+ },
+ "N": 2000000,
+ "seeds": [
+  20261206,
+  31011
+ ],
+ "exposure_s": 94787.8,
+ "n_mip_tracks": 29789,
+ "opacities": {
+  "source": "data/geometry/sw_stairs_15m_az61",
+  "cache": "cache",
+  "x_min_mwe": 42.79484972748133,
+  "x_max_mwe": 205.51412785586575
+ },
+ "overburden_badge": "S-EXTRAPOLATED",
+ "region": {
+  "definition": "straight-line 4-of-4 acceptance x world zenith < 57 - 1.5 deg x pred >= 5 counts",
+  "n_bins_reco": 938,
+  "n_bins_truth": 936,
+  "n_bins_reco_in_valid": 938,
+  "n_bins_reco_out_valid": 0,
+  "frac_bins_out_valid": 0.0,
+  "frac_rate_out_valid": 0.0
+ },
+ "truth": {
+  "name": "truth (arrival)",
+  "n_bins": 936,
+  "n_meas": 28860.0,
+  "n_pred": 41031.10489464144,
+  "n_tracks_per_bin_median": 18.0,
+  "by_theta": [
+   {
+    "theta_deg": [
+     3.0,
+     6.0
+    ],
+    "n_bins": 12,
+    "n_meas": 1401.0,
+    "n_pred": 2174.7541563538034,
+    "ratio": 0.6442107471811522,
+    "resid": -35.57892528188478,
+    "z": -16.591968332738514
+   },
+   {
+    "theta_deg": [
+     6.0,
+     9.0
+    ],
+    "n_bins": 16,
+    "n_meas": 1836.0,
+    "n_pred": 2609.3
+reco keys ['name', 'n_bins', 'n_meas', 'n_pred', 'n_tracks_per_bin_median', 'by_theta', 'by_x', 'ratio_k', 'chi2', 'dof', 'chi2_per_dof', 'p_value', 'k_profiled', 'chi2_per_dof_at_k', 'p_value_at_k', 'mean_frac_residual', 'total_poisson_z', 'max_abs_per_bin_z']
+[0m$ [0mhead -2 runs/E03_atlas/e03_atlas.csv && python3 -c "
+import csv
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+print('columns',rows[0].keys())
+vs=sorted(set((r['variant']) for r in rows)); print('variants',vs)
+print('metrics',sorted(set(r['metric'] for r in rows)))
+print('channels',sorted(set(r['channel'] for r in rows)))
+print('alphas',sorted(set(r['alpha_deg'] for r in rows))[:15])
+print('dfracs',sorted(set(r['d_frac'] for r in rows)))
+print('T_d',sorted(set(r['T_d'] for r in rows))[:15])
+"
+config_id,alpha_deg,phi_deg,d_frac,D_m,X_centre_mwe,L_m,T_d,channel,variant,metric,value,unit,value_lo,value_hi,status,badge,viewer_safe
+0,0.0,0.0,0.47870550407148876,14.600919690150668,66.25666344668467,0.3,30.0,q1,bp_d1l3,Z,0.09125249540136471,sigma,,,ok,in-range;msc:ok,False
+columns dict_keys(['config_id', 'alpha_deg', 'phi_deg', 'd_frac', 'D_m', 'X_centre_mwe', 'L_m', 'T_d', 'channel', 'variant', 'metric', 'value', 'unit', 'value_lo', 'value_hi', 'status', 'badge', 'viewer_safe'])
+variants ['bp_d1l1', 'bp_d1l10', 'bp_d1l3', 'bp_d1l3_a1107', 'bp_d1l3_mn', 'bp_d3l1', 'bp_d3l10', 'bp_d3l3', 'bp_d5l1', 'bp_d5l10', 'bp_d5l3', 'bp_none', 'bp_smooth', 'flat_0', 'flat_1', 'flat_2', 'flat_5', 'flat_floor']
+metrics ['D_ambiguity', 'L_min_3sigma', 'L_min_3sigma_opt', 'L_min_50', 'L_min_50_opt', 'L_min_90', 'T_det_3sigma', 'T_det_5sigma', 'Z', 'power', 'power_analytic', 'power_analytic_opt', 'power_opt', 'sigma_ang']
+channels ['q1', 'q2', 'q3']
+alphas ['0.0', '10.0', '20.0', '30.0', '40.0', '45.0']
+dfracs ['0.25', '0.47870550407148876', '0.5', '0.75']
+T_d ['', '30.0', '365.25', '90.0']
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn "expected_targeted_0_nominal\|min_detectable_L" experiments/specs experiments/reviews scripts tools --include=*.md --include=*.py 2>/dev/null | head -30; ls runs/E02_analysis_final; python3 -c "
+import json
+d=json.load(open('runs/E02_analysis_final/min_detectable_L.json'))
+print(json.dumps(d.get('expected_targeted_0_nominal'),indent=1))
+"
+experiments/reviews/E02_implementation_notes.md:855:`min_detectable_L.json`, `crosscheck.json`, `null_mc_share.json`, `sanity.json`,
+tools/viewer/README.md:93:  `runs/E02_analysis_final/summary/{T_det_table,min_detectable_L}.json`,
+tools/viewer/README.md:281:`T_det_table.json` / `min_detectable_L.json`, E04 `E04_summary.json`
+tools/viewer/README.md:474:  `summary/min_detectable_L.json`.
+tools/viewer/study_experiments.py:219:        d = _load(E02 / "summary" / "min_detectable_L.json")
+tools/viewer/study_experiments.py:221:        keys = [("expected_targeted_0_nominal", "targeted σ = 0"),
+tools/viewer/study_experiments.py:235:            "runs/E02_analysis_final/summary/min_detectable_L.json",
+tools/viewer/study_experiments.py:243:        d = _load(E02 / "summary" / "min_detectable_L.json")
+tools/viewer/study_experiments.py:247:                ("expected_targeted_0_nominal", "targeted 3σ (σ=0)", "#4fcf8a"),
+tools/viewer/study_experiments.py:257:                "run": "runs/E02_analysis_final/summary/min_detectable_L.json"}
+tools/viewer/study_capability.py:17:* ``.../min_detectable_L.json`` - smallest detectable L vs exposure;
+tools/viewer/study_capability.py:330:                    "minL": "runs/E02_analysis_final/summary/min_detectable_L.json",
+tools/viewer/study_capability.py:353:            "minL": _load(SUM / "min_detectable_L.json"),
+analysis_records.py
+backfill_records.py
+bin1p5_known
+bin1p5_known.log
+bin1p5_propagated
+bin1p5_propagated.log
+bin3p0_known
+bin3p0_known.log
+bin3p0_known_norm15
+bin3p0_known_norm15all
+bin3p0_known_norm15all.log
+bin3p0_known_norm15.log
+bin3p0_propagated
+bin3p0_propagated.log
+crosscheck.json
+make_report_tables.py
+min_detectable_L.json
+null_mc_share.json
+__pycache__
+records_backfill.jsonl
+report_assets.py
+report_r3.py
+report_tables.md
+rerun3p0.log
+rerun3p0.sh
+run_analysis.sh
+run_norm15_targeted.log
+run_norm15_targeted.sh
+run_secondary.log
+run_secondary.sh
+sanity.json
+sanity.py
+summary
+surrogate_inputs
+T_det_table.csv
+T_det_table.json
+{
+ "7 d": {
+  "detectable": [
+   true,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "min_L_m": 1.5,
+  "bracket_m": [
+   1.0,
+   1.5
+  ]
+ },
+ "30 d": {
+  "detectable": [
+   true,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "min_L_m": 1.5,
+  "bracket_m": [
+   1.0,
+   1.5
+  ]
+ },
+ "90 d": {
+  "detectable": [
+   true,
+   true,
+   true,
+   false,
+   false,
+   false
+  ],
+  "min_L_m": 1.0,
+  "bracket_m": [
+   0.7,
+   1.0
+  ]
+ },
+ "1 yr": {
+  "detectable": [
+   true,
+   true,
+   true,
+   true,
+   false,
+   false
+  ],
+  "min_L_m": 0.7,
+  "bracket_m": [
+   0.5,
+   0.7
+  ]
+ }
+}
+[0m$ [0mhead -60 experiments/reviews/E07_closure_r1.md; echo ---; grep -n "VERDICT" experiments/reviews/E07_closure*.md
+# E07 per-station closure — independent review (round 1 of 2)
+
+Reviewer: independent (MiniMax M3.1 Flash). Date 2026-12-15. No code edits; checks ≤ 4 threads, all < 90 s.
+
+**VERDICT: CHANGES_REQUIRED** — the analysis is sound and every number I could
+re-derive reproduces exactly, but the *report text* contains wrong numbers and
+over-strong claims that must be fixed before anything user-facing.
+
+## What I verified (reproduced from artifacts, no new physics)
+
+* `runs/E07_closure/closure.json`: every entry of the §1 table (N, MIP, bins,
+  k, χ²/dof, χ²/dof at k, K/M widths) matches to the digit; χ²/dof at k is
+  correctly Pearson with variance = k·pred and dof = n−1.
+* Disk cross-check ratios (0.667 overall; 0.71 / 0.58 / 0.32 by θ) match;
+  E03's own closure artifact gives k = 0.973 (1963/2017.6), χ²/dof 0.957, 231 bins.
+* Tilt control: 1.12 vs 1.75, 1.19 vs 2.24, 1.18 vs 1.92; Δχ² = 396 / 648 / 441
+  over ~600 bins; k shifts 16–19 % — all as stated.
+* `runs/E07_void_anchor/anchor.json`: the whole §4 table, the 2-view joint
+  (1.49 ± 1.08), the global 11-term joint (1.1083 ± 0.0614, χ²/dof 0.261,
+  recomputed from the S01 9 terms + 2 E07 terms), δz design 0.83 m, model
+  centroid (−0.80, −0.30, +0.83), measured δz −12.0 m, ray separation 12.9 m,
+  z = −0.96, bin separations 34.0 / 20.6, A₄ 36× below vertical, 0.3 % weight — all as stated.
+* Independent pairing check (not in the report): θ₀/φ₀/E₀/pdg are bit-identical
+  for all 142 922 / 89 254 common events; the arrival direction differs for
+  53 / 29 events (max 6.2° / 8.7°), only 2 / 1 beyond the void's angular radius → pairing sound.
+* Records: 10 Amendment-A runs `status ok` (N, exposure, 16 threads, wall,
+  sha256), total wall 61 315 s = 17.0 h; `uv run pytest tests/test_e07_closure.py -q` → 9 passed.
+* The disk mechanism is right and quantitatively self-consistent: E03 (2 m disk)
+  carries the scattering halo (its own residual vs the same r⁰ is 0.98 flat below
+  30°, 1.24 at 30–40°, 3.03 at 40–46°; 1.05 → 6.1 with X), the implied
+  accepted-area-inside-the-0.479 m-disk fraction is 0.713 vs the measured
+  k-ratio 0.727 (2 %).
+
+## Issues (blocker / major / minor — file and location)
+
+1. **blocker** — `E07_closure.md` §1, §3: "shape closes at every station except
+   T13" is reported as χ²/dof 1.03–1.19 with **no p-values**. With the tool's own
+   `p_value_at_k`: sw_stairs 9.4e-5, T10 8.4e-4, T01 2.0e-3, T00_t45p 1.6e-2,
+   T00_t0 4.3e-2 (5 of 8 reject at 5 %); only T03 (0.14) and T06 (0.29) pass.
+   Quote p and name the identified structure instead of "closes".
+2. **blocker** — §1: "no dipole in the detector-frame residual map" is false. A
+   Poisson-weighted fit of (1, tx, ty, r²) to the residual gives sw_stairs
+   ty-dipole z = **−10.3** (tx −2.6, radial +1.3); it is visible in
+   `E07_closure_stations.png` (upper half blue, lower half red). For the tilted
+   stations the same fit gives ty z = +3.5 / +3.3 / +1.5 / +4.1.
+3. **blocker** — §3: the out-of-range statement is wrong in sign *and* magnitude.
+   k_out/k_in: T10 0.574/0.660 (model 13 % **high**), T01 0.546/0.595 (8 % high),
+   T00_t45p 0.772/0.687 (12 % **low**), T00_t0 0.626/0.664 (6 % high). The quoted
+   "3–12 % low (T10, T01, T00_t45p)" matches none of these.
+4. **blocker** — §3: "extrapolated tails reach 800–900 m.w.e. through the hill"
+   does not exist in the artifacts: the largest analysed X is 239.2 m.w.e. (T10),
+   209.2 (T01), 192.4 (T13), 147.3 (T00_t45p) and the X bins stop at 131 m.w.e.
+5. **major** — §1 ("the frame, rebase, window and X are tested by the shape") and
+   §5.4: the disk truncation is θ- **and** X-dependent (E07/E03 rate ratio
+   0.714 → 0.577 → 0.312 by θ, 0.706 → 0.206 by X), so the E07 maps' X-shape is
+   distorted by the same mechanism (sw_stairs residual 0.74 at X < 70 → 0.39 at
+   X 112–119). S(X)'s X-dependence is therefore **not** validated by these runs;
+   issue 4 must list the disk truncation as a third candidate besides the S(X) slope.
+6. **major** — §1: "k ≈ 0.63 is a generator normalisation, not a surrogate bias"
+   is too strong. The disk evidence is single-station (sw_stairs) and explains
+---
+experiments/reviews/E07_closure_r1.md:5:**VERDICT: CHANGES_REQUIRED** — the analysis is sound and every number I could
+[0m$ [0mpython3 -c "
+import json
+c=json.load(open('runs/E07_closure/closure.json'))
+for i,s in enumerate(c['stations']):
+    r=s.get('reco') or {}
+    print(i, s['station'], 'chi2',r.get('chi2_per_dof_at_k'), 'p_at_k',r.get('p_value_at_k'),'p',r.get('p_value'),'chi2',r.get('chi2'),'dof',r.get('dof'))
+"
+0 sw_stairs_15m_az61 chi2 1.1818221446081512 p_at_k 9.398460487190476e-05 p 0.0 chi2 4286.264218879625 dof 938
+1 T00_along_t45p chi2 1.1243707098956808 p_at_k 0.01608753120411479 p 2.6049645412806702e-104 chi2 1740.5619156601701 dof 632
+2 T13_along_t45m chi2 35.8495432238856 p_at_k 0.0 p 0.0 chi2 48754.916914423404 dof 749
+3 T10_along_t45m chi2 1.1884941767679522 p_at_k 0.0008399340380009717 p 3.758368618724962e-164 chi2 2124.2899544191177 dof 618
+4 T01_across_t45m chi2 1.1759562305118358 p_at_k 0.001971616552819287 p 2.33906799877351e-216 chi2 2405.148105899703 dof 592
+5 T03_along_t0 chi2 1.0596497010955461 p_at_k 0.13844364436991416 p 8.303419901474994e-185 chi2 2346.8571180602726 dof 669
+6 T06_along_t0 chi2 1.0293613528434298 p_at_k 0.28906320331868496 p 8.742976118203108e-160 chi2 2212.5255385828495 dof 686
+7 T00_along_t0 chi2 1.0936641157667046 p_at_k 0.0431110976428051 p 4.383645179897497e-242 chi2 2760.797997014254 dof 699
+[0m$ [0mpython3 -c "
+import csv
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+for variant in ['bp_d1l3','bp_d1l3_a1107','flat_0']:
+    vals=[r for r in rows if r['variant']==variant and r['channel']=='q1' and r['metric']=='T_det_3sigma' and float(r['alpha_deg'])==0 and r['status']=='ok']
+    print(variant, 'n=',len(vals))
+    for r in vals[:25]:
+        print('  d',r['d_frac'],'T',r['T_d'],'L',r['L_m'],'val',r['value'])
+"
+bp_d1l3 n= 21
+  d 0.47870550407148876 T  L 0.7 val 157860643.62492844
+  d 0.47870550407148876 T  L 1.0 val 34230510.047027566
+  d 0.47870550407148876 T  L 1.5 val 1408331.5631786902
+  d 0.47870550407148876 T  L 2.0 val 238676.48625273383
+  d 0.47870550407148876 T  L 3.0 val 23793.159209007943
+  d 0.25 T  L 0.5 val 305091182.3321507
+  d 0.25 T  L 0.7 val 30107780.93972697
+  d 0.25 T  L 1.0 val 2231407.0888666594
+  d 0.25 T  L 1.5 val 180099.3719332892
+  d 0.25 T  L 2.0 val 40014.164684841264
+  d 0.25 T  L 3.0 val 21600.000000000015
+  d 0.5 T  L 0.7 val 168544511.78329659
+  d 0.5 T  L 1.0 val 38384974.64219365
+  d 0.5 T  L 1.5 val 1713837.3532095049
+  d 0.5 T  L 2.0 val 274215.28625817207
+  d 0.5 T  L 3.0 val 26478.21542329385
+  d 0.75 T  L 0.7 val 239915342.0194975
+  d 0.75 T  L 1.0 val 55648768.593696214
+  d 0.75 T  L 1.5 val 13067442.72761496
+  d 0.75 T  L 2.0 val 1292905.0632862765
+  d 0.75 T  L 3.0 val 90878.07751880932
+bp_d1l3_a1107 n= 21
+  d 0.47870550407148876 T  L 0.7 val 118062617.88986765
+  d 0.47870550407148876 T  L 1.0 val 26119814.183882337
+  d 0.47870550407148876 T  L 1.5 val 1076292.4972340642
+  d 0.47870550407148876 T  L 2.0 val 184980.411274679
+  d 0.47870550407148876 T  L 3.0 val 21600.000000000015
+  d 0.25 T  L 0.5 val 221192170.18678647
+  d 0.25 T  L 0.7 val 22157321.494666845
+  d 0.25 T  L 1.0 val 1647198.8605265543
+  d 0.25 T  L 1.5 val 138752.4986784309
+  d 0.25 T  L 2.0 val 30907.938364126436
+  d 0.25 T  L 3.0 val 21600.000000000015
+  d 0.5 T  L 0.7 val 125609305.45753425
+  d 0.5 T  L 1.0 val 29063486.636235666
+  d 0.5 T  L 1.5 val 1287137.046104773
+  d 0.5 T  L 2.0 val 210002.64359802866
+  d 0.5 T  L 3.0 val 21600.000000000015
+  d 0.75 T  L 0.7 val 181982560.37748078
+  d 0.75 T  L 1.0 val 42840530.23534508
+  d 0.75 T  L 1.5 val 9829570.413566718
+  d 0.75 T  L 2.0 val 1002357.0715605794
+  d 0.75 T  L 3.0 val 72599.03905312649
+flat_0 n= 24
+  d 0.47870550407148876 T  L 0.5 val 91207951.68715587
+  d 0.47870550407148876 T  L 0.7 val 30462060.172323223
+  d 0.47870550407148876 T  L 1.0 val 8008426.896737702
+  d 0.47870550407148876 T  L 1.5 val 612856.0502928863
+  d 0.47870550407148876 T  L 2.0 val 148790.77190648456
+  d 0.47870550407148876 T  L 3.0 val 21600.000000000015
+  d 0.25 T  L 0.5 val 33049399.18258504
+  d 0.25 T  L 0.7 val 5112028.697465602
+  d 0.25 T  L 1.0 val 728527.9303059045
+  d 0.25 T  L 1.5 val 95915.15311848502
+  d 0.25 T  L 2.0 val 24819.97052706881
+  d 0.25 T  L 3.0 val 21600.000000000015
+  d 0.5 T  L 0.5 val 98304034.47640133
+  d 0.5 T  L 0.7 val 32022237.19133005
+  d 0.5 T  L 1.0 val 9044649.014405372
+  d 0.5 T  L 1.5 val 707269.8944208984
+  d 0.5 T  L 2.0 val 164954.77111435123
+  d 0.5 T  L 3.0 val 21600.000000000015
+  d 0.75 T  L 0.5 val 181687210.7843988
+  d 0.75 T  L 0.7 val 42245682.17321123
+  d 0.75 T  L 1.0 val 14390037.95276093
+  d 0.75 T  L 1.5 val 4172666.2298640776
+  d 0.75 T  L 2.0 val 604583.1299756643
+  d 0.75 T  L 3.0 val 66478.92470115262
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn "d_frac\|0.4787\|0.48\|depth" experiments/reviews/E02_results.md experiments/specs/E02* 2>/dev/null | head -30; ls experiments/specs | grep -i E02
+experiments/reviews/E02_results.md:143:Median lateral localisation error at 14.6 m depth (toys in brackets); one 3° bin
+experiments/specs/E02_void_resolution.md:19:"With one 4-layer detector at sw_stairs, a void of edge L at depth d above the detector is detected (blind, global ≥ 3σ, median) after T_det(L)."
+experiments/specs/E02_void_resolution.md:25:- Why: 368 m of air is about 1.2 X0. Multiple scattering in it spreads the pencil beam by about 3 m, against a 0.48 m disk. This is the cause of the 3.4× sky / 1.5× rock loss.
+experiments/specs/E02_void_resolution.md:77:- Back-projection to the true depth: lateral position error in m.
+E02_void_resolution.md
+[0m$ [0mgrep -rn "significant\|p < 0.05\|p_value" experiments/reviews/E07_closure.md runs/E07_closure/closure.json | head -30; python3 -c "
+import json
+c=json.load(open('runs/E07_closure/closure.json'))
+print(json.dumps(c.get('figures'),indent=1)[:2000])
+for s in c['stations']:
+    print(s['station'], {k:v for k,v in (s.get('reco') or {}).items() if 'p_' in k or 'chi2' in k})
+"
+runs/E07_closure/closure.json:349:        "p_value": 0.0,
+runs/E07_closure/closure.json:352:        "p_value_at_k": 9.398460487190476e-05,
+runs/E07_closure/closure.json:611:        "p_value": 0.0,
+runs/E07_closure/closure.json:614:        "p_value_at_k": 0.013656489518710273,
+runs/E07_closure/closure.json:885:        "p_value": 0.0,
+runs/E07_closure/closure.json:888:        "p_value_at_k": 9.398460487190476e-05,
+runs/E07_closure/closure.json:1492:        "p_value": 2.6049645412806702e-104,
+runs/E07_closure/closure.json:1495:        "p_value_at_k": 0.01608753120411479,
+runs/E07_closure/closure.json:1886:        "p_value": 4.125176116221253e-108,
+runs/E07_closure/closure.json:1889:        "p_value_at_k": 0.13450598764856253,
+runs/E07_closure/closure.json:2220:        "p_value": 5.91792822311339e-110,
+runs/E07_closure/closure.json:2223:        "p_value_at_k": 0.032389507782586154,
+runs/E07_closure/closure.json:2350:        "p_value": 0.024998929121351095,
+runs/E07_closure/closure.json:2353:        "p_value_at_k": 0.451882913925161,
+runs/E07_closure/closure.json:2744:        "p_value": 0.0,
+runs/E07_closure/closure.json:2747:        "p_value_at_k": 2.1153580558523703e-28,
+runs/E07_closure/closure.json:3277:        "p_value": 0.0,
+runs/E07_closure/closure.json:3280:        "p_value_at_k": 0.0,
+runs/E07_closure/closure.json:3695:        "p_value": 0.0,
+runs/E07_closure/closure.json:3698:        "p_value_at_k": 0.0,
+runs/E07_closure/closure.json:4017:        "p_value": 2.839045413655668e-161,
+runs/E07_closure/closure.json:4020:        "p_value_at_k": 2.2531002963509983e-21,
+runs/E07_closure/closure.json:4375:        "p_value": 0.0,
+runs/E07_closure/closure.json:4378:        "p_value_at_k": 0.0,
+runs/E07_closure/closure.json:4817:        "p_value": 0.0,
+runs/E07_closure/closure.json:4820:        "p_value_at_k": 0.0,
+runs/E07_closure/closure.json:5314:        "p_value": 3.758368618724962e-164,
+runs/E07_closure/closure.json:5317:        "p_value_at_k": 0.0008399340380009717,
+runs/E07_closure/closure.json:5720:        "p_value": 1.744044807779808e-177,
+runs/E07_closure/closure.json:5723:        "p_value_at_k": 4.6765606911724704e-05,
+[
+ "reports/figures/E07_closure_stations.png",
+ "reports/figures/E07_closure_residuals.png"
+]
+sw_stairs_15m_az61 {'chi2': 4286.264218879625, 'chi2_per_dof': 4.569578058507063, 'p_value': 0.0, 'chi2_per_dof_at_k': 1.1818221446081512, 'p_value_at_k': 9.398460487190476e-05}
+T00_along_t45p {'chi2': 1740.5619156601701, 'chi2_per_dof': 2.7540536640192568, 'p_value': 2.6049645412806702e-104, 'chi2_per_dof_at_k': 1.1243707098956808, 'p_value_at_k': 0.01608753120411479}
+T13_along_t45m {'chi2': 48754.916914423404, 'chi2_per_dof': 65.09334701525154, 'p_value': 0.0, 'chi2_per_dof_at_k': 35.8495432238856, 'p_value_at_k': 0.0}
+T10_along_t45m {'chi2': 2124.2899544191177, 'chi2_per_dof': 3.437362385791453, 'p_value': 3.758368618724962e-164, 'chi2_per_dof_at_k': 1.1884941767679522, 'p_value_at_k': 0.0008399340380009717}
+T01_across_t45m {'chi2': 2405.148105899703, 'chi2_per_dof': 4.062750178884633, 'p_value': 2.33906799877351e-216, 'chi2_per_dof_at_k': 1.1759562305118358, 'p_value_at_k': 0.001971616552819287}
+T03_along_t0 {'chi2': 2346.8571180602726, 'chi2_per_dof': 3.5080076503143087, 'p_value': 8.303419901474994e-185, 'chi2_per_dof_at_k': 1.0596497010955461, 'p_value_at_k': 0.13844364436991416}
+T06_along_t0 {'chi2': 2212.5255385828495, 'chi2_per_dof': 3.225255887147011, 'p_value': 8.742976118203108e-160, 'chi2_per_dof_at_k': 1.0293613528434298, 'p_value_at_k': 0.28906320331868496}
+T00_along_t0 {'chi2': 2760.797997014254, 'chi2_per_dof': 3.9496394807070874, 'p_value': 4.383645179897497e-242, 'chi2_per_dof_at_k': 1.0936641157667046, 'p_value_at_k': 0.0431110976428051}
+[0m$ [0msed -n '1,120p' experiments/reviews/E07_closure.md
+# E07 Phase B — per-station null closure and the two-station void anchor
+
+Task 55, 2026-12-08. Inputs: the 10 Amendment-A Geant4 runs (`runs/E07_*`, 2026-12-07/08, 16 threads), digitised with the standard chain (`digitise_reco.py`, `position3_v1`, `as_fitted`, seed 12345) in each station's **own** frame (azimuth, tilt, sign) — `e07_digi.py` writes a per-run config copy because the digitisation YAML carries the sw_stairs azimuth. Analysis `tools/analysis/e07_closure.py` → `runs/E07_closure/`, `e07_void_anchor.py` → `runs/E07_void_anchor/`; records `E07_records_backfill`, `E07_closure_stations`, `E07_void_anchor_2view`. No Geant4; nothing under `sim/`, the specs, the state files or the viewer touched.
+
+## 0. The record step — root cause, fix, backfill
+
+`e07_run_plan.py --list` printed the theta window as **one** space-separated field (`"0 57"`); the driver read the line with `IFS=$'\t'` into `th0 th1`, so `th1` was empty and every params JSON became `"window_theta": [0 57, ]` → `JSONDecodeError: Expecting ',' delimiter` at `json.loads(params)`, and `record_schema_check` rejected all 10 records. **Fixed at the source**: `--list` now emits theta0/theta1 as two tab-separated fields (9 fields); `tests/test_e07_closure.py` pins both the parsing and the pre-fix failure mode. The runs themselves are unaffected (argparse received `0 57` as one argument). Records backfilled by `e07_records.py` from each run's log/summary/cfg (`status ok`, N, seeds, exposure, 16 threads, wall time, paths + sha256 of `rock.root`/summary/meta/mac/cfg/station meshes): 61 315 s = 17.0 h total wall.
+
+## 1. Per-station closure (3° bins, tan_max 1.5, station frame)
+
+Region = straight-line 4-of-4 acceptance ∩ generator window (−1.5°) ∩ pred ≥ 5 counts. Reference = surrogate r⁰ = Φ·A₄(detector zenith)·S(X)·W (world zenith for Φ/S/W), truth = M r⁰, reco = K(M r⁰). k = Σmeas/Σpred; χ²/dof at k = the same after one normalisation (Pearson, as `E03_null60`).
+
+| station | tilt | N | MIP | bins | k | χ²/dof | **at k** | K σ₂d [°] | M σ₂d [°] |
+|---|---|---|---|---|---|---|---|---|---|
+| sw_stairs_15m_az61 | 0 | 2e6 | 29 789 | 938 | 0.707 | 4.57 | **1.18** | 2.38 | 0.96 |
+| T00_along_t45p | +45 | 2e6 | 10 085 | 632 | 0.694 | 2.75 | **1.12** | 2.39 | 0.78 |
+| T13_along_t45m | −45 | 2e6 | 20 527 | 749 | 0.260 | 65.1 | **35.9** | 2.42 | 0.83 |
+| T10_along_t45m | −45 | 2e6 | 8 767 | 618 | 0.639 | 3.44 | **1.19** | 2.42 | 0.79 |
+| T01_across_t45m | −45 | 2e6 | 7 233 | 592 | 0.578 | 4.06 | **1.18** | 2.40 | 0.74 |
+| T03_along_t0 | 0 | 1e6 | 9 305 | 669 | 0.624 | 3.51 | **1.06** | 2.39 | 0.85 |
+| T06_along_t0 | 0 | 1e6 | 10 274 | 686 | 0.651 | 3.23 | **1.03** | 2.40 | 0.90 |
+| T00_along_t0 | 0 | 1e6 | 13 107 | 699 | 0.653 | 3.95 | **1.09** | 2.39 | 0.90 |
+
+**Shape closes at every station except T13**: χ²/dof 1.03–1.19 after one k, median 9–18 tracks/bin, no dipole in the detector-frame residual map (the signature a wrong frame would give; a mild radial structure remains, issue 4), and a flat residual vs the world zenith (sw_stairs 0.68–0.74 over 3–42°). **Per-station K and M** (68 % radial width of reco−arrival and arrival−sampled slopes in the station frame, ÷1.51) match the standard kernels: K 2.38–2.42° vs 2.35°, M 0.74–0.96° vs 0.86°.
+
+**k ≈ 0.63 is a generator normalisation, not a surrogate bias.** All ten runs used the C01 tight disk (r = 0.479 m); every earlier closure run (E02, E03 null60, S01) used r = 2.0 m. `E03_null60` is the *same station* and closes against this same r⁰ at k = 0.973, χ²/dof 0.957, 231 bins (reproduced exactly here). The measured E07/E03 rate ratio in the *same* bins is **0.667** overall, 0.71 (0–30°), 0.58 (30–40°), 0.32 (40–46°): the tight disk truncates the *scattering-fed* 4-of-4 acceptance, which grows with the rock path (θ and X). The frame, rebase, window and X are tested by the *shape*; the paired anchor (§4) cancels the disk exactly.
+
+## 2. The tilt frame — first Geant4 test in rock
+
+Negative control: the same r⁰ with each tilted station seen through the pre-E07 (azimuth-only, tilt 0) frame. Correct frame vs tilt 0, χ²/dof at k: T00_t45p **1.12 vs 1.75** (k 0.694 vs 0.561), T10 **1.19 vs 2.24** (0.639 vs 0.535), T01 **1.18 vs 1.92** (0.578 vs 0.478) — Δχ² ≈ 400–650 over ~600 bins, k shifting by 12–25 %. The four tilted stations validate the R/Rᵀ tilt frame in rock, at 45°, both signs, off-axis.
+
+## 3. Overburden badges vs S(X) v2 (58.1–119.4 m.w.e.)
+
+All 8 stations carry `S-EXTRAPOLATED` (computed against the *v1* range 58.1–105.8). Against **v2** the fraction of analysed bins outside is 0 (sw_stairs, T03, T06), 18 % (T00_t45p), 33 % (T10), 38 % (T01), **68 % (T13)**. Closure in-range / out-of-range: 0.707/–, 0.687/0.772, 0.660/0.574, 0.595/0.546, 0.664/0.626 — **closure holds inside the fitted X range everywhere**; outside it the prediction is 3–12 % low (T10, T01, T00_t45p, whose extrapolated tails reach 800–900 m.w.e. through the hill).
+
+**T13 fails, as its badge predicted**: k = 0.26, χ²/dof at k = 35.9, driven by the 510/749 bins outside v2 where k = 0.207 (in-range 0.657). The failure is the 5–60 m.w.e. sky it sees from the SW-stair foot (E07_r1 §6.4, Task 42 re-site) — the blue patch at the low-X direction in `E07_closure_stations.png`. T13 stays a deployment gate; its null validates the modelled station only in-range.
+
+## 4. Two-station void anchor (3 m cube at ITM 217415.125, 721141.125, 148.62)
+
+Paired null/anchor runs, same seeds and N (prefix = whole null). Template K(M(r⁰(R−1))), S v2, Rᵀ direction; GLS amplitude with the exact flip covariance (moves −1/+1).
+
+| view | θ_det | pred. excess | a ± σ | χ²/dof | centroid offset | excess z |
+|---|---|---|---|---|---|---|
+| sw_stairs | 45.5° | **0.6 counts** | −1.94 ± 13.81 | 1.01 | (42 ± 90)° | −1.05 |
+| T00_t45p | 8.9° | 13.4 counts | **1.51 ± 1.09** | 1.01 | (0.43 ± 1.94)° | +1.28 |
+
+Joint (2 views) **a = 1.49 ± 1.08**, χ²/dof 0.06. Added to the S01 nine-term joint: **1.108 ± 0.061** (was 1.107 ± 0.062; χ²/dof 0.26, 11 terms) — the E07 terms carry 0.3 % of the weight, so the global anchor is unchanged. The void direction is 34.0 bins (sw) and 20.6 bins (T00) from the pre-E07 R·d direction: the anchor *would* be a decisive Rᵀ test, but it has no statistics.
+
+**3D check.** Design δz = √2 σ_t z²/b = √2·0.0532·21.5²/41.69 = **0.83 m** (z = 21.5 m mean range, b = 41.69 m). The *model* centroids intersect at (−0.80, −0.30, **+0.83**) m from the true centre — the method recovers the depth to the formula's own σ. The *measured* centroids intersect at δz = **−12.0 m** with a 12.9 m ray separation; the realised centroid precision is 90° (sw) / 1.9° (T00), i.e. a depth uncertainty of 12.5 m, so δz is consistent with zero at the *realised* precision (z = −0.96) but 14σ from the design — it carries no information. Both measured rays are noise; the predicted rays meet at the cube.
+
+**The anchor as chosen cannot answer the question.** sw_stairs sees the cube at θ_det = 45.5°, exactly at the 4-of-4 acceptance edge (A₄ 36× below the vertical; 0 measured tracks in the void bin, 1.1 expected from r⁰), so its template integrates to 0.6 counts (σ_a = 13.8). T00_t45p is at a good direction but predicts 13 counts; σ_a = 0.2 there needs ~30× the exposure (6e7 events, ~30 h at 32 threads). Re-choosing a void with a good A₄·S·Φ product in *both* stations is cheaper — the E08 selection score (deficit × sin stereo) contained no rate.
+
+## 5. Issues
+
+1. `⚠️` The tight-disk (0.479 m) normalisation k = 0.63 ± 0.05 must be quoted with every per-station rate: it is a generator/acceptance effect, not a surrogate calibration. Future nulls should use the disk of the closed samples (2 m) or carry k as a generated nuisance.
+2. `⚠️` T13 does not close outside S(X) v2 (68 % of its region) — as badged; the deployment gate stands.
+3. `⚠️` The anchor is under-powered by ~15–30× and its sw view sits at the acceptance edge; its 3D localisation is unconstrained (only the design formula is validated).
+4. `⚠️` k has a residual X trend *inside* the E07 sample (sw_stairs 0.74 at X < 70 → 0.55 at 106–112), the same sign as the halo growth; with one disk per sample it cannot be separated from an S(X) slope error.
+5. K/M use the standard kernels grouped by the *detector* zenith (as E03/S01): exact at tilt 0, second-order for the tilted stations.
+
+Figures: `reports/figures/E07_closure_stations.png` (measured/(k·r⁰) in each detector frame), `E07_closure_residuals.png` (k, χ²/dof, residual vs X), `E07_closure_anchor.png` (templates, 3D rays). Reproduce: `uv run python tools/analysis/e07_records.py`, `e07_digi.py`, `e07_closure.py [--only S]`, `e07_void_anchor.py`; `uv run pytest tests/test_e07_closure.py -q` (9 tests).
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn "E02.*void\|void.*depth\|depth.*14.6" runs/E02_analysis_final/*.md experiments/reviews/E02_results.md experiments/specs/E02_void_resolution.md 2>/dev/null | head -20; ls runs/E02_analysis_final | grep -i cfg; find runs/E02* -maxdepth 2 -name '*.yaml' -o -name '*.json' | head -20
+experiments/reviews/E02_results.md:1:# E02 results — void resolution and detection, full paired scan
+experiments/reviews/E02_results.md:3:Frozen analysis of the E02 full scan (`runs/E02_full_ref`, `runs/E02_void_L*`,
+experiments/specs/E02_void_resolution.md:19:"With one 4-layer detector at sw_stairs, a void of edge L at depth d above the detector is detected (blind, global ≥ 3σ, median) after T_det(L)."
+runs/E02_amendA/fullacc_ref/run.json
+runs/E02_amendA/analysis/void_detection.json
+runs/E02_amendA/checks.json
+runs/E02_amendA/expected_tdet_m0.5.json
+runs/E02_amendA/pairing_L2.0_m0.25.json
+runs/E02_amendA/pairing_L0.3_m0.5.json
+runs/E02_amendA/targeted_geometry.json
+runs/E02_amendA/analysis_m0.5_stage0null/void_detection.json
+runs/E02_amendA/mc_scaling.json
+runs/E02_amendA/analysis_interim/void_detection.json
+runs/E02_analysis/void_detection.json
+runs/E02_analysis_final/bin3p0_known_norm15all/void_detection.json
+runs/E02_analysis_final/surrogate_inputs/surrogate_inputs.json
+runs/E02_analysis_final/crosscheck.json
+runs/E02_analysis_final/summary/crosscheck.json
+runs/E02_analysis_final/summary/bin3p0_propagated.void_detection.json
+runs/E02_analysis_final/summary/T_det_table.json
+runs/E02_analysis_final/summary/null_mc_share.json
+runs/E02_analysis_final/summary/min_detectable_L.json
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json
+[0m$ [0mgrep -rn "14.6\|0.4787\|478705\|depth" runs/E02_analysis_final/summary/*.json runs/E02_analysis_final/crosscheck.json runs/E02_analysis_final/report_assets.py runs/E02_analysis_final/make_report_tables.py 2>/dev/null | head -40
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:161:    "depth_m": 14.6009,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:162:    "depth_definition": "void centre above the detector top, from the meshes (tools/geometry/void_centre.py)",
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:177:        "exposure_s": 14169.5,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:382:          "excess_err_window_hz": 0.0002646214863760305,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:525:        "exposure_s": 14169.5,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:748:          "excess_err_window_hz": 0.0002646214863760305,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1068:          "excess_err_window_hz": 0.0002646214863760305,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1241:          "excess_err_hz": 2.2177289421406052e-05,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1418:          7.63171466691757,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1439:          2.977634214860837,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1606:          9.025359214966889,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1696:          6.564745021314868,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1729:          26.11496443589239,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1891:          6.914153054145633,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:1985:          7.6634414063479825,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2011:          11.141276784314867,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2118:          67.66951436499875,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2293:          14.638673191919956,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2498:          138.18216552147615,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2553:          10.014787859876536,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2571:          3.1671436038061893,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2637:          2.9465942567144605,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2640:          5.104090694614763,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2743:          8.80914668856868,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2860:          5.149697692838297,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2862:          8.274310157331426,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:2877:          289.9727947814861,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:3343:          53.85882140660606,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:3793:          13.266061141698653,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:4084:          4.317567601446083,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:4166:          8.414564221554942,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:4351:          9.95266291142625,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:4353:          12.546771466642342,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:4396:        "T_det_Z3_no_template_error_s": 141680.00378548357,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:4464:          2.3985148699281407,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:4827:          7.189339148650787,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:4902:          0.23469214521416548,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:5119:          0.5299996906478706,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:5411:          0.7471456782384569,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json:5467:          0.08187122831466953,
+[0m$ [0mls runs/E02_analysis_final/summary; python3 -c "
+import json,glob
+for f in glob.glob('runs/E02_analysis_final/summary/*.json'):
+    try: d=json.load(open(f))
+    except: continue
+    s=json.dumps(d)
+    if '14.6' in s or '0.4787' in s or 'd_frac' in s:
+        print(f, len(s))
+        import re
+        for m in re.finditer(r'.{60}(?:14\.6|0\.4787|d_frac).{80}', s):
+            print('  ',m.group(0)[:200])
+" | head -40
+bin3p0_known.void_detection.json
+bin3p0_propagated.void_detection.json
+crosscheck.json
+min_detectable_L.json
+null_mc_share.json
+sanity.json
+T_det_table.csv
+T_det_table.json
+runs/E02_analysis_final/summary/bin3p0_propagated.void_detection.json 477542
+   crossing is calibrated, else 'not calibrated'"}, "depth_m": 14.6009, "depth_definition": "void centre above the detector top, from the meshes (t
+   , 9.449343563982366, 11.14275607358243, 12.892194263185146, 14.638673191919956, 16.329697658938525, 17.91578124731858, 19.346221047290214, 20.57
+   ail_fit": [{"valid": false, "n": 10000, "n_tail": 202, "u": 14.61455802609217, "scale": 5.431057572709291, "threshold_tail": 29.309118211303268,
+   ail_fit": [{"valid": false, "n": 10000, "n_tail": 202, "u": 14.614545848052487, "scale": 4.757418751680284, "threshold_tail": 27.48647276779309,
+   ail_fit": [{"valid": false, "n": 10000, "n_tail": 203, "u": 14.614460602627089, "scale": 4.706811204098243, "threshold_tail": 27.37270459110553,
+runs/E02_analysis_final/summary/bin3p0_known.void_detection.json 642488
+   crossing is calibrated, else 'not calibrated'"}, "depth_m": 14.6009, "depth_definition": "void centre above the detector top, from the meshes (t
+   , 9.449343563982366, 11.14275607358243, 12.892194263185146, 14.638673191919956, 16.329697658938525, 17.91578124731858, 19.346221047290214, 20.57
+   ail_fit": [{"valid": false, "n": 10000, "n_tail": 203, "u": 14.618774383345723, "scale": 5.056458574072504, "threshold_tail": 28.32476967575947,
+   ail_fit": [{"valid": false, "n": 10000, "n_tail": 201, "u": 14.618632185108224, "scale": 5.469634240705865, "threshold_tail": 29.39042282639808,
+   12815325804, "scale": 1.1566286177216685, "threshold_tail": 14.63250903317456, "threshold_empirical": 13.59405711255576, "ks_tail": {"D": 0.3631
+   2, 46.76578361539853, 4.499806339781252, 5.482446288771043, 14.685331825977823], "L1.0_s0": [12.887280105776277, 35.11949178559538, 42.180194082
+runs/E02_analysis_final/summary/sanity.json 6444
+[0m$ [0mpython3 -c "
+import csv
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+for r in rows:
+    if r['channel']=='q1' and r['metric']=='T_det_3sigma' and fact if False else False: pass
+# find all distinct d_frac and D_m for alpha=0
+seen={}
+for r in rows:
+    if r['channel']=='q1' and float(r['alpha_deg'])==0 and r['status']=='ok':
+        seen.setdefault((r['d_frac'],r['D_m']),0); seen[(r['d_frac'],r['D_m'])]+=1
+for k,v in seen.items(): print(k,v)
+" | head -20
+('0.47870550407148876', '14.600919690150668') 243
+('0.25', '7.625209845075335') 255
+('0.5', '15.25041969015067') 243
+('0.75', '22.875629535226004') 236
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn "rock\|column\|overburden\|depth" runs/E02_analysis_final/summary/bin3p0_known.void_detection.json | head -20
+153:      "method": "Gumbel peaks-over-threshold fit of the null max-Z distribution above its median (exceedances of a Gumbel are exactly Gumbel(0, sigma)); threshold at the tail probability p = 0.00135. Used when the fit validates (KS p > 0.01, >= 100 tail toys); the empirical quantile is reported alongside and used for the secondary T_det columns (review r2 #2)",
+161:    "depth_m": 14.6009,
+162:    "depth_definition": "void centre above the detector top, from the meshes (tools/geometry/void_centre.py)",
+30955:    "definition": "lateral error = depth * |centroid tan direction|; the void is on the vertical through the detector"
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E02_analysis_final/summary/bin3p0_known.void_detection.json'))
+print(list(d.keys()))
+print(json.dumps(d.get('meta'),indent=1)[:1200])
+print('void keys', d.get('void'))
+"
+['meta', 'targeted', 'targeted_signal_bound', 'blind', 'T_det', 'null', 'localisation', 'templates_peak', 'monotonicity']
+{
+ "created": "2026-12-06T07:42:41+00:00",
+ "spec": "experiments/specs/E02_void_resolution.md",
+ "observable": "reco direction histogram over tan-angle bins (tx,ty) in the detector frame; tx=tan(theta)*sin(phi-61), ty=tan(theta)*cos(phi-61)",
+ "bin_width_deg": 3.0,
+ "bin_width_tan": 0.05240777928304121,
+ "tan_max": 0.9695439167362624,
+ "n_bins_per_axis": 37,
+ "binning": "odd bin count; the edges are at (j - n/2)*tan(bin_deg), so tan(theta)=0 is a bin centre and the central window is symmetric (review r1 #5); 3 deg primary, 1.5 deg secondary",
+ "central_bin_index": 18,
+ "sample": "mip",
+ "sample_definition": "4-of-4 track, all clusters in the MIP charge band and sharing r<=0.5 (reco-implementable)",
+ "reference": "runs/E02_full_ref/digi/tracks.npz",
+ "null": [
+  "runs/E02_amendA/fullacc_ref/digi/tracks.npz",
+  "runs/E02_fullacc_ext/digi/tracks.npz"
+ ],
+ "exposure_reference_s": 75570.7,
+ "exposure_null_s": 14213.68,
+ "null_map": {
+  "method": "normalised Gaussian kernel smooth of the summed full-acceptance rate map (Nadaraya-Watson); a 2D fit in opacity is not possible at this sparsity",
+  "smooth_sigma_bins": 2.0,
+  "smooth_sigma_deg": 6.0,
+  "n_null_files": 2,
+  "counts_total": 596
+void keys None
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E02_analysis_final/summary/bin3p0_known.void_detection.json'))
+for path in [('void',),('meta',),('meta','void'),('geometry',)]:
+    o=d
+    for k in path:
+        o=o.get(k) if isinstance(o,dict) else None
+    print(path, type(o), list(o.keys())[:20] if isinstance(o,dict) else (len(o) if isinstance(o,list) else o))
+"
+('void',) <class 'NoneType'> None
+('meta',) <class 'dict'> ['created', 'spec', 'observable', 'bin_width_deg', 'bin_width_tan', 'tan_max', 'n_bins_per_axis', 'binning', 'central_bin_index', 'sample', 'sample_definition', 'reference', 'null', 'exposure_reference_s', 'exposure_null_s', 'null_map', 'sigma_sys', 'sys_floor', 'sigma_norm', 'window_radii_bins']
+('meta', 'void') <class 'NoneType'> None
+('geometry',) <class 'NoneType'> None
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 -c "
+import json
+d=json.load(open('runs/E02_analysis_final/summary/bin3p0_known.void_detection.json'))
+def walk(o,p=()):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if k=='depth_m': print(p+(k,),v)
+            walk(v,p+(k,))
+    elif isinstance(o,list):
+        for i,v in enumerate(o):
+            if i>5: break
+            walk(v,p+(i,))
+walk(d)
+"
+('meta', 'depth_m') 14.6009
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn "flat_0\|flat_none\|bp_d1l3_a1107\|variant" experiments/specs/E03* tools/analysis/*e03* 2>/dev/null | head -60
+tools/analysis/e03_atlas.py:397:    diagonal.  ``param=False`` is the Poisson-only ("none") variant, where
+tools/analysis/e03_atlas.py:871:    # measured-null variant (the E04 projection): headline scenario, subset
+tools/analysis/e03_atlas.py:1162:    # ---- Q2 power table: (variant, T, key) -> power -------------------
+tools/analysis/e03_atlas.py:1174:    def lmin_q1(variant, level, T):
+tools/analysis/e03_atlas.py:1179:            out[cid] = _l_min(q1["Z_" + variant][sel, j], q1L[sel], level)
+tools/analysis/e03_atlas.py:1182:    def lmin_q2(variant, T, level=0.5):
+tools/analysis/e03_atlas.py:1189:                if (variant, _tk(T), k) in powt:
+tools/analysis/e03_atlas.py:1191:                    ps.append(powt[(variant, _tk(T), k)])
+tools/analysis/e03_atlas.py:1221:    def add(cid, L, T, channel, variant, metric, value, unit, status, badge,
+tools/analysis/e03_atlas.py:1230:                     "channel": channel, "variant": variant,
+tools/analysis/e03_atlas.py:1325:    def lmin_q2_ci(variant, T, level=0.5):
+tools/analysis/e03_atlas.py:1326:        n = ntoy["flat" if variant.startswith("flat_") else "bp"]
+tools/analysis/e03_atlas.py:1333:                if (variant, _tk(T), k) in powt:
+tools/analysis/e03_atlas.py:1335:                    ps.append(powt[(variant, _tk(T), k)])
+tools/analysis/e03_atlas.py:1338:                    _route("lminboot", variant, _tk(T), level, cid))
+tools/analysis/e03_atlas.py:1433:            "variant": "bp_d1l3 / bp_none / flat_{0,1,2,5,floor} / bp_<scenario>",
+tools/analysis/e03_atlas.py:1490:        if (r["metric"] != metric or r["variant"] not in vari):
+tools/analysis/e03_atlas.py:1548:            if r["metric"] != metric or r["variant"] not in vari:
+tools/analysis/e03_atlas.py:1567:                 if r["metric"] == metric and r["variant"] in vari
+tools/analysis/e03_atlas.py:1723:    for var in ("Z_bp_" + HEADLINE, "Z_flat_0", "Z_flat_2"):
+tools/analysis/e03_atlas.py:1733:                    viol.append({"variant": var, "config_id": int(cid),
+tools/analysis/e03_atlas.py:1746:    for var in ("bp_" + HEADLINE, "flat_0", "flat_1"):
+tools/analysis/e03_atlas.py:1779:                         and r["variant"] in vari and abs(r["d_frac"] - df) < 1e-9
+tools/analysis/e03_atlas.py:1826:        t = vd.t_det_from_curve(logT, q1["Z_flat_0"][sel[j]], 3.0)
+tools/analysis/e03_atlas.py:1854:                     and r["variant"] == "bp_" + HEADLINE
+tools/analysis/e03_pilot_check.py:8:  wide    the same window widened by +5 deg   (nested-window variant)
+tools/analysis/e03_plan.py:32:* the nested-window variant (one anchor, window widened by +5 deg) and the
+tools/analysis/e03_plan.py:68:WIDEN_DEG = 5.0         # nested-window variant
+tools/analysis/e03_plan.py:290:    # ---- nested-window variant -------------------------------------------
+tools/analysis/e03_plan.py:303:    print(f"\nnested-window variant on {base['tag']}: window widened by "
+[0m$ [0mpython3 -c "
+import csv
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+# check flat_0 at alpha 0, d_frac matching E02, T_det_3sigma values; compute inversions at E02 exposures
+import math
+curve={}
+for r in rows:
+    if r['channel']=='q1' and r['metric']=='T_det_3sigma' and r['variant']=='flat_0' and float(r['alpha_deg'])==0 and abs(float(r['d_frac'])-0.47870550407148876)<1e-6 and r['status']=='ok':
+        curve[float(r['L_m'])]=float(r['value'])/86400
+print(curve)
+def inv(c,e):
+    pairs=sorted((math.log(d),math.log(L)) for L,d in c.items())
+    xs=[p[0] for p in pairs]; ys=[p[1] for p in pairs]
+    x=math.log(e)
+    if not xs[0]<=x<=xs[-1]: return None
+    return math.exp(float(__import__('numpy').interp(x,xs,ys)))
+import json
+e02=json.load(open('runs/E02_analysis_final/min_detectable_L.json'))['expected_targeted_0_nominal']
+expo={'7 d':7,'30 d':30,'90 d':90,'1 yr':365.25}
+for k,v in e02.items():
+    print(k, v['min_L_m'], 'flat_0', inv(curve,expo[k]))
+"
+Traceback (most recent call last):
+  File "<string>", line 21, in <module>
+  File "<string>", line 16, in inv
+ModuleNotFoundError: No module named 'numpy'
+{0.5: 1055.6475889717115, 0.7: 352.57014088337064, 1.0: 92.69012611964934, 1.5: 7.0932413228343325, 2.0: 1.722115415584312, 3.0: 0.25000000000000017}
+> build · deepseek-v4.1-flash
+[0m$ [0msed -n '840,900p' tools/analysis/e03_atlas.py; sed -n '380,410p' tools/analysis/e03_atlas.py
+out.append(c["config_id"])
+    return sorted(set(out))
+
+
+def stage_q2(args):
+    import multiprocessing as mp
+    meta = json.load(open(os.path.join(OUT, "configs.json")))
+    cells = {c["config_id"]: c for c in meta["configs"]}
+    nulls = load_nulls()
+    nlook = {(r["kind"], r["label"], _tk(r["T_s"])): r for r in nulls
+             if r.get("nullmap", "sur") == "sur"}
+    jobs = []
+    subset = _subset_cells(meta["configs"])
+    print("q2: subset (%d cells): %s" % (len(subset), subset), flush=True)
+
+    def keys_for(cid):
+        c = cells[cid]
+        return [f"{cid}_{L:g}" for L in LS
+                if not c["voids"][f"{L:g}"]["dropped"]]
+
+    # headline scenario: every configuration
+    for T in T_Q2:
+        r = nlook[("bp", HEADLINE, _tk(T))]
+        if not r["calibrated"]:
+            continue
+        allk = [keys_for(cid) for cid in sorted(cells)]
+        flat = [k for ks in allk for k in ks]
+        chunk = int(args.chunk)
+        for i in range(0, len(flat), chunk):
+            jobs.append(("bp", HEADLINE, T, flat[i:i + chunk], N_SIG,
+                         r["threshold"], True, "sur"))
+    # measured-null variant (the E04 projection): headline scenario, subset
+    for T in T_Q2:
+        rr = [x for x in nulls if x["kind"] == "bp" and x["label"] == HEADLINE
+              and x["nullmap"] == "meas" and abs(x["T_s"] - T) < 1.0]
+        if not rr or not rr[0]["calibrated"]:
+            continue
+        ks = [k for cid in subset for k in keys_for(cid)]
+        jobs.append(("bp", HEADLINE, T, ks, N_SIG, rr[0]["threshold"], True,
+                     "meas"))
+    # remaining scenarios: the stated subset
+    for scn in SCENARIOS:
+        if scn == HEADLINE:
+            continue
+        for T in T_Q2:
+            r = nlook[("bp", scn, _tk(T))]
+            if not r["calibrated"]:
+                continue
+            ks = [k for cid in subset for k in keys_for(cid)]
+            jobs.append(("bp", scn, T, ks, N_SIG, r["threshold"],
+                         scn in ("d1l1", "d3l3", "none", "smooth"), "sur"))
+    # flat rows on every configuration
+    for lab, sig in FLAT_SIGMAS:
+        for T in T_Q2:
+            r = nlook[("flat", lab, _tk(T))]
+            if not r["calibrated"]:
+                continue
+            allk = [k for cid in sorted(cells) for k in keys_for(cid)]
+            chunk = int(args.chunk)
+            for i in range(0, len(allk), chunk):
+                jobs.append(("flat", lab, T, allk[i:i + chunk], N_SIG_FLAT,
+        s_rng = "x-lo-and-hi"
+    elif xd < lo:
+        s_rng = "x-minus-dx-below"
+    elif x > hi:
+        s_rng = "x-above"
+    else:
+        s_rng = "in-range"
+    return {"s_range": s_rng,
+            "s_outside_fraction": float(rng["outside_fraction"]),
+            "msc_kernel": ("edge (null sampled <= 40 deg)"
+                           if cell["alpha_deg"] >= 40.0 else "ok"),
+            "footprint_clipped": bool(clipped)}
+
+
+# ------------------------------------------------------------------- Q1
+def _scan_bp(b, ens, mask, param=True):
+    """The E04 (b') scan: parametric + GP columns, truncated-covariance
+    diagonal.  ``param=False`` is the Poisson-only ("none") variant, where
+    E04 also carries neither the columns nor the residual variance."""
+    if param:
+        names, cols, sig = ens.linear_columns(b, with_gp=True)
+        _, U = rd.profile_columns(b, names, cols, sig)
+        resid = (b ** 2) * ens.residual_var()
+    else:
+        names, U, resid = [], np.zeros((np.asarray(b).size, 0)), None
+    return rd.LinearScan(b, U, var_extra=resid, mask=mask), names
+
+
+def fisher_z_batch(r0, frac, Tmaps, sigma, sigma_norm=None, a=1.0):
+    """Vectorised E02 ``fisher_z`` over (config, L) maps.
+[0m$ [0mpython3 -c "
+import csv,math,json
+rows=list(csv.DictReader(open('runs/E03_atlas/e03_atlas.csv')))
+curve={}
+for r in rows:
+    if r['channel']=='q1' and r['metric']=='T_det_3sigma' and r['variant']=='flat_0' and float(r['alpha_deg'])==0 and abs(float(r['d_frac'])-0.47870550407148876)<1e-6 and r['status']=='ok':
+        curve[float(r['L_m'])]=float(r['value'])/86400
+def inv(c,e):
+    pairs=sorted((math.log(d),math.log(L)) for L,d in c.items())
+    xs=[p[0] for p in pairs]; ys=[p[1] for p in pairs]
+    x=math.log(e)
+    if not xs[0]<=x<=xs[-1]: return None
+    # linear interp
+    for i in range(len(xs)-1):
+        if xs[i]<=x<=xs[i+1]:
+            t=(x-xs[i])/(xs[i+1]-xs[i]); return math.exp(ys[i]+t*(ys[i+1]-ys[i]))
+import json
+e02=json.load(open('runs/E02_analysis_final/min_detectable_L.json'))['expected_targeted_0_nominal']
+expo={'7 d':7,'30 d':30,'90 d':90,'1 yr':365.25}
+for k,v in e02.items():
+    print(k, v['min_L_m'], 'flat_0 inv', inv(curve,expo[k]))
+# blue curve with d=0.4787? current uses d_frac 0.5! Check.
+for variant in ['bp_d1l3_a1107','bp_d1l3']:
+    c={}
+    for r in rows:
+        if r['channel']=='q1' and r['metric']=='T_det_3sigma' and r['variant']==variant and float(r['alpha_deg'])==0 and abs(float(r['d_frac'])-0.5)<1e-6 and r['status']=='ok':
+            c[float(r['L_m'])]=float(r['value'])/86400
+    print(variant,[ (k,inv(c,expo[k])) for k in e02])
+"
+7 d 1.5 flat_0 inv 1.5040391020023793
+30 d 1.5 flat_0 inv 1.1947832696138627
+90 d 1.0 flat_0 inv 1.0046572383533008
+1 yr 0.7 flat_0 inv 0.6924526007452763
+bp_d1l3_a1107 [('7 d', 1.6909777975177007), ('30 d', 1.3694489272231913), ('90 d', 1.1870862276547416), ('1 yr', 0.98013718458453)]
+bp_d1l3 [('7 d', 1.7664584342197223), ('30 d', 1.421213736647775), ('90 d', 1.2314974096787534), ('1 yr', 1.0258718797296609)]
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('tools/report/build_status_report.py')
+s=p.read_text()
+# 1. _e03_tdet d_frac override
+old='''def _e03_tdet(res: Resolver, spec: dict, variant: str) -> dict[float, float]:
+    """T_det(L) curve [days] for one E03 atlas slice and variant."""
+    curve: dict[float, float] = {}
+    for row in res.csv_rows(spec["artifact"]):
+        if row.get("channel") != spec["channel"]:
+            continue
+        if row.get("metric") != spec["metric"]:
+            continue
+        if row.get("variant") != variant:
+            continue
+        if abs(float(row["alpha_deg"]) - spec["alpha_deg"]) > 1e-6:
+            continue
+        if abs(float(row["d_frac"]) - spec["d_frac"]) > 1e-6:
+            continue
+        if row.get("status") != "ok" or not _finite(row.get("value")):
+            continue
+        curve[float(row["L_m"])] = float(row["value"]) / 86400.0
+    return curve
+'''
+new='''def _e03_tdet(
+    res: Resolver, spec: dict, variant: str, d_frac: float | None = None
+) -> dict[float, float]:
+    """T_det(L) curve [days] for one E03 atlas slice and variant."""
+    curve: dict[float, float] = {}
+    target_d_frac = float(spec["d_frac"] if d_frac is None else d_frac)
+    for row in res.csv_rows(spec["artifact"]):
+        if row.get("channel") != spec["channel"]:
+            continue
+        if row.get("metric") != spec["metric"]:
+            continue
+        if row.get("variant") != variant:
+            continue
+        if abs(float(row["alpha_deg"]) - spec["alpha_deg"]) > 1e-6:
+            continue
+        if abs(float(row["d_frac"]) - target_d_frac) > 1e-6:
+            continue
+        if row.get("status") != "ok" or not _finite(row.get("value")):
+            continue
+        curve[float(row["L_m"])] = float(row["value"]) / 86400.0
+    return curve
+'''
+assert old in s
+s=s.replace(old,new)
+# 2. fig_size replace full block
+old='''def fig_size(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
+    metrics: dict = {}
+    fig, ax = _axes()
+    ax.set_title(spec["title"], loc="left")
+    try:
+        a_scale = float(values["s01_a"])
+        sigma_a = float(values["s01_sigma_a"])
+        flux = float(values["flux_norm_pct"]) / 100.0
+
+        central = _e03_tdet(res, spec, spec["variant"])
+        reference = _e03_tdet(res, spec, spec["variant_ref"])
+        common = sorted(set(central) & set(reference))
+        if len(common) < 2:
+            raise Pending("T_det curves do not overlap in L")
+        # Response of T_det to a change of the signal amplitude.
+        q = statistics.median(
+            math.log(central[L] / reference[L]) / math.log(a_scale) for L in common
+        )
+        expo = -q
+        eps = math.hypot(flux, sigma_a / a_scale)
+        metrics["fig1_expo"] = expo
+        metrics["fig1_band_pct"] = 100.0 * eps
+
+        t_lo = max(float(spec["t_min_d"]), min(central.values()))
+        t_hi = min(float(spec["t_max_d"]), max(central.values()))
+        if t_hi <= t_lo:
+            raise Pending("T_det curve shorter than the exposure range")
+        t_days = np.logspace(math.log10(t_lo), math.log10(t_hi), 260)
+        curve = np.array([_invert_curve(central, t) for t in t_days], float)
+        lower = np.array(
+            [_invert_curve(central, t * (1.0 + eps) ** expo) for t in t_days], float
+        )
+        upper = np.array(
+            [_invert_curve(central, t * (1.0 - eps) ** expo) for t in t_days], float
+        )
+        keep = np.isfinite(curve) & np.isfinite(lower) & np.isfinite(upper)
+        if not keep.any():
+            raise Pending("cannot invert the T_det curve")
+
+        ax.fill_between(
+            t_days[keep],
+            lower[keep],
+            upper[keep],
+            color=C_NOM,
+            alpha=0.24,
+            linewidth=0,
+            label=f"uncertainty band ({100 * eps:.0f} % on the signal)",
+        )
+        ax.plot(
+            t_days[keep],
+            curve[keep],
+            "-",
+            color=C_STAT,
+            linewidth=1.5,
+            label="targeted 3σ L_min (joint scale a applied)",
+        )
+
+        block = _dotted(res.json(spec["e02_crosscheck"]["artifact"]),
+                        spec["e02_crosscheck"]["field"])
+        xs, ys, ratios = [], [], []
+        for label, item in block.items():
+            if not _finite(item.get("min_L_m")):
+                continue
+            days = _exposure_days(label)
+            length = float(item["min_L_m"])
+            xs.append(days)
+            ys.append(length)
+            model = _invert_curve(central, days)
+            if model:
+                ratios.append(length / model)
+        if xs:
+            ax.plot(
+                xs,
+                ys,
+                "o",
+                color=C_PROV,
+                markersize=5.2,
+                linestyle="none",
+                zorder=4,
+                label="full Geant4 simulation (check)",
+            )
+        if ratios:
+            metrics["fig1_xcheck"] = f"{min(ratios):.1f}–{max(ratios):.1f}×"
+
+        ax.set_xscale("log")
+        ax.set_xticks(spec["xticks"])
+        ax.set_xticklabels(spec["xticklabels"])
+        ax.set_xlim(t_lo * 0.9, t_hi * 1.1)
+        ax.set_ylim(*spec["ylim"])
+        ax.set_xlabel(spec["xlabel"])
+        ax.set_ylabel(spec["ylabel"])
+        ax.legend(loc="upper right", handlelength=2.0)
+    except (Pending, OSError, KeyError, TypeError, ValueError) as exc:
+        _pending(ax, f"{spec['artifact']} — {exc}")
+    _save(fig, out)
+    return metrics
+'''
+new='''def fig_size(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
+    metrics: dict = {}
+    fig, ax = _axes()
+    ax.set_title(spec["title"], loc="left")
+    try:
+        a_scale = float(values["s01_a"])
+        sigma_a = float(values["s01_sigma_a"])
+        flux = float(values["flux_norm_pct"]) / 100.0
+
+        central = _e03_tdet(res, spec, spec["variant"])
+        reference = _e03_tdet(res, spec, spec["variant_ref"])
+        common = sorted(set(central) & set(reference))
+        if len(common) < 2:
+            raise Pending("T_det curves do not overlap in L")
+        # Response of T_det to a change of the signal amplitude.
+        q = statistics.median(
+            math.log(central[L] / reference[L]) / math.log(a_scale) for L in common
+        )
+        expo = -q
+        eps = math.hypot(flux, sigma_a / a_scale)
+        metrics["fig1_expo"] = expo
+        metrics["fig1_band_pct"] = 100.0 * eps
+
+        # Match the grey "no systematics" curve to the E02 void depth fraction.
+        e02_depth = float(
+            _dotted(
+                res.json(spec["e02_void_artifact"]),
+                spec["e02_void_depth_field"],
+            )
+        )
+        by_d_frac: dict[float, list[float]] = defaultdict(list)
+        for row in res.csv_rows(spec["artifact"]):
+            if row.get("channel") != spec["channel"]:
+                continue
+            if row.get("metric") != spec["metric"]:
+                continue
+            if abs(float(row["alpha_deg"]) - float(spec["alpha_deg"])) > 1e-6:
+                continue
+            if row.get("status") != "ok" or not _finite(row.get("D_m")):
+                continue
+            by_d_frac[float(row["d_frac"])].append(float(row["D_m"]))
+        if not by_d_frac:
+            raise Pending("no E03 depth grid to match the E02 void")
+        d_frac_nosys, matched_depth = min(
+            (
+                (d_frac, statistics.median(depths))
+                for d_frac, depths in by_d_frac.items()
+            ),
+            key=lambda item: abs(item[1] - e02_depth),
+        )
+        if abs(matched_depth - e02_depth) > 1.0:
+            raise Pending(
+                f"no E03 depth fraction matches E02 depth {e02_depth:.2f} m"
+            )
+        nosys = _e03_tdet(
+            res, spec, spec["variant_nosys"], d_frac=d_frac_nosys
+        )
+        if len(nosys) < 2:
+            raise Pending("no-systematics E03 curve missing")
+        metrics["fig1_nosys_d_frac"] = d_frac_nosys
+        if abs(d_frac_nosys - 0.5) > 1e-6:
+            metrics["fig1_nosys_note"] = (
+                f"E02 void sits at D/D_rock = {d_frac_nosys:.3f} (not 0.50); "
+                "the grey curve uses that depth"
+            )
+        else:
+            metrics["fig1_nosys_note"] = (
+                f"E02 void sits at D/D_rock = {d_frac_nosys:.3f}; "
+                "the grey curve uses that depth"
+            )
+
+        t_lo = max(float(spec["t_min_d"]), min(central.values()))
+        t_hi = min(float(spec["t_max_d"]), max(central.values()))
+        if t_hi <= t_lo:
+            raise Pending("T_det curve shorter than the exposure range")
+        t_days = np.logspace(math.log10(t_lo), math.log10(t_hi), 260)
+        curve = np.array([_invert_curve(central, t) for t in t_days], float)
+        lower = np.array(
+            [_invert_curve(central, t * (1.0 + eps) ** expo) for t in t_days], float
+        )
+        upper = np.array(
+            [_invert_curve(central, t * (1.0 - eps) ** expo) for t in t_days], float
+        )
+        keep = np.isfinite(curve) & np.isfinite(lower) & np.isfinite(upper)
+        if not keep.any():
+            raise Pending("cannot invert the T_det curve")
+
+        ax.fill_between(
+            t_days[keep],
+            lower[keep],
+            upper[keep],
+            color=C_NOM,
+            alpha=0.24,
+            linewidth=0,
+            label=f"uncertainty band ({100 * eps:.0f} % on the signal)",
+        )
+        ax.plot(
+            t_days[keep],
+            curve[keep],
+            "-",
+            color=C_STAT,
+            linewidth=1.5,
+            label="targeted 3σ L_min, realistic errors (joint scale a)",
+        )
+
+        curve_nosys = np.array([_invert_curve(nosys, t) for t in t_days], float)
+        keep_n = np.isfinite(curve_nosys)
+        if not keep_n.any():
+            raise Pending("cannot invert the no-systematics curve")
+        ax.plot(
+            t_days[keep_n],
+            curve_nosys[keep_n],
+            "--",
+            color="#6f7d8a",
+            linewidth=0.9,
+            label="fast model, no systematics",
+            zorder=3,
+        )
+
+        block = _dotted(res.json(spec["e02_crosscheck"]["artifact"]),
+                        spec["e02_crosscheck"]["field"])
+        xs, ys, ratios = [], [], []
+        for label, item in block.items():
+            if not _finite(item.get("min_L_m")):
+                continue
+            days = _exposure_days(label)
+            length = float(item["min_L_m"])
+            xs.append(days)
+            ys.append(length)
+            model = _invert_curve(nosys, days)
+            if model:
+                ratios.append(length / model)
+        if xs:
+            ax.plot(
+                xs,
+                ys,
+                "o",
+                color=C_PROV,
+                markersize=5.2,
+                linestyle="none",
+                zorder=4,
+                label="full Geant4 simulation, no systematics",
+            )
+        if ratios:
+            metrics["fig1_xcheck"] = f"{min(ratios):.1f}–{max(ratios):.1f}×"
+            metrics["fig1_nosys_ratios"] = ratios
+
+        ax.set_xscale("log")
+        ax.set_xticks(spec["xticks"])
+        ax.set_xticklabels(spec["xticklabels"])
+        ax.set_xlim(t_lo * 0.9, t_hi * 1.1)
+        ax.set_ylim(*spec["ylim"])
+        ax.set_xlabel(spec["xlabel"])
+        ax.set_ylabel(spec["ylabel"])
+        ax.legend(loc="upper right", handlelength=2.0)
+    except (Pending, OSError, KeyError, TypeError, ValueError) as exc:
+        _pending(ax, f"{spec['artifact']} — {exc}")
+    _save(fig, out)
+    return metrics
+'''
+assert old in s
+s=s.replace(old,new)
+# 3. fig_stations add p values + annotations + p_sig metric
+old='''            stations.append(
+                {
+                    "name": str(entry.get("station", "?")),
+                    "chi2": float(chi2),
+                    "tilt": float(frame.get("tilt_deg", 0.0)),
+                    "frac_out": float(frac) if _finite(frac) else float("nan"),
+                }
+            )
+        if not stations:
+            raise Pending("no station closure entries")
+
+        chi_max = float(spec["chi2_max_agree"])
+        passing = [s for s in stations if s["chi2"] <= chi_max]
+        failing = [s for s in stations if s["chi2"] > chi_max]
+        if not passing:
+            raise Pending("no station agrees with the fast model")
+        values["e07_stations_pass"] = len(passing)
+        values["e07_stations_total"] = len(stations)
+        values["e07_chi2_min"] = min(s["chi2"] for s in passing)
+        values["e07_chi2_max"] = max(s["chi2"] for s in passing)
+        metrics.update(values)
+'''
+new='''            p_value = reco.get("p_value_at_k")
+            stations.append(
+                {
+                    "name": str(entry.get("station", "?")),
+                    "chi2": float(chi2),
+                    "tilt": float(frame.get("tilt_deg", 0.0)),
+                    "frac_out": float(frac) if _finite(frac) else float("nan"),
+                    "p": float(p_value) if _finite(p_value) else None,
+                }
+            )
+        if not stations:
+            raise Pending("no station closure entries")
+
+        chi_max = float(spec["chi2_max_agree"])
+        passing = [s for s in stations if s["chi2"] <= chi_max]
+        failing = [s for s in stations if s["chi2"] > chi_max]
+        if not passing:
+            raise Pending("no station agrees with the fast model")
+        values["e07_stations_pass"] = len(passing)
+        values["e07_stations_total"] = len(stations)
+        values["e07_chi2_min"] = min(s["chi2"] for s in passing)
+        values["e07_chi2_max"] = max(s["chi2"] for s in passing)
+        if all(s["p"] is not None for s in passing):
+            n_sig = sum(1 for s in passing if s["p"] < 0.05)
+            values["e07_p_sig"] = f"{n_sig}/{len(stations)}"
+        else:
+            values["e07_p_sig"] = "PENDING"
+        metrics.update(values)
+'''
+assert old in s
+s=s.replace(old,new)
+# add p annotation before legend in fig_stations
+old='''                color="#8a2a1c",
+                arrowprops={"arrowstyle": "-", "color": "#8a2a1c", "lw": 0.6},
+            )
+        ax.legend(loc="upper right", handlelength=1.8)
+'''
+new='''                color="#8a2a1c",
+                arrowprops={"arrowstyle": "-", "color": "#8a2a1c", "lw": 0.6},
+            )
+        for station in stations:
+            index = stations.index(station)
+            p = station["p"]
+            if p is None:
+                label = "p=PENDING"
+            elif p <= 0:
+                label = "p=0"
+            elif p < 1e-3:
+                label = f"p={p:.1e}"
+            else:
+                label = f"p={p:.2f}"
+            ax.annotate(
+                label,
+                (index, station["chi2"]),
+                textcoords="offset points",
+                xytext=(0, 7 if station not in failing else -13),
+                ha="center",
+                va="bottom" if station not in failing else "top",
+                fontsize=5.4,
+                color="#8a2a1c" if station in failing else "#3c4c5e",
+            )
+        ax.legend(loc="upper right", handlelength=1.8)
+'''
+assert old in s
+s=s.replace(old,new)
+# 4. text_contains latest round glob helper and _status
+old='''    kind = spec["kind"]
+    if kind == "text_contains":
+        path = res.path(spec["path"])
+        try:
+            text = path.read_text()
+        except OSError:
+            return str(spec["false"])
+        return str(spec["true"]) if spec["pattern"] in text else str(spec["false"])
+'''
+new='''    kind = spec["kind"]
+    if kind == "text_contains":
+        path = _latest_review_path(res, spec["path"])
+        if path is None:
+            return str(spec["false"])
+        try:
+            text = path.read_text()
+        except OSError:
+            return str(spec["false"])
+        return str(spec["true"]) if spec["pattern"] in text else str(spec["false"])
+'''
+assert old in s
+s=s.replace(old,new)
+# insert helper before _status
+marker='''def _status(row: dict, res: Resolver, values: dict) -> str:
+'''
+helper='''def _latest_review_path(res: Resolver, rel: str) -> Path | None:
+    """Latest review round for a literal path or an ``_r*.md`` glob."""
+    path = res.path(rel)
+    if not any(ch in rel for ch in "*?["):
+        return path if path.exists() else None
+    matches = list(path.parent.glob(path.name))
+    if not matches:
+        return None
+
+    def round_key(item: Path) -> tuple[int, float, str]:
+        match = re.search(r"_r(\\d+)\\.md$", item.name)
+        return (
+            int(match.group(1)) if match else -1,
+            item.stat().st_mtime,
+            item.name,
+        )
+
+    return max(matches, key=round_key)
+
+
+'''
+assert marker in s
+s=s.replace(marker,helper+marker,1)
+# 5. provenance glob expansion
+old='''    now = datetime.now(timezone.utc)
+    source_list = []
+    for rel in sorted(sources):
+        path = Path(data_root) / rel
+        if path.exists():
+            stamp = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+            source_list.append({"path": rel, "mtime": stamp.strftime("%Y-%m-%d %H:%MZ")})
+        else:
+            source_list.append({"path": rel, "mtime": "missing"})
+'''
+new='''    now = datetime.now(timezone.utc)
+    source_list = []
+    expanded: list[str] = []
+    root_path = Path(data_root)
+    for rel in sorted(sources):
+        if any(ch in rel for ch in "*?["):
+            for match in sorted(root_path.glob(rel)):
+                try:
+                    expanded.append(str(match.relative_to(root_path)))
+                except ValueError:
+                    expanded.append(str(match))
+        else:
+            expanded.append(rel)
+    for rel in sorted(set(expanded)):
+        path = Path(data_root) / rel
+        if path.exists():
+            stamp = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+            source_list.append({"path": rel, "mtime": stamp.strftime("%Y-%m-%d %H:%MZ")})
+        else:
+            source_list.append({"path": rel, "mtime": "missing"})
+'''
+assert old in s
+s=s.replace(old,new)
+p.write_text(s)
+print("ok")
+PY
+ok
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('tools/report/report_config.yaml')
+s=p.read_text()
+# definitions remove Fig4/Station line
+old='''  - "<b>Fast model</b> — predicts the muon count per direction from the rock thickness along each line of sight through the LiDAR model, using a survival curve fitted to Geant4 empty-rock runs and the detector response; it runs in {surrogate_template_s:.2f} s per map instead of hours of Geant4."
+  - "<b>Figure 4</b> — points below {z_min:.0f}σ are faded; {fig4_n_drop} anchors measuring ≤ 0 counts are omitted. <b>Station check</b> — χ²/dof near 1 means the measured station sky agrees with the fast model after one normalisation."
+'''
+new='''  - "<b>Fast model</b> — predicts the muon count per direction from the rock thickness along each line of sight through the LiDAR model, using a survival curve fitted to Geant4 empty-rock runs and the detector response; it runs in {surrogate_template_s:.2f} s per map instead of hours of Geant4."
+'''
+assert old in s
+s=s.replace(old,new)
+# table E07 gate + key
+old='''    status_from:
+      kind: text_contains
+      path: experiments/reviews/E07_closure_r1.md
+      pattern: "VERDICT: APPROVE"
+      "true": VALID
+      "false": "PENDING REVIEW"
+    gate: runs/E07_closure/closure.json
+    key: "{e07_stations_pass} of {e07_stations_total} stations agree with the fast model (χ²/dof {e07_chi2_min:.2f}–{e07_chi2_max:.2f})"
+'''
+new='''    status_from:
+      kind: text_contains
+      path: experiments/reviews/E07_closure_r*.md
+      pattern: "VERDICT: APPROVE"
+      "true": VALID
+      "false": "PENDING REVIEW"
+    gate: runs/E07_closure/closure.json
+    key: "shape χ²/dof {e07_chi2_min:.2f}–{e07_chi2_max:.2f} at {e07_stations_pass}/{e07_stations_total} stations; small residuals significant at {e07_p_sig} (p < 0.05)"
+'''
+assert old in s
+s=s.replace(old,new)
+# figure 1 config add variant_nosys, e02 void artifact/depth, caption
+old='''    variant: bp_d1l3_a1107      # atlas curve with the joint scale a applied
+    variant_ref: bp_d1l3        # raw atlas curve (a = 1)
+    alpha_deg: 0
+    d_frac: 0.5
+'''
+new='''    variant: bp_d1l3_a1107      # atlas curve with the joint scale a applied
+    variant_ref: bp_d1l3        # raw atlas curve (a = 1)
+    variant_nosys: flat_0       # Poisson-only curve, no rock systematics
+    e02_void_artifact: runs/E02_analysis_final/summary/bin3p0_known.void_detection.json
+    e02_void_depth_field: meta.depth_m
+    alpha_deg: 0
+    d_frac: 0.5
+'''
+assert old in s
+s=s.replace(old,new)
+old='''    caption: >-
+      Markers are independent full Geant4 simulation results at the tested
+      sizes; they agree with the curve within the size grid.
+'''
+new='''    caption: >-
+      Blue curve and band: expected targeted L_min with realistic rock-model
+      errors (δ = 1 %, ℓ = 3 m; joint scale a applied). Grey dashed curve and
+      dots: the same analysis without systematics — fast model vs full Geant4
+      simulation ({fig1_nosys_note}); they should agree within the size grid.
+'''
+assert old in s
+s=s.replace(old,new)
+# fig4 caption
+old='''    caption: >-
+      Predicted muon deficit (fast model) vs measured deficit (Geant4), in
+      counts; bars are Geant4 errors. The line is the joint scale a with its
+      ± σ band.
+'''
+new='''    caption: >-
+      Predicted muon deficit (fast model) vs measured deficit (Geant4), in
+      counts; bars are Geant4 errors. The line is the joint scale a with its
+      ± σ band. Points below {z_min:.0f}σ are faded; {fig4_n_drop} anchors
+      measuring ≤ 0 counts are omitted.
+'''
+assert old in s
+s=s.replace(old,new)
+# fig5 caption
+old='''    caption: >-
+      χ²/dof per station after one normalisation; values near 1 agree with the
+      fast model. Tilted and untilted stations are marked separately; the
+      failing station is annotated with its reason.
+'''
+new='''    caption: >-
+      Station check: χ²/dof near 1 means the measured station sky agrees with
+      the fast model after one normalisation. Tilted and untilted stations are
+      marked separately; the failing station is annotated with its reason, and
+      the label at each point gives its p-value at the fitted normalisation.
+'''
+assert old in s
+s=s.replace(old,new)
+p.write_text(s)
+print("ok")
+PY
+ok
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('tests/test_status_report.py')
+s=p.read_text()
+old='''    assert "α ≤ 30°" in html  # E03 scope is stated
+    assert "independent full Geant4 simulation results" in html
+    assert "E07" not in _table_ids(html)  # PENDING REVIEW is filtered out
+'''
+new='''    assert "α ≤ 30°" in html  # E03 scope is stated
+    assert "the same analysis without systematics" in html
+    assert "should agree within the size grid" in html
+    assert "E07" not in _table_ids(html)  # PENDING REVIEW is filtered out
+'''
+assert old in s
+s=s.replace(old,new)
+old='''    assert (
+        "7 of 8 stations agree with the fast model (χ²/dof 1.03–1.19)" in html
+    )
+'''
+new='''    assert (
+        "shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant "
+        "at 5/8 (p < 0.05)" in html
+    )
+'''
+assert old in s
+s=s.replace(old,new)
+# add test before test_e03_figure_rows...
+marker='''def test_e03_figure_rows_are_viewer_safe_and_validated() -> None:
+'''
+add='''def test_fig1_has_like_for_like_no_systematics_curve(tmp_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location("build_status_report", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    config = yaml.safe_load(CONFIG.read_text())
+    resolver = module.Resolver(ROOT, config)
+    values = {}
+    for name, source in config["sources"].items():
+        try:
+            values[name] = resolver.resolve(source)
+        except module.Pending:
+            pass
+    figure_spec = config["figures"]["size"]
+
+    captured = []
+    original_save = module._save
+    module._save = lambda fig, _out: captured.append(fig)
+    try:
+        metrics = module.fig_size(
+            resolver, figure_spec, tmp_path / "fig1.png", values
+        )
+    finally:
+        module._save = original_save
+    try:
+        labels = [line.get_label() for line in captured[0].axes[0].get_lines()]
+    finally:
+        module.plt.close(captured[0])
+
+    assert "fast model, no systematics" in labels
+    assert "full Geant4 simulation, no systematics" in labels
+    assert metrics["fig1_nosys_d_frac"] == pytest.approx(0.4787, abs=1e-3)
+    assert "not 0.50" in metrics["fig1_nosys_note"]
+    ratios = metrics["fig1_nosys_ratios"]
+    assert ratios and max(abs(ratio - 1.0) for ratio in ratios) < 0.5
+
+
+'''
+assert marker in s
+s=s.replace(marker,add+marker)
+p.write_text(s)
+print("ok")
+PY
+uv run pytest tests/test_status_report.py -q
+ok
+....F...                                                                 [100%]
+=================================== FAILURES ===================================
+________________________ test_e07_review_gate_both_ways ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-hadar/pytest-279/test_e07_review_gate_both_ways0')
+
+    def test_e07_review_gate_both_ways(tmp_path: Path) -> None:
+        config = yaml.safe_load(CONFIG.read_text())
+        review = tmp_path / "E07_closure_r1.md"
+        review.write_text("VERDICT: REJECT\n")
+        for row in config["table"]:
+            if row["id"] == "E07":
+                row["status_from"]["path"] = str(review)
+        gated = tmp_path / "config.yaml"
+        gated.write_text(yaml.safe_dump(config, sort_keys=False))
+    
+        closed_out = tmp_path / "closed"
+        result = _run(closed_out, config=gated)
+        assert result.returncode == 0, result.stderr
+        html = (closed_out / "status_report.html").read_text()
+        assert "E07" not in _table_ids(html)
+        assert html.count("<figure>") == 4
+        log = (closed_out / "GENERATION_LOG.md").read_text()
+        assert "E07(PENDING REVIEW)" in log
+    
+        review.write_text("VERDICT: APPROVE\n")
+        open_out = tmp_path / "open"
+        result = _run(open_out, config=gated)
+        assert result.returncode == 0, result.stderr
+        html = (open_out / "status_report.html").read_text()
+        assert "E07" in _table_ids(html)
+>       assert (
+            "shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant "
+            "at 5/8 (p < 0.05)" in html
+        )
+E       assert 'shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant at 5/8 (p < 0.05)' in '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,...e> (2026-12-15 19:43Z) · <code>runs/S01_anchors/anchors.json</code> (2026-12-07 21:50Z)\n</footer>\n</body>\n</html>\n'
+
+tests/test_status_report.py:201: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status_report.py::test_e07_review_gate_both_ways - assert '...
+1 failed, 7 passed in 23.53s
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+import re
+p=Path('/tmp/pytest-of-hadar/pytest-279/test_e07_review_gate_both_ways0/open/status_report.html')
+s=p.read_text()
+for m in re.finditer(r'<td class="id">E07</td>.*?</tr>', s, re.S):
+    print(m.group(0))
+print('PENDING' in s)
+print(re.findall(r'\(validated\).*',s)[:2])
+# print figure count captions
+print(re.findall(r'<figcaption><b>Figure \d+\.</b>.*?</figcaption>',s,re.S)[-1])
+PY
+<td class="id">E07</td><td>Multi-station: station checks</td><td><span class="badge b-valid">VALID</span></td><td class="key">shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant at 5/8 (p &lt; 0.05)</td></tr>
+False
+[]
+<figcaption><b>Figure 5.</b> Station check: χ²/dof near 1 means the measured station sky agrees with the fast model after one normalisation. Tilted and untilted stations are marked separately; the failing station is annotated with its reason, and the label at each point gives its p-value at the fitted normalisation.</figcaption>
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('tests/test_status_report.py')
+s=p.read_text()
+old='''    assert (
+        "shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant "
+        "at 5/8 (p < 0.05)" in html
+    )
+'''
+new='''    assert (
+        "shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant "
+        "at 5/8 (p &lt; 0.05)" in html
+    )
+'''
+assert old in s
+s=s.replace(old,new)
+p.write_text(s)
+PY
+mkdir -p /tmp/opencode/status_preview
+cat > /tmp/opencode/E07_closure_r2.md <<'EOF'
+VERDICT: APPROVE
+EOF
+python3 - <<'PY'
+import yaml
+from pathlib import Path
+c=yaml.safe_load(Path('tools/report/report_config.yaml').read_text())
+for row in c['table']:
+    if row['id']=='E07':
+        row['status_from']['path']='/tmp/opencode/E07_closure_r2.md'
+Path('/tmp/opencode/status_preview/config.yaml').write_text(yaml.safe_dump(c,sort_keys=False))
+PY
+OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 NUMEXPR_NUM_THREADS=4 nice -n 10 uv run --with playwright==1.65.2 python tools/report/build_status_report.py --config /tmp/opencode/status_preview/config.yaml --out-dir /tmp/opencode/status_preview/out --no-pdf --quiet
+- 2026-12-15 19:45 UTC | commit 02cae7755797 | dirty: yes | outputs: /tmp/opencode/status_preview/out/status_report.html, /tmp/opencode/status_preview/out/archive/status_2026-12-15.html, /tmp/opencode/status_preview/out/figures/ (5 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID), E07(VALID) | excluded: C01(OPEN), E04(PROVISIONAL) | pending: none
+> build · deepseek-v4.1-flash
+[0m→ [0mRead /tmp/opencode/status_preview/out/figures/fig1_size_resolution.png 
+[0m→ [0mRead /tmp/opencode/status_preview/out/figures/fig5_station_check.png 
+> build · deepseek-v4.1-flash
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('tools/report/build_status_report.py')
+s=p.read_text()
+old='''            elif p < 1e-3:
+                label = f"p={p:.1e}"
+            else:
+                label = f"p={p:.2f}"
+'''
+new='''            elif p < 1e-3:
+                label = f"p={p:.1e}"
+            elif p < 0.01:
+                label = f"p={p:.3f}"
+            else:
+                label = f"p={p:.2f}"
+'''
+assert old in s
+s=s.replace(old,new)
+p.write_text(s)
+PY
+uv run pytest tests/test_status_report.py -q
+........                                                                 [100%]
+8 passed in 18.57s
+> build · deepseek-v4.1-flash
+[0m$ [0mscripts/make_status_report.sh
+- 2026-12-15 19:46 UTC | commit 02cae7755797 | dirty: yes | outputs: docs/status/status_report.html, docs/status/status_report.pdf (2 pp), docs/status/archive/status_2026-12-15.html, docs/status/archive/status_2026-12-15.pdf, docs/status/figures/ (4 figures) | included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID) | excluded: C01(OPEN), E04(PROVISIONAL), E07(PENDING REVIEW) | pending: none
+HTML  /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.html
+PDF   /home/hadar/projects/megido/megido-muontomography/docs/status/status_report.pdf  (2 page(s))
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig1_size_resolution.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig2_direction.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig3_depth.png
+FIG   /home/hadar/projects/megido/megido-muontomography/docs/status/figures/fig4_model_validation.png
+commit 02cae7755797 · 15 source artifacts
+> build · deepseek-v4.1-flash
+- Geant4 dots vs grey `flat_0` no-systematics curve (α = 0, D/D_rock = 0.479): 7 d 1.50 vs 1.50 m; 30 d 1.50 vs 1.20 m (between tested 1.0/1.5 m grid points); 90 d 1.00 vs 1.00 m; 1 yr 0.70 vs 0.69 m — all agree within the size grid.
+- Report regenerated: `docs/status/status_report.{html,pdf}`, 2 pages, 4 figures; E07 remains gated closed (latest `E07_closure_r1.md` = CHANGES_REQUIRED).
+- E07 key now reads `shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant at 5/8 (p < 0.05)`, with per-station p-value annotations and PENDING fallback.
+- Definitions box trimmed; Figure 4 fade/omission and Station check text moved to captions.
+- Tests: `tests/test_status_report.py` 8 passed, including the like-for-like curve presence test.

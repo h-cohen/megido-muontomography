@@ -7,7 +7,8 @@
 #
 # Outputs (overwritten): docs/status/status_report.html,
 # docs/status/status_report.pdf, docs/status/figures/*.png and the dated
-# archive copies in docs/status/archive/.
+# archive copies in docs/status/archive/.  One summary line per build is
+# appended to docs/status/GENERATION_LOG.md and printed to stdout.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -22,5 +23,5 @@ if [[ -d "$PW_LIBS" ]]; then
   export LD_LIBRARY_PATH="$PW_LIBS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
 
-exec nice -n 10 uv run --with playwright python \
+exec nice -n 10 uv run --with playwright==1.65.2 python \
   tools/report/build_status_report.py "$@"

@@ -1,0 +1,3617 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead HANDOFF.md 
+[0m→ [0mRead RESEARCH_STATE.md 
+[0m→ [0mRead README.md 
+[0m$ [0mls -la && echo "--- .gitignore ---" && cat .gitignore
+total 576
+drwxrwxr-x 17 hadar hadar   4096 Dec  8 18:11 .
+drwxrwxr-x  4 hadar hadar   4096 Dec  6 20:05 ..
+-rw-r--r--  1 hadar hadar   2359 Dec  4 02:48 AGENT_ROUTING.md
+drwxrwxr-x  4 hadar hadar   4096 Dec  4 03:16 build
+drwxrwxr-x  3 hadar hadar   4096 Dec  5 03:43 .cache
+-rw-r--r--  1 hadar hadar   7220 Dec  4 03:54 CLAUDE.md
+drwxrwxr-x  5 hadar hadar   4096 Dec  4 16:02 configs
+lrwxrwxrwx  1 hadar hadar     38 Dec  4 02:58 data -> /data/hadar/megido-muontomography/data
+-rw-rw-r--  1 hadar hadar   9579 Dec  8 18:41 DATA.md
+-rw-r--r--  1 hadar hadar  26241 Dec 15 19:51 DECISIONS.md
+drwxrwxr-x  4 hadar hadar   4096 Dec  8 17:30 docs
+-rw-r--r--  1 hadar hadar   1734 Dec  8 18:11 EXPERIMENT_MAP.md
+drwxrwxr-x  8 hadar hadar   4096 Dec  4 02:48 experiments
+lrwxrwxrwx  1 hadar hadar     39 Dec  4 02:58 .g4env -> /data/hadar/megido-muontomography/g4env
+drwxrwxr-x  8 hadar hadar   4096 Dec 16 02:28 .git
+-rw-rw-r--  1 hadar hadar   1099 Dec  8 18:40 .gitignore
+-rw-r--r--  1 hadar hadar   6536 Dec 15 19:51 HANDOFF.md
+-rw-rw-r--  1 hadar hadar   1062 Dec  4 02:41 LICENSE
+-rw-r--r--  1 hadar hadar   1407 Dec  4 02:48 PAPER_EVIDENCE.md
+drwxrwxr-x  2 hadar hadar   4096 Dec  4 02:48 PROMPTS
+-rw-rw-r--  1 hadar hadar    477 Dec  4 15:35 pyproject.toml
+drwxrwxr-x  3 hadar hadar   4096 Dec  4 15:36 .pytest_cache
+-rw-rw-r--  1 hadar hadar      5 Dec  4 03:14 .python-version
+-rw-r--r--  1 hadar hadar   4386 Dec  4 03:16 README.md
+drwxrwxr-x  3 hadar hadar   4096 Dec  6 09:20 reports
+-rw-r--r--  1 hadar hadar    438 Dec  4 02:48 RESEARCH_BRIEF.md
+-rw-r--r--  1 hadar hadar   2185 Dec  8 18:11 RESEARCH_STATE.md
+lrwxrwxrwx  1 hadar hadar     38 Dec  4 02:58 runs -> /data/hadar/megido-muontomography/runs
+drwxrwxr-x  2 hadar hadar   4096 Dec  8 17:30 scripts
+drwxrwxr-x  7 hadar hadar   4096 Dec  6 18:11 sim
+drwxrwxr-x  3 hadar hadar   4096 Dec 16 02:21 tests
+drwxrwxr-x  8 hadar hadar   4096 Dec  8 17:27 tools
+-rw-rw-r--  1 hadar hadar 411603 Dec  4 15:35 uv.lock
+drwxrwxr-x  5 hadar hadar   4096 Dec  4 03:14 .venv
+drwxrwxr-x  2 hadar hadar   4096 Dec  4 02:48 WORKFLOWS
+--- .gitignore ---
+# ---------------------------------------------------------------------------
+# Megiddo muon tomography
+# Large data, build products and run outputs live outside Git.
+# `data/`, `runs/` and `.g4env` are symlinks into /data (kept as symlinks).
+# ---------------------------------------------------------------------------
+
+# Local stores (symlinks are gitignored; their contents are not committed)
+/data
+/runs
+/.g4env
+
+# Build tree
+build/
+
+# Geant4 / simulation outputs
+*.root
+*.tmesh
+*.ply
+*.npz
+*.npz.tmp
+*.hepmc
+*.ascii
+*.mac.bak
+
+# Run bookkeeping (one file per run, machine-local)
+experiments/logs/
+experiments/pids/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*~
+*.swp
+
+# Chromium system libraries for the viewer verification (copied, gitignored)
+.cache/
+build_e03/
+
+# E07 build tree
+build_e07/
+
+# User-supplied private references (cafeteria production method, DAQ parameter file); kept local, not published
+docs/reference/cafeteria_two_view_METHOD.md
+docs/reference/detector/
+> build · deepseek-v4.1-flash
+[0m$ [0mfind tools scripts tests sim configs experiments docs reports -maxdepth 2 -type f | sort | head -n 200; echo "--- dirs ---"; find . -maxdepth 2 -type d -not -path './.git*' -not -path './.venv*' -not -path './data*' -not -path './runs*' -not -path './.g4env*' -not -path './.cache*' -not -path './build*' | sort
+configs/digitisation/position3_v1.yaml
+configs/geometry/sw_stairs_15m_az61_full.cfg
+configs/positions/deepest_floor_az281.json
+configs/positions/sw_stairs_15m_az61.json
+docs/legacy_code_review.md
+docs/measured_data_characterization.md
+docs/reference/cafeteria_two_view_METHOD.md
+docs/sim_chain_evidence.md
+docs/SIMULATION_METHOD.md
+docs/status/GENERATION_LOG.md
+docs/status/README.md
+docs/status/status_report.html
+docs/status/status_report.pdf
+experiments/agent_logs/fallbacks.log
+experiments/agent_logs/task01_legacy_code_review.out
+experiments/agent_logs/task01_legacy_code_review.prompt.md
+experiments/agent_logs/task02_migration_baseline.out
+experiments/agent_logs/task02_migration_baseline.prompt.md
+experiments/agent_logs/task03_measured_characterization.out
+experiments/agent_logs/task03_measured_characterization.prompt.md
+experiments/agent_logs/task04_e01_implement.out
+experiments/agent_logs/task04_e01_implement.prompt.md
+experiments/agent_logs/task04r_e01_review.out
+experiments/agent_logs/task04r_e01_review.prompt.md
+experiments/agent_logs/task05_e01_launch_runs.out
+experiments/agent_logs/task05_e01_launch_runs.prompt.md
+experiments/agent_logs/task06_e01_digitiser_fix.out
+experiments/agent_logs/task06_e01_digitiser_fix.prompt.md
+experiments/agent_logs/task06r_e01_review2.out
+experiments/agent_logs/task06r_e01_review2.prompt.md
+experiments/agent_logs/task08_e01_analysis_report.out
+experiments/agent_logs/task08_e01_analysis_report.prompt.md
+experiments/agent_logs/task09_scene_viewer.out
+experiments/agent_logs/task09_scene_viewer.prompt.md
+experiments/agent_logs/task10_e02_implement.out
+experiments/agent_logs/task10_e02_implement.prompt.md
+experiments/agent_logs/task11_viewer_declutter.out
+experiments/agent_logs/task11_viewer_declutter.prompt.md
+experiments/agent_logs/task12_viewer_restore_modes.out
+experiments/agent_logs/task12_viewer_restore_modes.prompt.md
+experiments/agent_logs/task13_viewer_toggles.out
+experiments/agent_logs/task13_viewer_toggles.prompt.md
+experiments/agent_logs/task14_e02_targeted.out
+experiments/agent_logs/task14_e02_targeted.prompt.md
+experiments/agent_logs/task14r_e02_review.out
+experiments/agent_logs/task14r_e02_review.prompt.md
+experiments/agent_logs/task15_viewer_studies.out
+experiments/agent_logs/task15_viewer_studies.prompt.md
+experiments/agent_logs/task16_e02_fix_r1.out
+experiments/agent_logs/task16_e02_fix_r1.prompt.md
+experiments/agent_logs/task16r_e02_review2.out
+experiments/agent_logs/task16r_e02_review2.prompt.md
+experiments/agent_logs/task17_e02_launch.out
+experiments/agent_logs/task17_e02_launch.prompt.md
+experiments/agent_logs/task18_sim_chain_evidence.out
+experiments/agent_logs/task18_sim_chain_evidence.prompt.md
+experiments/agent_logs/task19_c01_impl.out
+experiments/agent_logs/task19_c01_impl.prompt.md
+experiments/agent_logs/task20_e06_survey.out
+experiments/agent_logs/task20_e06_survey.prompt.md
+experiments/agent_logs/task21r_c01_review.out
+experiments/agent_logs/task21r_c01_review.prompt.md
+experiments/agent_logs/task22_c01_fix_r1.out
+experiments/agent_logs/task22_c01_fix_r1.prompt.md
+experiments/agent_logs/task23_c01_slope_scale.out
+experiments/agent_logs/task23_c01_slope_scale.prompt.md
+experiments/agent_logs/task24b_e02_analysis_finish.out
+experiments/agent_logs/task24b_e02_analysis_finish.prompt.md
+experiments/agent_logs/task24c_e02_report.out
+experiments/agent_logs/task24c_e02_report.prompt.md
+experiments/agent_logs/task24_e02_analysis.out
+experiments/agent_logs/task24_e02_analysis.prompt.md
+experiments/agent_logs/task25_s01_impl.out
+experiments/agent_logs/task25_s01_impl.prompt.md
+experiments/agent_logs/task26_viewer_v5.out
+experiments/agent_logs/task26_viewer_v5.prompt.md
+experiments/agent_logs/task27r_s01_review.out
+experiments/agent_logs/task27r_s01_review.prompt.md
+experiments/agent_logs/task28_s01_fix_launch.out
+experiments/agent_logs/task28_s01_fix_launch.prompt.md
+experiments/agent_logs/task29_e03_impl.out
+experiments/agent_logs/task29_e03_impl.prompt.md
+experiments/agent_logs/task30r_e03_review.out
+experiments/agent_logs/task30r_e03_review.prompt.md
+experiments/agent_logs/task31_e03_launch.out
+experiments/agent_logs/task31_e03_launch.prompt.md
+experiments/agent_logs/task32_e04_impl.out
+experiments/agent_logs/task32_e04_impl.prompt.md
+experiments/agent_logs/task33r_e04_review.out
+experiments/agent_logs/task33r_e04_review.prompt.md
+experiments/agent_logs/task34_e04_fix_r1.out
+experiments/agent_logs/task34_e04_fix_r1.prompt.md
+experiments/agent_logs/task35r_e04_review2.out
+experiments/agent_logs/task35r_e04_review2.prompt.md
+experiments/agent_logs/task36_e04_wording.out
+experiments/agent_logs/task36_e04_wording.prompt.md
+experiments/agent_logs/task37_e07a_tilt.out
+experiments/agent_logs/task37_e07a_tilt.prompt.md
+experiments/agent_logs/task38_e03_direction_check.out
+experiments/agent_logs/task38_e03_direction_check.prompt.md
+experiments/agent_logs/task39_e07b_plan.out
+experiments/agent_logs/task39_e07b_plan.prompt.md
+experiments/agent_logs/task40r_e07_review.out
+experiments/agent_logs/task40r_e07_review.prompt.md
+experiments/agent_logs/task41_e07_fix.out
+experiments/agent_logs/task41_e07_fix.prompt.md
+experiments/agent_logs/task42_e07_resite.out
+experiments/agent_logs/task42_e07_resite.prompt.md
+experiments/agent_logs/task43_e03_null60.out
+experiments/agent_logs/task43_e03_null60.prompt.md
+experiments/agent_logs/task44_viewer_v51.out
+experiments/agent_logs/task44_viewer_v51.prompt.md
+experiments/agent_logs/task45_e07_launch1.out
+experiments/agent_logs/task45_e07_launch1.prompt.md
+experiments/agent_logs/task46_e03_anchor.out
+experiments/agent_logs/task46_e03_anchor.prompt.md
+experiments/agent_logs/task47_impl.log
+experiments/agent_logs/task47_review.log
+experiments/agent_logs/task47_s01_anchors.out
+experiments/agent_logs/task47_s01_anchors.prompt.md
+experiments/agent_logs/task48_e07_launch2.out
+experiments/agent_logs/task48_e07_launch2.prompt.md
+experiments/agent_logs/task49_e03_atlas.out
+experiments/agent_logs/task49_e03_atlas.prompt.md
+experiments/agent_logs/task50r_e03_atlas_review.out
+experiments/agent_logs/task50r_e03_atlas_review.prompt.md
+experiments/agent_logs/task51_e03_atlas_fix.out
+experiments/agent_logs/task51_e03_atlas_fix.prompt.md
+experiments/agent_logs/task52_viewer_v6.out
+experiments/agent_logs/task52_viewer_v6.prompt.md
+experiments/agent_logs/task53_detector_params.out
+experiments/agent_logs/task53_detector_params.prompt.md
+experiments/agent_logs/task54_status_report.out
+experiments/agent_logs/task54_status_report.prompt.md
+experiments/agent_logs/task55_e07_closure.out
+experiments/agent_logs/task55_e07_closure.prompt.md
+experiments/agent_logs/task56_report_v2.out
+experiments/agent_logs/task56_report_v2.prompt.md
+experiments/agent_logs/task57r_e07_closure_review.out
+experiments/agent_logs/task57r_e07_closure_review.prompt.md
+experiments/agent_logs/task58_report_v3.out
+experiments/agent_logs/task58_report_v3.prompt.md
+experiments/agent_logs/task59_e07_closure_fix.out
+experiments/agent_logs/task59_e07_closure_fix.prompt.md
+experiments/agent_logs/task60_report_v3b.out
+experiments/agent_logs/task60_report_v3b.prompt.md
+experiments/agent_logs/task61r_e07_closure_review2.out
+experiments/agent_logs/task61r_e07_closure_review2.prompt.md
+experiments/agent_logs/task62_repo_tidy.out
+experiments/agent_logs/task62_repo_tidy.prompt.md
+experiments/configs/C01_pilot_r0p48.mac
+experiments/configs/C01_pilot_r2.mac
+experiments/configs/C01_pilot_r3.mac
+experiments/configs/C01_throughput.mac
+experiments/configs/E00_deepest_floor_az281_analyse.json
+experiments/configs/E00_deepest_floor_az281_g4check.json
+experiments/configs/E00_deepest_floor_az281_sim.json
+experiments/configs/E00_deepest_floor_az281_sky.json
+experiments/configs/E00_sw_stairs_15m_az61_analyse.json
+experiments/configs/E00_sw_stairs_15m_az61_g4check.json
+experiments/configs/E00_sw_stairs_15m_az61_sim.json
+experiments/configs/E00_sw_stairs_15m_az61_sky.json
+experiments/configs/E01_pilot_full_tunnel_off.json
+experiments/configs/E01_pilot_full_tunnel_on.json
+experiments/configs/E01_pilot_s1_legacy.json
+experiments/configs/E01_pilot_s2_g4check.json
+experiments/configs/E01_pilot_s3_vertical.json
+experiments/configs/E01_pilot_sky.json
+experiments/configs/E01_R2.json
+experiments/configs/E01_R2.mac
+experiments/configs/E01_R3.json
+experiments/configs/E01_R3.mac
+experiments/configs/E01_R4.json
+experiments/configs/E01_R4.mac
+experiments/configs/E01_R5.json
+experiments/configs/E01_R5.mac
+experiments/configs/E02_fullacc_ext.mac
+experiments/configs/E02_full_ref.mac
+experiments/configs/E02_geom_void.cfg
+experiments/configs/E02_void_L0.3.mac
+experiments/configs/E02_void_L0.5.mac
+experiments/configs/E02_void_L0.7.mac
+experiments/configs/E02_void_L1.0.mac
+experiments/configs/E02_void_L1.5.mac
+experiments/configs/E02_void_L2.0.mac
+experiments/configs/E03_bit_new.mac
+experiments/configs/E03_bit_old.mac
+experiments/configs/E03_geom_a30cross.cfg
+experiments/configs/E03_geom_a30cross_w25.cfg
+experiments/configs/E03_geom_a30up.cfg
+experiments/configs/E03_geom_a50cross.cfg
+experiments/configs/E03_geom_a50up.cfg
+experiments/configs/E03_geom_chimney_1x1x6.cfg
+experiments/configs/E03_geom_cube_L3.cfg
+experiments/configs/E03_geom_rot.cfg
+experiments/configs/E03_null60.mac
+experiments/configs/E03_pilot_full.mac
+experiments/configs/E03_pilot_narrow.mac
+experiments/configs/E03_pilot_wide.mac
+experiments/configs/E03_ref_a30cross.mac
+--- dirs ---
+.
+./configs
+./configs/digitisation
+./configs/geometry
+./configs/positions
+./docs
+./docs/reference
+./docs/status
+./experiments
+./experiments/agent_logs
+./experiments/configs
+./experiments/logs
+./experiments/pids
+./experiments/reviews
+./experiments/specs
+./PROMPTS
+./.pytest_cache
+./.pytest_cache/v
+./reports
+./reports/figures
+./scripts
+./sim
+./sim/build_e03
+./sim/build_e07
+./sim/include
+./sim/macros
+./sim/src
+./tests
+./tests/__pycache__
+./tools
+./tools/analysis
+./tools/geometry
+./tools/report
+./tools/surrogate
+./tools/survey
+./tools/viewer
+./WORKFLOWS
+[0m$ [0mls -la scripts tools tools/* sim tests docs docs/status 2>&1 | head -n 200
+-rw-rw-r-- 1 hadar hadar 11011 Dec  4 19:47 tools/make_setup_report.py
+
+docs:
+total 132
+drwxrwxr-x  4 hadar hadar  4096 Dec  8 17:30 .
+drwxrwxr-x 17 hadar hadar  4096 Dec  8 18:11 ..
+-rw-rw-r--  1 hadar hadar 57483 Dec  4 03:09 legacy_code_review.md
+-rw-rw-r--  1 hadar hadar 27899 Dec  4 15:08 measured_data_characterization.md
+drwxrwxr-x  3 hadar hadar  4096 Dec  8 14:22 reference
+-rw-rw-r--  1 hadar hadar 17713 Dec  5 17:44 sim_chain_evidence.md
+-rw-rw-r--  1 hadar hadar  6016 Dec  5 20:50 SIMULATION_METHOD.md
+drwxrwxr-x  4 hadar hadar  4096 Dec 15 19:35 status
+
+docs/status:
+total 724
+drwxrwxr-x 4 hadar hadar   4096 Dec 15 19:35 .
+drwxrwxr-x 4 hadar hadar   4096 Dec  8 17:30 ..
+drwxrwxr-x 2 hadar hadar   4096 Dec 16 02:15 archive
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 17:36 figures
+-rw-rw-r-- 1 hadar hadar   2406 Dec 16 02:20 GENERATION_LOG.md
+-rw-rw-r-- 1 hadar hadar   3073 Dec 15 19:33 README.md
+-rw-rw-r-- 1 hadar hadar 401355 Dec 16 02:20 status_report.html
+-rw-rw-r-- 1 hadar hadar 313535 Dec 16 02:20 status_report.pdf
+
+scripts:
+total 120
+drwxrwxr-x  2 hadar hadar  4096 Dec  8 17:30 .
+drwxrwxr-x 17 hadar hadar  4096 Dec  8 18:11 ..
+-rw-rw-r--  1 hadar hadar  2190 Dec  4 03:11 g4env.sh
+-rwxrwxr-x  1 hadar hadar   797 Dec  4 03:18 launch_run.sh
+-rwxrwxr-x  1 hadar hadar  1141 Dec 15 19:34 make_status_report.sh
+-rwxrwxr-x  1 hadar hadar 10947 Dec  6 01:00 run_c01.sh
+-rwxrwxr-x  1 hadar hadar  5231 Dec  4 19:42 run_e01.sh
+-rwxrwxr-x  1 hadar hadar 12177 Dec  5 14:40 run_e02.sh
+-rwxrwxr-x  1 hadar hadar 17625 Dec  6 12:58 run_e03.sh
+-rwxrwxr-x  1 hadar hadar   688 Dec  6 13:55 run_e04_main.sh
+-rwxrwxr-x  1 hadar hadar   963 Dec  6 16:17 run_e04_r1.sh
+-rw-rw-r--  1 hadar hadar 26373 Dec  6 20:39 run_e07.sh
+-rwxrwxr-x  1 hadar hadar 10382 Dec  6 11:07 run_s01.sh
+
+sim:
+total 40
+drwxrwxr-x  7 hadar hadar 4096 Dec  6 18:11 .
+drwxrwxr-x 17 hadar hadar 4096 Dec  8 18:11 ..
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 12:16 build_e03
+drwxrwxr-x  4 hadar hadar 4096 Dec  6 18:19 build_e07
+-rw-rw-r--  1 hadar hadar  577 Dec  4 03:12 CMakeLists.txt
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 18:15 include
+drwxrwxr-x  2 hadar hadar 4096 Dec  4 03:53 macros
+-rw-rw-r--  1 hadar hadar 6650 Dec  6 18:15 megiddo_sim.cc
+drwxrwxr-x  2 hadar hadar 4096 Dec  6 12:14 src
+
+tests:
+total 216
+drwxrwxr-x  3 hadar hadar  4096 Dec 16 02:21 .
+drwxrwxr-x 17 hadar hadar  4096 Dec  8 18:11 ..
+-rw-rw-r--  1 hadar hadar   216 Dec  4 15:36 conftest.py
+drwxrwxr-x  2 hadar hadar  4096 Dec 16 02:21 __pycache__
+-rw-rw-r--  1 hadar hadar  5058 Dec  6 02:27 test_calibrated_rate.py
+-rw-rw-r--  1 hadar hadar 25944 Dec  6 02:26 test_digitisation.py
+-rw-rw-r--  1 hadar hadar  8637 Dec  8 18:10 test_e07_closure.py
+-rw-rw-r--  1 hadar hadar  6002 Dec  6 19:36 test_e07_layouts.py
+-rw-rw-r--  1 hadar hadar 14558 Dec  6 20:36 test_e07_r1.py
+-rw-rw-r--  1 hadar hadar  6254 Dec  6 00:36 test_flux_calibration.py
+-rw-rw-r--  1 hadar hadar  7638 Dec  6 03:12 test_flux_calibration_slope.py
+-rw-rw-r--  1 hadar hadar  6640 Dec  6 13:26 test_robust_detection.py
+-rw-rw-r--  1 hadar hadar  9951 Dec 16 02:21 test_status_report.py
+-rw-rw-r--  1 hadar hadar 11471 Dec  6 11:14 test_surrogate.py
+-rw-rw-r--  1 hadar hadar  8162 Dec  6 01:28 test_survey_coverage.py
+-rw-rw-r--  1 hadar hadar 10935 Dec  6 01:05 test_survey.py
+-rw-rw-r--  1 hadar hadar 13718 Dec  6 16:14 test_systematics_model.py
+-rw-rw-r--  1 hadar hadar 13230 Dec  6 18:33 test_tilt.py
+-rw-rw-r--  1 hadar hadar 16829 Dec  5 14:38 test_void_detection.py
+-rw-rw-r--  1 hadar hadar  7554 Dec  6 11:21 test_window.py
+
+tools:
+total 44
+drwxrwxr-x  8 hadar hadar  4096 Dec  8 17:27 .
+drwxrwxr-x 17 hadar hadar  4096 Dec  8 18:11 ..
+drwxrwxr-x  3 hadar hadar  4096 Dec  8 17:54 analysis
+drwxrwxr-x  4 hadar hadar  4096 Dec  6 20:05 geometry
+-rw-rw-r--  1 hadar hadar 11011 Dec  4 19:47 make_setup_report.py
+drwxrwxr-x  3 hadar hadar  4096 Dec 16 02:20 report
+drwxrwxr-x  3 hadar hadar  4096 Dec  6 11:18 surrogate
+drwxrwxr-x  3 hadar hadar  4096 Dec  6 00:41 survey
+drwxrwxr-x  5 hadar hadar  4096 Dec  8 00:23 viewer
+
+tools/analysis:
+total 1132
+drwxrwxr-x 3 hadar hadar   4096 Dec  8 17:54 .
+drwxrwxr-x 8 hadar hadar   4096 Dec  8 17:27 ..
+-rw-rw-r-- 1 hadar hadar   6479 Dec  4 03:53 analyse_hits.py
+-rw-rw-r-- 1 hadar hadar   3855 Dec  4 15:45 bar_edep_peak.py
+-rw-rw-r-- 1 hadar hadar  17509 Dec  6 02:29 c01_edge_diag.py
+-rw-rw-r-- 1 hadar hadar  15459 Dec  6 02:28 calibrated_rate.py
+-rw-rw-r-- 1 hadar hadar  62420 Dec  4 15:09 characterize_measured.py
+-rw-rw-r-- 1 hadar hadar  10999 Dec  4 03:49 compare_baseline.py
+-rw-rw-r-- 1 hadar hadar   3856 Dec  4 15:32 compare_pathlength.py
+-rw-rw-r-- 1 hadar hadar  52591 Dec  6 18:14 digitisation.py
+-rw-rw-r-- 1 hadar hadar  12699 Dec  6 18:14 digitise_reco.py
+-rw-rw-r-- 1 hadar hadar  27752 Dec  4 19:38 e01_defocus.py
+-rw-rw-r-- 1 hadar hadar  48023 Dec  4 19:48 e01_maps.py
+-rw-rw-r-- 1 hadar hadar   4622 Dec  4 19:44 e01_report_figures.py
+-rw-rw-r-- 1 hadar hadar  11861 Dec  4 19:41 e01_setup_figures.py
+-rw-rw-r-- 1 hadar hadar   4406 Dec  5 02:24 e02_pairing.py
+-rw-rw-r-- 1 hadar hadar  17184 Dec  5 05:32 e02_stage0.py
+-rw-rw-r-- 1 hadar hadar  49812 Dec  7 18:28 e03_anchor.py
+-rw-rw-r-- 1 hadar hadar  91657 Dec  8 00:16 e03_atlas.py
+-rw-rw-r-- 1 hadar hadar  48325 Dec  7 02:41 e03_null60.py
+-rw-rw-r-- 1 hadar hadar   9132 Dec  6 12:04 e03_pilot_check.py
+-rw-rw-r-- 1 hadar hadar  22258 Dec  6 12:58 e03_plan.py
+-rw-rw-r-- 1 hadar hadar   6822 Dec  6 16:43 e04_precompute.py
+-rw-rw-r-- 1 hadar hadar  24995 Dec  6 17:40 e04_report.py
+-rw-rw-r-- 1 hadar hadar   9278 Dec  6 17:37 e04_review_tables.py
+-rw-rw-r-- 1 hadar hadar  24317 Dec  6 16:12 e04_run.py
+-rw-rw-r-- 1 hadar hadar   7895 Dec  6 16:16 e04_window_study.py
+-rw-rw-r-- 1 hadar hadar  16650 Dec  6 20:23 e07_anchor.py
+-rw-rw-r-- 1 hadar hadar   9824 Dec  6 20:11 e07_badges.py
+-rw-rw-r-- 1 hadar hadar  29801 Dec 15 19:43 e07_closure.py
+-rw-rw-r-- 1 hadar hadar   4745 Dec  8 17:44 e07_digi.py
+-rw-rw-r-- 1 hadar hadar  31606 Dec  6 19:35 e07_layouts.py
+-rw-rw-r-- 1 hadar hadar  24186 Dec  6 20:54 e07_null_plan.py
+-rw-rw-r-- 1 hadar hadar   8673 Dec  6 18:29 e07_pilot_check.py
+-rw-rw-r-- 1 hadar hadar  10895 Dec  8 17:43 e07_records.py
+-rw-rw-r-- 1 hadar hadar  17669 Dec  8 17:42 e07_run_plan.py
+-rw-rw-r-- 1 hadar hadar  24467 Dec  8 18:44 e07_void_anchor.py
+-rw-rw-r-- 1 hadar hadar  52251 Dec  6 03:11 flux_calibration.py
+-rw-rw-r-- 1 hadar hadar   3006 Dec  6 11:19 ntuple_bitcompare.py
+drwxrwxr-x 2 hadar hadar   4096 Dec 15 19:44 __pycache__
+-rw-rw-r-- 1 hadar hadar  20080 Dec  6 13:54 robust_detection.py
+-rw-rw-r-- 1 hadar hadar  54869 Dec  7 21:50 s01_anchors.py
+-rw-rw-r-- 1 hadar hadar  48420 Dec  6 16:15 systematics_model.py
+-rw-rw-r-- 1 hadar hadar   4909 Dec  4 03:14 transmission_ratio.py
+-rw-rw-r-- 1 hadar hadar 102510 Dec  6 18:28 void_detection.py
+
+tools/geometry:
+total 204
+drwxrwxr-x 4 hadar hadar  4096 Dec  6 20:05 .
+drwxrwxr-x 8 hadar hadar  4096 Dec  8 17:27 ..
+-rw-rw-r-- 1 hadar hadar 57431 Dec  6 18:15 build_geometry.py
+-rw-rw-r-- 1 hadar hadar 20879 Dec  4 03:13 build_terrain.py
+-rw-rw-r-- 1 hadar hadar 11936 Dec  6 18:20 build_tilt_station.py
+drwxrwxr-x 4 hadar hadar  4096 Dec  6 18:30 g4check
+-rw-rw-r-- 1 hadar hadar 29060 Dec  4 03:52 make_report.py
+drwxrwxr-x 2 hadar hadar  4096 Dec  8 18:47 __pycache__
+-rw-rw-r-- 1 hadar hadar 16909 Dec  6 21:02 rebase_station.py
+-rw-rw-r-- 1 hadar hadar  7505 Dec  4 03:13 run_position.py
+-rw-rw-r-- 1 hadar hadar 22349 Dec  4 03:12 scan_qc.py
+-rw-rw-r-- 1 hadar hadar  4707 Dec  5 02:01 void_centre.py
+
+tools/report:
+total 88
+drwxrwxr-x 3 hadar hadar  4096 Dec 16 02:20 .
+drwxrwxr-x 8 hadar hadar  4096 Dec  8 17:27 ..
+-rwxrwxr-x 1 hadar hadar 60228 Dec 16 02:20 build_status_report.py
+drwxrwxr-x 2 hadar hadar  4096 Dec 16 02:20 __pycache__
+-rw-rw-r-- 1 hadar hadar 14515 Dec 16 02:20 report_config.yaml
+
+tools/surrogate:
+total 120
+drwxrwxr-x 3 hadar hadar  4096 Dec  6 11:18 .
+drwxrwxr-x 8 hadar hadar  4096 Dec  8 17:27 ..
+-rw-rw-r-- 1 hadar hadar 14697 Dec  6 18:13 geometry.py
+-rw-rw-r-- 1 hadar hadar  1033 Dec  6 11:13 __init__.py
+-rw-rw-r-- 1 hadar hadar 13162 Dec  6 18:13 kernel.py
+-rw-rw-r-- 1 hadar hadar 12031 Dec  6 18:13 model.py
+drwxrwxr-x 2 hadar hadar  4096 Dec  7 02:28 __pycache__
+-rw-rw-r-- 1 hadar hadar 13882 Dec  7 02:28 survival.py
+-rw-rw-r-- 1 hadar hadar 30552 Dec  6 18:35 validate.py
+-rw-rw-r-- 1 hadar hadar 10874 Dec  6 11:18 window.py
+
+tools/survey:
+total 128
+drwxrwxr-x 3 hadar hadar  4096 Dec  6 00:41 .
+drwxrwxr-x 8 hadar hadar  4096 Dec  8 17:27 ..
+-rw-rw-r-- 1 hadar hadar 12772 Dec  6 01:05 candidates.py
+-rw-rw-r-- 1 hadar hadar 10704 Dec  6 01:28 coverage.py
+-rw-rw-r-- 1 hadar hadar  8536 Dec  6 01:25 figures.py
+-rw-rw-r-- 1 hadar hadar 12546 Dec  6 01:28 flux.py
+-rw-rw-r-- 1 hadar hadar   437 Dec  6 00:30 __init__.py
+-rw-rw-r-- 1 hadar hadar 12876 Dec  6 00:37 mesh.py
+-rw-rw-r-- 1 hadar hadar  6152 Dec  6 18:45 opacity.py
+drwxrwxr-x 2 hadar hadar  4096 Dec  6 18:45 __pycache__
+-rw-rw-r-- 1 hadar hadar 21976 Dec  6 01:16 run_survey.py
+-rw-rw-r-- 1 hadar hadar  4966 Dec  6 01:12 validation.py
+
+tools/viewer:
+total 608
+drwxrwxr-x 5 hadar hadar   4096 Dec  8 00:23 .
+drwxrwxr-x 8 hadar hadar   4096 Dec  8 17:27 ..
+-rw-rw-r-- 1 hadar hadar  52667 Dec  8 00:24 build_viewer.py
+-rw-rw-r-- 1 hadar hadar  93996 Dec  8 01:22 capability.js
+-rw-rw-r-- 1 hadar hadar  28122 Dec  8 00:56 experiments.js
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 00:37 __pycache__
+-rw-rw-r-- 1 hadar hadar  38914 Dec  8 01:34 README.md
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 01:34 studies
+-rw-rw-r-- 1 hadar hadar   9021 Dec  8 00:37 study_atlas.py
+-rw-rw-r-- 1 hadar hadar  16712 Dec  6 09:26 study_capability.py
+-rw-rw-r-- 1 hadar hadar  18290 Dec  6 10:16 study_e02.py
+-rw-rw-r-- 1 hadar hadar  31313 Dec  8 00:30 study_experiments.py
+[0m$ [0mnice -n 10 env OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --with ruff ruff check --select F401,F841,E711,E712,F541 tools tests scripts sim 2>&1 | tail -n 100
+|
+help: Remove assignment to unused variable `bar_w`
+    |
+506 |     layer_z = np.array([float(cfg[f"det_layer_z_{k}"]) for k in range(4)])
+    -     bar_w, bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
+507 +     _bar_w, bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
+508 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `bar_h` is assigned to but never used
+   --> tools/viewer/build_viewer.py:507:12
+    |
+505 |                     float(cfg["det_origin_offset_z"])])
+506 |     layer_z = np.array([float(cfg[f"det_layer_z_{k}"]) for k in range(4)])
+507 |     bar_w, bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
+    |            ^^^^^
+508 |
+509 |     print("reading meshes ...")
+    |
+help: Remove assignment to unused variable `bar_h`
+    |
+506 |     layer_z = np.array([float(cfg[f"det_layer_z_{k}"]) for k in range(4)])
+    -     bar_w, bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
+507 +     bar_w, _bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
+508 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `az_from_bars` is assigned to but never used
+   --> tools/viewer/build_viewer.py:568:5
+    |
+566 |         az_stack.append(_az(b1[0] - b0[0], b1[1] - b0[1]))
+567 |     az_stack = float(np.mean(az_stack))
+568 |     az_from_bars = az_long
+    |     ^^^^^^^^^^^^
+569 |     az_dev = max(abs((a - az_deg + 180) % 360 - 180) for a in (az_long, az_stack))
+    |
+help: Remove assignment to unused variable `az_from_bars`
+    |
+567 |     az_stack = float(np.mean(az_stack))
+    -     az_from_bars = az_long
+568 |     az_dev = max(abs((a - az_deg + 180) % 360 - 180) for a in (az_long, az_stack))
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F401 [*] `math` imported but unused
+  --> tools/viewer/study_capability.py:29:8
+   |
+27 | import base64
+28 | import json
+29 | import math
+   |        ^^^^
+30 | from pathlib import Path
+   |
+help: Remove unused import: `math`
+   |
+28 | import json
+   - import math
+29 | from pathlib import Path
+   |
+
+F841 Local variable `want` is assigned to but never used
+   --> tools/viewer/study_experiments.py:188:9
+    |
+186 |     def _e02_tdet(self) -> dict:
+187 |         rows = _load(E02 / "summary" / "T_det_table.json")
+188 |         want = {("targeted", "Z3"): "targeted 3σ", ("blind", "50"): "blind 50 %"}
+    |         ^^^^
+189 |
+190 |         def get(L, sigma, chan, lvl):
+    |
+help: Remove assignment to unused variable `want`
+    |
+187 |         rows = _load(E02 / "summary" / "T_det_table.json")
+    -         want = {("targeted", "Z3"): "targeted 3σ", ("blind", "50"): "blind 50 %"}
+188 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F541 [*] f-string without any placeholders
+   --> tools/viewer/verify_viewer.py:840:34
+    |
+838 |     c01 = page.text_content("#expcard-C01") or ""
+839 |     need("OPEN QUESTION" in c01, "task 8: C01 badge missing")
+840 |     need("plane-spacing" in c01, f"task 8: C01 open question not stated")
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+841 |     need("0.86" in c01 and "0.2172" in c01, "task 8: C01 findings missing")
+842 |     print("task 8: C01 shows the open question (s = 0.86, awaiting plane spacing)")
+    |
+help: Remove extraneous `f` prefix
+    |
+839 |     need("OPEN QUESTION" in c01, "task 8: C01 badge missing")
+    -     need("plane-spacing" in c01, f"task 8: C01 open question not stated")
+840 +     need("plane-spacing" in c01, "task 8: C01 open question not stated")
+841 |     need("0.86" in c01 and "0.2172" in c01, "task 8: C01 findings missing")
+    |
+
+Found 81 errors.
+[*] 30 fixable with `--fix` (48 unsafe fixes available with `--fix --unsafe-fixes`).
+[0m$ [0mnice -n 10 env OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run pytest -q 2>&1 | tail -n 30
+Command moved to the background (shell ID: sh_27cae6afe002r1InwWGOX1d53z).
+PID: 1275611
+Output is streaming to: /home/hadar/.local/share/opencode/shell/8c6b3e1228b7722dbd626f8cf0c749640d64a48f/sh_27cae6afe002r1InwWGOX1d53z.out
+
+The command did not finish within its timeout of 90 seconds and was moved to the background. Do not start another copy while it is running.
+> build · deepseek-v4.1-flash
+[0m$ [0mls -la tools/geometry/g4check tools/viewer/studies sim/include sim/src sim/macros reports reports/figures; echo "--- scripts ---"; for f in scripts/run_*.sh; do echo "$f"; done; echo "--- sim CMake ---"; cat sim/CMakeLists.txt; echo "--- g4env ---"; cat scripts/g4env.sh | head -n 60; echo "--- status script ---"; cat scripts/make_status_report.sh
+reports:
+total 13436
+drwxrwxr-x  3 hadar hadar     4096 Dec  6 09:20 .
+drwxrwxr-x 18 hadar hadar     4096 Dec 16 02:29 ..
+-rw-rw-r--  1 hadar hadar    78308 Dec  6 09:20 E02_results.pdf
+drwxrwxr-x  2 hadar hadar     4096 Dec  8 18:42 figures
+-rw-rw-r--  1 hadar hadar   128385 Dec  6 01:34 PROGRAM_void_capability.pdf
+-rw-rw-r--  1 hadar hadar 10933474 Dec  8 01:33 scene_viewer.html
+-rw-rw-r--  1 hadar hadar  2494008 Dec  4 19:51 setup_report.html
+-rw-rw-r--  1 hadar hadar    38951 Dec  4 19:51 setup_report.md
+-rw-rw-r--  1 hadar hadar    61006 Dec  5 20:50 SIMULATION_METHOD.pdf
+
+reports/figures:
+total 12704
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 18:42 .
+drwxrwxr-x 3 hadar hadar   4096 Dec  6 09:20 ..
+-rw-rw-r-- 1 hadar hadar  79562 Dec  6 09:04 E02_diagnostics.png
+-rw-rw-r-- 1 hadar hadar 114194 Dec  6 09:04 E02_dr_maps.png
+-rw-rw-r-- 1 hadar hadar  63714 Dec  6 09:04 E02_minL.png
+-rw-rw-r-- 1 hadar hadar  94609 Dec  6 09:04 E02_tdet.png
+-rw-rw-r-- 1 hadar hadar 217546 Dec  6 09:04 E02_z_curves.png
+-rw-rw-r-- 1 hadar hadar 109827 Dec  6 09:04 E02_z_maps.png
+-rw-rw-r-- 1 hadar hadar  78351 Dec  7 18:36 E03_anchor_localisation.png
+-rw-rw-r-- 1 hadar hadar  75893 Dec  7 18:36 E03_anchor_maps.png
+-rw-rw-r-- 1 hadar hadar  52749 Dec  7 18:36 E03_anchor_tripwire.png
+-rw-rw-r-- 1 hadar hadar 204950 Dec  8 00:17 E03_atlas_lmin_polar_q1.png
+-rw-rw-r-- 1 hadar hadar 340353 Dec  8 00:17 E03_atlas_lmin_polar_q2.png
+-rw-rw-r-- 1 hadar hadar 159978 Dec  8 00:17 E03_atlas_lmin_vs_alpha.png
+-rw-rw-r-- 1 hadar hadar  97224 Dec  8 00:17 E03_atlas_localisation.png
+-rw-rw-r-- 1 hadar hadar  68868 Dec  7 02:45 E03_null60_closure_theta.png
+-rw-rw-r-- 1 hadar hadar 137286 Dec  7 02:45 E03_null60_closure_X.png
+-rw-rw-r-- 1 hadar hadar  82531 Dec  7 02:45 E03_null60_SX.png
+-rw-rw-r-- 1 hadar hadar  75346 Dec  6 17:40 E04_absorption.png
+-rw-rw-r-- 1 hadar hadar  74182 Dec  6 17:40 E04_blind_power.png
+-rw-rw-r-- 1 hadar hadar  57243 Dec  6 17:40 E04_calibration.png
+-rw-rw-r-- 1 hadar hadar  97503 Dec  6 17:40 E04_Lmin.png
+-rw-rw-r-- 1 hadar hadar  60449 Dec  6 17:40 E04_targeted.png
+-rw-rw-r-- 1 hadar hadar 238965 Dec  6 01:27 E06_coverage.png
+-rw-rw-r-- 1 hadar hadar 142121 Dec  6 01:27 E06_opacity.png
+-rw-rw-r-- 1 hadar hadar 161635 Dec  6 01:27 E06_plan.png
+-rw-rw-r-- 1 hadar hadar 108873 Dec  8 18:44 E07_closure_anchor.png
+-rw-rw-r-- 1 hadar hadar 117907 Dec  8 18:42 E07_closure_residuals.png
+-rw-rw-r-- 1 hadar hadar 167006 Dec  8 18:42 E07_closure_stations.png
+-rw-rw-r-- 1 hadar hadar 343945 Dec  6 19:33 E07_layouts_coverage.png
+-rw-rw-r-- 1 hadar hadar 423799 Dec  6 19:33 E07_layouts_dz.png
+-rw-rw-r-- 1 hadar hadar  66273 Dec  6 19:33 E07_layouts_plan.png
+-rw-rw-r-- 1 hadar hadar  58116 Dec  4 19:44 fig_defocus_lossmap.png
+-rw-rw-r-- 1 hadar hadar  54885 Dec  4 19:44 fig_defocus_opacity.png
+-rw-rw-r-- 1 hadar hadar  71733 Dec  4 19:44 fig_defocus_sky.png
+-rw-rw-r-- 1 hadar hadar 242069 Dec  4 19:41 fig_detector_layout.png
+-rw-rw-r-- 1 hadar hadar 124200 Dec  4 19:41 fig_flux_model.png
+-rw-rw-r-- 1 hadar hadar  68186 Dec  4 19:41 fig_geometry_topview.png
+-rw-rw-r-- 1 hadar hadar 163174 Dec  4 19:41 fig_overburden_maps.png
+-rw-rw-r-- 1 hadar hadar  52428 Dec  4 19:44 fig_results_acceptance.png
+-rw-rw-r-- 1 hadar hadar  99075 Dec  4 19:49 fig_results_efficiency.png
+-rw-rw-r-- 1 hadar hadar  63840 Dec  4 19:44 fig_results_legacy.png
+-rw-rw-r-- 1 hadar hadar 102368 Dec  4 19:44 fig_results_measured.png
+-rw-rw-r-- 1 hadar hadar  75962 Dec  4 19:44 fig_results_rate_map.png
+-rw-rw-r-- 1 hadar hadar 113503 Dec  4 19:49 fig_results_resolution_modes.png
+-rw-rw-r-- 1 hadar hadar  71089 Dec  4 19:49 fig_results_transmission.png
+-rw-rw-r-- 1 hadar hadar  92094 Dec  4 19:44 fig_results_tunnel.png
+-rw-rw-r-- 1 hadar hadar  58046 Dec  4 19:49 fig_results_tunnel_ratio.png
+-rw-rw-r-- 1 hadar hadar  73414 Dec  4 19:41 fig_section_across_az61.png
+-rw-rw-r-- 1 hadar hadar  69881 Dec  4 19:41 fig_section_along_az61.png
+-rw-rw-r-- 1 hadar hadar  42848 Dec  6 11:21 S01_amplitude.png
+-rw-rw-r-- 1 hadar hadar  54372 Dec  7 21:50 S01_anchors_amplitude.png
+-rw-rw-r-- 1 hadar hadar 120836 Dec  7 21:50 S01_anchors_localisation.png
+-rw-rw-r-- 1 hadar hadar 163334 Dec  7 21:50 S01_anchors_maps.png
+-rw-rw-r-- 1 hadar hadar 121347 Dec  6 11:21 S01_null_closure.png
+-rw-rw-r-- 1 hadar hadar  68253 Dec  6 11:21 S01_SX.png
+-rw-rw-r-- 1 hadar hadar 104071 Dec  6 11:21 S01_templates.png
+-rw-rw-r-- 1 hadar hadar 933623 Dec  8 01:40 viewer_atlas.png
+-rw-rw-r-- 1 hadar hadar 542560 Dec  8 01:40 viewer_experiments_e02.png
+-rw-rw-r-- 1 hadar hadar 555695 Dec  8 01:41 viewer_experiments_e03.png
+-rw-rw-r-- 1 hadar hadar 646384 Dec  8 01:41 viewer_experiments_e07.png
+-rw-rw-r-- 1 hadar hadar 494814 Dec  8 01:43 viewer_phone.png
+-rw-rw-r-- 1 hadar hadar 890399 Dec  8 01:42 viewer_rock.png
+-rw-rw-r-- 1 hadar hadar 623600 Dec  8 01:38 viewer_spec.png
+-rw-rw-r-- 1 hadar hadar 193811 Dec  8 01:34 viewer_start.png
+-rw-rw-r-- 1 hadar hadar 810277 Dec  8 01:34 viewer_tour.png
+-rw-rw-r-- 1 hadar hadar 737938 Dec  8 01:38 viewer_verdict.png
+
+sim/include:
+total 32
+drwxrwxr-x 2 hadar hadar 4096 Dec  6 18:15 .
+drwxrwxr-x 7 hadar hadar 4096 Dec  6 18:11 ..
+-rw-rw-r-- 1 hadar hadar 3280 Dec  4 15:29 Actions.hh
+-rw-rw-r-- 1 hadar hadar  737 Dec  4 03:12 Config.hh
+-rw-rw-r-- 1 hadar hadar 1017 Dec  4 15:16 DetectorConstruction.hh
+-rw-rw-r-- 1 hadar hadar 2262 Dec  6 18:15 DetectorFrame.hh
+-rw-rw-r-- 1 hadar hadar 2859 Dec  6 11:10 MuonFlux.hh
+-rw-rw-r-- 1 hadar hadar 2281 Dec  6 11:11 PrimaryGeneratorAction.hh
+
+sim/macros:
+total 16
+drwxrwxr-x 2 hadar hadar 4096 Dec  4 03:53 .
+drwxrwxr-x 7 hadar hadar 4096 Dec  6 18:11 ..
+-rw-rw-r-- 1 hadar hadar  139 Dec  4 03:12 production.mac
+-rw-rw-r-- 1 hadar hadar  470 Dec  4 03:53 vis.mac
+
+sim/src:
+total 64
+drwxrwxr-x 2 hadar hadar  4096 Dec  6 12:14 .
+drwxrwxr-x 7 hadar hadar  4096 Dec  6 18:11 ..
+-rw-rw-r-- 1 hadar hadar 13864 Dec  6 18:15 Actions.cc
+-rw-rw-r-- 1 hadar hadar  1667 Dec  4 03:12 Config.cc
+-rw-rw-r-- 1 hadar hadar 23531 Dec  6 18:15 DetectorConstruction.cc
+-rw-rw-r-- 1 hadar hadar  4524 Dec  6 11:10 MuonFlux.cc
+-rw-rw-r-- 1 hadar hadar  3365 Dec  6 11:11 PrimaryGeneratorAction.cc
+
+tools/geometry/g4check:
+total 80
+drwxrwxr-x 4 hadar hadar  4096 Dec  6 18:30 .
+drwxrwxr-x 4 hadar hadar  4096 Dec  6 20:05 ..
+drwxrwxr-x 4 hadar hadar  4096 Dec  6 12:02 build_e03
+drwxrwxr-x 4 hadar hadar  4096 Dec  6 18:17 build_e07
+-rw-rw-r-- 1 hadar hadar 12812 Dec  6 20:49 check_det_tilt.py
+-rw-rw-r-- 1 hadar hadar  6865 Dec  6 11:42 check_void_chord.py
+-rw-rw-r-- 1 hadar hadar   596 Dec  4 03:12 CMakeLists.txt
+-rw-rw-r-- 1 hadar hadar 24236 Dec  6 18:17 g4check.cc
+-rw-rw-r-- 1 hadar hadar  4314 Dec  4 03:12 pictures.mac
+-rw-rw-r-- 1 hadar hadar   264 Dec  4 03:12 vis.mac
+
+tools/viewer/studies:
+total 48
+drwxrwxr-x 2 hadar hadar  4096 Dec  8 01:34 .
+drwxrwxr-x 5 hadar hadar  4096 Dec  8 00:23 ..
+-rw-rw-r-- 1 hadar hadar  1150 Dec  7 15:28 C01.json
+-rw-rw-r-- 1 hadar hadar  1849 Dec  7 15:53 E02_experiment.json
+-rw-rw-r-- 1 hadar hadar 11627 Dec  6 10:10 E02.json
+-rw-rw-r-- 1 hadar hadar  2919 Dec  8 00:29 E03.json
+-rw-rw-r-- 1 hadar hadar  1699 Dec  7 15:28 E04.json
+-rw-rw-r-- 1 hadar hadar  1746 Dec  7 17:18 E06.json
+-rw-rw-r-- 1 hadar hadar  2159 Dec  8 00:30 E07.json
+-rw-rw-r-- 1 hadar hadar  1692 Dec  8 00:29 S01.json
+--- scripts ---
+scripts/run_c01.sh
+scripts/run_e01.sh
+scripts/run_e02.sh
+scripts/run_e03.sh
+scripts/run_e04_main.sh
+scripts/run_e04_r1.sh
+scripts/run_e07.sh
+scripts/run_s01.sh
+--- sim CMake ---
+cmake_minimum_required(VERSION 3.16)
+project(megiddo_muography CXX)
+
+find_package(Geant4 11.4 REQUIRED ui_all vis_all)
+include(${Geant4_USE_FILE})
+
+file(GLOB sources ${PROJECT_SOURCE_DIR}/src/*.cc)
+add_executable(megiddo_sim megiddo_sim.cc ${sources})
+target_include_directories(megiddo_sim PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_compile_features(megiddo_sim PRIVATE cxx_std_17)
+target_link_libraries(megiddo_sim ${Geant4_LIBRARIES})
+
+foreach(m production.mac vis.mac)
+  configure_file(${PROJECT_SOURCE_DIR}/macros/${m} ${PROJECT_BINARY_DIR}/${m} COPYONLY)
+endforeach()
+--- g4env ---
+# shellcheck shell=bash
+# Source this file to put Geant4 11.4.3 and its C++ toolchain on PATH:
+#
+#     source scripts/g4env.sh
+#
+# The Geant4 installation is the conda-forge environment in `.g4env` (a
+# symlink into /data, gitignored). Everything below is resolved relative to
+# the repository root, so the script works from any directory and in a
+# non-interactive bash (no `conda activate` needed).
+#
+# Sets: PATH, CONDA_PREFIX, the G4*DATA variables (Geant4 data libraries),
+# CC/CXX, CMAKE_PREFIX_PATH and Geant4_DIR.
+
+# Resolve the repository root from this script's own location.
+if [ -n "${BASH_SOURCE[0]:-}" ]; then
+  _g4env_script="${BASH_SOURCE[0]}"
+else
+  _g4env_script="$0"
+fi
+_G4ENV_ROOT="$(cd "$(dirname "${_g4env_script}")/.." && pwd)"
+_G4ENV_PREFIX="${_G4ENV_ROOT}/.g4env"
+
+if [ ! -x "${_G4ENV_PREFIX}/bin/geant4-config" ]; then
+  echo "g4env: no Geant4 installation at ${_G4ENV_PREFIX}" >&2
+  echo "g4env: expected the .g4env symlink into /data (see DATA.md)" >&2
+  return 1 2>/dev/null || exit 1
+fi
+
+# conda-style prefix: the activate.d hooks below use $CONDA_PREFIX.
+export CONDA_PREFIX="${_G4ENV_PREFIX}"
+export CONDA_DEFAULT_ENV="g4env"
+export CONDA_PREFIX_1=""
+
+# Toolchain, Geant4 binaries and CMake.
+export PATH="${_G4ENV_PREFIX}/bin:${PATH}"
+
+# Geant4 data libraries: the env ships one activate.d hook per dataset.
+if [ -d "${_G4ENV_PREFIX}/etc/conda/activate.d" ]; then
+  for _g4env_hook in "${_G4ENV_PREFIX}"/etc/conda/activate.d/*.sh; do
+    [ -r "${_g4env_hook}" ] || continue
+    # shellcheck disable=SC1090
+    . "${_g4env_hook}"
+  done
+  unset _g4env_hook
+fi
+
+# Compilers (conda-forge gcc 15.3 wrapper scripts in .g4env/bin).
+export CC="${_G4ENV_PREFIX}/bin/x86_64-conda-linux-gnu-gcc"
+export CXX="${_G4ENV_PREFIX}/bin/x86_64-conda-linux-gnu-g++"
+export FC="${_G4ENV_PREFIX}/bin/x86_64-conda-linux-gnu-gfortran"
+
+# Let CMake find Geant4/CLHEP/Qt from this prefix.
+export CMAKE_PREFIX_PATH="${_G4ENV_PREFIX}${CMAKE_PREFIX_PATH:+:${CMAKE_PREFIX_PATH}}"
+export Geant4_DIR="${_G4ENV_PREFIX}/lib/cmake/Geant4"
+
+# Offscreen rendering in batch mode (g4check pictures); harmless otherwise.
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
+
+unset _g4env_script
+--- status script ---
+#!/usr/bin/env bash
+# Regenerate the short status report (HTML + PDF + figures) from the current
+# repository artifacts.  One command, uv only:
+#
+#   scripts/make_status_report.sh              # full build
+#   scripts/make_status_report.sh --no-pdf     # HTML + figures only
+#
+# Outputs (overwritten): docs/status/status_report.html,
+# docs/status/status_report.pdf, docs/status/figures/*.png and the dated
+# archive copies in docs/status/archive/.  One summary line per build is
+# appended to docs/status/GENERATION_LOG.md and printed to stdout.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+# Stay polite while Geant4/analysis jobs run elsewhere on the node.
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-4}"
+export MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}"
+export NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-4}"
+
+PW_LIBS="$PWD/.cache/pwlibs/usr/lib/x86_64-linux-gnu"
+if [[ -d "$PW_LIBS" ]]; then
+  export LD_LIBRARY_PATH="$PW_LIBS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
+exec nice -n 10 uv run --with playwright==1.65.2 python \
+  tools/report/build_status_report.py "$@"
+[0m$ [0mfind . -path ./.git -prune -o -path ./.venv -prune -o -path ./data -prune -o -path ./runs -prune -o -path ./.g4env -prune -o -path ./build -prune -o -path ./.cache -prune -o -path ./.git -prune -o \( -name '__pycache__' -o -name '*.pyc' -o -name '*.tmp' -o -name '*~' -o -name '*.swp' -o -name '*.bak' -o -name '.DS_Store' -o -name '*.orig' -o -name '*.rej' \) -print | sort; echo "--- empty dirs ---"; find . -path ./.git -prune -o -path ./.venv -prune -o -path ./data -prune -o -path ./runs -prune -o -path ./.g4env -prune -o -path ./build -prune -o \( -type d -empty \) -print | sort
+./tests/__pycache__
+./tests/__pycache__/conftest.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_calibrated_rate.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_digitisation.cpython-312.pyc
+./tests/__pycache__/test_digitisation.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_e07_closure.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_e07_layouts.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_e07_r1.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_flux_calibration.cpython-312.pyc
+./tests/__pycache__/test_flux_calibration.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_flux_calibration_slope.cpython-312.pyc
+./tests/__pycache__/test_flux_calibration_slope.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_robust_detection.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_status_report.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_surrogate.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_survey_coverage.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_survey.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_systematics_model.cpython-312.pyc
+./tests/__pycache__/test_systematics_model.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_tilt.cpython-312.pyc
+./tests/__pycache__/test_tilt.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_void_detection.cpython-312-pytest-9.2.0.pyc
+./tests/__pycache__/test_window.cpython-312-pytest-9.2.0.pyc
+./tools/analysis/__pycache__
+./tools/analysis/__pycache__/analyse_hits.cpython-312.pyc
+./tools/analysis/__pycache__/bar_edep_peak.cpython-312.pyc
+./tools/analysis/__pycache__/c01_edge_diag.cpython-312.pyc
+./tools/analysis/__pycache__/calibrated_rate.cpython-312.pyc
+./tools/analysis/__pycache__/characterize_measured.cpython-312.pyc
+./tools/analysis/__pycache__/compare_baseline.cpython-312.pyc
+./tools/analysis/__pycache__/compare_pathlength.cpython-312.pyc
+./tools/analysis/__pycache__/digitisation.cpython-312.pyc
+./tools/analysis/__pycache__/digitise_reco.cpython-312.pyc
+./tools/analysis/__pycache__/e01_defocus.cpython-312.pyc
+./tools/analysis/__pycache__/e01_maps.cpython-312.pyc
+./tools/analysis/__pycache__/e01_report_figures.cpython-312.pyc
+./tools/analysis/__pycache__/e01_setup_figures.cpython-312.pyc
+./tools/analysis/__pycache__/e02_pairing.cpython-312.pyc
+./tools/analysis/__pycache__/e02_stage0.cpython-312.pyc
+./tools/analysis/__pycache__/e03_anchor.cpython-312.pyc
+./tools/analysis/__pycache__/e03_atlas.cpython-312.pyc
+./tools/analysis/__pycache__/e03_null60.cpython-312.pyc
+./tools/analysis/__pycache__/e03_pilot_check.cpython-312.pyc
+./tools/analysis/__pycache__/e03_plan.cpython-312.pyc
+./tools/analysis/__pycache__/e04_precompute.cpython-312.pyc
+./tools/analysis/__pycache__/e04_report.cpython-312.pyc
+./tools/analysis/__pycache__/e04_review_tables.cpython-312.pyc
+./tools/analysis/__pycache__/e04_run.cpython-312.pyc
+./tools/analysis/__pycache__/e04_window_study.cpython-312.pyc
+./tools/analysis/__pycache__/e07_closure.cpython-312.pyc
+./tools/analysis/__pycache__/e07_layouts.cpython-312.pyc
+./tools/analysis/__pycache__/e07_null_plan.cpython-312.pyc
+./tools/analysis/__pycache__/e07_pilot_check.cpython-312.pyc
+./tools/analysis/__pycache__/e07_run_plan.cpython-312.pyc
+./tools/analysis/__pycache__/e07_void_anchor.cpython-312.pyc
+./tools/analysis/__pycache__/flux_calibration.cpython-312.pyc
+./tools/analysis/__pycache__/ntuple_bitcompare.cpython-312.pyc
+./tools/analysis/__pycache__/robust_detection.cpython-312.pyc
+./tools/analysis/__pycache__/s01_anchors.cpython-312.pyc
+./tools/analysis/__pycache__/systematics_model.cpython-312.pyc
+./tools/analysis/__pycache__/transmission_ratio.cpython-312.pyc
+./tools/analysis/__pycache__/void_detection.cpython-312.pyc
+./tools/geometry/__pycache__
+./tools/geometry/__pycache__/build_geometry.cpython-312.pyc
+./tools/geometry/__pycache__/build_tilt_station.cpython-312.pyc
+./tools/geometry/__pycache__/rebase_station.cpython-312.pyc
+./tools/geometry/__pycache__/void_centre.cpython-312.pyc
+./tools/report/__pycache__
+./tools/report/__pycache__/build_status_report.cpython-312.pyc
+./tools/surrogate/__pycache__
+./tools/surrogate/__pycache__/geometry.cpython-312.pyc
+./tools/surrogate/__pycache__/__init__.cpython-312.pyc
+./tools/surrogate/__pycache__/kernel.cpython-312.pyc
+./tools/surrogate/__pycache__/model.cpython-312.pyc
+./tools/surrogate/__pycache__/survival.cpython-312.pyc
+./tools/surrogate/__pycache__/validate.cpython-312.pyc
+./tools/surrogate/__pycache__/window.cpython-312.pyc
+./tools/survey/__pycache__
+./tools/survey/__pycache__/candidates.cpython-312.pyc
+./tools/survey/__pycache__/coverage.cpython-312.pyc
+./tools/survey/__pycache__/figures.cpython-312.pyc
+./tools/survey/__pycache__/flux.cpython-312.pyc
+./tools/survey/__pycache__/__init__.cpython-312.pyc
+./tools/survey/__pycache__/mesh.cpython-312.pyc
+./tools/survey/__pycache__/opacity.cpython-312.pyc
+./tools/survey/__pycache__/validation.cpython-312.pyc
+./tools/viewer/__pycache__
+./tools/viewer/__pycache__/build_viewer.cpython-312.pyc
+./tools/viewer/__pycache__/study_atlas.cpython-312.pyc
+./tools/viewer/__pycache__/study_capability.cpython-312.pyc
+./tools/viewer/__pycache__/study_e02.cpython-312.pyc
+./tools/viewer/__pycache__/study_experiments.cpython-312.pyc
+./tools/viewer/__pycache__/verify_viewer.cpython-312.pyc
+--- empty dirs ---
+./sim/build_e03/CMakeFiles/4.5.1/CompilerIdCXX/tmp
+./sim/build_e03/CMakeFiles/CMakeScratch
+./sim/build_e03/CMakeFiles/pkgRedirects
+./sim/build_e07/CMakeFiles/4.5.1/CompilerIdCXX/tmp
+./sim/build_e07/CMakeFiles/CMakeScratch
+./sim/build_e07/CMakeFiles/pkgRedirects
+./tools/geometry/g4check/build_e03/CMakeFiles/4.5.1/CompilerIdCXX/tmp
+./tools/geometry/g4check/build_e03/CMakeFiles/CMakeScratch
+./tools/geometry/g4check/build_e03/CMakeFiles/pkgRedirects
+./tools/geometry/g4check/build_e07/CMakeFiles/4.5.1/CompilerIdCXX/tmp
+./tools/geometry/g4check/build_e07/CMakeFiles/CMakeScratch
+./tools/geometry/g4check/build_e07/CMakeFiles/pkgRedirects
+[0m$ [0mcat DATA.md | head -n 60; echo "--- dirs top ---"; ls tools/report; ls -la reports; echo "--- pyproject ---"; cat pyproject.toml; echo "--- tests conftest ---"; cat tests/conftest.py
+# DATA.md — data store provenance
+
+All large data live outside Git under `data/` and `runs/`, which are symlinks
+into `/data/hadar/megido-muontomography/`. Code uses only repo-relative paths
+(`data/...`, `runs/...`); nothing here is committed.
+
+Provenance of everything below: **legacy project export, 2026-12-04**
+(read-only copy of the previous project tree). See
+`docs/legacy_code_review.md` for what each file is and which upstream raw
+inputs are missing.
+
+Total staged size ≈ 105 MB; per directory (`du -sh`, rounded up):
+`geometry` 49 MB, `reference` 22 MB, `measured` 21 MB, `docs` 14 MB,
+`survey` 1.2 MB.
+
+## `data/geometry/<pos>/` — Geant4 geometry products (baseline input)
+
+One directory per detector position, staged from the legacy generated
+`out/` directory. `terrain.cfg` resolves `mesh = terrain.tmesh` relative to
+its own directory, so config and meshes must stay together. The `.ply` copies
+are the same surfaces for MeshLab/CloudCompare (visual QA only, not read by
+the code).
+
+| position | file | sha256 |
+|---|---|---|
+| sw_stairs_15m_az61 | terrain.tmesh | `c807bbc888b8bf07d34efb3349e7d9dd24e5eceab1d37be7ad5c532159e14f0a` |
+| sw_stairs_15m_az61 | tunnel.tmesh | `76ac172726d0697c0501e59e3caee3909ebf8cd466cfde2173052a23f8f69eae` |
+| sw_stairs_15m_az61 | detector_bars.csv | `60cea1b183db8bd32f0c9806d5fb893073b3f037c4cf903c3ed6614df7e4f328` |
+| sw_stairs_15m_az61 | pathlength.npz | `b3761c96bc82424226c39c15669d4ec82d69dc531ebb2c87d817b186623d8af8` |
+| sw_stairs_15m_az61 | terrain.cfg (staged) | `a357db01f7ce3f74d75af47047eeb87145e9e82cd637bb8775411cf6985e8500` |
+| sw_stairs_15m_az61 | terrain.cfg (legacy original) | `c5656c4133a212883e9f43b90e94008bd8465d1bfb614876557667eb0d074945` |
+| sw_stairs_15m_az61 | terrain.ply | `84678750190c9e0c04925a77b79e915c6b176d5f997e247797537bdd6e138f31` |
+| sw_stairs_15m_az61 | tunnel.ply | `d9d4cb92b06f1ffe68acd79394c3474670f92a83807a06144357dd9a9d0b1144` |
+| deepest_floor_az281 | terrain.tmesh | `fff3978b83c01059191a187c67029e9b6f053bc87e8559fcb7d83398b9311e43` |
+| deepest_floor_az281 | tunnel.tmesh | `ebbf67e4142f24571ed801ee235c0f8c744d308f2d02f1e72ff897ab29d26c38` |
+| deepest_floor_az281 | detector_bars.csv | `3e0756b0074a16c21c58e8d50b2daf4ac3c487933db100f89e5dd29dd606333f` |
+| deepest_floor_az281 | pathlength.npz | `54ae05e8bd14b3c1a90723cfef1dbf331468a76bb285cdeb1145486aa12eb74f` |
+| deepest_floor_az281 | terrain.cfg (staged) | `2409f5dbf8aa9181d269f7a6445679e43192c63fad7f8e5d44dfe10ed70b5141` |
+| deepest_floor_az281 | terrain.cfg (legacy original) | `da03353e0ebf7d6669641246ecb6ed86a0e64bd9d37793f2b19c9a2319f2dc19` |
+| deepest_floor_az281 | terrain.ply | `d6dbe9f562503f23fb304fa9b4871a8bcbfeedb1f23f856cabd153ccfaaf1e93` |
+| deepest_floor_az281 | tunnel.ply | `edcc78bf96c0f705945e4f1890af9189099b3d642c9a5773aa87d72a7e256025` |
+
+The four staged geometry files whose hashes are unchanged
+(`terrain.tmesh`, `tunnel.tmesh`, `detector_bars.csv`, `pathlength.npz`) and
+the recorded *legacy original* `terrain.cfg` hash match
+`docs/legacy_code_review.md` §8.2 exactly. The staged `terrain.cfg` differs
+from the legacy hash **only** in the header comments: the developer-machine
+absolute input path was replaced by a repo-relative note (see review §6.1
+item 1). No key or value changed — verified by diffing the key/value body
+(`grep -v '^#'`) of staged and legacy files, which is identical for both
+positions.
+
+## `data/reference/<pos>/` — legacy baseline outputs (E00 comparison target)
+
+`megiddo_rock.root` (200 k-event `hits` ntuple), `megiddo_rock.root.summary.txt`
+(exposure record), `sim.log` (Geant4 11.3.2 MT run), `report.txt` (geometry
+report), `Megiddo_LiDAR_Geant4_report.pdf`, `overview.png`, `tunnel.png`,
+`georef.png`, `pathlength.png`, `report_figures/`.
+`sw_stairs_15m_az61` additionally has `rays_g4.csv` (2880 navigator rays) and
+`g4check.log` (95 placement overlap checks + ray trace).
+--- dirs top ---
+build_status_report.py
+__pycache__
+report_config.yaml
+total 13436
+drwxrwxr-x  3 hadar hadar     4096 Dec  6 09:20 .
+drwxrwxr-x 18 hadar hadar     4096 Dec 16 02:29 ..
+-rw-rw-r--  1 hadar hadar    78308 Dec  6 09:20 E02_results.pdf
+drwxrwxr-x  2 hadar hadar     4096 Dec  8 18:42 figures
+-rw-rw-r--  1 hadar hadar   128385 Dec  6 01:34 PROGRAM_void_capability.pdf
+-rw-rw-r--  1 hadar hadar 10933474 Dec  8 01:33 scene_viewer.html
+-rw-rw-r--  1 hadar hadar  2494008 Dec  4 19:51 setup_report.html
+-rw-rw-r--  1 hadar hadar    38951 Dec  4 19:51 setup_report.md
+-rw-rw-r--  1 hadar hadar    61006 Dec  5 20:50 SIMULATION_METHOD.pdf
+--- pyproject ---
+[project]
+name = "megido-muontomography"
+version = "0.1.0"
+description = "Muon transmission tomography of Tel Megiddo: LiDAR geometry, Geant4 simulation and analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "uproot",
+    "pillow",
+    "pandas>=3.1.2",
+    "openpyxl>=3.1.5",
+    "pyyaml>=6.0.4",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+--- tests conftest ---
+"""Import path for the analysis modules under tools/analysis/."""
+
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools", "analysis"))
+[0m$ [0mnice -n 10 uv run --with ruff ruff check --select F401,F841,E711,E712,F541 --output-format concise tools tests scripts sim > /tmp/opencode/ruff_before.txt 2>&1; wc -l /tmp/opencode/ruff_before.txt; cat /tmp/opencode/ruff_before.txt
+83 /tmp/opencode/ruff_before.txt
+tests/test_digitisation.py:81:5: F841 Local variable `pitch` is assigned to but never used
+tests/test_digitisation.py:405:5: F841 Local variable `z` is assigned to but never used
+tests/test_flux_calibration.py:9:8: F401 [*] `json` imported but unused
+tests/test_flux_calibration_slope.py:8:8: F401 [*] `math` imported but unused
+tests/test_surrogate.py:26:48: F401 [*] `surrogate.model.null_rate_map` imported but unused
+tests/test_surrogate.py:27:30: F401 [*] `surrogate.model.predicted_reco_map` imported but unused
+tests/test_surrogate.py:27:50: F401 [*] `surrogate.model.void_ratio_map` imported but unused
+tests/test_surrogate.py:117:5: F841 Local variable `box` is assigned to but never used
+tests/test_systematics_model.py:228:5: F841 Local variable `gx` is assigned to but never used
+tests/test_systematics_model.py:249:5: F841 Local variable `rng` is assigned to but never used
+tests/test_tilt.py:244:5: F841 Local variable `ref` is assigned to but never used
+tools/analysis/calibrated_rate.py:45:8: F401 [*] `math` imported but unused
+tools/analysis/calibrated_rate.py:272:5: F841 Local variable `variants` is assigned to but never used
+tools/analysis/characterize_measured.py:851:63: invalid-syntax: Cannot reuse outer quote character in f-strings on Python 3.11 (syntax was added in Python 3.12)
+tools/analysis/digitisation.py:44:8: F401 [*] `json` imported but unused
+tools/analysis/e01_report_figures.py:66:5: F841 Local variable `eff` is assigned to but never used
+tools/analysis/e01_report_figures.py:88:5: F841 Local variable `n3` is assigned to but never used
+tools/analysis/e01_report_figures.py:89:5: F841 Local variable `n2` is assigned to but never used
+tools/analysis/e01_setup_figures.py:184:19: F401 [*] `csv` imported but unused
+tools/analysis/e01_setup_figures.py:198:9: F841 Local variable `dirn` is assigned to but never used
+tools/analysis/e02_pairing.py:22:8: F401 [*] `math` imported but unused
+tools/analysis/e03_anchor.py:896:28: F401 [*] `statistics.NormalDist` imported but unused
+tools/analysis/e03_atlas.py:73:8: F401 [*] `hashlib` imported but unused
+tools/analysis/e03_atlas.py:229:5: F841 Local variable `st` is assigned to but never used
+tools/analysis/e03_atlas.py:308:5: F841 Local variable `jc` is assigned to but never used
+tools/analysis/e03_atlas.py:454:5: F841 Local variable `ncfg` is assigned to but never used
+tools/analysis/e03_atlas.py:577:5: F841 Local variable `r0` is assigned to but never used
+tools/analysis/e03_atlas.py:1508:49: F401 [*] `matplotlib.colors.TwoSlopeNorm` imported but unused
+tools/analysis/e03_atlas.py:1800:5: F841 Local variable `e02_meta` is assigned to but never used
+tools/analysis/e03_atlas.py:1802:5: F841 Local variable `i0` is assigned to but never used
+tools/analysis/e03_null60.py:67:48: F401 [*] `surrogate.model.opac_full_x` imported but unused
+tools/analysis/e03_null60.py:825:5: F841 Local variable `xr` is assigned to but never used
+tools/analysis/e03_null60.py:826:5: F841 Local variable `sr` is assigned to but never used
+tools/analysis/e03_null60.py:827:5: F841 Local variable `se` is assigned to but never used
+tools/analysis/e03_null60.py:828:5: F841 Local variable `nt` is assigned to but never used
+tools/analysis/e03_plan.py:351:5: F841 Local variable `base_nested` is assigned to but never used
+tools/analysis/e03_plan.py:399:9: F841 Local variable `ms_show` is assigned to but never used
+tools/analysis/e04_precompute.py:58:5: F841 Local variable `common` is assigned to but never used
+tools/analysis/e04_report.py:344:9: F841 Local variable `t3` is assigned to but never used
+tools/analysis/e04_review_tables.py:98:5: F841 Local variable `order` is assigned to but never used
+tools/analysis/e04_review_tables.py:184:20: F541 [*] f-string without any placeholders
+tools/analysis/e07_badges.py:80:32: F401 [*] `survey.flux` imported but unused
+tools/analysis/e07_closure.py:541:22: F541 [*] f-string without any placeholders
+tools/analysis/e07_layouts.py:133:5: F841 Local variable `terrain` is assigned to but never used
+tools/analysis/e07_null_plan.py:37:8: F401 [*] `itertools` imported but unused
+tools/analysis/e07_null_plan.py:215:35: F401 [*] `survey.opacity` imported but unused
+tools/analysis/e07_null_plan.py:432:17: invalid-syntax: Cannot use line breaks in non-triple-quoted f-string replacement fields on Python 3.11 (syntax was added in Python 3.12)
+tools/analysis/e07_pilot_check.py:37:8: F401 [*] `math` imported but unused
+tools/analysis/e07_void_anchor.py:138:36: F401 [*] `surrogate.geometry.load_meshes` imported but unused
+tools/analysis/flux_calibration.py:439:5: F841 Local variable `cs_u` is assigned to but never used
+tools/analysis/flux_calibration.py:439:11: F841 Local variable `ph_u` is assigned to but never used
+tools/analysis/systematics_model.py:402:5: F841 Local variable `out` is assigned to but never used
+tools/analysis/void_detection.py:788:29: F401 [*] `scipy.stats.expon` imported but unused
+tools/analysis/void_detection.py:1244:8: F841 Local variable `nc` is assigned to but never used
+tools/geometry/build_terrain.py:385:5: F841 Local variable `depth` is assigned to but never used
+tools/geometry/make_report.py:26:31: F401 [*] `matplotlib.colors.LogNorm` imported but unused
+tools/geometry/rebase_station.py:272:44: invalid-syntax: Cannot use line breaks in non-triple-quoted f-string replacement fields on Python 3.11 (syntax was added in Python 3.12)
+tools/geometry/void_centre.py:26:8: F401 [*] `math` imported but unused
+tools/surrogate/geometry.py:325:20: F401 [*] `math` imported but unused
+tools/surrogate/validate.py:247:5: F841 Local variable `S` is assigned to but never used
+tools/surrogate/validate.py:387:5: F841 Local variable `r0` is assigned to but never used
+tools/survey/candidates.py:110:5: F841 Local variable `hx` is assigned to but never used
+tools/survey/candidates.py:110:9: F841 Local variable `hy` is assigned to but never used
+tools/survey/coverage.py:64:5: F841 Local variable `floor` is assigned to but never used
+tools/survey/coverage.py:65:5: F841 Local variable `ceil` is assigned to but never used
+tools/survey/figures.py:15:23: F401 [*] `.flux` imported but unused
+tools/survey/figures.py:84:9: F841 Local variable `th` is assigned to but never used
+tools/survey/figures.py:85:9: F841 Local variable `ph` is assigned to but never used
+tools/survey/flux.py:18:8: F401 [*] `json` imported but unused
+tools/survey/flux.py:61:5: F841 Local variable `n` is assigned to but never used
+tools/survey/run_survey.py:24:8: F401 [*] `math` imported but unused
+tools/survey/run_survey.py:266:5: F841 Local variable `t0_ids` is assigned to but never used
+tools/survey/run_survey.py:277:5: F841 Local variable `best_any` is assigned to but never used
+tools/survey/validation.py:15:8: F401 [*] `math` imported but unused
+tools/viewer/build_viewer.py:384:5: F841 Local variable `L` is assigned to but never used
+tools/viewer/build_viewer.py:507:5: F841 Local variable `bar_w` is assigned to but never used
+tools/viewer/build_viewer.py:507:12: F841 Local variable `bar_h` is assigned to but never used
+tools/viewer/build_viewer.py:568:5: F841 Local variable `az_from_bars` is assigned to but never used
+tools/viewer/study_capability.py:29:8: F401 [*] `math` imported but unused
+tools/viewer/study_experiments.py:188:9: F841 Local variable `want` is assigned to but never used
+tools/viewer/verify_viewer.py:840:34: F541 [*] f-string without any placeholders
+Found 81 errors.
+[*] 30 fixable with `--fix` (48 unsafe fixes available with `--fix --unsafe-fixes`).
+> build · deepseek-v4.1-flash
+[0m$ [0msed -n '840,860p' tools/analysis/characterize_measured.py; echo "---"; sed -n '422,440p' tools/analysis/e07_null_plan.py; echo "---"; sed -n '264,280p' tools/geometry/rebase_station.py
+residual_note=("no residual exists (2 points per projection) -> neither the intrinsic "
+                       "position resolution nor an angular resolution can be derived. The "
+                       "0.32 cm rms difference between the tracks.xlsx layer positions and "
+                       "real_pairs.csv is an inter-file reconstruction inconsistency, NOT a "
+                       "resolution."),
+    )
+    J["tracks"] = inv
+    print(f"    theta median {inv['theta_deg']['median']:.2f} deg "
+          f"[{inv['theta_deg']['min']:.2f},{inv['theta_deg']['max']:.2f}]")
+    print(f"    formula check {inv['formula_check']}")
+    for k, v in checks.items():
+        print(f"    {k}: slope(table)-slope(positions) rms {v["slope_table_minus_positions_rms"]:.4f}"
+              f", upper-position rms {v['upper_position_rms_cm']:.3f} cm")
+    return inv
+
+
+def plot_angles(tr):
+    dd = tr.dropna(subset=["theta_deg"])
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    ax[0].hist(dd.theta_deg, bins=80, histtype="step", lw=1.2)
+    ax[0].set_xlabel("$\\theta$ [deg] from the detector normal")
+---
+                          "hour_cap": args.hour_cap, "gb_cap": args.gb_cap,
+                          "fits_cap": bool(tot_h <= args.hour_cap
+                                           and tot_gb <= args.gb_cap)},
+        "plan_spec_N_3e6": subset,
+        "recommended": ("strict" if tot_h <= args.hour_cap else
+                        "spec_N_3e6"),
+    }
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "null_plan.json"), "w") as f:
+        json.dump(payload, f, indent=1)
+    log(f"wrote {os.path.relpath(os.path.join(args.out, 'null_plan.json'),
+                                 ROOT)}")
+
+    # ---- station configs (position-config schema + tilt) -------------
+    os.makedirs(args.configs, exist_ok=True)
+    for r in per:
+        dz = (envelope_extent(half, r["tilt_deg"])[1]
+              - envelope_extent(half, 0.0)[1])
+        # 1e-6 m: the rebaser checks that this shift reproduces the ITM
+---
+        for line in lines:
+            k, sep, _ = line.partition("=")
+            key = k.strip()
+            if sep and key in ("mesh", "tunnel_mesh"):
+                out_lines.append(f"{key} = {meshes[key]}")
+            elif sep and key == "det_bars_file":
+                out_lines.append("det_bars_file = detector_bars.csv")
+            elif sep and key in ("origin_x", "origin_y", "origin_z"):
+                out_lines.append(f"{key} = {new_origin[{'origin_x': 0,
+                                                        'origin_y': 1,
+                                                        'origin_z': 2}[key]]:.6f}")
+            elif sep and key in ("det_azimuth_y_deg", "det_tilt_deg",
+                                 "det_tilt_dir"):
+                continue
+            else:
+                out_lines.append(line)
+        out_lines += ["",
+[0m$ [0mtail -n 20 /home/hadar/.local/share/opencode/shell/8c6b3e1228b7722dbd626f8cf0c749640d64a48f/sh_27cae6afe002r1InwWGOX1d53z.out; ps -o pid,etime,pcpu,pmem,cmd -p 1275611 2>/dev/null || true
+PID     ELAPSED %CPU %MEM CMD
+1275611       01:57  0.0  0.0 /bin/bash -c nice -n 10 env OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run pytest -q 2>&1 | tail -n 30
+[0m$ [0mgrep -n "F401\|F841\|f-string" /tmp/opencode/ruff_before.txt | head -n 5; cat .python-version; uv run python --version
+1:tests/test_digitisation.py:81:5: F841 Local variable `pitch` is assigned to but never used
+2:tests/test_digitisation.py:405:5: F841 Local variable `z` is assigned to but never used
+3:tests/test_flux_calibration.py:9:8: F401 [*] `json` imported but unused
+4:tests/test_flux_calibration_slope.py:8:8: F401 [*] `math` imported but unused
+5:tests/test_surrogate.py:26:48: F401 [*] `surrogate.model.null_rate_map` imported but unused
+3.12
+Python 3.12.3
+> build · deepseek-v4.1-flash
+[0m$ [0msed -n '1,220p' tests/test_status_report.py
+"""Tests for the regenerable short status report (task 54, feedback round 2).
+
+End-to-end builds:
+  1. the current artifacts   -> complete report, no PENDING, only validated
+     experiments in the table and the figures;
+  2. an empty data root      -> every item PENDING, build still succeeds;
+  3. a flipped status filter -> the table follows the config rule.
+Plus unit checks for the E03 selection (viewer-safe, alpha <= 30) and for the
+stale-artifact rule.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools" / "report" / "build_status_report.py"
+CONFIG = ROOT / "tools" / "report" / "report_config.yaml"
+
+
+def _run(
+    out_dir: Path, data_root: Path | None = None, config: Path | None = None
+) -> subprocess.CompletedProcess:
+    command = [
+        sys.executable,
+        str(SCRIPT),
+        "--config",
+        str(config or CONFIG),
+        "--out-dir",
+        str(out_dir),
+        "--no-pdf",
+        "--quiet",
+    ]
+    if data_root is not None:
+        command += ["--data-root", str(data_root)]
+    return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=180)
+
+
+def _table_ids(html: str) -> set[str]:
+    return set(re.findall(r'<td class="id">([^<]+)</td>', html))
+
+
+def _captions(html: str) -> str:
+    return " ".join(
+        re.sub("<[^>]+>", "", item)
+        for item in re.findall(r"<figcaption>(.*?)</figcaption>", html, re.S)
+    )
+
+
+def test_build_from_current_artifacts(tmp_path: Path) -> None:
+    result = _run(tmp_path / "out")
+    assert result.returncode == 0, result.stderr
+    out = tmp_path / "out"
+
+    html = (out / "status_report.html").read_text()
+    assert "PENDING" not in html
+    assert html.count("<figure>") == 4
+
+    # Only ACCEPTED / VALID experiments, per the config filter.
+    assert _table_ids(html) == {"E02", "S01", "E03", "E06"}
+
+    # Definitions box starts page 2, plain words only.
+    assert "Definitions" in html
+    assert "L_min" in html and "D / D_rock" in html
+    assert "zenith angle" in html
+    assert "Fast model" in html
+    for title in (
+        "Void size vs exposure",
+        "Void size vs direction",
+        "Void size vs depth",
+        "Fast model vs Geant4",
+    ):
+        assert title in html
+
+    # Artifact values, not defaults.
+    assert "0.864" in html  # C01 slope scale (calibration line / open item)
+    assert "1.108" in html  # latest joint amplitude (11 terms)
+    assert "0.061" in html  # its uncertainty
+    assert "11 terms" in html
+    assert "1.19" in html  # E03 L_min at 90 d, alpha = 0
+    assert "α ≤ 30°" in html  # E03 scope is stated
+    assert "which checks the fast model" in html
+    assert "which checks the fast model" in html
+    assert "E07" not in _table_ids(html)  # PENDING REVIEW is filtered out
+
+    # No provisional content in the figure captions.
+    captions = _captions(html).lower()
+    assert "blind" not in captions
+    assert "40°" not in captions
+
+    figures = sorted((out / "figures").glob("*.png"))
+    assert len(figures) == 4
+    for figure in figures:
+        assert figure.stat().st_size > 10_000
+
+    # Self-contained: no external references, no scripts.
+    assert "src=\"data:image/png;base64," in html
+    assert "<script" not in html.lower()
+    assert "http://" not in html and "https://" not in html
+
+    archive = list((out / "archive").glob("status_*.html"))
+    assert len(archive) == 1
+
+    # Generation log: one appended line, same summary printed to stdout.
+    log = out / "GENERATION_LOG.md"
+    assert log.exists()
+    entries = [line for line in log.read_text().splitlines()
+               if line.startswith("- ")]
+    assert len(entries) == 1
+    line = entries[0]
+    assert re.search(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", line)
+    assert "commit " in line and "dirty: " in line
+    assert "outputs: " in line and "status_report.html" in line
+    assert "included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID)" in line
+    assert "E07(PENDING REVIEW)" in line
+    assert "pending: none" in line
+    assert line in result.stdout
+
+
+def test_missing_artifacts_render_pending(tmp_path: Path) -> None:
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    result = _run(tmp_path / "out", data_root=empty)
+    assert result.returncode == 0, result.stderr
+    out = tmp_path / "out"
+
+    html = (out / "status_report.html").read_text()
+    assert "PENDING" in html
+    assert html.count("<figure>") == 4
+    # With nothing usable every badge is PENDING; the table stays (not empty)
+    # so the degradation is visible rather than silently dropping everything.
+    assert _table_ids(html) == {"C01", "E02", "S01", "E03", "E04", "E06", "E07"}
+
+    figures = sorted((out / "figures").glob("*.png"))
+    assert len(figures) == 4
+    for figure in figures:
+        assert figure.stat().st_size > 1_000
+
+
+def test_table_filter_is_config_driven(tmp_path: Path) -> None:
+    config = yaml.safe_load(CONFIG.read_text())
+    config["table_filter"]["statuses"] = ["PROVISIONAL", "OPEN"]
+    flipped = tmp_path / "config.yaml"
+    flipped.write_text(yaml.safe_dump(config, sort_keys=False))
+
+    result = _run(tmp_path / "out", config=flipped)
+    assert result.returncode == 0, result.stderr
+    html = (tmp_path / "out" / "status_report.html").read_text()
+    ids = _table_ids(html)
+    assert {"C01", "E04"} <= ids
+    assert not ({"E02", "S01", "E03", "E06", "E07"} & ids)
+
+
+def test_generation_log_appends_one_line_per_build(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    first = _run(out)
+    assert first.returncode == 0, first.stderr
+    second = _run(out)
+    assert second.returncode == 0, second.stderr
+    log = out / "GENERATION_LOG.md"
+    entries = [line for line in log.read_text().splitlines()
+               if line.startswith("- ")]
+    assert len(entries) == 2
+    assert entries[0] in first.stdout
+    assert entries[1] in second.stdout
+
+
+def test_e07_review_gate_both_ways(tmp_path: Path) -> None:
+    config = yaml.safe_load(CONFIG.read_text())
+    review = tmp_path / "E07_closure_r1.md"
+    review.write_text("VERDICT: REJECT\n")
+    for row in config["table"]:
+        if row["id"] == "E07":
+            row["status_from"]["path"] = str(review)
+    gated = tmp_path / "config.yaml"
+    gated.write_text(yaml.safe_dump(config, sort_keys=False))
+
+    closed_out = tmp_path / "closed"
+    result = _run(closed_out, config=gated)
+    assert result.returncode == 0, result.stderr
+    html = (closed_out / "status_report.html").read_text()
+    assert "E07" not in _table_ids(html)
+    assert html.count("<figure>") == 4
+    log = (closed_out / "GENERATION_LOG.md").read_text()
+    assert "E07(PENDING REVIEW)" in log
+
+    review.write_text("VERDICT: APPROVE\n")
+    open_out = tmp_path / "open"
+    result = _run(open_out, config=gated)
+    assert result.returncode == 0, result.stderr
+    html = (open_out / "status_report.html").read_text()
+    assert "E07" in _table_ids(html)
+    assert (
+        "shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant "
+        "at 5/8 (p &lt; 0.05)" in html
+    )
+    assert html.count("<figure>") == 5
+    assert "Station check vs station" in html
+    assert "PENDING" not in html
+    log = (open_out / "GENERATION_LOG.md").read_text()
+    assert "E07(VALID)" in log
+
+
+def test_fig1_has_like_for_like_no_systematics_curve(tmp_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location("build_status_report", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    config = yaml.safe_load(CONFIG.read_text())
+    resolver = module.Resolver(ROOT, config)
+    values = {}
+[0m$ [0mps -eo pid,ppid,etime,pcpu,cmd | grep -E "pytest|playwright|chrom" | grep -v grep | head -n 20
+3371230 3365268  1-16:41:51  0.5 /home/aviad/.vscode-server/extensions/anthropic.claude-code-2.1.346-linux-x64/resources/native-binary/claude --output-format stream-json --verbose --input-format stream-json --max-thinking-tokens=31999 --permission-prompt-tool=stdio --resume=b524796d-82aa-451f-9759-f29fff0bfde4 --setting-sources=user,project,local --permission-mode=auto --include-partial-messages --debug --debug-to-stderr --enable-auth-status --no-chrome --replay-user-messages
+3375565 3365268  1-16:41:47  0.1 /home/aviad/.vscode-server/extensions/anthropic.claude-code-2.1.346-linux-x64/resources/native-binary/claude --output-format stream-json --verbose --input-format stream-json --max-thinking-tokens=31999 --permission-prompt-tool=stdio --setting-sources=user,project,local --permission-mode=auto --include-partial-messages --debug --debug-to-stderr --enable-auth-status --no-chrome --replay-user-messages
+3375749 3365268  1-16:41:41  1.1 /home/aviad/.vscode-server/extensions/anthropic.claude-code-2.1.346-linux-x64/resources/native-binary/claude --output-format stream-json --verbose --input-format stream-json --max-thinking-tokens=31999 --permission-prompt-tool=stdio --resume=23fbb835-654d-42d3-937c-1a92a54a87f6 --setting-sources=user,project,local --permission-mode=auto --include-partial-messages --debug --debug-to-stderr --enable-auth-status --no-chrome --replay-user-messages
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep 'F841' /tmp/opencode/ruff_before.txt | while IFS=: read -r file line col rest; do echo "=== $file:$line ==="; sed -n "$((line-3)),$((line+4))p" "$file"; done
+=== tests/test_digitisation.py:81 ===
+
+def test_physical_pair_position_phase(cfg):
+    """as_fitted steps by +-0.8 cm; continuous closes onto the crossing."""
+    pitch = cfg["position"]["pitch_cm"]
+    c_as = copy.deepcopy(cfg)
+    c_as["position"]["branch_mode"] = "as_fitted"
+    c_cont = copy.deepcopy(cfg)
+    c_cont["position"]["branch_mode"] = "continuous"
+=== tests/test_digitisation.py:405 ===
+    """Add the truth columns the events ntuple has (mutates the events dict)."""
+    events, bars = event_bars
+    n = len(events["event"])
+    z = cfg["geometry"]["layer_z_cm"]
+    sx, sy = 0.25, -0.15
+    theta = math.degrees(math.atan(math.hypot(sx, sy)))
+    a = math.radians(cfg["geometry"]["det_azimuth_y_deg"])
+    phi = math.degrees(math.atan2(math.cos(a) * sx + math.sin(a) * sy,
+=== tests/test_surrogate.py:117 ===
+
+
+def test_zero_size_void_is_no_signal():
+    box = BoxVoid((0, 0, Z_VOID), (0.0, 0.0, 0.0), yaw_deg=61.0)
+    rng = np.random.default_rng(3)
+    o = rng.normal(size=(50, 3)) + np.array([0, 0, 0])
+    u = rng.normal(size=(50, 3))
+    u /= np.linalg.norm(u, axis=1, keepdims=True)
+=== tests/test_systematics_model.py:228 ===
+    geom = sm.StationGeometry(sm.TanGrid(), cache=cache)
+    g = geom.grid
+    X = geom.X[g.central, g.central]
+    gx = abs(sm.dlnS_dlnX(np.array(X)))
+    L = float(np.asarray(geom.A.sum(axis=1)).ravel()[g.central * g.n
+                                                     + g.central])
+    rng = np.random.default_rng(9)
+    ell = 3.0
+=== tests/test_systematics_model.py:249 ===
+        X = np.full(g.shape, 66.5)
+        surf_xyz = np.zeros(g.shape + (3,))
+
+    rng = np.random.default_rng(0)
+    shift = np.full((5, 5), 0.2)           # +0.2 m everywhere
+    rel, dX = sm.lidar_relative_map(g, Geo, shift, np.linspace(-2, 2, 5))
+    assert np.all(rel < 1.0)               # more rock -> lower rate
+    # dX = rho * dz / cos(theta): minimum at the centre, grows with theta
+=== tests/test_tilt.py:244 ===
+    off = -centre
+    R = det_rotation(float(kv["det_azimuth_y_deg"]), tilt)
+    got = read_bar_csv(str(out / "detector_bars.csv"))
+    ref = read_bar_csv(bars_csv)
+    worst = 0.0
+    for bar in bars:
+        cw = (bar_corners(bar) / 100.0 + off) @ R.T
+        key = (bar["layer"], bar["bar"])
+=== tools/analysis/calibrated_rate.py:272 ===
+
+    # --- robustness: the transmission ratio with and without the r1 fixes
+    rob = {}
+    variants = []
+    if args.under_variant or args.sky_variant:
+        u2 = (_apply_sample(args.under_variant, edges, args.sample)
+              if args.under_variant else und)
+        s2 = (_apply_sample(args.sky_variant, edges, args.sample)
+=== tools/analysis/e01_report_figures.py:66 ===
+    fig, axs = plt.subplots(1, 2, figsize=(11.5, 4.3))
+    r = A["rock"]
+    axs[0].plot(tc, r["reco_efficiency_vs_theta"], "o-", label="signal")
+    eff = np.array(r["reco_efficiency_vs_theta"])
+    axs[0].set(xlabel="true θ [deg]", ylabel="signal-track efficiency",
+               title="reconstruction efficiency vs θ (R3)")
+    axs[0].grid(alpha=0.3)
+    axs[0].legend(fontsize=8)
+=== tools/analysis/e01_report_figures.py:88 ===
+    tun = A["tunnel"]
+    r3 = arr(tun["rate_ratio_map"])
+    exp = arr(tun["expected_ratio_map"])
+    n3 = arr(A["transmission"]["n_rock"])
+    n2 = arr(A["transmission"]["n_sky"])  # not used; keep names explicit
+    rate3 = arr(A["rock"]["rate_map_hz"])
+    # tunnel-off rate map is not stored; reconstruct from ratio*rate3
+    with np.errstate(invalid="ignore"):
+=== tools/analysis/e01_report_figures.py:89 ===
+    r3 = arr(tun["rate_ratio_map"])
+    exp = arr(tun["expected_ratio_map"])
+    n3 = arr(A["transmission"]["n_rock"])
+    n2 = arr(A["transmission"]["n_sky"])  # not used; keep names explicit
+    rate3 = arr(A["rock"]["rate_map_hz"])
+    # tunnel-off rate map is not stored; reconstruct from ratio*rate3
+    with np.errstate(invalid="ignore"):
+        rate2 = rate3 / r3
+=== tools/analysis/e01_setup_figures.py:198 ===
+    colors = ["#d33", "#e80", "#33d", "#0a8"]
+    for row in data:
+        layer = int(row[col["layer"]])
+        dirn = row[col["dir"]]
+        p = np.array([float(row[col[f"x{i}"]]) for i in range(6)])
+        q = np.array([float(row[col[f"y{i}"]]) for i in range(6)])
+        rr = np.array([float(row[col[f"z{i}"]]) for i in range(6)])
+        c = colors[layer]
+=== tools/analysis/e03_atlas.py:229 ===
+def config_table(verbose=True):
+    """Every (alpha, phi, D/L) cell with its geometry, cover and badges."""
+    from surrogate.geometry import BoxVoid, cover_check, load_meshes
+    st = station()
+    terr, tun = load_meshes()
+    zero = np.zeros((1, 3))
+    cells = []
+    cid = 0
+=== tools/analysis/e03_atlas.py:308 ===
+    terr, _ = load_meshes()
+    mus, keep = {}, []
+    n = st.n
+    jc = n // 2
+    for cell in cells:
+        for tag, v in cell["voids"].items():
+            if v["dropped"]:
+                continue
+=== tools/analysis/e03_atlas.py:454 ===
+    Lvals = np.array(Lvals, float)
+    frac = np.asarray(frac, float) / np.where(r0 > 0, r0, np.inf)[None, :]
+    frac = np.nan_to_num(frac)
+    ncfg = len(cells)
+    logT = np.exp(np.linspace(math.log(0.25 * DAY), math.log(3652.0 * DAY), 16))
+    print("q1: %d (config,L) templates, %d T points" % (len(ids), len(logT)),
+          flush=True)
+    out = {"T_s": logT, "config_id": ids, "L_m": Lvals,
+=== tools/analysis/e03_atlas.py:577 ===
+    """Null max-Z sample for one (row family, scenario label, T)."""
+    st, S, K, M, opac, ki, mi = load_core()
+    d = np.load(os.path.join(OUT, "r0.npz"))
+    r0 = d["r0"]
+    kind, label, T, n_toys, nmap = job
+    b = null_expected(nmap) * T
+    mask = rd.use_mask(b, MASK_MIN_COUNTS)
+    geom = sm.StationGeometry(sm.TanGrid(),
+=== tools/analysis/e03_atlas.py:1800 ===
+
+    # 3. alpha = 0 (E02 geometry cross-check cell, config 0)
+    e02 = np.load(os.path.join(ROOT, E02_TEMPLATES))
+    e02_meta = json.loads(str(e02["meta"][0]))
+    tplz = np.load(os.path.join(OUT, "templates.npz"))
+    i0 = int(np.flatnonzero(q1cfg == 0)[0])
+    r0 = load_r0()
+    cc = {}
+=== tools/analysis/e03_atlas.py:1802 ===
+    e02 = np.load(os.path.join(ROOT, E02_TEMPLATES))
+    e02_meta = json.loads(str(e02["meta"][0]))
+    tplz = np.load(os.path.join(OUT, "templates.npz"))
+    i0 = int(np.flatnonzero(q1cfg == 0)[0])
+    r0 = load_r0()
+    cc = {}
+    for L in (2.0, 1.5, 1.0, 0.7, 0.5, 0.3):
+        mine = tplz[f"0_{L:g}"].astype(float)
+=== tools/analysis/e03_null60.py:825 ===
+    s1k = (n1 >= 5) & np.isfinite(sr1) & (op1 > 0)
+    ax.scatter(op1[s1k], sr1[s1k], s=6, color="0.6", alpha=0.6,
+               label="E02 null bins (v1 input)")
+    xr = np.asarray(tab2["opacity_mwe"], float).ravel()
+    sr = np.asarray(tab2["survival_rel_csda"], float).ravel()
+    se = np.asarray(tab2["survival_rel_err"], float).ravel()
+    nt = np.asarray(tab2["n_tracks"], float).ravel()
+    tp = fit["tail_points"]
+=== tools/analysis/e03_null60.py:826 ===
+    ax.scatter(op1[s1k], sr1[s1k], s=6, color="0.6", alpha=0.6,
+               label="E02 null bins (v1 input)")
+    xr = np.asarray(tab2["opacity_mwe"], float).ravel()
+    sr = np.asarray(tab2["survival_rel_csda"], float).ravel()
+    se = np.asarray(tab2["survival_rel_err"], float).ravel()
+    nt = np.asarray(tab2["n_tracks"], float).ravel()
+    tp = fit["tail_points"]
+    ax.errorbar([q["x_mwe"] for q in tp], [q["S_rel_csda"] for q in tp],
+=== tools/analysis/e03_null60.py:827 ===
+               label="E02 null bins (v1 input)")
+    xr = np.asarray(tab2["opacity_mwe"], float).ravel()
+    sr = np.asarray(tab2["survival_rel_csda"], float).ravel()
+    se = np.asarray(tab2["survival_rel_err"], float).ravel()
+    nt = np.asarray(tab2["n_tracks"], float).ravel()
+    tp = fit["tail_points"]
+    ax.errorbar([q["x_mwe"] for q in tp], [q["S_rel_csda"] for q in tp],
+                yerr=[q["rel_err"] * q["S_rel_csda"] for q in tp],
+=== tools/analysis/e03_null60.py:828 ===
+    xr = np.asarray(tab2["opacity_mwe"], float).ravel()
+    sr = np.asarray(tab2["survival_rel_csda"], float).ravel()
+    se = np.asarray(tab2["survival_rel_err"], float).ravel()
+    nt = np.asarray(tab2["n_tracks"], float).ravel()
+    tp = fit["tail_points"]
+    ax.errorbar([q["x_mwe"] for q in tp], [q["S_rel_csda"] for q in tp],
+                yerr=[q["rel_err"] * q["S_rel_csda"] for q in tp],
+                fmt="s", ms=5, color="C3", zorder=5, capsize=2,
+=== tools/analysis/e03_plan.py:351 ===
+    # recommended: null + the cheapest anchor pair + its nested-window pair at
+    # N/8 (the check only has to resolve a width-dependence of the signal),
+    # fitted to the cap
+    base_nested = nested
+    h_null = hours(n_null, ms_null)
+    ms = args.ms_per_event / 1000.0 / 3600.0        # h per event
+    n_fit = (args.hours_cap - h_null) / (2.0 * ms * (1.0 + 1.0 / 8.0))
+    scale = min(1.0, n_fit / base["N_required"])
+=== tools/analysis/e03_plan.py:399 ===
+            sg = SIGMA0 * math.sqrt(N0 / it["N_plan"]) * math.sqrt(
+                A_L[2.0] / A_L[VOID_L_M]) * math.sqrt(c0 / a["counts_per_event"])
+            extra = f", sigma_tpl {sg:.2f}"
+        ms_show = ms_null if it["kind"] == "null" else args.ms_per_event
+        print(f"{state} {it['tag']:12s} N {it['N_plan']/1e6:7.2f}e6 x{it['runs']} "
+              f"= {it['hours_plan']:6.1f} h, {it['GB_plan']:5.2f} GB{extra}"
+              + (f"  (scaled x{it['scale']:.2f})"
+                 if it["included"] and it["scale"] < 1 else ""))
+=== tools/analysis/e04_precompute.py:58 ===
+                              cache=os.path.join(args.out, "station_E02.npz"),
+                              verbose=True)
+    print(f"geometry done {time.time() - t0:.0f} s", flush=True)
+    common = None
+    info = {"created": _dt.datetime.now(_dt.timezone.utc).isoformat(
+        timespec="seconds"), "grid": grid.as_dict(), "n_field": args.n_field,
+        "n_ind_gp": args.n_ind, "gp_target": args.gp_target,
+        "lidar_target": 0.999,
+=== tools/analysis/e04_report.py:344 ===
+    for m, sty in (("a_flat", "o-"), ("b_profile", "s--"),
+                   ("bp_gp", "d-."), ("c_smooth", "^-")):
+        z = [run["targeted"][f"{T:.6g}"][m]["2"] for T in times]
+        t3 = vd.t_det_from_curve(np.asarray(times), np.asarray(z), 3.0)
+        zs = {L: [run["targeted"][f"{T:.6g}"][m][f"{L:g}"] for T in times]
+              for L in SIZES}
+        tds = [vd.t_det_from_curve(np.asarray(times), np.asarray(zs[L]), 3.0)
+               for L in SIZES]
+=== tools/analysis/e04_review_tables.py:98 ===
+        n = os.path.basename(p)[4:-5]
+        if "nullz" not in n:
+            runs[n] = json.load(open(p))
+    order = int(list(runs.values())[0]["order"])
+    out = []
+    ADOPTED = "bp_gp"
+    TQ = (30 * DAY, 90 * DAY, YEAR)
+
+=== tools/analysis/e07_layouts.py:133 ===
+    # E06 siting envelope (clearance) check, re-derived from the meshes
+    cfgp = os.path.join(ROOT, "configs/geometry/sw_stairs_15m_az61_full.cfg")
+    cfg = read_cfg(cfgp)
+    terrain = Mesh(*read_tmesh(resolve_path(cfg, "mesh", cfgp)))
+    tunnel = Mesh(*read_tmesh(resolve_path(cfg, "tunnel_mesh", cfgp)))
+    raster = C.floor_raster(tunnel)
+    wdist = C.wall_distance(raster)
+    clearance = np.zeros(len(ids), bool)
+=== tools/analysis/flux_calibration.py:439 ===
+    used = np.ones(nd.shape, bool) if used is None else np.asarray(used, bool)
+    free_s = [nm for nm, v in (("sx", fixed_sx), ("sy", fixed_sy)) if v is None]
+    nd_u = nd[used].ravel()
+    cs_u, ph_u = cos_t[used].ravel(), phi[used].ravel()
+
+    def unpack(p):
+        logk, i = p[0], 1
+        dn = p[i] if dn_free else 0.0
+=== tools/analysis/flux_calibration.py:439 ===
+    used = np.ones(nd.shape, bool) if used is None else np.asarray(used, bool)
+    free_s = [nm for nm, v in (("sx", fixed_sx), ("sy", fixed_sy)) if v is None]
+    nd_u = nd[used].ravel()
+    cs_u, ph_u = cos_t[used].ravel(), phi[used].ravel()
+
+    def unpack(p):
+        logk, i = p[0], 1
+        dn = p[i] if dn_free else 0.0
+=== tools/analysis/systematics_model.py:402 ===
+    o = np.asarray(origins, float)
+    t_end = np.asarray(t_end, float)
+    nb, ns, _ = u.shape
+    out = csr_matrix((nb, nvox))
+    tmax = float(np.nanmax(t_end))
+    t = np.arange(ds * 0.5, tmax + ds, ds)
+    rows_all, cols_all = [], []
+    for a0 in range(0, nb, chunk):
+=== tools/analysis/void_detection.py:1244 ===
+    """
+    amp = float(amplitude) if amplitude is not None else csda_amplitude(size_m)
+    cf = crossing_fraction(tr, mask, edges, size_m, z_void_m)
+    g, nc, nt = cf["g"], cf["n_cross"], cf["n_tot"]
+    r0 = np.asarray(tpl_ref["r0"], float)
+    dr = amp * r0 * g
+    n_ct = max(cf["n_cross_total"], 1.0)
+    rel_amp = math.sqrt(1.0 / n_ct)                # MC error of the amplitude
+=== tools/geometry/build_terrain.py:385 ===
+    stack = (args.planes - 1) * args.spacing / 2 + args.plane_thick / 2
+    r_env = np.sqrt(2 * (args.plane_size / 2) ** 2 + stack ** 2)
+    cav = r_env + 0.25
+    depth = zsurf - zdet
+    # the cavity cube must sit inside the rock everywhere
+    k = int(np.ceil(cav / cell)) + 1
+    jc = n
+    local_min = Z[jc - k:jc + k + 1, jc - k:jc + k + 1].min()
+=== tools/surrogate/validate.py:247 ===
+    fig, ax = plt.subplots(figsize=(5.2, 3.8))
+    ax.errorbar(op[keep], srel[keep], yerr=serr[keep], fmt=".", ms=3,
+                color="0.55", lw=0.6, label="null bins (rel. CSDA)")
+    S = amp["survival"]
+    from surrogate.survival import csda_survival
+    ax.plot(xs, amp["survival_obj"](xs) / csda_survival(xs), color="C0",
+            lw=1.8, label="S(X) fit / CSDA")
+    ax.axhline(S_info["csda"]["k"], color="C3", ls="--", lw=1.3,
+=== tools/surrogate/validate.py:387 ===
+                            X_sub=opac.X_sub, X=opac.X)
+        print("opacities done %.1fs" % t_opac, flush=True)
+    X = opac.X
+    r0 = null_rate_map(station, S, X)
+    theta, _ = station.theta_phi(station.cx, station.cy)
+
+    closure_out = {}
+    fig_closure = {}
+=== tools/survey/candidates.py:110 ===
+    middle of the passage; the two Dijkstra sweeps pick the two extreme
+    corridor cells.  Returns ``(xy (n, 2), tangent (n, 2) unit, arc (n,))``.
+    """
+    hx, hy, h = raster["h"], raster["h"], raster["h"]
+    wdist = wall_distance(raster)
+    m = mask & np.isfinite(raster["floor"]) & (raster["floor"] < prefer_shallow)
+    idx = -np.ones(m.shape, dtype=np.int64)
+    ij = np.argwhere(m)
+=== tools/survey/candidates.py:110 ===
+    middle of the passage; the two Dijkstra sweeps pick the two extreme
+    corridor cells.  Returns ``(xy (n, 2), tangent (n, 2) unit, arc (n,))``.
+    """
+    hx, hy, h = raster["h"], raster["h"], raster["h"]
+    wdist = wall_distance(raster)
+    m = mask & np.isfinite(raster["floor"]) & (raster["floor"] < prefer_shallow)
+    idx = -np.ones(m.shape, dtype=np.int64)
+    ij = np.argwhere(m)
+=== tools/survey/coverage.py:64 ===
+    surf = terrain.surface_z(X.ravel(), Y.ravel()).reshape(X.shape)
+    ix = np.clip(((X - x[0]) / h).astype(int), 0, len(x) - 1)
+    iy = np.clip(((Y - y[0]) / h).astype(int), 0, len(y) - 1)
+    floor = raster["floor"][ix, iy]
+    ceil = raster["ceil"][ix, iy]
+    d2 = dist2d[ix, iy]
+    cell = []
+    fcell = []
+=== tools/survey/coverage.py:65 ===
+    ix = np.clip(((X - x[0]) / h).astype(int), 0, len(x) - 1)
+    iy = np.clip(((Y - y[0]) / h).astype(int), 0, len(y) - 1)
+    floor = raster["floor"][ix, iy]
+    ceil = raster["ceil"][ix, iy]
+    d2 = dist2d[ix, iy]
+    cell = []
+    fcell = []
+    ccell = []
+=== tools/survey/figures.py:84 ===
+        r = rates[(sid, c)]
+        vis = r["in_acceptance"] & (r["rate4_hz"] > 1e-8)
+        X = np.ma.masked_where(~vis, sky["opacity_mwe"])
+        th = sky["theta_deg"]
+        ph = sky["phi_deg"]
+        im = a.pcolormesh(sky["phi_edges_deg"], sky["theta_edges_deg"], X,
+                          cmap="magma_r", shading="flat",
+                          norm=LogNorm(vmin=40, vmax=600))
+=== tools/survey/figures.py:85 ===
+        vis = r["in_acceptance"] & (r["rate4_hz"] > 1e-8)
+        X = np.ma.masked_where(~vis, sky["opacity_mwe"])
+        th = sky["theta_deg"]
+        ph = sky["phi_deg"]
+        im = a.pcolormesh(sky["phi_edges_deg"], sky["theta_edges_deg"], X,
+                          cmap="magma_r", shading="flat",
+                          norm=LogNorm(vmin=40, vmax=600))
+        a.set_xlabel("sky azimuth phi [deg] (east of north)")
+=== tools/survey/flux.py:61 ===
+    dx = tx[:, None] * LAYER_Z[None, :]                 # (n, 4)
+    dy = ty[:, None] * LAYER_Z[None, :]
+    w, h = ACTIVE
+    n = len(tx)
+    lo = np.sort(np.concatenate([dx, dx + w], axis=1), axis=1)   # (n, 8)
+    width = np.diff(lo, axis=1)                                 # 7 strips
+    mid = 0.5 * (lo[:, 1:] + lo[:, :-1])                        # (n, 7)
+    act = ((dx[:, None, :] <= mid[:, :, None] + 1e-12) &
+=== tools/survey/run_survey.py:266 ===
+    # ---- 7. layouts ----------------------------------------------------
+    layouts = {}
+    ids = [e["station_id"] for e in entries if e["kind"] == "centreline"]
+    t0_ids = [i for i in ids if "_along_t0" in i]
+    # group candidates by position and pick, per position, the orientation
+    # with the largest single-station coverage (a data-driven layout choice;
+    # E09 will optimise properly)
+    pos_of = {x["station_id"]: (round(x["centre_local_m"][0], 2),
+=== tools/survey/run_survey.py:277 ===
+    groups = {}
+    for sid, p in pos_of.items():
+        groups.setdefault(p, []).append(sid)
+    best_any = {p: max(v, key=lambda s: cover[s]) for p, v in groups.items()}
+    best_along_t0 = {p: next((s for s in v if s.endswith("along_t0")), None)
+                     for p, v in groups.items()}
+    best_tilted = {p: max(v, key=lambda s: cover[s])
+                   for p, v in groups.items()
+=== tools/viewer/build_viewer.py:384 ===
+    flag is 0 = table, 1 = below the horizon (no table), 2 = ray leaves the crop.
+    """
+    th_tab, ph_tab = pl["theta"], pl["phi"]
+    L, op, tr = pl["L"], pl["opacity_mwe"], pl["truncated"]
+    x, y, z = v[:, 0], v[:, 1], v[:, 2]
+    r = np.sqrt(x * x + y * y + z * z)
+    ok = r > 1e-9
+    th = np.degrees(np.arccos(np.clip(z / np.where(ok, r, 1.0), -1.0, 1.0)))
+=== tools/viewer/build_viewer.py:507 ===
+                    float(cfg["det_origin_offset_y"]),
+                    float(cfg["det_origin_offset_z"])])
+    layer_z = np.array([float(cfg[f"det_layer_z_{k}"]) for k in range(4)])
+    bar_w, bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
+
+    print("reading meshes ...")
+    tv, tt = read_tmesh(GEOM / "terrain.tmesh")
+    uv, ut = read_tmesh(GEOM / "tunnel.tmesh")
+=== tools/viewer/build_viewer.py:507 ===
+                    float(cfg["det_origin_offset_y"]),
+                    float(cfg["det_origin_offset_z"])])
+    layer_z = np.array([float(cfg[f"det_layer_z_{k}"]) for k in range(4)])
+    bar_w, bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
+
+    print("reading meshes ...")
+    tv, tt = read_tmesh(GEOM / "terrain.tmesh")
+    uv, ut = read_tmesh(GEOM / "tunnel.tmesh")
+=== tools/viewer/build_viewer.py:568 ===
+        b0, b1 = cs[min(cs)], cs[max(cs)]
+        az_stack.append(_az(b1[0] - b0[0], b1[1] - b0[1]))
+    az_stack = float(np.mean(az_stack))
+    az_from_bars = az_long
+    az_dev = max(abs((a - az_deg + 180) % 360 - 180) for a in (az_long, az_stack))
+
+    # ---------------------------------------------------------- envelope
+    env = envelope_samples(hx, hy, hz)
+=== tools/viewer/study_experiments.py:188 ===
+    # ----------------------------------------------------------- results
+    def _e02_tdet(self) -> dict:
+        rows = _load(E02 / "summary" / "T_det_table.json")
+        want = {("targeted", "Z3"): "targeted 3σ", ("blind", "50"): "blind 50 %"}
+
+        def get(L, sigma, chan, lvl):
+            for r in rows:
+                if (r.get("null_treatment") == "known" and r.get("family") == "expected"
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep 'F401\|F541' /tmp/opencode/ruff_before.txt | while IFS=: read -r file line col rest; do echo "=== $file:$line ==="; sed -n "$((line-2)),$((line+2))p" "$file"; done
+=== tests/test_flux_calibration.py:9 ===
+"""
+
+import json
+import math
+import os
+=== tests/test_flux_calibration_slope.py:8 ===
+"""
+
+import math
+import os
+import sys
+=== tests/test_surrogate.py:26 ===
+from surrogate.kernel import (Kernel, build_kernel,  # noqa: E402
+                              build_msc_kernel)
+from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+                             predicted_reco_map, void_ratio_map,
+                             void_template)
+=== tests/test_surrogate.py:27 ===
+                              build_msc_kernel)
+from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+                             predicted_reco_map, void_ratio_map,
+                             void_template)
+from surrogate.survival import csda_survival, fit_survival  # noqa: E402
+=== tests/test_surrogate.py:27 ===
+                              build_msc_kernel)
+from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+                             predicted_reco_map, void_ratio_map,
+                             void_template)
+from surrogate.survival import csda_survival, fit_survival  # noqa: E402
+=== tools/analysis/calibrated_rate.py:45 ===
+import argparse
+import json
+import math
+import os
+import sys
+=== tools/analysis/digitisation.py:44 ===
+from __future__ import annotations
+
+import json
+import math
+import os
+=== tools/analysis/e01_setup_figures.py:184 ===
+
+def detector_layout(bars_csv, out):
+    import csv as _csv
+    rows = []
+    with open(bars_csv) as f:
+=== tools/analysis/e02_pairing.py:22 ===
+import argparse
+import json
+import math
+import os
+import sys
+=== tools/analysis/e03_anchor.py:896 ===
+    chi2v = float(np.nansum(z[use] ** 2))
+    dof = int(use.sum())
+    from statistics import NormalDist
+    trip = {"n_bins": dof, "chi2": chi2v, "dof": dof,
+            "chi2_per_dof": chi2v / max(dof, 1),
+=== tools/analysis/e03_atlas.py:73 ===
+import datetime as dt
+import fcntl
+import hashlib
+import json
+import math
+=== tools/analysis/e03_atlas.py:1508 ===
+    import matplotlib.pyplot as plt
+    import matplotlib.patheffects as pe
+    from matplotlib.colors import BoundaryNorm, TwoSlopeNorm
+    os.makedirs(FIG, exist_ok=True)
+    cmap = mpl.colormaps["viridis_r"].copy()
+=== tools/analysis/e03_null60.py:67 ===
+from surrogate.geometry import Station, load_meshes  # noqa: E402
+from surrogate.kernel import build_kernel, build_msc_kernel  # noqa: E402
+from surrogate.model import (StationOpacities, opac_full_x,  # noqa: E402
+                             predicted_reco_map)
+from surrogate.survival import (SurvivalModel, csda_survival,  # noqa: E402
+=== tools/analysis/e04_review_tables.py:184 ===
+        z0 = r0["targeted"][f"{YEAR:.6g}"]["b_profile"]["2"] if r0 else float("nan")
+        out.append("")
+        out.append(f"Z_A(L=2 m, 1 yr): " + ", ".join(
+            f"{MLAB[m]} {c}" for m, c in zip(METHODS, cells))
+            + f"; none {z0:.1f}")
+=== tools/analysis/e07_badges.py:80 ===
+
+def badge_station(sid, window, surv, valid):
+    from survey import flux as fx
+    from survey import opacity as opx
+    from survey.mesh import Mesh, read_cfg, read_tmesh, resolve_path
+=== tools/analysis/e07_closure.py:541 ===
+    ax.axhline(0, color="k", lw=0.8)
+    ax.axvspan(*S_V2, color="0.9", zorder=0,
+               label=f"S(X) v2 range")
+    ax.set_xlabel("X [m.w.e.]")
+    ax.set_ylabel("residual [%]")
+=== tools/analysis/e07_null_plan.py:37 ===
+
+import argparse
+import itertools
+import json
+import math
+=== tools/analysis/e07_null_plan.py:215 ===
+
+    from survey import coverage as cov
+    from survey import opacity as opx
+    from surrogate.window import Window, window_flux_integral
+
+=== tools/analysis/e07_pilot_check.py:37 ===
+import argparse
+import json
+import math
+import os
+import sys
+=== tools/analysis/e07_void_anchor.py:138 ===
+        opac.tx, opac.ty = st.cx, st.cy
+        return opac
+    from surrogate.geometry import load_meshes
+    raise SystemExit(f"missing {path}: run tools/analysis/e07_closure.py first")
+
+=== tools/analysis/void_detection.py:788 ===
+    ~n*p toys.
+    """
+    from scipy.stats import expon, kstest
+    x = np.asarray(null_maxz, float)
+    x = np.sort(x[np.isfinite(x)])
+=== tools/geometry/make_report.py:26 ===
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.colors import LogNorm
+
+import build_geometry as mg  # noqa: F401  (kept from the legacy module; unused)
+=== tools/geometry/void_centre.py:26 ===
+import argparse
+import json
+import math
+import os
+import struct
+=== tools/surrogate/geometry.py:325 ===
+    for these near-vertical boxes the vertical distances dominate).
+    """
+    import math as _m
+    if terrain is None or tunnel is None:
+        terrain, tunnel = load_meshes()
+=== tools/survey/figures.py:15 ===
+from matplotlib.colors import LogNorm                 # noqa: E402
+
+from . import flux as fx                              # noqa: E402
+
+
+=== tools/survey/flux.py:18 ===
+from __future__ import annotations
+
+import json
+import math
+import os
+=== tools/survey/run_survey.py:24 ===
+import argparse
+import json
+import math
+import os
+import sys
+=== tools/survey/validation.py:15 ===
+from __future__ import annotations
+
+import math
+
+import numpy as np
+=== tools/viewer/study_capability.py:29 ===
+import base64
+import json
+import math
+from pathlib import Path
+
+=== tools/viewer/verify_viewer.py:840 ===
+    c01 = page.text_content("#expcard-C01") or ""
+    need("OPEN QUESTION" in c01, "task 8: C01 badge missing")
+    need("plane-spacing" in c01, f"task 8: C01 open question not stated")
+    need("0.86" in c01 and "0.2172" in c01, "task 8: C01 findings missing")
+    print("task 8: C01 shows the open question (s = 0.86, awaiting plane spacing)")
+[0m$ [0mrm -rf /tmp/opencode/task62_backup && mkdir -p /tmp/opencode/task62_backup && cp -a tools tests scripts sim /tmp/opencode/task62_backup/ && echo backed up
+backed up
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run --with ruff ruff check --select F401,F541 --fix tools tests scripts sim 2>&1 | tail -n 20
+|
+428 |     with open(os.path.join(args.out, "null_plan.json"), "w") as f:
+429 |         json.dump(payload, f, indent=1)
+430 |     log(f"wrote {os.path.relpath(os.path.join(args.out, 'null_plan.json'),
+    |                 ^
+431 |                                  ROOT)}")
+    |
+
+invalid-syntax: Cannot use line breaks in non-triple-quoted f-string replacement fields on Python 3.11 (syntax was added in Python 3.12)
+   --> tools/geometry/rebase_station.py:272:44
+    |
+270 |                 out_lines.append("det_bars_file = detector_bars.csv")
+271 |             elif sep and key in ("origin_x", "origin_y", "origin_z"):
+272 |                 out_lines.append(f"{key} = {new_origin[{'origin_x': 0,
+    |                                            ^
+273 |                                                         'origin_y': 1,
+274 |                                                         'origin_z': 2}[key]]:.6f}")
+    |
+
+Found 33 errors (30 fixed, 3 remaining).
+> build · deepseek-v4.1-flash
+[0m$ [0mdiff -ru /tmp/opencode/task62_backup/tools tools | head -n 120; diff -ru /tmp/opencode/task62_backup/tests tests | head -n 80
+diff -ru /tmp/opencode/task62_backup/tools/analysis/calibrated_rate.py tools/analysis/calibrated_rate.py
+--- /tmp/opencode/task62_backup/tools/analysis/calibrated_rate.py	2026-12-06 02:28:44.730135422 +0000
++++ tools/analysis/calibrated_rate.py	2026-12-16 02:31:50.249624138 +0000
+@@ -42,7 +42,6 @@
+ 
+ import argparse
+ import json
+-import math
+ import os
+ import sys
+ 
+diff -ru /tmp/opencode/task62_backup/tools/analysis/digitisation.py tools/analysis/digitisation.py
+--- /tmp/opencode/task62_backup/tools/analysis/digitisation.py	2026-12-06 18:14:32.940695745 +0000
++++ tools/analysis/digitisation.py	2026-12-16 02:31:50.251624152 +0000
+@@ -41,7 +41,6 @@
+ 
+ from __future__ import annotations
+ 
+-import json
+ import math
+ import os
+ import re
+diff -ru /tmp/opencode/task62_backup/tools/analysis/e01_setup_figures.py tools/analysis/e01_setup_figures.py
+--- /tmp/opencode/task62_backup/tools/analysis/e01_setup_figures.py	2026-12-04 19:41:42.697808994 +0000
++++ tools/analysis/e01_setup_figures.py	2026-12-16 02:31:50.248624130 +0000
+@@ -181,7 +181,6 @@
+ 
+ 
+ def detector_layout(bars_csv, out):
+-    import csv as _csv
+     rows = []
+     with open(bars_csv) as f:
+         for line in f:
+diff -ru /tmp/opencode/task62_backup/tools/analysis/e02_pairing.py tools/analysis/e02_pairing.py
+--- /tmp/opencode/task62_backup/tools/analysis/e02_pairing.py	2026-12-05 02:24:09.279443281 +0000
++++ tools/analysis/e02_pairing.py	2026-12-16 02:31:50.247624123 +0000
+@@ -19,7 +19,6 @@
+ 
+ import argparse
+ import json
+-import math
+ import os
+ import sys
+ 
+diff -ru /tmp/opencode/task62_backup/tools/analysis/e03_anchor.py tools/analysis/e03_anchor.py
+--- /tmp/opencode/task62_backup/tools/analysis/e03_anchor.py	2026-12-07 18:28:18.783545928 +0000
++++ tools/analysis/e03_anchor.py	2026-12-16 02:31:50.255624180 +0000
+@@ -893,7 +893,6 @@
+     from scipy.stats import chi2 as chi2dist
+     chi2v = float(np.nansum(z[use] ** 2))
+     dof = int(use.sum())
+-    from statistics import NormalDist
+     trip = {"n_bins": dof, "chi2": chi2v, "dof": dof,
+             "chi2_per_dof": chi2v / max(dof, 1),
+             "p_value": float(chi2dist.sf(chi2v, max(dof, 1))),
+diff -ru /tmp/opencode/task62_backup/tools/analysis/e03_atlas.py tools/analysis/e03_atlas.py
+--- /tmp/opencode/task62_backup/tools/analysis/e03_atlas.py	2026-12-08 00:16:29.046745717 +0000
++++ tools/analysis/e03_atlas.py	2026-12-16 02:31:50.257624195 +0000
+@@ -70,7 +70,6 @@
+ import argparse
+ import datetime as dt
+ import fcntl
+-import hashlib
+ import json
+ import math
+ import socket
+@@ -1505,7 +1504,7 @@
+     import matplotlib as mpl
+     import matplotlib.pyplot as plt
+     import matplotlib.patheffects as pe
+-    from matplotlib.colors import BoundaryNorm, TwoSlopeNorm
++    from matplotlib.colors import BoundaryNorm
+     os.makedirs(FIG, exist_ok=True)
+     cmap = mpl.colormaps["viridis_r"].copy()
+     cmap.set_bad("0.86")
+diff -ru /tmp/opencode/task62_backup/tools/analysis/e03_null60.py tools/analysis/e03_null60.py
+--- /tmp/opencode/task62_backup/tools/analysis/e03_null60.py	2026-12-07 02:41:15.130620569 +0000
++++ tools/analysis/e03_null60.py	2026-12-16 02:31:50.252624159 +0000
+@@ -64,8 +64,7 @@
+ import void_detection as vd  # noqa: E402
+ from surrogate.geometry import Station, load_meshes  # noqa: E402
+ from surrogate.kernel import build_kernel, build_msc_kernel  # noqa: E402
+-from surrogate.model import (StationOpacities, opac_full_x,  # noqa: E402
+-                             predicted_reco_map)
++from surrogate.model import (StationOpacities, predicted_reco_map)
+ from surrogate.survival import (SurvivalModel, csda_survival,  # noqa: E402
+                                 fit_survival)
+ 
+diff -ru /tmp/opencode/task62_backup/tools/analysis/e04_review_tables.py tools/analysis/e04_review_tables.py
+--- /tmp/opencode/task62_backup/tools/analysis/e04_review_tables.py	2026-12-06 17:37:30.628068550 +0000
++++ tools/analysis/e04_review_tables.py	2026-12-16 02:31:50.245624109 +0000
+@@ -181,7 +181,7 @@
+             cells.append(f"{r['targeted'][f'{YEAR:.6g}'][m]['2']:.1f}")
+         z0 = r0["targeted"][f"{YEAR:.6g}"]["b_profile"]["2"] if r0 else float("nan")
+         out.append("")
+-        out.append(f"Z_A(L=2 m, 1 yr): " + ", ".join(
++        out.append("Z_A(L=2 m, 1 yr): " + ", ".join(
+             f"{MLAB[m]} {c}" for m, c in zip(METHODS, cells))
+             + f"; none {z0:.1f}")
+ 
+diff -ru /tmp/opencode/task62_backup/tools/analysis/e07_badges.py tools/analysis/e07_badges.py
+--- /tmp/opencode/task62_backup/tools/analysis/e07_badges.py	2026-12-06 20:11:10.223714228 +0000
++++ tools/analysis/e07_badges.py	2026-12-16 02:31:50.243624094 +0000
+@@ -77,7 +77,6 @@
+ 
+ 
+ def badge_station(sid, window, surv, valid):
+-    from survey import flux as fx
+     from survey import opacity as opx
+     from survey.mesh import Mesh, read_cfg, read_tmesh, resolve_path
+ 
+diff -ru /tmp/opencode/task62_backup/tools/analysis/e07_closure.py tools/analysis/e07_closure.py
+--- /tmp/opencode/task62_backup/tools/analysis/e07_closure.py	2026-12-15 19:43:13.572667277 +0000
++++ tools/analysis/e07_closure.py	2026-12-16 02:31:50.249624138 +0000
+@@ -538,7 +538,7 @@
+                     label=_short(r["station"]))
+     ax.axhline(0, color="k", lw=0.8)
+     ax.axvspan(*S_V2, color="0.9", zorder=0,
+-               label=f"S(X) v2 range")
++               label="S(X) v2 range")
+diff -ru /tmp/opencode/task62_backup/tests/test_flux_calibration.py tests/test_flux_calibration.py
+--- /tmp/opencode/task62_backup/tests/test_flux_calibration.py	2026-12-06 00:36:48.460725167 +0000
++++ tests/test_flux_calibration.py	2026-12-16 02:31:50.245624109 +0000
+@@ -6,7 +6,6 @@
+ they are deterministic.
+ """
+ 
+-import json
+ import math
+ import os
+ import sys
+diff -ru /tmp/opencode/task62_backup/tests/test_flux_calibration_slope.py tests/test_flux_calibration_slope.py
+--- /tmp/opencode/task62_backup/tests/test_flux_calibration_slope.py	2026-12-06 03:12:44.054412579 +0000
++++ tests/test_flux_calibration_slope.py	2026-12-16 02:31:50.243624094 +0000
+@@ -5,7 +5,6 @@
+ are known.  Fixed seeds, 3 sigma tolerances, deterministic.
+ """
+ 
+-import math
+ import os
+ import sys
+ 
+diff -ru /tmp/opencode/task62_backup/tests/test_surrogate.py tests/test_surrogate.py
+--- /tmp/opencode/task62_backup/tests/test_surrogate.py	2026-12-06 11:14:56.770144569 +0000
++++ tests/test_surrogate.py	2026-12-16 02:31:50.247624123 +0000
+@@ -23,9 +23,7 @@
+                                 rock_opacity_map)
+ from surrogate.kernel import (Kernel, build_kernel,  # noqa: E402
+                               build_msc_kernel)
+-from surrogate.model import (StationOpacities, null_rate_map,  # noqa: E402
+-                             predicted_reco_map, void_ratio_map,
+-                             void_template)
++from surrogate.model import (StationOpacities, void_template)
+ from surrogate.survival import csda_survival, fit_survival  # noqa: E402
+ from survey.mesh import Mesh  # noqa: E402
+[0m$ [0mnice -n 10 uv run --with ruff ruff check --select F841 --output-format concise tools tests scripts sim 2>&1
+tests/test_digitisation.py:81:5: F841 Local variable `pitch` is assigned to but never used
+tests/test_digitisation.py:405:5: F841 Local variable `z` is assigned to but never used
+tests/test_surrogate.py:115:5: F841 Local variable `box` is assigned to but never used
+tests/test_systematics_model.py:228:5: F841 Local variable `gx` is assigned to but never used
+tests/test_systematics_model.py:249:5: F841 Local variable `rng` is assigned to but never used
+tests/test_tilt.py:244:5: F841 Local variable `ref` is assigned to but never used
+tools/analysis/calibrated_rate.py:271:5: F841 Local variable `variants` is assigned to but never used
+tools/analysis/characterize_measured.py:851:63: invalid-syntax: Cannot reuse outer quote character in f-strings on Python 3.11 (syntax was added in Python 3.12)
+tools/analysis/e01_report_figures.py:66:5: F841 Local variable `eff` is assigned to but never used
+tools/analysis/e01_report_figures.py:88:5: F841 Local variable `n3` is assigned to but never used
+tools/analysis/e01_report_figures.py:89:5: F841 Local variable `n2` is assigned to but never used
+tools/analysis/e01_setup_figures.py:197:9: F841 Local variable `dirn` is assigned to but never used
+tools/analysis/e03_atlas.py:228:5: F841 Local variable `st` is assigned to but never used
+tools/analysis/e03_atlas.py:307:5: F841 Local variable `jc` is assigned to but never used
+tools/analysis/e03_atlas.py:453:5: F841 Local variable `ncfg` is assigned to but never used
+tools/analysis/e03_atlas.py:576:5: F841 Local variable `r0` is assigned to but never used
+tools/analysis/e03_atlas.py:1799:5: F841 Local variable `e02_meta` is assigned to but never used
+tools/analysis/e03_atlas.py:1801:5: F841 Local variable `i0` is assigned to but never used
+tools/analysis/e03_null60.py:824:5: F841 Local variable `xr` is assigned to but never used
+tools/analysis/e03_null60.py:825:5: F841 Local variable `sr` is assigned to but never used
+tools/analysis/e03_null60.py:826:5: F841 Local variable `se` is assigned to but never used
+tools/analysis/e03_null60.py:827:5: F841 Local variable `nt` is assigned to but never used
+tools/analysis/e03_plan.py:351:5: F841 Local variable `base_nested` is assigned to but never used
+tools/analysis/e03_plan.py:399:9: F841 Local variable `ms_show` is assigned to but never used
+tools/analysis/e04_precompute.py:58:5: F841 Local variable `common` is assigned to but never used
+tools/analysis/e04_report.py:344:9: F841 Local variable `t3` is assigned to but never used
+tools/analysis/e04_review_tables.py:98:5: F841 Local variable `order` is assigned to but never used
+tools/analysis/e07_layouts.py:133:5: F841 Local variable `terrain` is assigned to but never used
+tools/analysis/e07_null_plan.py:430:17: invalid-syntax: Cannot use line breaks in non-triple-quoted f-string replacement fields on Python 3.11 (syntax was added in Python 3.12)
+tools/analysis/flux_calibration.py:439:5: F841 Local variable `cs_u` is assigned to but never used
+tools/analysis/flux_calibration.py:439:11: F841 Local variable `ph_u` is assigned to but never used
+tools/analysis/systematics_model.py:402:5: F841 Local variable `out` is assigned to but never used
+tools/analysis/void_detection.py:1244:8: F841 Local variable `nc` is assigned to but never used
+tools/geometry/build_terrain.py:385:5: F841 Local variable `depth` is assigned to but never used
+tools/geometry/rebase_station.py:272:44: invalid-syntax: Cannot use line breaks in non-triple-quoted f-string replacement fields on Python 3.11 (syntax was added in Python 3.12)
+tools/surrogate/validate.py:247:5: F841 Local variable `S` is assigned to but never used
+tools/surrogate/validate.py:387:5: F841 Local variable `r0` is assigned to but never used
+tools/survey/candidates.py:110:5: F841 Local variable `hx` is assigned to but never used
+tools/survey/candidates.py:110:9: F841 Local variable `hy` is assigned to but never used
+tools/survey/coverage.py:64:5: F841 Local variable `floor` is assigned to but never used
+tools/survey/coverage.py:65:5: F841 Local variable `ceil` is assigned to but never used
+tools/survey/figures.py:83:9: F841 Local variable `th` is assigned to but never used
+tools/survey/figures.py:84:9: F841 Local variable `ph` is assigned to but never used
+tools/survey/flux.py:60:5: F841 Local variable `n` is assigned to but never used
+tools/survey/run_survey.py:265:5: F841 Local variable `t0_ids` is assigned to but never used
+tools/survey/run_survey.py:276:5: F841 Local variable `best_any` is assigned to but never used
+tools/viewer/build_viewer.py:384:5: F841 Local variable `L` is assigned to but never used
+tools/viewer/build_viewer.py:507:5: F841 Local variable `bar_w` is assigned to but never used
+tools/viewer/build_viewer.py:507:12: F841 Local variable `bar_h` is assigned to but never used
+tools/viewer/build_viewer.py:568:5: F841 Local variable `az_from_bars` is assigned to but never used
+tools/viewer/study_experiments.py:188:9: F841 Local variable `want` is assigned to but never used
+Found 51 errors.
+48 unsafe fixes available with `--fix --unsafe-fixes`.
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_digitisation.py
+Index: tests/test_digitisation.py
+===================================================================
+--- tests/test_digitisation.py
++++ tests/test_digitisation.py
+@@ -77,9 +77,8 @@
+ 
+ 
+ def test_physical_pair_position_phase(cfg):
+     """as_fitted steps by +-0.8 cm; continuous closes onto the crossing."""
+-    pitch = cfg["position"]["pitch_cm"]
+     c_as = copy.deepcopy(cfg)
+     c_as["position"]["branch_mode"] = "as_fitted"
+     c_cont = copy.deepcopy(cfg)
+     c_cont["position"]["branch_mode"] = "continuous"
+
+[0m← [0mEdit tests/test_surrogate.py
+Index: tests/test_surrogate.py
+===================================================================
+--- tests/test_surrogate.py
++++ tests/test_surrogate.py
+@@ -111,9 +111,8 @@
+     assert chim.chord(o, u)[0] == pytest.approx(6.0, abs=1e-12)
+ 
+ 
+ def test_zero_size_void_is_no_signal():
+-    box = BoxVoid((0, 0, Z_VOID), (0.0, 0.0, 0.0), yaw_deg=61.0)
+     rng = np.random.default_rng(3)
+     o = rng.normal(size=(50, 3)) + np.array([0, 0, 0])
+     u = rng.normal(size=(50, 3))
+     u /= np.linalg.norm(u, axis=1, keepdims=True)
+
+[0m← [0mEdit tests/test_systematics_model.py
+Index: tests/test_systematics_model.py
+===================================================================
+--- tests/test_systematics_model.py
++++ tests/test_systematics_model.py
+@@ -224,9 +224,8 @@
+         pytest.skip("station cache not built")
+     geom = sm.StationGeometry(sm.TanGrid(), cache=cache)
+     g = geom.grid
+     X = geom.X[g.central, g.central]
+-    gx = abs(sm.dlnS_dlnX(np.array(X)))
+     L = float(np.asarray(geom.A.sum(axis=1)).ravel()[g.central * g.n
+                                                      + g.central])
+     rng = np.random.default_rng(9)
+     ell = 3.0
+
+[0m← [0mEdit tests/test_tilt.py
+Index: tests/test_tilt.py
+===================================================================
+--- tests/test_tilt.py
++++ tests/test_tilt.py
+@@ -240,9 +240,9 @@
+         par, float(kv["det_envelope_half_x"]) - half0[0])
+     off = -centre
+     R = det_rotation(float(kv["det_azimuth_y_deg"]), tilt)
+     got = read_bar_csv(str(out / "detector_bars.csv"))
+-    ref = read_bar_csv(bars_csv)
++    _ref = read_bar_csv(bars_csv)
+     worst = 0.0
+     for bar in bars:
+         cw = (bar_corners(bar) / 100.0 + off) @ R.T
+         key = (bar["layer"], bar["bar"])
+
+[0m← [0mEdit tools/analysis/calibrated_rate.py
+Index: tools/analysis/calibrated_rate.py
+===================================================================
+--- tools/analysis/calibrated_rate.py
++++ tools/analysis/calibrated_rate.py
+@@ -267,9 +267,8 @@
+            "n_sky_sim": res["n_sky_sim"].tolist()}
+ 
+     # --- robustness: the transmission ratio with and without the r1 fixes
+     rob = {}
+-    variants = []
+     if args.under_variant or args.sky_variant:
+         u2 = (_apply_sample(args.under_variant, edges, args.sample)
+               if args.under_variant else und)
+         s2 = (_apply_sample(args.sky_variant, edges, args.sample)
+
+[0m← [0mEdit tools/analysis/e01_report_figures.py
+Index: tools/analysis/e01_report_figures.py
+===================================================================
+--- tools/analysis/e01_report_figures.py
++++ tools/analysis/e01_report_figures.py
+@@ -62,9 +62,8 @@
+     # ---- efficiency and rate vs theta
+     fig, axs = plt.subplots(1, 2, figsize=(11.5, 4.3))
+     r = A["rock"]
+     axs[0].plot(tc, r["reco_efficiency_vs_theta"], "o-", label="signal")
+-    eff = np.array(r["reco_efficiency_vs_theta"])
+     axs[0].set(xlabel="true θ [deg]", ylabel="signal-track efficiency",
+                title="reconstruction efficiency vs θ (R3)")
+     axs[0].grid(alpha=0.3)
+     axs[0].legend(fontsize=8)
+
+[0m← [0mEdit tools/analysis/e01_setup_figures.py
+Index: tools/analysis/e01_setup_figures.py
+===================================================================
+--- tools/analysis/e01_setup_figures.py
++++ tools/analysis/e01_setup_figures.py
+@@ -193,9 +193,8 @@
+     fig, axs = _plt().subplots(1, 3, figsize=(13, 4.2))
+     colors = ["#d33", "#e80", "#33d", "#0a8"]
+     for row in data:
+         layer = int(row[col["layer"]])
+-        dirn = row[col["dir"]]
+         p = np.array([float(row[col[f"x{i}"]]) for i in range(6)])
+         q = np.array([float(row[col[f"y{i}"]]) for i in range(6)])
+         rr = np.array([float(row[col[f"z{i}"]]) for i in range(6)])
+         c = colors[layer]
+
+[0m← [0mEdit tests/test_digitisation.py
+Index: tests/test_digitisation.py
+===================================================================
+--- tests/test_digitisation.py
++++ tests/test_digitisation.py
+@@ -400,9 +400,8 @@
+ def _with_truth(event_bars, cfg):
+     """Add the truth columns the events ntuple has (mutates the events dict)."""
+     events, bars = event_bars
+     n = len(events["event"])
+-    z = cfg["geometry"]["layer_z_cm"]
+     sx, sy = 0.25, -0.15
+     theta = math.degrees(math.atan(math.hypot(sx, sy)))
+     a = math.radians(cfg["geometry"]["det_azimuth_y_deg"])
+     phi = math.degrees(math.atan2(math.cos(a) * sx + math.sin(a) * sy,
+
+[0m← [0mEdit tests/test_systematics_model.py
+Index: tests/test_systematics_model.py
+===================================================================
+--- tests/test_systematics_model.py
++++ tests/test_systematics_model.py
+@@ -244,9 +244,8 @@
+     class Geo:
+         X = np.full(g.shape, 66.5)
+         surf_xyz = np.zeros(g.shape + (3,))
+ 
+-    rng = np.random.default_rng(0)
+     shift = np.full((5, 5), 0.2)           # +0.2 m everywhere
+     rel, dX = sm.lidar_relative_map(g, Geo, shift, np.linspace(-2, 2, 5))
+     assert np.all(rel < 1.0)               # more rock -> lower rate
+     # dX = rho * dz / cos(theta): minimum at the centre, grows with theta
+
+[0m← [0mEdit tools/analysis/e01_report_figures.py
+Index: tools/analysis/e01_report_figures.py
+===================================================================
+--- tools/analysis/e01_report_figures.py
++++ tools/analysis/e01_report_figures.py
+@@ -83,10 +83,10 @@
+     # ---- tunnel ratio per theta: weighted ratio vs expectation
+     tun = A["tunnel"]
+     r3 = arr(tun["rate_ratio_map"])
+     exp = arr(tun["expected_ratio_map"])
+-    n3 = arr(A["transmission"]["n_rock"])
+-    n2 = arr(A["transmission"]["n_sky"])  # not used; keep names explicit
++    _n3 = arr(A["transmission"]["n_rock"])
++    _n2 = arr(A["transmission"]["n_sky"])  # not used; keep names explicit
+     rate3 = arr(A["rock"]["rate_map_hz"])
+     # tunnel-off rate map is not stored; reconstruct from ratio*rate3
+     with np.errstate(invalid="ignore"):
+         rate2 = rate3 / r3
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/e03_atlas.py
+Index: tools/analysis/e03_atlas.py
+===================================================================
+--- tools/analysis/e03_atlas.py
++++ tools/analysis/e03_atlas.py
+@@ -224,9 +224,9 @@
+ # ------------------------------------------------------------- build stage
+ def config_table(verbose=True):
+     """Every (alpha, phi, D/L) cell with its geometry, cover and badges."""
+     from surrogate.geometry import BoxVoid, cover_check, load_meshes
+-    st = station()
++    _st = station()
+     terr, tun = load_meshes()
+     zero = np.zeros((1, 3))
+     cells = []
+     cid = 0
+
+[0m← [0mEdit tools/analysis/e03_null60.py
+Index: tools/analysis/e03_null60.py
+===================================================================
+--- tools/analysis/e03_null60.py
++++ tools/analysis/e03_null60.py
+@@ -820,12 +820,8 @@
+     sr1 = np.asarray(d1["survival_rel_csda"], float)
+     s1k = (n1 >= 5) & np.isfinite(sr1) & (op1 > 0)
+     ax.scatter(op1[s1k], sr1[s1k], s=6, color="0.6", alpha=0.6,
+                label="E02 null bins (v1 input)")
+-    xr = np.asarray(tab2["opacity_mwe"], float).ravel()
+-    sr = np.asarray(tab2["survival_rel_csda"], float).ravel()
+-    se = np.asarray(tab2["survival_rel_err"], float).ravel()
+-    nt = np.asarray(tab2["n_tracks"], float).ravel()
+     tp = fit["tail_points"]
+     ax.errorbar([q["x_mwe"] for q in tp], [q["S_rel_csda"] for q in tp],
+                 yerr=[q["rel_err"] * q["S_rel_csda"] for q in tp],
+                 fmt="s", ms=5, color="C3", zorder=5, capsize=2,
+
+[0m← [0mEdit tools/analysis/e04_precompute.py
+Index: tools/analysis/e04_precompute.py
+===================================================================
+--- tools/analysis/e04_precompute.py
++++ tools/analysis/e04_precompute.py
+@@ -54,9 +54,8 @@
+     geom = sm.StationGeometry(grid,
+                               cache=os.path.join(args.out, "station_E02.npz"),
+                               verbose=True)
+     print(f"geometry done {time.time() - t0:.0f} s", flush=True)
+-    common = None
+     info = {"created": _dt.datetime.now(_dt.timezone.utc).isoformat(
+         timespec="seconds"), "grid": grid.as_dict(), "n_field": args.n_field,
+         "n_ind_gp": args.n_ind, "gp_target": args.gp_target,
+         "lidar_target": 0.999,
+
+[0m← [0mEdit tools/analysis/e03_plan.py
+Index: tools/analysis/e03_plan.py
+===================================================================
+--- tools/analysis/e03_plan.py
++++ tools/analysis/e03_plan.py
+@@ -347,9 +347,8 @@
+ 
+     # recommended: null + the cheapest anchor pair + its nested-window pair at
+     # N/8 (the check only has to resolve a width-dependence of the signal),
+     # fitted to the cap
+-    base_nested = nested
+     h_null = hours(n_null, ms_null)
+     ms = args.ms_per_event / 1000.0 / 3600.0        # h per event
+     n_fit = (args.hours_cap - h_null) / (2.0 * ms * (1.0 + 1.0 / 8.0))
+     scale = min(1.0, n_fit / base["N_required"])
+
+[0m← [0mEdit tools/analysis/e04_review_tables.py
+Index: tools/analysis/e04_review_tables.py
+===================================================================
+--- tools/analysis/e04_review_tables.py
++++ tools/analysis/e04_review_tables.py
+@@ -94,9 +94,9 @@
+     for p in sorted(glob.glob(os.path.join(ROOT, args.dir, "E04_*.json"))):
+         n = os.path.basename(p)[4:-5]
+         if "nullz" not in n:
+             runs[n] = json.load(open(p))
+-    order = int(list(runs.values())[0]["order"])
++    _order = int(list(runs.values())[0]["order"])
+     out = []
+     ADOPTED = "bp_gp"
+     TQ = (30 * DAY, 90 * DAY, YEAR)
+ 
+
+[0m← [0mEdit tools/analysis/e07_layouts.py
+Index: tools/analysis/e07_layouts.py
+===================================================================
+--- tools/analysis/e07_layouts.py
++++ tools/analysis/e07_layouts.py
+@@ -129,9 +129,9 @@
+ 
+     # E06 siting envelope (clearance) check, re-derived from the meshes
+     cfgp = os.path.join(ROOT, "configs/geometry/sw_stairs_15m_az61_full.cfg")
+     cfg = read_cfg(cfgp)
+-    terrain = Mesh(*read_tmesh(resolve_path(cfg, "mesh", cfgp)))
++    _terrain = Mesh(*read_tmesh(resolve_path(cfg, "mesh", cfgp)))
+     tunnel = Mesh(*read_tmesh(resolve_path(cfg, "tunnel_mesh", cfgp)))
+     raster = C.floor_raster(tunnel)
+     wdist = C.wall_distance(raster)
+     clearance = np.zeros(len(ids), bool)
+
+[0m← [0mEdit tools/analysis/e04_report.py
+Index: tools/analysis/e04_report.py
+===================================================================
+--- tools/analysis/e04_report.py
++++ tools/analysis/e04_report.py
+@@ -340,9 +340,8 @@
+     times = sorted(float(p) for p in run["targeted"].keys())
+     for m, sty in (("a_flat", "o-"), ("b_profile", "s--"),
+                    ("bp_gp", "d-."), ("c_smooth", "^-")):
+         z = [run["targeted"][f"{T:.6g}"][m]["2"] for T in times]
+-        t3 = vd.t_det_from_curve(np.asarray(times), np.asarray(z), 3.0)
+         zs = {L: [run["targeted"][f"{T:.6g}"][m][f"{L:g}"] for T in times]
+               for L in SIZES}
+         tds = [vd.t_det_from_curve(np.asarray(times), np.asarray(zs[L]), 3.0)
+                for L in SIZES]
+
+[0m← [0mEdit tools/analysis/e03_atlas.py
+Index: tools/analysis/e03_atlas.py
+===================================================================
+--- tools/analysis/e03_atlas.py
++++ tools/analysis/e03_atlas.py
+@@ -303,9 +303,8 @@
+     from surrogate.geometry import load_meshes
+     terr, _ = load_meshes()
+     mus, keep = {}, []
+     n = st.n
+-    jc = n // 2
+     for cell in cells:
+         for tag, v in cell["voids"].items():
+             if v["dropped"]:
+                 continue
+
+[0m← [0mEdit tools/analysis/void_detection.py
+Index: tools/analysis/void_detection.py
+===================================================================
+--- tools/analysis/void_detection.py
++++ tools/analysis/void_detection.py
+@@ -1240,9 +1240,9 @@
+     a conservative approximation) and the per-bin binomial error of g.
+     """
+     amp = float(amplitude) if amplitude is not None else csda_amplitude(size_m)
+     cf = crossing_fraction(tr, mask, edges, size_m, z_void_m)
+-    g, nc, nt = cf["g"], cf["n_cross"], cf["n_tot"]
++    g, _nc, nt = cf["g"], cf["n_cross"], cf["n_tot"]
+     r0 = np.asarray(tpl_ref["r0"], float)
+     dr = amp * r0 * g
+     n_ct = max(cf["n_cross_total"], 1.0)
+     rel_amp = math.sqrt(1.0 / n_ct)                # MC error of the amplitude
+
+[0m← [0mEdit tools/analysis/systematics_model.py
+Index: tools/analysis/systematics_model.py
+===================================================================
+--- tools/analysis/systematics_model.py
++++ tools/analysis/systematics_model.py
+@@ -398,9 +398,8 @@
+     u = np.asarray(u_dirs, float)
+     o = np.asarray(origins, float)
+     t_end = np.asarray(t_end, float)
+     nb, ns, _ = u.shape
+-    out = csr_matrix((nb, nvox))
+     tmax = float(np.nanmax(t_end))
+     t = np.arange(ds * 0.5, tmax + ds, ds)
+     rows_all, cols_all = [], []
+     for a0 in range(0, nb, chunk):
+
+[0m← [0mEdit tools/analysis/flux_calibration.py
+Index: tools/analysis/flux_calibration.py
+===================================================================
+--- tools/analysis/flux_calibration.py
++++ tools/analysis/flux_calibration.py
+@@ -435,9 +435,8 @@
+     """
+     used = np.ones(nd.shape, bool) if used is None else np.asarray(used, bool)
+     free_s = [nm for nm, v in (("sx", fixed_sx), ("sy", fixed_sy)) if v is None]
+     nd_u = nd[used].ravel()
+-    cs_u, ph_u = cos_t[used].ravel(), phi[used].ravel()
+ 
+     def unpack(p):
+         logk, i = p[0], 1
+         dn = p[i] if dn_free else 0.0
+
+[0m← [0mEdit tools/geometry/build_terrain.py
+Index: tools/geometry/build_terrain.py
+===================================================================
+--- tools/geometry/build_terrain.py
++++ tools/geometry/build_terrain.py
+@@ -381,9 +381,8 @@
+                      np.cos(zen)])
+     stack = (args.planes - 1) * args.spacing / 2 + args.plane_thick / 2
+     r_env = np.sqrt(2 * (args.plane_size / 2) ** 2 + stack ** 2)
+     cav = r_env + 0.25
+-    depth = zsurf - zdet
+     # the cavity cube must sit inside the rock everywhere
+     k = int(np.ceil(cav / cell)) + 1
+     jc = n
+     local_min = Z[jc - k:jc + k + 1, jc - k:jc + k + 1].min()
+
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -243,9 +243,8 @@
+     xs = np.linspace(max(op[keep].min(), 55), min(op[keep].max(), 115), 200)
+     fig, ax = plt.subplots(figsize=(5.2, 3.8))
+     ax.errorbar(op[keep], srel[keep], yerr=serr[keep], fmt=".", ms=3,
+                 color="0.55", lw=0.6, label="null bins (rel. CSDA)")
+-    S = amp["survival"]
+     from surrogate.survival import csda_survival
+     ax.plot(xs, amp["survival_obj"](xs) / csda_survival(xs), color="C0",
+             lw=1.8, label="S(X) fit / CSDA")
+     ax.axhline(S_info["csda"]["k"], color="C3", ls="--", lw=1.3,
+
+[0m← [0mEdit tools/analysis/e03_plan.py
+Index: tools/analysis/e03_plan.py
+===================================================================
+--- tools/analysis/e03_plan.py
++++ tools/analysis/e03_plan.py
+@@ -394,9 +394,8 @@
+             a = next(r for r in plan["anchors"] if r["tag"] == it["tag"])
+             sg = SIGMA0 * math.sqrt(N0 / it["N_plan"]) * math.sqrt(
+                 A_L[2.0] / A_L[VOID_L_M]) * math.sqrt(c0 / a["counts_per_event"])
+             extra = f", sigma_tpl {sg:.2f}"
+-        ms_show = ms_null if it["kind"] == "null" else args.ms_per_event
+         print(f"{state} {it['tag']:12s} N {it['N_plan']/1e6:7.2f}e6 x{it['runs']} "
+               f"= {it['hours_plan']:6.1f} h, {it['GB_plan']:5.2f} GB{extra}"
+               + (f"  (scaled x{it['scale']:.2f})"
+                  if it["included"] and it["scale"] < 1 else ""))
+
+[0m← [0mEdit tools/analysis/e03_atlas.py
+Index: tools/analysis/e03_atlas.py
+===================================================================
+--- tools/analysis/e03_atlas.py
++++ tools/analysis/e03_atlas.py
+@@ -448,9 +448,8 @@
+     ids = np.array(ids, int)
+     Lvals = np.array(Lvals, float)
+     frac = np.asarray(frac, float) / np.where(r0 > 0, r0, np.inf)[None, :]
+     frac = np.nan_to_num(frac)
+-    ncfg = len(cells)
+     logT = np.exp(np.linspace(math.log(0.25 * DAY), math.log(3652.0 * DAY), 16))
+     print("q1: %d (config,L) templates, %d T points" % (len(ids), len(logT)),
+           flush=True)
+     out = {"T_s": logT, "config_id": ids, "L_m": Lvals,
+
+[0m← [0mEdit tools/survey/candidates.py
+Index: tools/survey/candidates.py
+===================================================================
+--- tools/survey/candidates.py
++++ tools/survey/candidates.py
+@@ -106,9 +106,9 @@
+     Edge weight is ``h / (0.25 m + wall distance)`` so the path keeps to the
+     middle of the passage; the two Dijkstra sweeps pick the two extreme
+     corridor cells.  Returns ``(xy (n, 2), tangent (n, 2) unit, arc (n,))``.
+     """
+-    hx, hy, h = raster["h"], raster["h"], raster["h"]
++    h = raster["h"]
+     wdist = wall_distance(raster)
+     m = mask & np.isfinite(raster["floor"]) & (raster["floor"] < prefer_shallow)
+     idx = -np.ones(m.shape, dtype=np.int64)
+     ij = np.argwhere(m)
+
+[0m← [0mEdit tools/survey/coverage.py
+Index: tools/survey/coverage.py
+===================================================================
+--- tools/survey/coverage.py
++++ tools/survey/coverage.py
+@@ -60,10 +60,8 @@
+     X, Y = np.meshgrid(xs, ys, indexing="ij")
+     surf = terrain.surface_z(X.ravel(), Y.ravel()).reshape(X.shape)
+     ix = np.clip(((X - x[0]) / h).astype(int), 0, len(x) - 1)
+     iy = np.clip(((Y - y[0]) / h).astype(int), 0, len(y) - 1)
+-    floor = raster["floor"][ix, iy]
+-    ceil = raster["ceil"][ix, iy]
+     d2 = dist2d[ix, iy]
+     cell = []
+     fcell = []
+     ccell = []
+
+[0m← [0mEdit tools/survey/figures.py
+Index: tools/survey/figures.py
+===================================================================
+--- tools/survey/figures.py
++++ tools/survey/figures.py
+@@ -79,10 +79,8 @@
+         sky = positions[c]
+         r = rates[(sid, c)]
+         vis = r["in_acceptance"] & (r["rate4_hz"] > 1e-8)
+         X = np.ma.masked_where(~vis, sky["opacity_mwe"])
+-        th = sky["theta_deg"]
+-        ph = sky["phi_deg"]
+         im = a.pcolormesh(sky["phi_edges_deg"], sky["theta_edges_deg"], X,
+                           cmap="magma_r", shading="flat",
+                           norm=LogNorm(vmin=40, vmax=600))
+         a.set_xlabel("sky azimuth phi [deg] (east of north)")
+
+[0m← [0mEdit tools/analysis/e03_atlas.py
+Index: tools/analysis/e03_atlas.py
+===================================================================
+--- tools/analysis/e03_atlas.py
++++ tools/analysis/e03_atlas.py
+@@ -570,9 +570,8 @@
+ def _null_chunk(job):
+     """Null max-Z sample for one (row family, scenario label, T)."""
+     st, S, K, M, opac, ki, mi = load_core()
+     d = np.load(os.path.join(OUT, "r0.npz"))
+-    r0 = d["r0"]
+     kind, label, T, n_toys, nmap = job
+     b = null_expected(nmap) * T
+     mask = rd.use_mask(b, MASK_MIN_COUNTS)
+     geom = sm.StationGeometry(sm.TanGrid(),
+
+[0m← [0mEdit tools/survey/run_survey.py
+Index: tools/survey/run_survey.py
+===================================================================
+--- tools/survey/run_survey.py
++++ tools/survey/run_survey.py
+@@ -261,9 +261,8 @@
+ 
+     # ---- 7. layouts ----------------------------------------------------
+     layouts = {}
+     ids = [e["station_id"] for e in entries if e["kind"] == "centreline"]
+-    t0_ids = [i for i in ids if "_along_t0" in i]
+     # group candidates by position and pick, per position, the orientation
+     # with the largest single-station coverage (a data-driven layout choice;
+     # E09 will optimise properly)
+     pos_of = {x["station_id"]: (round(x["centre_local_m"][0], 2),
+
+[0m← [0mEdit tools/surrogate/validate.py
+Index: tools/surrogate/validate.py
+===================================================================
+--- tools/surrogate/validate.py
++++ tools/surrogate/validate.py
+@@ -382,9 +382,9 @@
+         np.savez_compressed(cache, ox=opac.ox, oy=opac.oy, dirs=opac.dirs,
+                             X_sub=opac.X_sub, X=opac.X)
+         print("opacities done %.1fs" % t_opac, flush=True)
+     X = opac.X
+-    r0 = null_rate_map(station, S, X)
++    _r0 = null_rate_map(station, S, X)
+     theta, _ = station.theta_phi(station.cx, station.cy)
+ 
+     closure_out = {}
+     fig_closure = {}
+
+[0m← [0mEdit tools/survey/flux.py
+Index: tools/survey/flux.py
+===================================================================
+--- tools/survey/flux.py
++++ tools/survey/flux.py
+@@ -56,9 +56,8 @@
+     ty = ty.ravel()
+     dx = tx[:, None] * LAYER_Z[None, :]                 # (n, 4)
+     dy = ty[:, None] * LAYER_Z[None, :]
+     w, h = ACTIVE
+-    n = len(tx)
+     lo = np.sort(np.concatenate([dx, dx + w], axis=1), axis=1)   # (n, 8)
+     width = np.diff(lo, axis=1)                                 # 7 strips
+     mid = 0.5 * (lo[:, 1:] + lo[:, :-1])                        # (n, 7)
+     act = ((dx[:, None, :] <= mid[:, :, None] + 1e-12) &
+
+[0m← [0mEdit tools/viewer/study_experiments.py
+Index: tools/viewer/study_experiments.py
+===================================================================
+--- tools/viewer/study_experiments.py
++++ tools/viewer/study_experiments.py
+@@ -184,9 +184,8 @@
+ 
+     # ----------------------------------------------------------- results
+     def _e02_tdet(self) -> dict:
+         rows = _load(E02 / "summary" / "T_det_table.json")
+-        want = {("targeted", "Z3"): "targeted 3σ", ("blind", "50"): "blind 50 %"}
+ 
+         def get(L, sigma, chan, lvl):
+             for r in rows:
+                 if (r.get("null_treatment") == "known" and r.get("family") == "expected"
+
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -380,9 +380,9 @@
+     opacity ramp parameter in [0,1] (float32, so the isolines stay smooth),
+     flag is 0 = table, 1 = below the horizon (no table), 2 = ray leaves the crop.
+     """
+     th_tab, ph_tab = pl["theta"], pl["phi"]
+-    L, op, tr = pl["L"], pl["opacity_mwe"], pl["truncated"]
++    _L, op, tr = pl["L"], pl["opacity_mwe"], pl["truncated"]
+     x, y, z = v[:, 0], v[:, 1], v[:, 2]
+     r = np.sqrt(x * x + y * y + z * z)
+     ok = r > 1e-9
+     th = np.degrees(np.arccos(np.clip(z / np.where(ok, r, 1.0), -1.0, 1.0)))
+
+[0m← [0mEdit tools/survey/run_survey.py
+Index: tools/survey/run_survey.py
+===================================================================
+--- tools/survey/run_survey.py
++++ tools/survey/run_survey.py
+@@ -271,9 +271,8 @@
+     cover = {x["station_id"]: x["frac_voxels_seen_above_roof"] for x in per_cand}
+     groups = {}
+     for sid, p in pos_of.items():
+         groups.setdefault(p, []).append(sid)
+-    best_any = {p: max(v, key=lambda s: cover[s]) for p, v in groups.items()}
+     best_along_t0 = {p: next((s for s in v if s.endswith("along_t0")), None)
+                      for p, v in groups.items()}
+     best_tilted = {p: max(v, key=lambda s: cover[s])
+                    for p, v in groups.items()
+
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -503,9 +503,8 @@
+     off = np.array([float(cfg["det_origin_offset_x"]),
+                     float(cfg["det_origin_offset_y"]),
+                     float(cfg["det_origin_offset_z"])])
+     layer_z = np.array([float(cfg[f"det_layer_z_{k}"]) for k in range(4)])
+-    bar_w, bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
+ 
+     print("reading meshes ...")
+     tv, tt = read_tmesh(GEOM / "terrain.tmesh")
+     uv, ut = read_tmesh(GEOM / "tunnel.tmesh")
+
+[0m← [0mEdit tools/analysis/e03_atlas.py
+Index: tools/analysis/e03_atlas.py
+===================================================================
+--- tools/analysis/e03_atlas.py
++++ tools/analysis/e03_atlas.py
+@@ -1792,11 +1792,11 @@
+         "worst": sorted(jumps, key=lambda d: -abs(d["dL"]))[:6]}
+ 
+     # 3. alpha = 0 (E02 geometry cross-check cell, config 0)
+     e02 = np.load(os.path.join(ROOT, E02_TEMPLATES))
+-    e02_meta = json.loads(str(e02["meta"][0]))
++    _e02_meta = json.loads(str(e02["meta"][0]))
+     tplz = np.load(os.path.join(OUT, "templates.npz"))
+-    i0 = int(np.flatnonzero(q1cfg == 0)[0])
++    _i0 = int(np.flatnonzero(q1cfg == 0)[0])
+     r0 = load_r0()
+     cc = {}
+     for L in (2.0, 1.5, 1.0, 0.7, 0.5, 0.3):
+         mine = tplz[f"0_{L:g}"].astype(float)
+
+[0m← [0mEdit tools/viewer/build_viewer.py
+Index: tools/viewer/build_viewer.py
+===================================================================
+--- tools/viewer/build_viewer.py
++++ tools/viewer/build_viewer.py
+@@ -563,9 +563,8 @@
+         cs = {int(r[3]): (float(r[5]), float(r[6])) for r in rows if int(r[0]) == k}
+         b0, b1 = cs[min(cs)], cs[max(cs)]
+         az_stack.append(_az(b1[0] - b0[0], b1[1] - b0[1]))
+     az_stack = float(np.mean(az_stack))
+-    az_from_bars = az_long
+     az_dev = max(abs((a - az_deg + 180) % 360 - 180) for a in (az_long, az_stack))
+ 
+     # ---------------------------------------------------------- envelope
+     env = envelope_samples(hx, hy, hz)
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/e07_null_plan.py
+Index: tools/analysis/e07_null_plan.py
+===================================================================
+--- tools/analysis/e07_null_plan.py
++++ tools/analysis/e07_null_plan.py
+@@ -426,10 +426,9 @@
+     }
+     os.makedirs(args.out, exist_ok=True)
+     with open(os.path.join(args.out, "null_plan.json"), "w") as f:
+         json.dump(payload, f, indent=1)
+-    log(f"wrote {os.path.relpath(os.path.join(args.out, 'null_plan.json'),
+-                                 ROOT)}")
++    log(f"wrote {os.path.relpath(os.path.join(args.out, 'null_plan.json'), ROOT)}")
+ 
+     # ---- station configs (position-config schema + tilt) -------------
+     os.makedirs(args.configs, exist_ok=True)
+     for r in per:
+
+[0m← [0mEdit tools/analysis/characterize_measured.py
+Index: tools/analysis/characterize_measured.py
+===================================================================
+--- tools/analysis/characterize_measured.py
++++ tools/analysis/characterize_measured.py
+@@ -847,9 +847,9 @@
+     print(f"    theta median {inv['theta_deg']['median']:.2f} deg "
+           f"[{inv['theta_deg']['min']:.2f},{inv['theta_deg']['max']:.2f}]")
+     print(f"    formula check {inv['formula_check']}")
+     for k, v in checks.items():
+-        print(f"    {k}: slope(table)-slope(positions) rms {v["slope_table_minus_positions_rms"]:.4f}"
++        print(f"    {k}: slope(table)-slope(positions) rms {v['slope_table_minus_positions_rms']:.4f}"
+               f", upper-position rms {v['upper_position_rms_cm']:.3f} cm")
+     return inv
+ 
+ 
+
+[0m← [0mEdit tools/geometry/rebase_station.py
+Index: tools/geometry/rebase_station.py
+===================================================================
+--- tools/geometry/rebase_station.py
++++ tools/geometry/rebase_station.py
+@@ -268,11 +268,10 @@
+                 out_lines.append(f"{key} = {meshes[key]}")
+             elif sep and key == "det_bars_file":
+                 out_lines.append("det_bars_file = detector_bars.csv")
+             elif sep and key in ("origin_x", "origin_y", "origin_z"):
+-                out_lines.append(f"{key} = {new_origin[{'origin_x': 0,
+-                                                        'origin_y': 1,
+-                                                        'origin_z': 2}[key]]:.6f}")
++                idx = ("origin_x", "origin_y", "origin_z").index(key)
++                out_lines.append(f"{key} = {new_origin[idx]:.6f}")
+             elif sep and key in ("det_azimuth_y_deg", "det_tilt_deg",
+                                  "det_tilt_dir"):
+                 continue
+             else:
+
+[0m$ [0mnice -n 10 uv run --with ruff ruff check --select F401,F841,E711,E712,F541 --output-format concise tools tests scripts sim 2>&1
+tests/test_systematics_model.py:227:5: F841 Local variable `X` is assigned to but never used
+tools/analysis/e03_atlas.py:573:5: F841 Local variable `d` is assigned to but never used
+tools/analysis/e03_null60.py:813:5: F841 Local variable `tab2` is assigned to but never used
+tools/analysis/e04_report.py:343:9: F841 Local variable `z` is assigned to but never used
+tools/survey/run_survey.py:264:5: F841 Local variable `ids` is assigned to but never used
+Found 5 errors.
+5 unsafe fixes available with `--fix --unsafe-fixes`.
+> build · deepseek-v4.1-flash
+[0m$ [0msed -n '220,235p' tests/test_systematics_model.py; echo ---; sed -n '468,480p;565,580p' tools/analysis/e03_atlas.py; echo ---; sed -n '800,818p' tools/analysis/e03_null60.py; echo ---; sed -n '338,348p' tools/analysis/e04_report.py; echo ---; sed -n '258,270p' tools/survey/run_survey.py
+def test_real_station_projection_rms():
+    """Same amplitude check on the real E02 station cache (skipped if absent)."""
+    cache = os.path.join(ROOT, "runs/E04_systematics_r1/station_E02.npz")
+    if not os.path.exists(cache):
+        pytest.skip("station cache not built")
+    geom = sm.StationGeometry(sm.TanGrid(), cache=cache)
+    g = geom.grid
+    X = geom.X[g.central, g.central]
+    L = float(np.asarray(geom.A.sum(axis=1)).ravel()[g.central * g.n
+                                                     + g.central])
+    rng = np.random.default_rng(9)
+    ell = 3.0
+    fields = sm.grf_3d(geom.vox_shape, geom.dx, ell, rng, n=8)
+    dX = geom.project(fields)[:, g.central, g.central]
+    analytic = geom.density * math.sqrt(2.0 * L * ell
+                                        * math.sqrt(0.5 * math.pi))
+---
+        Z = np.zeros((len(ids), len(logT)))
+        Za = np.zeros((len(ids), len(logT)))
+        for j, T in enumerate(logT):
+            b = r0 * T
+            scan, _ = _scan_bp(b, ens, rd.use_mask(b, MASK_MIN_COUNTS),
+                               param=p["param"])
+            for i in range(len(ids)):
+                s = frac[i] * b
+                Z[i, j] = scan.zA(s)
+                Za[i, j] = scan.zA(A_SCALE * s)
+        out[f"Z_bp_{scn}"] = Z
+        out[f"Z_bp_{scn}_a1107"] = Za
+        print("  q1 %s done (median Z(30 d) %.2f)" % (scn, np.median(Z[:, 9])),
+            "lo90": float(lo90), "hi90": float(hi90),
+            "n_boot": int(n_boot),
+            "frac_tail_valid": float(tf_ok / n_boot)}
+
+
+def _null_chunk(job):
+    """Null max-Z sample for one (row family, scenario label, T)."""
+    st, S, K, M, opac, ki, mi = load_core()
+    d = np.load(os.path.join(OUT, "r0.npz"))
+    kind, label, T, n_toys, nmap = job
+    b = null_expected(nmap) * T
+    mask = rd.use_mask(b, MASK_MIN_COUNTS)
+    geom = sm.StationGeometry(sm.TanGrid(),
+                              cache=os.path.join(ROOT, SYS_DIR, "station_E02.npz"))
+    if kind == "bp":
+        p = _scenario_params(label)
+---
+            "E02-location stability check: S01 steps 1-2 re-run with the v2 "
+            "S(X) fit; results differ from v1 only within errors")
+
+
+# ---------------------------------------------------------------- figures
+
+def _figures(fit, res, station, X, m_meas, m_pred, theta):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    os.makedirs(FIG, exist_ok=True)
+    # 1. S(X) v1 vs v2 with the fitted points
+    d1 = np.load(os.path.join(ROOT, E02_TABLE))
+    tab2 = np.load(os.path.join(OUT, "survival_table_v2.npz"))
+    xs = np.linspace(58.0, 128.0, 250)
+    S1 = SurvivalModel.from_dict(fit["fit_v1"])
+    S2 = SurvivalModel.from_dict(fit["fit_v2"])
+    fig, ax = plt.subplots(figsize=(5.6, 3.9))
+    op1 = np.asarray(d1["opacity_mwe"], float)
+---
+    scn = "d3l3"
+    run = runs[scn]
+    times = sorted(float(p) for p in run["targeted"].keys())
+    for m, sty in (("a_flat", "o-"), ("b_profile", "s--"),
+                   ("bp_gp", "d-."), ("c_smooth", "^-")):
+        z = [run["targeted"][f"{T:.6g}"][m]["2"] for T in times]
+        zs = {L: [run["targeted"][f"{T:.6g}"][m][f"{L:g}"] for T in times]
+              for L in SIZES}
+        tds = [vd.t_det_from_curve(np.asarray(times), np.asarray(zs[L]), 3.0)
+               for L in SIZES]
+        ax.plot(SIZES, [t if t else np.nan for t in tds], sty, ms=4,
+---
+            "proxy_sum": s["proxy_sum"],
+        })
+    log(f"per-candidate coverage done ({time.time() - t0:.0f} s)")
+
+    # ---- 7. layouts ----------------------------------------------------
+    layouts = {}
+    ids = [e["station_id"] for e in entries if e["kind"] == "centreline"]
+    # group candidates by position and pick, per position, the orientation
+    # with the largest single-station coverage (a data-driven layout choice;
+    # E09 will optimise properly)
+    pos_of = {x["station_id"]: (round(x["centre_local_m"][0], 2),
+                                round(x["centre_local_m"][1], 2))
+              for x in per_cand}
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tests/test_systematics_model.py
+Index: tests/test_systematics_model.py
+===================================================================
+--- tests/test_systematics_model.py
++++ tests/test_systematics_model.py
+@@ -223,9 +223,8 @@
+     if not os.path.exists(cache):
+         pytest.skip("station cache not built")
+     geom = sm.StationGeometry(sm.TanGrid(), cache=cache)
+     g = geom.grid
+-    X = geom.X[g.central, g.central]
+     L = float(np.asarray(geom.A.sum(axis=1)).ravel()[g.central * g.n
+                                                      + g.central])
+     rng = np.random.default_rng(9)
+     ell = 3.0
+
+[0m← [0mEdit tools/analysis/e04_report.py
+Index: tools/analysis/e04_report.py
+===================================================================
+--- tools/analysis/e04_report.py
++++ tools/analysis/e04_report.py
+@@ -339,9 +339,8 @@
+     run = runs[scn]
+     times = sorted(float(p) for p in run["targeted"].keys())
+     for m, sty in (("a_flat", "o-"), ("b_profile", "s--"),
+                    ("bp_gp", "d-."), ("c_smooth", "^-")):
+-        z = [run["targeted"][f"{T:.6g}"][m]["2"] for T in times]
+         zs = {L: [run["targeted"][f"{T:.6g}"][m][f"{L:g}"] for T in times]
+               for L in SIZES}
+         tds = [vd.t_det_from_curve(np.asarray(times), np.asarray(zs[L]), 3.0)
+                for L in SIZES]
+
+[0m← [0mEdit tools/analysis/e03_null60.py
+Index: tools/analysis/e03_null60.py
+===================================================================
+--- tools/analysis/e03_null60.py
++++ tools/analysis/e03_null60.py
+@@ -809,9 +809,8 @@
+     import matplotlib.pyplot as plt
+     os.makedirs(FIG, exist_ok=True)
+     # 1. S(X) v1 vs v2 with the fitted points
+     d1 = np.load(os.path.join(ROOT, E02_TABLE))
+-    tab2 = np.load(os.path.join(OUT, "survival_table_v2.npz"))
+     xs = np.linspace(58.0, 128.0, 250)
+     S1 = SurvivalModel.from_dict(fit["fit_v1"])
+     S2 = SurvivalModel.from_dict(fit["fit_v2"])
+     fig, ax = plt.subplots(figsize=(5.6, 3.9))
+
+[0m← [0mEdit tools/analysis/e03_atlas.py
+Index: tools/analysis/e03_atlas.py
+===================================================================
+--- tools/analysis/e03_atlas.py
++++ tools/analysis/e03_atlas.py
+@@ -569,9 +569,9 @@
+ 
+ def _null_chunk(job):
+     """Null max-Z sample for one (row family, scenario label, T)."""
+     st, S, K, M, opac, ki, mi = load_core()
+-    d = np.load(os.path.join(OUT, "r0.npz"))
++    _d = np.load(os.path.join(OUT, "r0.npz"))
+     kind, label, T, n_toys, nmap = job
+     b = null_expected(nmap) * T
+     mask = rd.use_mask(b, MASK_MIN_COUNTS)
+     geom = sm.StationGeometry(sm.TanGrid(),
+
+[0m← [0mEdit tools/survey/run_survey.py
+Index: tools/survey/run_survey.py
+===================================================================
+--- tools/survey/run_survey.py
++++ tools/survey/run_survey.py
+@@ -260,9 +260,8 @@
+     log(f"per-candidate coverage done ({time.time() - t0:.0f} s)")
+ 
+     # ---- 7. layouts ----------------------------------------------------
+     layouts = {}
+-    ids = [e["station_id"] for e in entries if e["kind"] == "centreline"]
+     # group candidates by position and pick, per position, the orientation
+     # with the largest single-station coverage (a data-driven layout choice;
+     # E09 will optimise properly)
+     pos_of = {x["station_id"]: (round(x["centre_local_m"][0], 2),
+
+[0m$ [0mnice -n 10 uv run --with ruff ruff check --select F401,F841,E711,E712,F541 --output-format concise tools tests scripts sim 2>&1
+All checks passed!
+> build · deepseek-v4.1-flash
+[0m$ [0mfind . -path ./.git -prune -o -path ./.venv -prune -o -path ./data -prune -o -path ./runs -prune -o -path ./.g4env -prune -o -path ./build -prune -o -path ./.cache -prune -o -type f \( -name '*.tmp' -o -name '*.temp' -o -name '*~' -o -name '*.swp' -o -name '*.swo' -o -name '*.bak' -o -name '*.orig' -o -name '*.rej' -o -name '*.log' -o -name 'nohup.out' -o -name '.DS_Store' -o -name 'Thumbs.db' -o -name '*.pyc' -o -name '*.pyo' -o -name '*.out' \) -print | sort | head -n 100; echo "--- hidden files/dirs ---"; find . -path ./.git -prune -o -path ./.venv -prune -o -path ./data -prune -o -path ./runs -prune -o -path ./.g4env -prune -o -path ./build -prune -o -path ./.cache -prune -o -name '.*' -print | sort; echo "--- build-like dirs ---"; find . -path ./.git -prune -o -path ./.venv -prune -o -path ./data -prune -o -path ./runs -prune -o -path ./.g4env -prune -o -type d \( -name 'build*' -o -name 'CMakeFiles' -o -name '*.egg-info' \) -print | sort
+./experiments/agent_logs/fallbacks.log
+./experiments/agent_logs/task01_legacy_code_review.out
+./experiments/agent_logs/task02_migration_baseline.out
+./experiments/agent_logs/task03_measured_characterization.out
+./experiments/agent_logs/task04_e01_implement.out
+./experiments/agent_logs/task04r_e01_review.out
+./experiments/agent_logs/task05_e01_launch_runs.out
+./experiments/agent_logs/task06_e01_digitiser_fix.out
+./experiments/agent_logs/task06r_e01_review2.out
+./experiments/agent_logs/task08_e01_analysis_report.out
+./experiments/agent_logs/task09_scene_viewer.out
+./experiments/agent_logs/task10_e02_implement.out
+./experiments/agent_logs/task11_viewer_declutter.out
+./experiments/agent_logs/task12_viewer_restore_modes.out
+./experiments/agent_logs/task13_viewer_toggles.out
+./experiments/agent_logs/task14_e02_targeted.out
+./experiments/agent_logs/task14r_e02_review.out
+./experiments/agent_logs/task15_viewer_studies.out
+./experiments/agent_logs/task16_e02_fix_r1.out
+./experiments/agent_logs/task16r_e02_review2.out
+./experiments/agent_logs/task17_e02_launch.out
+./experiments/agent_logs/task18_sim_chain_evidence.out
+./experiments/agent_logs/task19_c01_impl.out
+./experiments/agent_logs/task20_e06_survey.out
+./experiments/agent_logs/task21r_c01_review.out
+./experiments/agent_logs/task22_c01_fix_r1.out
+./experiments/agent_logs/task23_c01_slope_scale.out
+./experiments/agent_logs/task24b_e02_analysis_finish.out
+./experiments/agent_logs/task24c_e02_report.out
+./experiments/agent_logs/task24_e02_analysis.out
+./experiments/agent_logs/task25_s01_impl.out
+./experiments/agent_logs/task26_viewer_v5.out
+./experiments/agent_logs/task27r_s01_review.out
+./experiments/agent_logs/task28_s01_fix_launch.out
+./experiments/agent_logs/task29_e03_impl.out
+./experiments/agent_logs/task30r_e03_review.out
+./experiments/agent_logs/task31_e03_launch.out
+./experiments/agent_logs/task32_e04_impl.out
+./experiments/agent_logs/task33r_e04_review.out
+./experiments/agent_logs/task34_e04_fix_r1.out
+./experiments/agent_logs/task35r_e04_review2.out
+./experiments/agent_logs/task36_e04_wording.out
+./experiments/agent_logs/task37_e07a_tilt.out
+./experiments/agent_logs/task38_e03_direction_check.out
+./experiments/agent_logs/task39_e07b_plan.out
+./experiments/agent_logs/task40r_e07_review.out
+./experiments/agent_logs/task41_e07_fix.out
+./experiments/agent_logs/task42_e07_resite.out
+./experiments/agent_logs/task43_e03_null60.out
+./experiments/agent_logs/task44_viewer_v51.out
+./experiments/agent_logs/task45_e07_launch1.out
+./experiments/agent_logs/task46_e03_anchor.out
+./experiments/agent_logs/task47_impl.log
+./experiments/agent_logs/task47_review.log
+./experiments/agent_logs/task47_s01_anchors.out
+./experiments/agent_logs/task48_e07_launch2.out
+./experiments/agent_logs/task49_e03_atlas.out
+./experiments/agent_logs/task50r_e03_atlas_review.out
+./experiments/agent_logs/task51_e03_atlas_fix.out
+./experiments/agent_logs/task52_viewer_v6.out
+./experiments/agent_logs/task53_detector_params.out
+./experiments/agent_logs/task54_status_report.out
+./experiments/agent_logs/task55_e07_closure.out
+./experiments/agent_logs/task56_report_v2.out
+./experiments/agent_logs/task57r_e07_closure_review.out
+./experiments/agent_logs/task58_report_v3.out
+./experiments/agent_logs/task59_e07_closure_fix.out
+./experiments/agent_logs/task60_report_v3b.out
+./experiments/agent_logs/task61r_e07_closure_review2.out
+./experiments/agent_logs/task62_repo_tidy.out
+./experiments/logs/C01_fit.log
+./experiments/logs/C01_pilot_driver.log
+./experiments/logs/C01_pilot_r0p48.log
+./experiments/logs/C01_pilot_r2.log
+./experiments/logs/C01_pilot_r3.log
+./experiments/logs/C01_throughput.log
+./experiments/logs/E00_build_g4check.log
+./experiments/logs/E00_build_sim.log
+./experiments/logs/E00_deepest_floor_az281_analyse.log
+./experiments/logs/E00_deepest_floor_az281_g4check.log
+./experiments/logs/E00_deepest_floor_az281_sim.log
+./experiments/logs/E00_deepest_floor_az281_sky.log
+./experiments/logs/E00_sw_stairs_15m_az61_analyse.log
+./experiments/logs/E00_sw_stairs_15m_az61_g4check.log
+./experiments/logs/E00_sw_stairs_15m_az61_sim.log
+./experiments/logs/E00_sw_stairs_15m_az61_sky.log
+./experiments/logs/E01_digi_all.out
+./experiments/logs/E01_digi_R2_as_fitted.log
+./experiments/logs/E01_digi_R2_continuous.log
+./experiments/logs/E01_digi_R3_as_fitted.log
+./experiments/logs/E01_digi_R3_continuous.log
+./experiments/logs/E01_digi_R4_as_fitted.log
+./experiments/logs/E01_digi_R4_continuous.log
+./experiments/logs/E01_digi_R5_as_fitted.log
+./experiments/logs/E01_digi_R5_continuous.log
+./experiments/logs/E01_driver_laneA.out
+./experiments/logs/E01_driver_laneB.out
+./experiments/logs/E01_pilot_full_tunnel_off.log
+./experiments/logs/E01_pilot_full_tunnel_on.log
+./experiments/logs/E01_pilot_s1_legacy.log
+--- hidden files/dirs ---
+.
+./experiments/configs/.gitkeep
+./experiments/logs/.gitkeep
+./experiments/pids/.gitkeep
+./experiments/reviews/.gitkeep
+./.gitignore
+./.pytest_cache
+./.pytest_cache/.gitignore
+./.python-version
+./.ruff_cache
+./.ruff_cache/.gitignore
+./sim/build_e03/.qt
+./sim/build_e07/.qt
+./tools/geometry/g4check/build_e03/.qt
+./tools/geometry/g4check/build_e07/.qt
+--- build-like dirs ---
+./build
+./build/g4check/CMakeFiles
+./build/sim/CMakeFiles
+./sim/build_e03
+./sim/build_e03/CMakeFiles
+./sim/build_e07
+./sim/build_e07/CMakeFiles
+./tools/geometry/g4check/build_e03
+./tools/geometry/g4check/build_e03/CMakeFiles
+./tools/geometry/g4check/build_e07
+./tools/geometry/g4check/build_e07/CMakeFiles
+[0m$ [0mls -la reports/figures | head; find docs scripts tools tests sim configs experiments reports -maxdepth 3 -type f | wc -l; ls -la docs/reference docs/reference/* 2>/dev/null | head -n 40
+total 12704
+drwxrwxr-x 2 hadar hadar   4096 Dec  8 18:42 .
+drwxrwxr-x 3 hadar hadar   4096 Dec  6 09:20 ..
+-rw-rw-r-- 1 hadar hadar  79562 Dec  6 09:04 E02_diagnostics.png
+-rw-rw-r-- 1 hadar hadar 114194 Dec  6 09:04 E02_dr_maps.png
+-rw-rw-r-- 1 hadar hadar  63714 Dec  6 09:04 E02_minL.png
+-rw-rw-r-- 1 hadar hadar  94609 Dec  6 09:04 E02_tdet.png
+-rw-rw-r-- 1 hadar hadar 217546 Dec  6 09:04 E02_z_curves.png
+-rw-rw-r-- 1 hadar hadar 109827 Dec  6 09:04 E02_z_maps.png
+-rw-rw-r-- 1 hadar hadar  78351 Dec  7 18:36 E03_anchor_localisation.png
+862
+-rw------- 1 hadar hadar 35866 Dec  6 01:34 docs/reference/cafeteria_two_view_METHOD.md
+
+docs/reference:
+total 48
+drwxrwxr-x 3 hadar hadar  4096 Dec  8 14:22 .
+drwxrwxr-x 4 hadar hadar  4096 Dec  8 17:30 ..
+-rw------- 1 hadar hadar 35866 Dec  6 01:34 cafeteria_two_view_METHOD.md
+drwxrwxr-x 2 hadar hadar  4096 Dec  8 14:23 detector
+
+docs/reference/detector:
+total 32
+drwxrwxr-x 2 hadar hadar  4096 Dec  8 14:23 .
+drwxrwxr-x 3 hadar hadar  4096 Dec  8 14:22 ..
+-rw-rw-r-- 1 hadar hadar 19951 Dec  8 14:23 benhammou2022_arXiv2205.03722.txt
+-rw------- 1 hadar hadar  1729 Dec  8 14:22 parameters.data
+[0m$ [0mcat .gitignore
+# ---------------------------------------------------------------------------
+# Megiddo muon tomography
+# Large data, build products and run outputs live outside Git.
+# `data/`, `runs/` and `.g4env` are symlinks into /data (kept as symlinks).
+# ---------------------------------------------------------------------------
+
+# Local stores (symlinks are gitignored; their contents are not committed)
+/data
+/runs
+/.g4env
+
+# Build tree
+build/
+
+# Geant4 / simulation outputs
+*.root
+*.tmesh
+*.ply
+*.npz
+*.npz.tmp
+*.hepmc
+*.ascii
+*.mac.bak
+
+# Run bookkeeping (one file per run, machine-local)
+experiments/logs/
+experiments/pids/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*~
+*.swp
+
+# Chromium system libraries for the viewer verification (copied, gitignored)
+.cache/
+build_e03/
+
+# E07 build tree
+build_e07/
+
+# User-supplied private references (cafeteria production method, DAQ parameter file); kept local, not published
+docs/reference/cafeteria_two_view_METHOD.md
+docs/reference/detector/
+> build · deepseek-v4.1-flash
+[0m$ [0mcat tools/geometry/g4check/CMakeLists.txt; echo ---; ls configs configs/positions configs/geometry configs/digitisation; echo ---; ls WORKFLOWS PROMPTS
+cmake_minimum_required(VERSION 3.16)
+project(megiddo_g4check CXX)
+
+find_package(Geant4 11.4 REQUIRED ui_all vis_all)
+include(${Geant4_USE_FILE})
+
+# reuse the config reader of the simulation (sim/)
+set(FULLCHAIN ${PROJECT_SOURCE_DIR}/../../../sim CACHE PATH "simulation directory")
+add_executable(g4check g4check.cc ${FULLCHAIN}/src/Config.cc)
+target_include_directories(g4check PRIVATE ${FULLCHAIN}/include)
+target_compile_features(g4check PRIVATE cxx_std_17)
+target_link_libraries(g4check ${Geant4_LIBRARIES})
+configure_file(${PROJECT_SOURCE_DIR}/vis.mac ${PROJECT_BINARY_DIR}/vis.mac COPYONLY)
+---
+configs:
+digitisation
+geometry
+positions
+
+configs/digitisation:
+position3_v1.yaml
+
+configs/geometry:
+sw_stairs_15m_az61_full.cfg
+
+configs/positions:
+deepest_floor_az281.json
+sw_stairs_15m_az61.json
+---
+PROMPTS:
+experiment-review.md
+paper-audit-opus.md
+paper-draft.md
+research-decision.md
+
+WORKFLOWS:
+code-standards.md
+cost-and-context.md
+experiment-execution.md
+experiment-review.md
+failure-recovery.md
+paper-writing.md
+[0m$ [0mfor p in sim tools scripts configs experiments docs reports tests WORKFLOWS PROMPTS build tools/analysis tools/geometry tools/report tools/surrogate tools/survey tools/viewer scripts/make_status_report.sh docs/status/status_report.html docs/status/status_report.pdf docs/status/GENERATION_LOG.md tools/report/report_config.yaml reports/scene_viewer.html CLAUDE.md HANDOFF.md RESEARCH_STATE.md EXPERIMENT_MAP.md DECISIONS.md DATA.md docs/reference scripts/g4env.sh scripts/run_c01.sh scripts/run_e01.sh scripts/run_e02.sh scripts/run_e03.sh scripts/run_e04_main.sh scripts/run_e04_r1.sh scripts/run_e07.sh scripts/run_s01.sh; do if [ -e "$p" ]; then echo "OK $p"; else echo "MISSING $p"; fi; done
+OK sim
+OK tools
+OK scripts
+OK configs
+OK experiments
+OK docs
+OK reports
+OK tests
+OK WORKFLOWS
+OK PROMPTS
+OK build
+OK tools/analysis
+OK tools/geometry
+OK tools/report
+OK tools/surrogate
+OK tools/survey
+OK tools/viewer
+OK scripts/make_status_report.sh
+OK docs/status/status_report.html
+OK docs/status/status_report.pdf
+OK docs/status/GENERATION_LOG.md
+OK tools/report/report_config.yaml
+OK reports/scene_viewer.html
+OK CLAUDE.md
+OK HANDOFF.md
+OK RESEARCH_STATE.md
+OK EXPERIMENT_MAP.md
+OK DECISIONS.md
+OK DATA.md
+OK docs/reference
+OK scripts/g4env.sh
+OK scripts/run_c01.sh
+OK scripts/run_e01.sh
+OK scripts/run_e02.sh
+OK scripts/run_e03.sh
+OK scripts/run_e04_main.sh
+OK scripts/run_e04_r1.sh
+OK scripts/run_e07.sh
+OK scripts/run_s01.sh
+> build · deepseek-v4.1-flash
+[0m← [0mWrite README.md
+Wrote file successfully: README.md
+[0m$ [0mwc -l README.md
+76 README.md
+> build · deepseek-v4.1-flash
+[0m$ [0mfor p in experiments/results.jsonl experiments/specs experiments/reviews experiments/configs experiments/logs tools/analysis tools/geometry tools/geometry/g4check tools/report tools/surrogate tools/survey tools/viewer scripts/launch_run.sh sim/megiddo_sim.cc sim/include sim/src sim/macros configs/positions docs/reference docs/status reports/figures reports/scene_viewer.html; do if [ -e "$p" ]; then echo "OK $p"; else echo "MISSING $p"; fi; done
+OK experiments/results.jsonl
+OK experiments/specs
+OK experiments/reviews
+OK experiments/configs
+OK experiments/logs
+OK tools/analysis
+OK tools/geometry
+OK tools/geometry/g4check
+OK tools/report
+OK tools/surrogate
+OK tools/survey
+OK tools/viewer
+OK scripts/launch_run.sh
+OK sim/megiddo_sim.cc
+OK sim/include
+OK sim/src
+OK sim/macros
+OK configs/positions
+OK docs/reference
+OK docs/status
+OK reports/figures
+OK reports/scene_viewer.html
+[0m$ [0mdiff -rq /tmp/opencode/task62_backup/tools tools; echo ---; diff -rq /tmp/opencode/task62_backup/tests tests; echo ---; diff -rq /tmp/opencode/task62_backup/scripts scripts; echo ---; diff -rq /tmp/opencode/task62_backup/sim sim | grep -v pycache | head -n 20
+Files /tmp/opencode/task62_backup/tools/analysis/calibrated_rate.py and tools/analysis/calibrated_rate.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/characterize_measured.py and tools/analysis/characterize_measured.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/digitisation.py and tools/analysis/digitisation.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e01_report_figures.py and tools/analysis/e01_report_figures.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e01_setup_figures.py and tools/analysis/e01_setup_figures.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e02_pairing.py and tools/analysis/e02_pairing.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e03_anchor.py and tools/analysis/e03_anchor.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e03_atlas.py and tools/analysis/e03_atlas.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e03_null60.py and tools/analysis/e03_null60.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e03_plan.py and tools/analysis/e03_plan.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e04_precompute.py and tools/analysis/e04_precompute.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e04_report.py and tools/analysis/e04_report.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e04_review_tables.py and tools/analysis/e04_review_tables.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e07_badges.py and tools/analysis/e07_badges.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e07_closure.py and tools/analysis/e07_closure.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e07_layouts.py and tools/analysis/e07_layouts.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e07_null_plan.py and tools/analysis/e07_null_plan.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e07_pilot_check.py and tools/analysis/e07_pilot_check.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/e07_void_anchor.py and tools/analysis/e07_void_anchor.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/flux_calibration.py and tools/analysis/flux_calibration.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/systematics_model.py and tools/analysis/systematics_model.py differ
+Files /tmp/opencode/task62_backup/tools/analysis/void_detection.py and tools/analysis/void_detection.py differ
+Files /tmp/opencode/task62_backup/tools/geometry/build_terrain.py and tools/geometry/build_terrain.py differ
+Files /tmp/opencode/task62_backup/tools/geometry/make_report.py and tools/geometry/make_report.py differ
+Files /tmp/opencode/task62_backup/tools/geometry/rebase_station.py and tools/geometry/rebase_station.py differ
+Files /tmp/opencode/task62_backup/tools/geometry/void_centre.py and tools/geometry/void_centre.py differ
+Files /tmp/opencode/task62_backup/tools/surrogate/geometry.py and tools/surrogate/geometry.py differ
+Files /tmp/opencode/task62_backup/tools/surrogate/validate.py and tools/surrogate/validate.py differ
+Files /tmp/opencode/task62_backup/tools/survey/candidates.py and tools/survey/candidates.py differ
+Files /tmp/opencode/task62_backup/tools/survey/coverage.py and tools/survey/coverage.py differ
+Files /tmp/opencode/task62_backup/tools/survey/figures.py and tools/survey/figures.py differ
+Files /tmp/opencode/task62_backup/tools/survey/flux.py and tools/survey/flux.py differ
+Files /tmp/opencode/task62_backup/tools/survey/run_survey.py and tools/survey/run_survey.py differ
+Files /tmp/opencode/task62_backup/tools/survey/validation.py and tools/survey/validation.py differ
+Files /tmp/opencode/task62_backup/tools/viewer/build_viewer.py and tools/viewer/build_viewer.py differ
+Files /tmp/opencode/task62_backup/tools/viewer/study_capability.py and tools/viewer/study_capability.py differ
+Files /tmp/opencode/task62_backup/tools/viewer/study_experiments.py and tools/viewer/study_experiments.py differ
+Files /tmp/opencode/task62_backup/tools/viewer/verify_viewer.py and tools/viewer/verify_viewer.py differ
+---
+Files /tmp/opencode/task62_backup/tests/test_digitisation.py and tests/test_digitisation.py differ
+Files /tmp/opencode/task62_backup/tests/test_flux_calibration.py and tests/test_flux_calibration.py differ
+Files /tmp/opencode/task62_backup/tests/test_flux_calibration_slope.py and tests/test_flux_calibration_slope.py differ
+Files /tmp/opencode/task62_backup/tests/test_surrogate.py and tests/test_surrogate.py differ
+Files /tmp/opencode/task62_backup/tests/test_systematics_model.py and tests/test_systematics_model.py differ
+Files /tmp/opencode/task62_backup/tests/test_tilt.py and tests/test_tilt.py differ
+---
+---
+[0m$ [0mnice -n 10 env OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run pytest -q 2>&1 | tail -n 30
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+tests/test_calibrated_rate.py::test_empty_sky_bin_is_masked_not_zero
+tests/test_flux_calibration_slope.py::test_calibrated_rate_scale_one_is_the_r1_number
+  /home/hadar/projects/megido/megido-muontomography/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1998: RuntimeWarning: Degrees of freedom <= 0 for slice.
+    var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+232 passed, 2 warnings in 85.55s (0:01:25)
+> build · deepseek-v4.1-flash
+1. Ruff (`F401,F841,E711,E712,F541`, tools/tests/scripts/sim): **81 → 0** errors (unused imports/vars, placeholder-less f-strings, plus 3 f-strings that failed the py3.11 syntax target).
+2. Files changed (44 Python + README): `tools/analysis/{calibrated_rate,characterize_measured,digitisation,e01_report_figures,e01_setup_figures,e02_pairing,e03_anchor,e03_atlas,e03_null60,e03_plan,e04_precompute,e04_report,e04_review_tables,e07_badges,e07_closure,e07_layouts,e07_null_plan,e07_pilot_check,e07_void_anchor,flux_calibration,systematics_model,void_detection}.py`
+3. `tools/geometry/{build_terrain,make_report,rebase_station,void_centre}.py`; `tools/surrogate/{geometry,validate}.py`; `tools/survey/{candidates,coverage,figures,flux,run_survey,validation}.py`; `tools/viewer/{build_viewer,study_capability,study_experiments,verify_viewer}.py`
+4. `tests/{test_digitisation,test_flux_calibration,test_flux_calibration_slope,test_surrogate,test_systematics_model,test_tilt}.py`; `README.md`. No changes in `scripts/` or `sim/`; `.gitignore` unchanged.
+5. Pytest: **232 passed** before (121.0s, 2 warnings) → **232 passed** after (85.6s, 2 warnings).
+6. Stray files listed (not deleted): `.pytest_cache/`, `.ruff_cache/`, `__pycache__/` + `*.pyc` under `tests/` and `tools/{analysis,geometry,report,surrogate,survey,viewer}/`.
+7. Nested build trees: `sim/build_e03/`, `sim/build_e07/`, `tools/geometry/g4check/build_e03/`, `tools/geometry/g4check/build_e07/` (containing empty `CMakeScratch`, `pkgRedirects`, `tmp` dirs); no `*.tmp`/editor backups found.
+8. `.gitignore` needed no additions: existing patterns already cover all listed junk (`__pycache__/`, `*.py[cod]`, `.pytest_cache/`, `.ruff_cache/`, `build_e03/`, `build_e07/`).
+9. README rewritten (76 lines): project intro, Quick start, Repo map, Status report, Viewer, Where to start (agents), data/private-reference note; all mentioned paths verified present.

@@ -224,8 +224,6 @@ def test_real_station_projection_rms():
         pytest.skip("station cache not built")
     geom = sm.StationGeometry(sm.TanGrid(), cache=cache)
     g = geom.grid
-    X = geom.X[g.central, g.central]
-    gx = abs(sm.dlnS_dlnX(np.array(X)))
     L = float(np.asarray(geom.A.sum(axis=1)).ravel()[g.central * g.n
                                                      + g.central])
     rng = np.random.default_rng(9)
@@ -246,7 +244,6 @@ def test_lidar_sign_and_amplitude():
         X = np.full(g.shape, 66.5)
         surf_xyz = np.zeros(g.shape + (3,))
 
-    rng = np.random.default_rng(0)
     shift = np.full((5, 5), 0.2)           # +0.2 m everywhere
     rel, dX = sm.lidar_relative_map(g, Geo, shift, np.linspace(-2, 2, 5))
     assert np.all(rel < 1.0)               # more rock -> lower rate

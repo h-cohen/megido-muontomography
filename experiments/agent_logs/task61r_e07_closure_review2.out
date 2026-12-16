@@ -1,0 +1,737 @@
+[0m
+> build · minimax-m3.1-flash
+I'll start by reading the review workflow and the key inputs.
+[0m→ [0mRead WORKFLOWS/experiment-review.md 
+[0m→ [0mRead experiments/reviews/E07_closure_r1.md 
+> build · minimax-m3.1-flash
+[0m→ [0mRead tools/analysis/e07_closure.py 
+[0m→ [0mRead experiments/reviews/E07_closure.md 
+> build · minimax-m3.1-flash
+[0m→ [0mRead tests/test_e07_closure.py 
+[0m$ [0mls -la runs/E07_closure/ && du -sh runs/E07_closure/* 2>/dev/null | head -20
+total 3596
+drwxrwxr-x   2 hadar hadar   4096 Dec  8 18:36 .
+drwxrwxr-x 110 hadar hadar   4096 Dec  8 18:42 ..
+-rw-rw-r--   1 hadar hadar 305262 Dec 15 19:43 closure.json
+-rw-rw-r--   1 hadar hadar 689851 Dec  8 18:42 closure_maps.npz
+-rw-rw-r--   1 hadar hadar 333797 Dec  8 18:00 opac_sw_stairs_15m_az61.npz
+-rw-rw-r--   1 hadar hadar 333174 Dec  8 18:36 opac_T00_along_t0.npz
+-rw-rw-r--   1 hadar hadar 335408 Dec  8 18:36 opac_T00_along_t45p.npz
+-rw-rw-r--   1 hadar hadar 326981 Dec  8 18:36 opac_T01_across_t45m.npz
+-rw-rw-r--   1 hadar hadar 330324 Dec  8 17:49 opac_T03_along_t0.npz
+-rw-rw-r--   1 hadar hadar 329212 Dec  8 18:36 opac_T06_along_t0.npz
+-rw-rw-r--   1 hadar hadar 333395 Dec  8 18:36 opac_T10_along_t45m.npz
+-rw-rw-r--   1 hadar hadar 336591 Dec  8 18:36 opac_T13_along_t45m.npz
+300K	runs/E07_closure/closure.json
+676K	runs/E07_closure/closure_maps.npz
+328K	runs/E07_closure/opac_sw_stairs_15m_az61.npz
+328K	runs/E07_closure/opac_T00_along_t0.npz
+328K	runs/E07_closure/opac_T00_along_t45p.npz
+320K	runs/E07_closure/opac_T01_across_t45m.npz
+324K	runs/E07_closure/opac_T03_along_t0.npz
+324K	runs/E07_closure/opac_T06_along_t0.npz
+328K	runs/E07_closure/opac_T10_along_t45m.npz
+332K	runs/E07_closure/opac_T13_along_t45m.npz
+> build · minimax-m3.1-flash
+[0m✱ [0mGrep "def (bin_map|tan_coords|sample_mask|to_detector_frame)" [90min tools/analysis/void_detection.py · 4 matches[0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && python - <<'PY'
+import json
+d=json.load(open("runs/E07_closure/closure.json"))
+print("top keys:", list(d.keys()))
+for s in d["stations"]:
+    print("---", s["station"])
+    print(" shape:", json.dumps(s.get("shape")))
+    print(" dipole:", json.dumps(s.get("dipole_fit")))
+PY
+/bin/bash: line 1: python: command not found
+> build · minimax-m3.1-flash
+[0m→ [0mRead tools/analysis/void_detection.py [90m[offset=100, limit=160][0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls -d .venv 2>/dev/null; ls .venv/bin/python* 2>/dev/null; which uv; uv --version
+.venv
+.venv/bin/python
+.venv/bin/python3
+.venv/bin/python3.12
+/home/hadar/.local/bin/uv
+uv 0.13.12 (x86_64-unknown-linux-gnu)
+> build · minimax-m3.1-flash
+[0m✱ [0mGrep "class Station|self\.edges|def theta_phi|def as_dict|bin_deg|tan_max" [90min tools/surrogate/geometry.py · 18 matches[0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && .venv/bin/python -c "import numpy, scipy; print(numpy.__version__, scipy.__version__)"
+2.5.5 1.18.1
+> build · minimax-m3.1-flash
+[0m← [0mWrite /tmp/opencode/e07_r2_check.py
+Created file successfully: /tmp/opencode/e07_r2_check.py
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 .venv/bin/python /tmp/opencode/e07_r2_check.py 2>&1 | tail -80
+grid: 57x57 bins, edges [-1.4936, 1.4936]
+
+== shape (independent recomputation vs closure.json vs report) ==
+sw_stairs_15m_az61       n= 938 k=0.7073 chi2/dof@k=1.182 p@k=9.398e-05 | json p=9.398e-05 chi2/dof@k=1.182 | match=True | raw chi2/dof=4.570 p=0 median/bin=18.0
+T00_along_t45p           n= 632 k=0.6943 chi2/dof@k=1.124 p@k=0.01609 | json p=0.01609 chi2/dof@k=1.124 | match=True | raw chi2/dof=2.754 p=2.6e-104 median/bin=12.0
+T13_along_t45m           n= 749 k=0.2600 chi2/dof@k=35.850 p@k=0 | json p=0 chi2/dof@k=35.850 | match=True | raw chi2/dof=65.093 p=0 median/bin=17.0
+T10_along_t45m           n= 618 k=0.6389 chi2/dof@k=1.188 p@k=0.0008399 | json p=0.0008399 chi2/dof@k=1.188 | match=True | raw chi2/dof=3.437 p=3.76e-164 median/bin=10.5
+T01_across_t45m          n= 592 k=0.5785 chi2/dof@k=1.176 p@k=0.001972 | json p=0.001972 chi2/dof@k=1.176 | match=True | raw chi2/dof=4.063 p=2.34e-216 median/bin=9.0
+T03_along_t0             n= 669 k=0.6240 chi2/dof@k=1.060 p@k=0.1384 | json p=0.1384 chi2/dof@k=1.060 | match=True | raw chi2/dof=3.508 p=8.3e-185 median/bin=10.0
+T06_along_t0             n= 686 k=0.6514 chi2/dof@k=1.029 p@k=0.2891 | json p=0.2891 chi2/dof@k=1.029 | match=True | raw chi2/dof=3.225 p=8.74e-160 median/bin=10.0
+T00_along_t0             n= 699 k=0.6532 chi2/dof@k=1.094 p@k=0.04311 | json p=0.04311 chi2/dof@k=1.094 | match=True | raw chi2/dof=3.950 p=4.38e-242 median/bin=12.0
+
+== dipole fit (independent) ==
+sw_stairs_15m_az61       OLS   z: tx -2.62 ty -10.26 r2 +1.32 | json tx -2.62 ty -10.26 r2 +1.32 | match=True
+                         GLS   z: tx -0.79 ty -3.04 r2 +0.52   beta: const -0.181 tx -0.169 ty -0.657 r2 +0.323
+T00_along_t45p           OLS   z: tx +0.43 ty +3.46 r2 +2.72 | json tx +0.43 ty +3.46 r2 +2.72 | match=True
+                         GLS   z: tx +0.15 ty +0.97 r2 +0.55   beta: const -0.012 tx +0.039 ty +0.413 r2 +0.470
+T13_along_t45m           OLS   z: tx -12.37 ty +53.38 r2 -43.51 | json tx -12.37 ty +53.38 r2 -43.51 | match=True
+                         GLS   z: tx +6.36 ty +17.33 r2 -16.81   beta: const +6.099 tx +1.145 ty +4.328 r2 -7.978
+T10_along_t45m           OLS   z: tx +1.19 ty +3.27 r2 +1.21 | json tx +1.19 ty +3.27 r2 +1.21 | match=True
+                         GLS   z: tx +0.54 ty +1.24 r2 +0.00   beta: const -0.095 tx +0.144 ty +0.590 r2 +0.000
+T01_across_t45m          OLS   z: tx -1.06 ty +1.54 r2 +0.87 | json tx -1.06 ty +1.54 r2 +0.87 | match=True
+                         GLS   z: tx -0.39 ty +0.50 r2 +0.05   beta: const -0.030 tx -0.099 ty +0.218 r2 +0.045
+T03_along_t0             OLS   z: tx +0.93 ty -1.94 r2 +2.05 | json tx +0.93 ty -1.94 r2 +2.05 | match=True
+                         GLS   z: tx +0.35 ty -0.52 r2 +0.65   beta: const -0.141 tx +0.090 ty -0.122 r2 +0.466
+T06_along_t0             OLS   z: tx -0.13 ty +4.06 r2 +1.48 | json tx -0.13 ty +4.06 r2 +1.48 | match=True
+                         GLS   z: tx -0.40 ty +1.21 r2 +0.43   beta: const -0.080 tx -0.099 ty +0.294 r2 +0.313
+T00_along_t0             OLS   z: tx -1.62 ty +1.11 r2 -1.53 | json tx -1.62 ty +1.11 r2 -1.53 | match=True
+                         GLS   z: tx -0.49 ty +0.28 r2 +0.14   beta: const -0.021 tx -0.126 ty +0.071 r2 +0.102
+
+== S(X) v2 split (reco) ==
+Traceback (most recent call last):
+  File "/tmp/opencode/e07_r2_check.py", line 118, in <module>
+    f"chi2/dof@k={si[2]:.3f} | out n={so[0]} k={so[1]:.3f} "
+                                      ~~^^^
+TypeError: 'NoneType' object is not subscriptable
+> build · minimax-m3.1-flash
+[0m← [0mWrite /tmp/opencode/e07_r2_check2.py
+Created file successfully: /tmp/opencode/e07_r2_check2.py
+> build · minimax-m3.1-flash
+[0m← [0mEdit /tmp/opencode/e07_r2_check2.py
+Index: /tmp/opencode/e07_r2_check2.py
+===================================================================
+--- /tmp/opencode/e07_r2_check2.py
++++ /tmp/opencode/e07_r2_check2.py
+@@ -90,10 +90,17 @@
+ for j in cl["stations"]:
+     kw = j["kernel_widths_measured"]
+     wf = j.get("reco_wrong_frame")
+     s = (f"{j['station']:24s} K {kw['K_sigma_2d_deg']:.2f} "
+-         f"M {kw['M_sigma_2d_deg']:.2f} | tilt-control "
+-         f"{'none' if not wf else f'chi2/dof@k {wf[chr(39)+chr(39)] if False else wf[chr(99)+chr(104)+chr(105)+chr(50)+chr(95)+chr(112)+chr(101)+chr(114)+chr(95)+chr(100)+chr(111)+chr(102)+chr(95)+chr(97)+chr(116)+chr(95)+chr(107)]:.2f} k {wf[chr(114)+chr(97)+chr(116)+chr(105)+chr(111)+chr(95)+chr(107)]:.3f} n={wf[chr(110)+chr(95)+chr(98)+chr(105)+chr(110)+chr(115)]}'}")
++         f"M {kw['M_sigma_2d_deg']:.2f} | tilt-control ")
++    if wf:
++        s += (f"chi2/dof@k {wf['chi2_per_dof_at_k']:.2f} "
++              f"k {wf['ratio_k']:.3f} n={wf['n_bins']} "
++              f"(correct frame chi2/dof@k "
++              f"{j['reco']['chi2_per_dof_at_k']:.2f} k "
++              f"{j['reco']['ratio_k']:.3f})")
++    else:
++        s += "none (untilited station)"
+     print(s)
+     dc = j["generator"].get("disk_crosscheck")
+     if dc:
+         print(f"{'':24s} disk ratio total {dc['ratio_total']:.3f} by theta "
+
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 .venv/bin/python /tmp/opencode/e07_r2_check2.py 2>&1 | tail -70
+== S(X) v2 split (reco) ==
+sw_stairs_15m_az61       out   0.0% | in n=938 k=0.707 || X region 58.4-112.1 m.w.e., grid max 205.5
+                           json: in n=938 k=0.707 chi2/dof=4.570 | out n=0 k=nan chi2/dof@k=nan
+T00_along_t45p           out  17.9% | in n=519 k=0.687 | out n=113 k=0.772 chi2/dof@k=1.010 p=0.452 | model out-in +12.3% (model high) || X region 70.8-147.3 m.w.e., grid max 902.3
+                           json: in n=519 k=0.687 chi2/dof=3.076 | out n=113 k=0.772 chi2/dof@k=1.010
+T13_along_t45m           out  68.1% | in n=239 k=0.657 | out n=510 k=0.207 chi2/dof@k=47.771 p=0 | model out-in -68.5% (model low) || X region 4.8-192.4 m.w.e., grid max 840.6
+                           json: in n=239 k=0.657 chi2/dof=5.813 | out n=510 k=0.207 chi2/dof@k=47.771
+T10_along_t45m           out  32.5% | in n=417 k=0.660 | out n=201 k=0.574 chi2/dof@k=1.083 p=0.199 | model out-in -13.1% (model low) || X region 60.5-239.2 m.w.e., grid max 817.5
+                           json: in n=417 k=0.660 chi2/dof=3.426 | out n=201 k=0.574 chi2/dof@k=1.083
+T01_across_t45m          out  38.3% | in n=365 k=0.595 | out n=227 k=0.546 chi2/dof@k=1.212 p=0.0161 | model out-in -8.3% (model low) || X region 78.1-209.2 m.w.e., grid max 782.9
+                           json: in n=365 k=0.595 chi2/dof=4.032 | out n=227 k=0.546 chi2/dof@k=1.212
+T03_along_t0             out   0.0% | in n=669 k=0.624 || X region 68.4-108.6 m.w.e., grid max 212.5
+                           json: in n=669 k=0.624 chi2/dof=3.508 | out n=0 k=nan chi2/dof@k=nan
+T06_along_t0             out   0.0% | in n=686 k=0.651 || X region 72.2-104.8 m.w.e., grid max 206.3
+                           json: in n=686 k=0.651 chi2/dof=3.225 | out n=0 k=nan chi2/dof@k=nan
+T00_along_t0             out  17.5% | in n=577 k=0.664 | out n=122 k=0.626 chi2/dof@k=1.419 p=0.0017 | model out-in -5.7% (model low) || X region 24.9-103.6 m.w.e., grid max 201.5
+                           json: in n=577 k=0.664 chi2/dof=3.329 | out n=122 k=0.626 chi2/dof@k=1.419
+
+== residual vs world zenith (reco) ==
+sw_stairs_15m_az61       3-10: 0.695 (36b) | 10-20: 0.703 (108b) | 20-30: 0.711 (232b) | 30-40: 0.707 (420b) | 40-42: 0.732 (106b) | 42-45: 0.969 (35b)
+T00_along_t45p           3-10: 0.740 (27b) | 10-20: 0.692 (75b) | 20-30: 0.678 (95b) | 30-40: 0.663 (114b) | 40-42: 0.672 (21b) | 42-45: 0.685 (31b) | 45-90: 0.725 (269b)
+T13_along_t45m           0-3: 0.350 (3b) | 3-10: 0.737 (34b) | 10-20: 0.741 (87b) | 20-30: 0.718 (108b) | 30-40: 0.673 (130b) | 40-42: 0.539 (23b) | 42-45: 0.474 (36b) | 45-90: 0.123 (328b)
+T10_along_t45m           0-3: 0.247 (3b) | 3-10: 0.728 (28b) | 10-20: 0.704 (81b) | 20-30: 0.680 (99b) | 30-40: 0.635 (119b) | 40-42: 0.593 (22b) | 42-45: 0.642 (31b) | 45-90: 0.592 (235b)
+T01_across_t45m          3-10: 0.697 (25b) | 10-20: 0.625 (73b) | 20-30: 0.592 (94b) | 30-40: 0.589 (113b) | 40-42: 0.592 (21b) | 42-45: 0.539 (30b) | 45-90: 0.549 (236b)
+T03_along_t0             3-10: 0.619 (36b) | 10-20: 0.606 (108b) | 20-30: 0.632 (232b) | 30-40: 0.644 (292b)
+T06_along_t0             3-10: 0.622 (36b) | 10-20: 0.636 (108b) | 20-30: 0.670 (232b) | 30-40: 0.663 (308b)
+T00_along_t0             3-10: 0.691 (36b) | 10-20: 0.672 (108b) | 20-30: 0.642 (232b) | 30-40: 0.620 (310b) | 40-42: 0.683 (12b)
+
+== residual vs X (reco) ==
+sw_stairs_15m_az61       58-70: 0.736 | 70-80: 0.689 | 80-90: 0.648 | 90-100: 0.627 | 100-106: 0.649 | 106-112: 0.545
+T00_along_t45p           70-80: 0.742 | 80-90: 0.676 | 90-100: 0.658 | 100-106: 0.705 | 106-112: 0.661 | 112-119: 0.754 | 119-131: 0.755
+T13_along_t45m           58-70: 0.670 | 70-80: 0.674 | 80-90: 0.625 | 90-100: 0.620 | 100-106: 0.621 | 106-112: 0.687 | 112-119: 0.621 | 119-131: 0.612
+T10_along_t45m           58-70: 0.731 | 70-80: 0.690 | 80-90: 0.697 | 90-100: 0.615 | 100-106: 0.628 | 106-112: 0.609 | 112-119: 0.661 | 119-131: 0.590
+T01_across_t45m          70-80: 0.741 | 80-90: 0.624 | 90-100: 0.596 | 100-106: 0.580 | 106-112: 0.597 | 112-119: 0.555 | 119-131: 0.543
+T03_along_t0             58-70: 0.890 | 70-80: 0.764 | 80-90: 0.619 | 90-100: 0.609 | 100-106: 0.589 | 106-112: 0.651
+T06_along_t0             70-80: 0.671 | 80-90: 0.647 | 90-100: 0.613 | 100-106: 0.677
+T00_along_t0             58-70: 0.689 | 70-80: 0.670 | 80-90: 0.627 | 90-100: 0.690 | 100-106: 0.700
+
+== closure.json: kernel widths, tilt control, disk crosscheck ==
+sw_stairs_15m_az61       K 2.38 M 0.96 | tilt-control none (untilited station)
+                         disk ratio total 0.667 by theta 0-10: 0.713, 10-20: 0.710, 20-30: 0.714, 30-40: 0.577, 40-46: 0.316
+                         by X 58-70: 0.706, 70-80: 0.679, 80-90: 0.600, 90-100: 0.518, 100-106: 0.342, 106-112: 0.206, 112-119: 0.141
+T00_along_t45p           K 2.39 M 0.78 | tilt-control chi2/dof@k 1.75 k 0.561 n=632 (correct frame chi2/dof@k 1.12 k 0.694)
+T13_along_t45m           K 2.42 M 0.83 | tilt-control chi2/dof@k 50.30 k 0.189 n=749 (correct frame chi2/dof@k 35.85 k 0.260)
+T10_along_t45m           K 2.42 M 0.79 | tilt-control chi2/dof@k 2.24 k 0.535 n=618 (correct frame chi2/dof@k 1.19 k 0.639)
+T01_across_t45m          K 2.40 M 0.74 | tilt-control chi2/dof@k 1.92 k 0.478 n=592 (correct frame chi2/dof@k 1.18 k 0.578)
+T03_along_t0             K 2.39 M 0.85 | tilt-control none (untilited station)
+T06_along_t0             K 2.40 M 0.90 | tilt-control none (untilited station)
+T00_along_t0             K 2.39 M 0.90 | tilt-control none (untilited station)
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && ls runs/E03_null60/ runs/E03_null60/analysis/ 2>/dev/null | head -40
+runs/E03_null60/:
+analysis
+digi
+digi.log
+sim
+
+runs/E03_null60/analysis/:
+closure_maps.npz
+null60_closure.json
+s01_recheck_v2.json
+S_fit_v2.json
+station_null60.npz
+survival_table_v2.npz
+survival_vs_opacity_null60.npz
+survival_vs_opacity_null60_tail.npz
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 .venv/bin/python - <<'PY'
+import json
+import numpy as np
+from scipy.stats import chi2 as chi2dist
+ROOT="/home/hadar/projects/megido/megido-muontomography"
+z=np.load(ROOT+"/runs/E07_closure/closure_maps.npz")
+names=[str(s) for s in z["names"]]
+i=names.index("sw_stairs_15m_az61")
+nm=z[f"rec_counts_{i}"]; npr=z[f"pred_reco_{i}"]; sel=np.asarray(z[f"region_{i}"],bool)&np.isfinite(npr)&(npr>0)
+x=z[f"x_{i}"]; th=z[f"theta_{i}"]
+X_EDGES=[50.0,58.07,70.0,80.0,90.0,100.0,106.0,112.0,119.4,131.0]
+print("sw_stairs closure by X (code edges, any bin count):")
+for lo,hi in zip(X_EDGES[:-1],X_EDGES[1:]):
+    g=sel&np.isfinite(x)&(x>=lo)&(x<hi)
+    if not g.any(): continue
+    print(f"  {lo:7.2f}-{hi:7.2f}: nbins {int(g.sum()):4d} ratio {nm[g].sum()/npr[g].sum():.3f} (meas {nm[g].sum():.0f} pred {npr[g].sum():.0f})")
+print("sw_stairs residual by 3 deg zenith groups:")
+ed=np.arange(0.0,91.0+1e-9,3.0)
+for lo,hi in zip(ed[:-1],ed[1:]):
+    g=sel&(th>=lo)&(th<hi)
+    if g.sum()<1: continue
+    print(f"  {lo:5.1f}-{hi:5.1f}: nbins {int(g.sum()):4d} ratio {nm[g].sum()/npr[g].sum():.3f}")
+PY
+sw_stairs closure by X (code edges, any bin count):
+    58.07-  70.00: nbins  417 ratio 0.736 (meas 17653 pred 23974)
+    70.00-  80.00: nbins  176 ratio 0.689 (meas 6320 pred 9166)
+    80.00-  90.00: nbins  127 ratio 0.648 (meas 2996 pred 4620)
+    90.00- 100.00: nbins  124 ratio 0.627 (meas 1445 pred 2306)
+   100.00- 106.00: nbins   58 ratio 0.649 (meas 382 pred 589)
+   106.00- 112.00: nbins   35 ratio 0.545 (meas 128 pred 235)
+   112.00- 119.40: nbins    1 ratio 0.393 (meas 2 pred 5)
+sw_stairs residual by 3 deg zenith groups:
+    0.0-  3.0: nbins    1 ratio 0.731
+    3.0-  6.0: nbins   12 ratio 0.682
+    6.0-  9.0: nbins   16 ratio 0.710
+    9.0- 12.0: nbins   20 ratio 0.701
+   12.0- 15.0: nbins   40 ratio 0.690
+   15.0- 18.0: nbins   32 ratio 0.714
+   18.0- 21.0: nbins   56 ratio 0.692
+   21.0- 24.0: nbins   48 ratio 0.716
+   24.0- 27.0: nbins   68 ratio 0.702
+   27.0- 30.0: nbins   84 ratio 0.737
+   30.0- 33.0: nbins  112 ratio 0.707
+   33.0- 36.0: nbins  104 ratio 0.687
+   36.0- 39.0: nbins  156 ratio 0.720
+   39.0- 42.0: nbins  154 ratio 0.737
+   42.0- 45.0: nbins   35 ratio 0.969
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 .venv/bin/python - <<'PY'
+import json, numpy as np
+ROOT="/home/hadar/projects/megido/megido-muontomography"
+d=json.load(open(ROOT+"/runs/E03_null60/analysis/null60_closure.json"))
+def walk(o,p=""):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if isinstance(v,(dict,list)): walk(v,p+"/"+str(k))
+            else: print(f"{p}/{k} = {v}")
+    elif isinstance(o,list):
+        print(f"{p} = list[{len(o)}]")
+print(list(d.keys()))
+walk(d)
+PY
+['created', 'station', 'inputs', 'S_valid_range_mwe', 'S_range_check_analysed_region', 'reco', 'truth', 'reco_v1', 'truth_v1']
+/created = 2026-12-07T02:45:20+00:00
+/station/name = E03_null60
+/station/origin_m = list[3]
+/station/azimuth_deg = 61.0
+/station/tilt_deg = 0.0
+/station/tilt_dir = 1
+/station/bin_deg = 3.0
+/station/tan_max = 1.5
+/station/n_bins = 57
+/station/central_bin = 28
+/inputs/null60 = runs/E03_null60/digi/tracks.npz
+/inputs/digi_exposure_s = 7643.3
+/inputs/kernel/kind = arrival-reco
+/inputs/kernel/n_events = 5968
+/inputs/kernel/x_range_mwe = list[2]
+/inputs/kernel/sigma_tan_2d = 0.040982385062071434
+/inputs/kernel/dsigma_dx = 5.451603235683456e-06
+/inputs/kernel/x0_mwe = 70.02114347350502
+/inputs/kernel/tail_fraction = 0.007462674190847512
+/inputs/kernel/tail_sigma_tan = 0.9999999999992132
+/inputs/kernel/core_sigma_tan = 0.04106634099592668
+/inputs/kernel/p68_2d_tan = 0.040981709706650236
+/inputs/kernel/sigma_deg_2d = 2.3516066618268914
+/inputs/kernel/anisotropy_sigma_x_over_y = 0.9500601413227276
+/inputs/kernel/x_bins = list[4]
+/inputs/kernel/theta_selection = theta_true_deg
+/inputs/kernel/note = arrival -> reco: detector resolution/digitisation; the applied kernel is the empirical 2-D histogram binned at the station's bin width (contains the bin average); core+tail and sigma(X) are diagnostics
+/inputs/msc/kind = sampled-arrival
+/inputs/msc/n_events = 5968
+/inputs/msc/x_range_mwe = list[2]
+/inputs/msc/sigma_tan_2d = 0.025491826737285273
+/inputs/msc/dsigma_dx = -0.00011046122570460817
+/inputs/msc/x0_mwe = 70.02114347350502
+/inputs/msc/tail_fraction = 0.30356359131373706
+/inputs/msc/tail_sigma_tan = 0.0647364757021263
+/inputs/msc/core_sigma_tan = 0.015000000000000001
+/inputs/msc/p68_2d_tan = 0.025471269864973858
+/inputs/msc/sigma_deg_2d = 0.8593722436446809
+/inputs/msc/anisotropy_sigma_x_over_y = 0.9488640540195555
+/inputs/msc/x_bins = list[4]
+/inputs/msc/theta_selection = theta_sampled_deg
+/inputs/msc/note = sampled -> arrival: multiple scattering through the rock; the generator cut is hard in this space; the applied kernel is the empirical 2-D histogram binned at the station's bin width (contains the bin average); core+tail and sigma(X) are diagnostics
+/inputs/s_fit = runs/E03_null60/analysis/S_fit_v2.json
+/S_valid_range_mwe = list[2]
+/S_range_check_analysed_region/x_valid_mwe = list[2]
+/S_range_check_analysed_region/n_evaluated = 1201
+/S_range_check_analysed_region/n_below = 0
+/S_range_check_analysed_region/n_above = 7
+/S_range_check_analysed_region/outside_fraction = 0.005828476269775187
+/S_range_check_analysed_region/status = extrapolated
+/reco/theta_max_deg = 45.5
+/reco/min_pred_counts = 5.0
+/reco/n_bins = 231
+/reco/n_meas = 1963.0
+/reco/n_pred = 2017.5812183887165
+/reco/chi2 = 221.10991170896318
+/reco/chi2_per_dof = 0.9571857649738665
+/reco/p_value = 0.6684835544043806
+/reco/total_ratio_meas_over_pred = 0.9729472013858722
+/reco/norm_profiled = 0.9729472013858722
+/reco/chi2_per_dof_profiled = 0.9814793144096099
+/reco/p_value_profiled = 0.5669890440055815
+/reco/mean_frac_residual = -0.02705279861412778
+/reco/max_smoothed_frac_residual = None
+/reco/x_range_mwe = list[2]
+/reco/x_range_all_predicted_mwe = list[2]
+/reco/n_tracks_x_gt/100 = 88.0
+/reco/n_tracks_x_gt/106 = 40.99999999999999
+/reco/n_tracks_x_gt/110 = 16.999999999999996
+/reco/n_tracks_x_gt/116 = 2.9999999999999996
+/reco/n_tracks_x_gt/120 = 1.9999999999999998
+/reco/by_theta = list[16]
+/reco/by_theta_all = list[16]
+/reco/by_x = list[3]
+/reco/by_x_all = list[8]
+/reco/x_unset = 0
+/truth/theta_max_deg = 45.5
+/truth/min_pred_counts = 5.0
+/truth/n_bins = 232
+/truth/n_meas = 1986.0
+/truth/n_pred = 2043.056858988612
+/truth/chi2 = 257.97322216459077
+/truth/chi2_per_dof = 1.1119535438128911
+/truth/p_value = 0.11620299889232984
+/truth/total_ratio_meas_over_pred = 0.9720727992774233
+/truth/norm_profiled = 0.9720727992774233
+/truth/chi2_per_dof_profiled = 1.14175522122632
+/truth/p_value_profiled = 0.06843284006698486
+/truth/mean_frac_residual = -0.027927200722576623
+/truth/max_smoothed_frac_residual = None
+/truth/x_range_mwe = list[2]
+/truth/x_range_all_predicted_mwe = list[2]
+/truth/n_tracks_x_gt/100 = 86.0
+/truth/n_tracks_x_gt/106 = 35.99999999999999
+/truth/n_tracks_x_gt/110 = 12.999999999999998
+/truth/n_tracks_x_gt/116 = 1.9999999999999998
+/truth/n_tracks_x_gt/120 = 0.9999999999999999
+/truth/by_theta = list[16]
+/truth/by_theta_all = list[16]
+/truth/by_x = list[3]
+/truth/by_x_all = list[8]
+/truth/x_unset = 0
+/reco_v1/theta_max_deg = 45.5
+/reco_v1/min_pred_counts = 5.0
+/reco_v1/n_bins = 227
+/reco_v1/n_meas = 1948.0
+/reco_v1/n_pred = 1966.9923378683056
+/reco_v1/chi2 = 220.708601647908
+/reco_v1/chi2_per_dof = 0.9722845887573041
+/reco_v1/p_value = 0.6051403438273337
+/reco_v1/total_ratio_meas_over_pred = 0.9903444779612673
+/reco_v1/norm_profiled = 0.9903444779612673
+/reco_v1/chi2_per_dof_profiled = 0.9852887905120734
+/reco_v1/p_value_profiled = 0.5500363606682307
+/reco_v1/mean_frac_residual = -0.009655522038732541
+/reco_v1/max_smoothed_frac_residual = None
+/reco_v1/x_range_mwe = list[2]
+/reco_v1/x_range_all_predicted_mwe = list[2]
+/reco_v1/n_tracks_x_gt/100 = 88.0
+/reco_v1/n_tracks_x_gt/106 = 40.99999999999999
+/reco_v1/n_tracks_x_gt/110 = 16.999999999999996
+/reco_v1/n_tracks_x_gt/116 = 2.9999999999999996
+/reco_v1/n_tracks_x_gt/120 = 1.9999999999999998
+/reco_v1/by_theta = list[16]
+/reco_v1/by_theta_all = list[16]
+/reco_v1/by_x = list[3]
+/reco_v1/by_x_all = list[8]
+/reco_v1/x_unset = 0
+/truth_v1/theta_max_deg = 45.5
+/truth_v1/min_pred_counts = 5.0
+/truth_v1/n_bins = 225
+/truth_v1/n_meas = 1943.0
+/truth_v1/n_pred = 1977.126876021296
+/truth_v1/chi2 = 249.75226290447858
+/truth_v1/chi2_per_dof = 1.110010057353238
+/truth_v1/p_value = 0.12348258334289125
+/truth_v1/total_ratio_meas_over_pred = 0.9827391572917303
+/truth_v1/norm_profiled = 0.9827391572917303
+/truth_v1/chi2_per_dof_profiled = 1.13187281189942
+/truth_v1/p_value_profiled = 0.08538090220949834
+/truth_v1/mean_frac_residual = -0.017260842708269584
+/truth_v1/max_smoothed_frac_residual = None
+/truth_v1/x_range_mwe = list[2]
+/truth_v1/x_range_all_predicted_mwe = list[2]
+/truth_v1/n_tracks_x_gt/100 = 86.0
+/truth_v1/n_tracks_x_gt/106 = 35.99999999999999
+/truth_v1/n_tracks_x_gt/110 = 12.999999999999998
+/truth_v1/n_tracks_x_gt/116 = 1.9999999999999998
+/truth_v1/n_tracks_x_gt/120 = 0.9999999999999999
+/truth_v1/by_theta = list[16]
+/truth_v1/by_theta_all = list[16]
+/truth_v1/by_x = list[3]
+/truth_v1/by_x_all = list[8]
+/truth_v1/x_unset = 0
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && stat -c '%y %n' runs/E07_closure/closure.json runs/E07_closure/closure_maps.npz && nice -n 10 .venv/bin/python -c "
+import json;d=json.load(open('runs/E07_closure/closure.json'));print('created',d['created'],'wall',d['wall_sec']);print('method',json.dumps(d['method'],indent=1))"
+2026-12-15 19:43:21.991727957 +0000 runs/E07_closure/closure.json
+2026-12-08 18:42:04.629131137 +0000 runs/E07_closure/closure_maps.npz
+created 2026-12-08T18:42:04+00:00 wall 3.378998279571533
+method {
+ "reference": "surrogate r0 (not a measured reference map)",
+ "chi2": "Pearson, variance = model (as E03_null60)",
+ "k": "sum(meas)/sum(pred); k_profiled minimises chi2",
+ "region": "4-of-4 acceptance x generator window (1.5 deg inset) x pred >= 5 counts",
+ "X": "aperture-averaged rock opacity x 2.3 g/cm3, station's own rebased meshes"
+}
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 timeout 300 .venv/bin/python -m pytest tests/test_e07_closure.py -q 2>&1 | tail -8
+.........                                                                [100%]
+9 passed in 1.52s
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 .venv/bin/python - <<'PY'
+import json, math
+import numpy as np
+ROOT="/home/hadar/projects/megido/megido-muontomography"
+cl=json.load(open(ROOT+"/runs/E07_closure/closure.json"))
+z=np.load(ROOT+"/runs/E07_closure/closure_maps.npz")
+names=[str(s) for s in z["names"]]
+step=math.tan(math.radians(3.0)); n=57
+edges=(np.arange(n+1,dtype=float)-0.5*n)*step; edges[0]=-0.5*n*step; edges[-1]=0.5*n*step
+c=0.5*(edges[:-1]+edges[1:]); TX,TY=np.meshgrid(c,c,indexing="ij")
+print(f"{'station':24s} {'N':>9s} {'MIP':>7s} {'bins':>5s} {'badge':16s} beta(ols)")
+for i,s in enumerate(cl["stations"]):
+    nm=z[f"rec_counts_{i}"]; npr=z[f"pred_reco_{i}"]
+    sel=np.asarray(z[f"region_{i}"],bool)&np.isfinite(npr)&(npr>0)
+    k=nm[sel].sum()/npr[sel].sum(); kp=k*npr[sel]
+    y=(nm[sel]-kp)/np.sqrt(kp)
+    X=np.column_stack([np.ones(sel.sum()),TX[sel],TY[sel],TX[sel]**2+TY[sel]**2])
+    b,*_=np.linalg.lstsq(X,y,rcond=None); se=np.sqrt(np.diag(np.linalg.inv(X.T@X)))
+    df=s["dipole_fit"]
+    ok=np.allclose(b,df["beta"],atol=1e-8) and np.allclose(se,df["se"],atol=1e-8)
+    print(f"{s['station']:24s} {s['N']:9d} {s['n_mip_tracks']:7d} {s['reco']['n_bins']:5d} "
+          f"{str(s['overburden']['stored_badge']):16s} "
+          f"beta={[round(v,4) for v in b]} match={ok} "
+          f"json_beta={[round(v,4) for v in df['beta']]}")
+    assert s["reco"]["n_bins"]==int(sel.sum())
+print("\n'800' or '900' occurrences in the report:", [l for l in open(ROOT+"/experiments/reviews/E07_closure.md") if "800" in l or "900" in l])
+PY
+station                          N     MIP  bins badge            beta(ols)
+sw_stairs_15m_az61         2000000   29789   938 S-EXTRAPOLATED   beta=[np.float64(-0.104), np.float64(-0.1912), np.float64(-0.7416), np.float64(0.1815)] match=False json_beta=[-0.104, -0.1904, -0.7384, 0.18]
+T00_along_t45p             2000000   10085   632 S-EXTRAPOLATED   beta=[np.float64(-0.0748), np.float64(0.0449), np.float64(0.4992), np.float64(0.6744)] match=False json_beta=[-0.0748, 0.0447, 0.497, 0.6687]
+T13_along_t45m             2000000   20527   749 S-EXTRAPOLATED   beta=[np.float64(5.0998), np.float64(-1.1501), np.float64(6.3403), np.float64(-8.0176)] match=False json_beta=[5.0998, -1.1452, 6.3133, -7.9496]
+T10_along_t45m             2000000    8767   618 S-EXTRAPOLATED   beta=[np.float64(-0.2017), np.float64(0.1279), np.float64(0.5365), np.float64(0.3121)] match=False json_beta=[-0.2017, 0.1274, 0.5342, 0.3095]
+T01_across_t45m            2000000    7233   592 S-EXTRAPOLATED   beta=[np.float64(-0.1067), np.float64(-0.1177), np.float64(0.2533), np.float64(0.2365)] match=False json_beta=[-0.1067, -0.1172, 0.2522, 0.2345]
+T03_along_t0               1000000    9305   669 S-EXTRAPOLATED   beta=[np.float64(-0.1175), np.float64(0.0983), np.float64(-0.1883), np.float64(0.4614)] match=False json_beta=[-0.1175, 0.0979, -0.1875, 0.4575]
+T06_along_t0               1000000   10274   686 S-EXTRAPOLATED   beta=[np.float64(-0.0891), np.float64(-0.0131), np.float64(0.3952), np.float64(0.3242)] match=False json_beta=[-0.0891, -0.0131, 0.3936, 0.3215]
+T00_along_t0               1000000   13107   699 S-EXTRAPOLATED   beta=[np.float64(0.1027), np.float64(-0.163), np.float64(0.1052), np.float64(-0.3209)] match=False json_beta=[0.1027, -0.1623, 0.1047, -0.3181]
+
+'800' or '900' occurrences in the report: ['All 8 stations carry `S-EXTRAPOLATED` (computed against *v1* 58.1–105.8). Against **v2** the fraction of analysed bins outside is 0 (sw_stairs, T03, T06), 18 % (T00_t45p), 17.5 % (T00_t0), 33 % (T10), 38 % (T01), **68 % (T13)**. Closure in-range / out-of-range (these are **k**, not χ²): T00_t45p 0.687/0.772 (**model 12 % low**), T10 0.660/0.574 (**13 % high**), T01 0.595/0.546 (**8 % high**), T00_t0 0.664/0.626 (**6 % high**; out-of-range χ²/dof at k 1.42, worst split of the closing stations), T13 0.657/0.207. In-range k holds 0.595–0.687 for the closing stations. The largest analysed X is **239.2 m.w.e.** (T10; 209.2 T01, 192.4 T13, 147.3 T00_t45p); the X bins stop at 131 m.w.e. — the extrapolated tails do not reach 800–900 m.w.e.\n', '4. Removed "800–900 m.w.e."; max analysed X = 239.2 m.w.e. (T10), X bins stop at 131 m.w.e.\n']
+> build · minimax-m3.1-flash
+[0m→ [0mRead tools/surrogate/geometry.py [90m[offset=45, limit=125][0m
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 .venv/bin/python - <<'PY'
+import sys, json
+import numpy as np
+ROOT="/home/hadar/projects/megido/megido-muontomography"
+sys.path.insert(0,ROOT+"/tools"); sys.path.insert(0,ROOT+"/tools/analysis"); sys.path.insert(0,ROOT+"/tools/surrogate")
+import e07_closure as ec
+from surrogate.geometry import Station
+cl=json.load(open(ROOT+"/runs/E07_closure/closure.json"))
+z=np.load(ROOT+"/runs/E07_closure/closure_maps.npz")
+names=[str(s) for s in z["names"]]
+for i,s in enumerate(cl["stations"]):
+    nm=z[f"rec_counts_{i}"]; npr=z[f"pred_reco_{i}"]
+    sel=np.asarray(z[f"region_{i}"],bool)
+    k=float(nm[sel].sum()/npr[sel].sum())
+    st=Station(origin=(0,0,0), azimuth_deg=s["frame"]["azimuth_deg"], tilt_deg=s["frame"]["tilt_deg"],
+               tilt_dir=s["frame"]["tilt_dir"], bin_deg=3.0, tan_max=1.5, name=s["station"])
+    out=ec.dipole_fit(nm, npr, sel, st, k)
+    df=s["dipole_fit"]
+    print(f"{s['station']:24s} tool-on-stored-maps z: tx {out['z_tx']:+.3f} ty {out['z_ty']:+.3f} r2 {out['z_r2']:+.3f} "
+          f"| json z: tx {df['z_tx']:+.3f} ty {df['z_ty']:+.3f} r2 {df['z_r2']:+.3f} "
+          f"| beta tool {np.round(out['beta'],5)} json {np.round(df['beta'],5)}")
+PY
+sw_stairs_15m_az61       tool-on-stored-maps z: tx -2.617 ty -10.263 r2 +1.318 | json z: tx -2.617 ty -10.263 r2 +1.318 | beta tool [-0.10402 -0.19117 -0.74156  0.1815 ] json [-0.10402 -0.19036 -0.73841  0.17996]
+T00_along_t45p           tool-on-stored-maps z: tx +0.428 ty +3.456 r2 +2.718 | json z: tx +0.428 ty +3.456 r2 +2.718 | beta tool [-0.07484  0.0449   0.49916  0.67445] json [-0.07484  0.04471  0.49703  0.66872]
+T13_along_t45m           tool-on-stored-maps z: tx -12.374 ty +53.376 r2 -43.508 | json z: tx -12.374 ty +53.376 r2 -43.508 | beta tool [ 5.09977 -1.15014  6.34029 -8.0176 ] json [ 5.09977 -1.14525  6.31333 -7.94956]
+T10_along_t45m           tool-on-stored-maps z: tx +1.186 ty +3.271 r2 +1.214 | json z: tx +1.186 ty +3.271 r2 +1.214 | beta tool [-0.20166  0.12789  0.53648  0.31213] json [-0.20166  0.12735  0.5342   0.30948]
+T01_across_t45m          tool-on-stored-maps z: tx -1.056 ty +1.542 r2 +0.867 | json z: tx -1.056 ty +1.542 r2 +0.867 | beta tool [-0.10669 -0.11768  0.25332  0.23649] json [-0.10669 -0.11718  0.25224  0.23448]
+T03_along_t0             tool-on-stored-maps z: tx +0.930 ty -1.944 r2 +2.047 | json z: tx +0.930 ty -1.944 r2 +2.047 | beta tool [-0.11745  0.09828 -0.18834  0.4614 ] json [-0.11745  0.09786 -0.18754  0.45749]
+T06_along_t0             tool-on-stored-maps z: tx -0.129 ty +4.060 r2 +1.477 | json z: tx -0.129 ty +4.060 r2 +1.477 | beta tool [-0.08913 -0.01312  0.39523  0.3242 ] json [-0.08913 -0.01307  0.39355  0.32145]
+T00_along_t0             tool-on-stored-maps z: tx -1.616 ty +1.109 r2 -1.528 | json z: tx -1.616 ty +1.109 r2 -1.528 | beta tool [ 0.1027  -0.16298  0.10519 -0.32085] json [ 0.1027  -0.16229  0.10474 -0.31813]
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && nice -n 10 .venv/bin/python - <<'PY'
+import sys, json
+import numpy as np
+ROOT="/home/hadar/projects/megido/megido-muontomography"
+sys.path.insert(0,ROOT+"/tools"); sys.path.insert(0,ROOT+"/tools/analysis"); sys.path.insert(0,ROOT+"/tools/surrogate")
+import e07_closure as ec
+from surrogate.geometry import Station
+cl=json.load(open(ROOT+"/runs/E07_closure/closure.json"))
+z=np.load(ROOT+"/runs/E07_closure/closure_maps.npz")
+i=0
+nm=z["rec_counts_0"]; npr=z["pred_reco_0"]; sel=np.asarray(z["region_0"],bool)
+k=float(nm[sel].sum()/npr[sel].sum())
+st=Station(origin=(0,0,0), azimuth_deg=61.0, tilt_deg=0.0, tilt_dir=1, bin_deg=3.0, tan_max=1.5)
+out=ec.dipole_fit(nm,npr,sel,st,k)
+df=cl["stations"][0]["dipole_fit"]
+print("tool beta ", [repr(v) for v in out["beta"]])
+print("json beta ", [repr(v) for v in df["beta"]])
+print("tool se   ", [repr(v) for v in out["se"]])
+print("json se   ", [repr(v) for v in df["se"]])
+print("ratio beta", [b/j for b,j in zip(out["beta"],df["beta"])])
+print("ratio se  ", [b/j for b,j in zip(out["se"],df["se"])])
+print("k", k, "json reco ratio_k", cl["stations"][0]["reco"]["ratio_k"],
+      "truth ratio_k", cl["stations"][0]["truth"]["ratio_k"])
+print("json model:", df["model"])
+# try: fit with weights? try design matrix with r^2 = tx^2+ty^2 (same) and see
+edges=st.edges; c=0.5*(edges[:-1]+edges[1:])
+TX,TY=np.meshgrid(c,c,indexing="ij")
+kp=k*npr[sel]; y=(nm[sel]-kp)/np.sqrt(kp)
+X=np.column_stack([np.ones(sel.sum()),TX[sel],TY[sel],TX[sel]**2+TY[sel]**2])
+print("my X first rows:", X[:3])
+print("n sel", sel.sum(), "sum X^T X diag", np.diag(X.T@X))
+PY
+tool beta  ['-0.10402309773946244', '-0.19116928385142967', '-0.7415584777913222', '0.1814995328946037']
+json beta  ['-0.10402309773946292', '-0.19035639504187263', '-0.7384052275615567', '0.17995927230257291']
+tool se    ['0.06507672748677797', '0.07304244674973036', '0.07225756426607205', '0.1376674785727479']
+json se    ['0.06507672748677797', '0.07273185612351007', '0.07195031111214298', '0.13649919021041337']
+ratio beta [0.9999999999999954, 1.0042703519856964, 1.0042703519856957, 1.0085589398774688]
+ratio se   [1.0, 1.0042703519856946, 1.0042703519856944, 1.0085589398774717]
+k 0.7073253004291966 json reco ratio_k 0.7073253004291966 truth ratio_k 0.7033688240691038
+json model: OLS of (n - k*pred)/sqrt(k*pred) on (1, tx, ty, tx^2+ty^2) in the reco closure region
+my X first rows: [[ 1.         -0.89093225 -0.10481556  0.80474657]
+ [ 1.         -0.89093225 -0.05240778  0.79650685]
+ [ 1.         -0.89093225  0.          0.79376027]]
+n sel 938 sum X^T X diag [938.         187.66250596 199.11847165 213.8733318 ]
+> build · minimax-m3.1-flash
+[0m✱ [0mGrep "closure\.json" [90min tools · 9 matches[0m
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && find tools experiments reports -newermt "2026-12-14" -type f -printf '%TY-%Tm-%Td %TH:%TM  %p\n' 2>/dev/null | sort | head -30
+2026-12-15 19:25  experiments/agent_logs/task57r_e07_closure_review.prompt.md
+2026-12-15 19:25  experiments/agent_logs/task58_report_v3.prompt.md
+2026-12-15 19:25  experiments/pids/task57r_agent.pid
+2026-12-15 19:25  experiments/pids/task58_agent.pid
+2026-12-15 19:37  experiments/agent_logs/task58_report_v3.out
+2026-12-15 19:39  experiments/agent_logs/task57r_e07_closure_review.out
+2026-12-15 19:39  experiments/reviews/E07_closure_r1.md
+2026-12-15 19:40  experiments/agent_logs/task59_e07_closure_fix.prompt.md
+2026-12-15 19:40  experiments/agent_logs/task60_report_v3b.prompt.md
+2026-12-15 19:40  experiments/pids/task59_agent.pid
+2026-12-15 19:40  experiments/pids/task60_agent.pid
+2026-12-15 19:43  tools/analysis/e07_closure.py
+2026-12-15 19:44  experiments/agent_logs/task59_e07_closure_fix.out
+2026-12-15 19:44  experiments/reviews/E07_closure.md
+2026-12-15 19:44  tools/analysis/__pycache__/e07_closure.cpython-312.pyc
+2026-12-15 19:45  tools/report/report_config.yaml
+2026-12-15 19:46  tools/report/build_status_report.py
+2026-12-15 19:46  tools/report/__pycache__/build_status_report.cpython-312.pyc
+2026-12-15 19:47  experiments/agent_logs/task60_report_v3b.out
+2026-12-15 19:47  experiments/agent_logs/task61r_e07_closure_review2.prompt.md
+2026-12-15 19:47  experiments/pids/task61r_agent.pid
+2026-12-15 19:50  experiments/agent_logs/task61r_e07_closure_review2.out
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && wc -l experiments/agent_logs/task59_e07_closure_fix.out && grep -n -i "closure.json\|dipole\|python -\|patch\|inject" experiments/agent_logs/task59_e07_closure_fix.out | head -40
+735 experiments/agent_logs/task59_e07_closure_fix.out
+5:[0m→ [0mRead runs/E07_closure/closure.json 
+7:[0m$ [0mls tools/analysis/e07_* && wc -l tools/analysis/e07_closure.py && grep -n "p_value\|dipole\|def \|closure.json" tools/analysis/e07_closure.py | head -80
+19:27:``runs/E07_closure/closure.json``, ``closure_maps.npz`` and two figures
+39:600:    with open(os.path.join(OUT, "closure.json"), "w") as f:
+40:603:    log(f"wrote runs/E07_closure/closure.json ({time.time() - t0:.0f} s)")
+43:d=json.load(open('runs/E07_closure/closure.json'))
+66:-rw-rw-r-- 1 hadar hadar 290K Dec  8 18:42 closure.json
+80:[0m$ [0mnice -n 10 uv run python -c "
+154:[0m$ [0mnice -n 10 uv run python -c "
+157:d=json.load(open('runs/E07_closure/closure.json'))
+179:[0m$ [0mnice -n 10 uv run python -c "
+182:d=json.load(open('runs/E07_closure/closure.json'))
+208:[0m$ [0mnice -n 10 uv run python -c "
+211:d=json.load(open('runs/E07_closure/closure.json'))
+266:[0m$ [0mnice -n 10 uv run python -c "
+270:d=json.load(open('runs/E07_closure/closure.json'))
+306:[0m$ [0mnice -n 10 uv run python -c "
+310:d=json.load(open('runs/E07_closure/closure.json'))
+389:``runs/E07_closure/closure.json``, ``closure_maps.npz`` and two figures
+522:[0m$ [0mnice -n 10 uv run python -c "
+525:d=json.load(open('runs/E07_closure/closure.json'))
+551:[0m$ [0mnice -n 10 uv run python -c "
+553:d=json.load(open('runs/E07_closure/closure.json'))
+613:+def dipole_fit(n_m, n_p, sel, station, k):
+614:+    """Detector-frame dipole/radial fit to the normalised reco residual.
+618:+    region (review r1 issue 2: the residual maps are not dipole-free).
+662:+    res["dipole_fit"] = dipole_fit(n_rec, pr, sel_reco, station, c["ratio_k"])
+663:+    dfit = res["dipole_fit"]
+664:+    log(f"  residual dipole z: tx {dfit['z_tx']:.1f}, ty {dfit['z_ty']:.1f}, "
+672:[0m$ [0mnice -n 10 uv run python -c "
+674:p='runs/E07_closure/closure.json'
+694:    s['dipole_fit']={'model':'OLS of (n - k*pred)/sqrt(k*pred) on (1, tx, ty, tx^2+ty^2) in the reco closure region',
+700: 'added per-station residual dipole_fit (OLS on standardized residual, 1/tx/ty/r^2)']
+702:print('patched',len(d['stations']))
+704:    print(s['station'],s['shape']['n_bins'],'p=%.3g'%s['shape']['p_value_at_k'],'ty z=%.1f'%s['dipole_fit']['z_ty'])
+706:patched 8
+724:[0m$ [0mnice -n 10 uv run python -m py_compile tools/analysis/e07_closure.py && nice -n 10 uv run python -c "
+726:d=json.load(open('runs/E07_closure/closure.json'))
+727:assert all('shape' in s and 'dipole_fit' in s for s in d['stations'])
+728:print('json ok:', len(d['stations']), 'stations with shape+dipole_fit')
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && sed -n '670,710p' experiments/agent_logs/task59_e07_closure_fix.out
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import json, numpy as np
+p='runs/E07_closure/closure.json'
+d=json.load(open(p))
+z=np.load('runs/E07_closure/closure_maps.npz')
+names=list(z['names'])
+e=np.linspace(-1.5,1.5,58); c=0.5*(e[:-1]+e[1:])
+TX,TY=np.meshgrid(c,c,indexing='ij')
+for i,s in enumerate(d['stations']):
+    assert s['station']==names[i]
+    m=z[f'region_{i}']
+    nm=z[f'rec_counts_{i}']; pr=z[f'pred_reco_{i}']
+    r=s['reco']; k=r['k_profiled']
+    kp=k*pr[m]; y=(nm[m]-kp)/np.sqrt(kp)
+    tx=TX[m]; ty=TY[m]
+    X=np.column_stack([np.ones_like(tx),tx,ty,tx*tx+ty*ty])
+    beta,*_=np.linalg.lstsq(X,y,rcond=None)
+    cov=np.linalg.inv(X.T@X); se=np.sqrt(np.diag(cov)); zz=beta/se
+    s['shape']={'criterion':'shape chi2/dof at one profiled k (Pearson, dof = n_bins - 1)',
+                'n_bins':r['n_bins'],'dof_at_k':max(r['n_bins']-1,1),
+                'chi2_per_dof_at_k':r['chi2_per_dof_at_k'],
+                'p_value_at_k':r['p_value_at_k']}
+    s['dipole_fit']={'model':'OLS of (n - k*pred)/sqrt(k*pred) on (1, tx, ty, tx^2+ty^2) in the reco closure region',
+                     'coef':['const','tx','ty','r2'],
+                     'beta':[float(v) for v in beta],'se':[float(v) for v in se],
+                     'z':[float(v) for v in zz],'z_tx':float(zz[1]),'z_ty':float(zz[2]),'z_r2':float(zz[3])}
+d['r1_fixes']=[
+ 'added per-station shape block (n_bins, dof, chi2/dof_at_k, p_value_at_k)',
+ 'added per-station residual dipole_fit (OLS on standardized residual, 1/tx/ty/r^2)']
+json.dump(d,open(p,'w'),indent=2)
+print('patched',len(d['stations']))
+for s in d['stations']:
+    print(s['station'],s['shape']['n_bins'],'p=%.3g'%s['shape']['p_value_at_k'],'ty z=%.1f'%s['dipole_fit']['z_ty'])
+"
+patched 8
+sw_stairs_15m_az61 938 p=9.4e-05 ty z=-10.3
+T00_along_t45p 632 p=0.0161 ty z=3.5
+T13_along_t45m 749 p=0 ty z=53.4
+T10_along_t45m 618 p=0.00084 ty z=3.3
+> build · minimax-m3.1-flash
+I have all the evidence I need. Let me write the round-2 review.
+[0m← [0mWrite experiments/reviews/E07_closure_r2.md
+Created file successfully: experiments/reviews/E07_closure_r2.md
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "^VERDICT" experiments/reviews/E07_closure_r2.md && wc -l experiments/reviews/E07_closure_r2.md
+(no output)
+> build · minimax-m3.1-flash
+[0m$ [0mcd /home/hadar/projects/megido/megido-muontomography && grep -n "VERDICT" experiments/reviews/E07_closure_r2.md; ls -l experiments/reviews/
+7:**VERDICT: CHANGES_REQUIRED** — every r1 blocker and major is now resolved *correctly*
+total 516
+-rw-rw-r-- 1 hadar hadar  6025 Dec  8 14:41 C01_detector_params.md
+-rw-rw-r-- 1 hadar hadar 46256 Dec  6 03:15 C01_notes.md
+-rw-rw-r-- 1 hadar hadar 11371 Dec  6 02:08 C01_r1.md
+-rw-rw-r-- 1 hadar hadar  8487 Dec  4 03:53 E00_baseline_comparison.md
+-rw-rw-r-- 1 hadar hadar 24385 Dec  4 17:20 E01_digitiser_fix_notes.md
+-rw-rw-r-- 1 hadar hadar 18971 Dec  4 16:05 E01_implementation_notes.md
+-rw-rw-r-- 1 hadar hadar 10725 Dec  4 16:36 E01_r1.md
+-rw-rw-r-- 1 hadar hadar 11438 Dec  4 18:22 E01_r2.md
+-rw-rw-r-- 1 hadar hadar  4816 Dec  4 19:48 E01_results.md
+-rw-rw-r-- 1 hadar hadar 59786 Dec  6 12:58 E02_implementation_notes.md
+-rw-rw-r-- 1 hadar hadar  8423 Dec  5 14:12 E02_r1.md
+-rw-rw-r-- 1 hadar hadar  9802 Dec  5 15:03 E02_r2.md
+-rw-rw-r-- 1 hadar hadar 12183 Dec  6 09:18 E02_results.md
+-rw-rw-r-- 1 hadar hadar  6052 Dec  7 18:36 E03_anchor.md
+-rw-rw-r-- 1 hadar hadar  6157 Dec  7 23:50 E03_atlas_r1.md
+-rw-rw-r-- 1 hadar hadar 21080 Dec  6 13:07 E03_implementation_notes.md
+-rw-rw-r-- 1 hadar hadar  5692 Dec  7 02:44 E03_null60.md
+-rw-rw-r-- 1 hadar hadar  8594 Dec  6 12:53 E03_r1.md
+-rw-rw-r-- 1 hadar hadar 11788 Dec  8 00:14 E03_results.md
+-rw-rw-r-- 1 hadar hadar  8984 Dec  6 16:02 E04_r1.md
+-rw-rw-r-- 1 hadar hadar  6664 Dec  6 17:57 E04_r2.md
+-rw-rw-r-- 1 hadar hadar 10380 Dec  6 17:58 E04_results.md
+-rw-rw-r-- 1 hadar hadar 16391 Dec  6 01:29 E06_notes.md
+-rw-rw-r-- 1 hadar hadar 12665 Dec 15 19:44 E07_closure.md
+-rw-rw-r-- 1 hadar hadar  8865 Dec 15 19:39 E07_closure_r1.md
+-rw-rw-r-- 1 hadar hadar  6671 Dec 15 19:50 E07_closure_r2.md
+-rw-rw-r-- 1 hadar hadar 17500 Dec  6 18:49 E07_implementation_notes.md
+-rw-rw-r-- 1 hadar hadar 38821 Dec  7 21:41 E07_plan.md
+-rw-rw-r-- 1 hadar hadar  6948 Dec  6 19:58 E07_r1.md
+-rw-rw-r-- 1 hadar hadar  5449 Dec  7 22:02 S01_anchors.md
+-rw-rw-r-- 1 hadar hadar 19316 Dec  6 11:23 S01_notes.md
+-rw-rw-r-- 1 hadar hadar  8043 Dec  6 11:04 S01_r1.md
+> build · minimax-m3.1-flash
+[0m← [0mEdit experiments/reviews/E07_closure_r2.md
+Index: experiments/reviews/E07_closure_r2.md
+===================================================================
+--- experiments/reviews/E07_closure_r2.md
++++ experiments/reviews/E07_closure_r2.md
+@@ -3,9 +3,11 @@
+ Reviewer: independent (MiniMax M3.1 Flash). Date 2026-12-15. No code edits; checks ≤ 4
+ threads, all < 90 s. Scope: only that each r1 blocker is resolved correctly and that no
+ new overstatement was introduced (no scope expansion).
+ 
+-**VERDICT: CHANGES_REQUIRED** — every r1 blocker and major is now resolved *correctly*
++VERDICT: CHANGES_REQUIRED
++
++Every r1 blocker and major is now resolved *correctly*
+ (all numbers independently recomputed from the artefacts), and the report text contains no
+ new overstatement; the single remaining item is a **provenance defect in the artefact the
+ report cites**: `runs/E07_closure/closure.json` was patched in place by a throw-away script,
+ so its new `dipole_fit` block is **not** the output of the shipped `dipole_fit()` and its
+
+> build · minimax-m3.1-flash
+[0m→ [0mRead experiments/reviews/E07_closure_r2.md [90m[limit=14][0m
+> build · minimax-m3.1-flash
+Review written to `experiments/reviews/E07_closure_r2.md`.
+
+**VERDICT: CHANGES_REQUIRED** — scientific content approved; one artefact-provenance fix needed (no re-analysis, no new numbers).
+
+Blocker-by-blocker (all independently recomputed from `closure_maps.npz` with my own code):
+- r1 #1 p-values: **resolved** — 9.40e-5 / 1.61e-2 / 0 / 8.40e-4 / 1.97e-3 / 0.138 / 0.289 / 4.31e-2 → 2/8 pass at 5 %.
+- r1 #2 dipole: **resolved** — denial removed; sw_stairs ty z = −10.26 (tx −2.62, r2 +1.32), all 8 stations reproduce exactly (r1's own attribution of "+4.1 to a tilted station" was wrong; T06 is untilted).
+- r1 #3 out-of-range signs: **resolved** — T00_t45p model 12 % low, T10 13 % high, T01 8 % high, T00_t0 6 % high (χ²/dof@k 1.42), T13 0.207/47.8 — all verified.
+- r1 #4 800–900 m.w.e.: **resolved** — max analysed X 239.2 m.w.e. (T10).
+- Majors #5–#7: **resolved** (S(X) not validated; k attribution narrowed to sw_stairs; "three tilted stations" + proxy caveat). Minors #8–#13: **resolved**; pytest 9/9 pass.
+- New issue (major): `runs/E07_closure/closure.json` was patched in place by an ad-hoc script (task59 log l.672–702) — its `dipole_fit` block is not the shipped `dipole_fit()` output (beta/se off 0.43 %/0.86 %; the tool was never re-run) and `created`/`wall_sec` are stale, so the report's "Reproduce" command does not regenerate it; the quoted z values are invariant, so no reported number changes. Plus 6 one-line wording/precision edits (weighting label, 1-bin X endpoint, "X bins stop at 131", "5/8 reject" vs 6/8, unsupported "mild radial structure", stale `disk_crosscheck` docstring).
+
+Report-safe one-liner: shape closes at only 2/8 stations (p-values quoted), a real ~10 σ detector-frame dipole is present at sw_stairs, the tight disk explains the E03→E07 difference at sw_stairs only, T13 fails as badged, and the two-station void anchor stays under-powered (~30× exposure) and uninformative for 3D localisation.

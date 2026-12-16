@@ -12,7 +12,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt                     # noqa: E402
 from matplotlib.colors import LogNorm                 # noqa: E402
 
-from . import flux as fx                              # noqa: E402
 
 
 def fig_plan(path, raster, entries, positions, rates):
@@ -81,8 +80,6 @@ def fig_opacity(path, picks, entries_by_id, positions, rates, sky_key):
         r = rates[(sid, c)]
         vis = r["in_acceptance"] & (r["rate4_hz"] > 1e-8)
         X = np.ma.masked_where(~vis, sky["opacity_mwe"])
-        th = sky["theta_deg"]
-        ph = sky["phi_deg"]
         im = a.pcolormesh(sky["phi_edges_deg"], sky["theta_edges_deg"], X,
                           cmap="magma_r", shading="flat",
                           norm=LogNorm(vmin=40, vmax=600))

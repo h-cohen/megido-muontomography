@@ -42,7 +42,6 @@ CLI (library functions below are the API):
 
 import argparse
 import json
-import math
 import os
 import sys
 
@@ -269,7 +268,6 @@ def main():
 
     # --- robustness: the transmission ratio with and without the r1 fixes
     rob = {}
-    variants = []
     if args.under_variant or args.sky_variant:
         u2 = (_apply_sample(args.under_variant, edges, args.sample)
               if args.under_variant else und)

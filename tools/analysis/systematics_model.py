@@ -399,7 +399,6 @@ def ray_bundle_matrix(n_bins, u_dirs, origins, t_end, vox, ds=0.5,
     o = np.asarray(origins, float)
     t_end = np.asarray(t_end, float)
     nb, ns, _ = u.shape
-    out = csr_matrix((nb, nvox))
     tmax = float(np.nanmax(t_end))
     t = np.arange(ds * 0.5, tmax + ds, ds)
     rows_all, cols_all = [], []

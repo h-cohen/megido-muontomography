@@ -64,8 +64,7 @@ import e02_stage0 as s0  # noqa: E402
 import void_detection as vd  # noqa: E402
 from surrogate.geometry import Station, load_meshes  # noqa: E402
 from surrogate.kernel import build_kernel, build_msc_kernel  # noqa: E402
-from surrogate.model import (StationOpacities, opac_full_x,  # noqa: E402
-                             predicted_reco_map)
+from surrogate.model import (StationOpacities, predicted_reco_map)
 from surrogate.survival import (SurvivalModel, csda_survival,  # noqa: E402
                                 fit_survival)
 
@@ -811,7 +810,6 @@ def _figures(fit, res, station, X, m_meas, m_pred, theta):
     os.makedirs(FIG, exist_ok=True)
     # 1. S(X) v1 vs v2 with the fitted points
     d1 = np.load(os.path.join(ROOT, E02_TABLE))
-    tab2 = np.load(os.path.join(OUT, "survival_table_v2.npz"))
     xs = np.linspace(58.0, 128.0, 250)
     S1 = SurvivalModel.from_dict(fit["fit_v1"])
     S2 = SurvivalModel.from_dict(fit["fit_v2"])
@@ -822,10 +820,6 @@ def _figures(fit, res, station, X, m_meas, m_pred, theta):
     s1k = (n1 >= 5) & np.isfinite(sr1) & (op1 > 0)
     ax.scatter(op1[s1k], sr1[s1k], s=6, color="0.6", alpha=0.6,
                label="E02 null bins (v1 input)")
-    xr = np.asarray(tab2["opacity_mwe"], float).ravel()
-    sr = np.asarray(tab2["survival_rel_csda"], float).ravel()
-    se = np.asarray(tab2["survival_rel_err"], float).ravel()
-    nt = np.asarray(tab2["n_tracks"], float).ravel()
     tp = fit["tail_points"]
     ax.errorbar([q["x_mwe"] for q in tp], [q["S_rel_csda"] for q in tp],
                 yerr=[q["rel_err"] * q["S_rel_csda"] for q in tp],

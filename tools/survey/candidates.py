@@ -107,7 +107,7 @@ def corridor_centreline(raster, mask, spacing=5.0, prefer_shallow=2.0):
     middle of the passage; the two Dijkstra sweeps pick the two extreme
     corridor cells.  Returns ``(xy (n, 2), tangent (n, 2) unit, arc (n,))``.
     """
-    hx, hy, h = raster["h"], raster["h"], raster["h"]
+    h = raster["h"]
     wdist = wall_distance(raster)
     m = mask & np.isfinite(raster["floor"]) & (raster["floor"] < prefer_shallow)
     idx = -np.ones(m.shape, dtype=np.int64)

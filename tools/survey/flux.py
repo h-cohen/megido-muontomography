@@ -15,7 +15,6 @@ Nothing here is calibrated: rates are Guan-flux generator units until C01
 
 from __future__ import annotations
 
-import json
 import math
 import os
 import sys
@@ -58,7 +57,6 @@ def union_layer_area(tx, ty):
     dx = tx[:, None] * LAYER_Z[None, :]                 # (n, 4)
     dy = ty[:, None] * LAYER_Z[None, :]
     w, h = ACTIVE
-    n = len(tx)
     lo = np.sort(np.concatenate([dx, dx + w], axis=1), axis=1)   # (n, 8)
     width = np.diff(lo, axis=1)                                 # 7 strips
     mid = 0.5 * (lo[:, 1:] + lo[:, :-1])                        # (n, 7)

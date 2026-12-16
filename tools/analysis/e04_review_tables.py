@@ -95,7 +95,7 @@ def main():
         n = os.path.basename(p)[4:-5]
         if "nullz" not in n:
             runs[n] = json.load(open(p))
-    order = int(list(runs.values())[0]["order"])
+    _order = int(list(runs.values())[0]["order"])
     out = []
     ADOPTED = "bp_gp"
     TQ = (30 * DAY, 90 * DAY, YEAR)
@@ -181,7 +181,7 @@ def main():
             cells.append(f"{r['targeted'][f'{YEAR:.6g}'][m]['2']:.1f}")
         z0 = r0["targeted"][f"{YEAR:.6g}"]["b_profile"]["2"] if r0 else float("nan")
         out.append("")
-        out.append(f"Z_A(L=2 m, 1 yr): " + ", ".join(
+        out.append("Z_A(L=2 m, 1 yr): " + ", ".join(
             f"{MLAB[m]} {c}" for m, c in zip(METHODS, cells))
             + f"; none {z0:.1f}")
 

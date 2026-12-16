@@ -1,4 +1,4 @@
-# Experiment map — 2026-12-08
+# Experiment map — 2026-12-16
 
 | ID | Question | Status | Key result | Evidence | Next |
 |---|---|---|---|---|---|
@@ -10,8 +10,8 @@
 | E03 | Off-zenith single-station atlas | VALID (targeted, α ≤ 30°); Q2 provisional | L_min 90 d: 1.19 m (0°), 1.68 (30°), ≥ 2.2 (45°) | `reviews/E03_results.md`, `E03_atlas_r1.md` | — |
 | E04 | Robust (blind) detection with systematics | PROVISIONAL | blind reach only for δ ≤ 1 % or ℓ = 10 m | `reviews/E04_results.md` | multi-station, external constraints |
 | E06 | Tunnel station survey | VALID (geometry) | 142 candidates | `reviews/E06_notes.md` | — |
-| E07 | Multi-station joint detection | G4 DONE (10 runs); analysis running | — | `reviews/E07_plan.md` | task55 closure → Phase C |
-| E08 | 3D reconstruction (cafeteria SIRT/TV) | planned | — | PROGRAM §4 | after E07 |
+| E07 | Multi-station joint detection | closure NOT valid (r2) | shape consistent 2/8 stations; sw_stairs ~10σ dipole; T13 out of S(X); k ≈ 0.63 | `reviews/E07_closure.md`, `E07_closure_r1.md`, `E07_closure_r2.md` | regenerate closure.json → Phase C with per-station shape nuisance |
+| E08 | 3D reconstruction (cafeteria SIRT/TV) | planned | — | PROGRAM §4 | re-choose anchor with rate term; hit smearing |
 | E09 | Deployment optimisation | planned | — | PROGRAM §4 | after E08 |
 
-Stop rules: per spec. Viewer: V6 (`reports/scene_viewer.html`); V7 after E07/E08.
+Stop rules: per spec. Viewer: V6 (`reports/scene_viewer.html`); V7 after E07/E08. Status report: `docs/status/` (ACCEPTED/VALID only).

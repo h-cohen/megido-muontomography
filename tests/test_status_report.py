@@ -71,12 +71,24 @@ def test_build_from_current_artifacts(tmp_path: Path) -> None:
     assert "Definitions" in html
     assert "L_min" in html and "D / D_rock" in html
     assert "zenith angle" in html
+    assert "Fast model" in html
+    for title in (
+        "Void size vs exposure",
+        "Void size vs direction",
+        "Void size vs depth",
+        "Fast model vs Geant4",
+    ):
+        assert title in html
 
     # Artifact values, not defaults.
     assert "0.864" in html  # C01 slope scale (calibration line / open item)
-    assert "1.107" in html  # S01 joint amplitude
+    assert "1.108" in html  # latest joint amplitude (11 terms)
+    assert "0.061" in html  # its uncertainty
+    assert "11 terms" in html
     assert "1.19" in html  # E03 L_min at 90 d, alpha = 0
     assert "α ≤ 30°" in html  # E03 scope is stated
+    assert "which checks the fast model" in html
+    assert "E07" not in _table_ids(html)  # PENDING REVIEW is filtered out
 
     # No provisional content in the figure captions.
     captions = _captions(html).lower()
@@ -95,6 +107,21 @@ def test_build_from_current_artifacts(tmp_path: Path) -> None:
 
     archive = list((out / "archive").glob("status_*.html"))
     assert len(archive) == 1
+
+    # Generation log: one appended line, same summary printed to stdout.
+    log = out / "GENERATION_LOG.md"
+    assert log.exists()
+    entries = [line for line in log.read_text().splitlines()
+               if line.startswith("- ")]
+    assert len(entries) == 1
+    line = entries[0]
+    assert re.search(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", line)
+    assert "commit " in line and "dirty: " in line
+    assert "outputs: " in line and "status_report.html" in line
+    assert "included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID)" in line
+    assert "E07(PENDING REVIEW)" in line
+    assert "pending: none" in line
+    assert line in result.stdout
 
 
 def test_missing_artifacts_render_pending(tmp_path: Path) -> None:
@@ -127,8 +154,96 @@ def test_table_filter_is_config_driven(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     html = (tmp_path / "out" / "status_report.html").read_text()
     ids = _table_ids(html)
-    assert {"C01", "E04", "E07"} <= ids
-    assert not ({"E02", "S01", "E03", "E06"} & ids)
+    assert {"C01", "E04"} <= ids
+    assert not ({"E02", "S01", "E03", "E06", "E07"} & ids)
+
+
+def test_generation_log_appends_one_line_per_build(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    first = _run(out)
+    assert first.returncode == 0, first.stderr
+    second = _run(out)
+    assert second.returncode == 0, second.stderr
+    log = out / "GENERATION_LOG.md"
+    entries = [line for line in log.read_text().splitlines()
+               if line.startswith("- ")]
+    assert len(entries) == 2
+    assert entries[0] in first.stdout
+    assert entries[1] in second.stdout
+
+
+def test_e07_review_gate_both_ways(tmp_path: Path) -> None:
+    config = yaml.safe_load(CONFIG.read_text())
+    review = tmp_path / "E07_closure_r1.md"
+    review.write_text("VERDICT: REJECT\n")
+    for row in config["table"]:
+        if row["id"] == "E07":
+            row["status_from"]["path"] = str(review)
+    gated = tmp_path / "config.yaml"
+    gated.write_text(yaml.safe_dump(config, sort_keys=False))
+
+    closed_out = tmp_path / "closed"
+    result = _run(closed_out, config=gated)
+    assert result.returncode == 0, result.stderr
+    html = (closed_out / "status_report.html").read_text()
+    assert "E07" not in _table_ids(html)
+    assert html.count("<figure>") == 4
+    log = (closed_out / "GENERATION_LOG.md").read_text()
+    assert "E07(PENDING REVIEW)" in log
+
+    review.write_text("VERDICT: APPROVE\n")
+    open_out = tmp_path / "open"
+    result = _run(open_out, config=gated)
+    assert result.returncode == 0, result.stderr
+    html = (open_out / "status_report.html").read_text()
+    assert "E07" in _table_ids(html)
+    assert (
+        "shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant "
+        "at 5/8 (p &lt; 0.05)" in html
+    )
+    assert html.count("<figure>") == 5
+    assert "Station check vs station" in html
+    assert "PENDING" not in html
+    log = (open_out / "GENERATION_LOG.md").read_text()
+    assert "E07(VALID)" in log
+
+
+def test_fig1_has_like_for_like_no_systematics_curve(tmp_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location("build_status_report", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    config = yaml.safe_load(CONFIG.read_text())
+    resolver = module.Resolver(ROOT, config)
+    values = {}
+    for name, source in config["sources"].items():
+        try:
+            values[name] = resolver.resolve(source)
+        except module.Pending:
+            pass
+    figure_spec = config["figures"]["size"]
+
+    captured = []
+    original_save = module._save
+    module._save = lambda fig, _out: captured.append(fig)
+    try:
+        metrics = module.fig_size(
+            resolver, figure_spec, tmp_path / "fig1.png", values
+        )
+    finally:
+        module._save = original_save
+    try:
+        labels = [line.get_label() for line in captured[0].axes[0].get_lines()]
+    finally:
+        module.plt.close(captured[0])
+
+    assert "fast model, perfect rock" in labels
+    assert "Geant4, perfect rock" in labels
+    assert metrics["fig1_nosys_d_frac"] == pytest.approx(0.4787, abs=1e-3)
+    assert "not 0.50" in metrics["fig1_nosys_note"]
+    ratios = metrics["fig1_nosys_ratios"]
+    assert ratios and max(abs(ratio - 1.0) for ratio in ratios) < 0.5
 
 
 def test_e03_figure_rows_are_viewer_safe_and_validated() -> None:

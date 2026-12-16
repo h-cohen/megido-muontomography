@@ -382,7 +382,6 @@ def main():
     stack = (args.planes - 1) * args.spacing / 2 + args.plane_thick / 2
     r_env = np.sqrt(2 * (args.plane_size / 2) ** 2 + stack ** 2)
     cav = r_env + 0.25
-    depth = zsurf - zdet
     # the cavity cube must sit inside the rock everywhere
     k = int(np.ceil(cav / cell)) + 1
     jc = n

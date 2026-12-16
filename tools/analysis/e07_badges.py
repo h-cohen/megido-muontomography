@@ -77,7 +77,6 @@ def station_geometry(sid):
 
 
 def badge_station(sid, window, surv, valid):
-    from survey import flux as fx
     from survey import opacity as opx
     from survey.mesh import Mesh, read_cfg, read_tmesh, resolve_path
 

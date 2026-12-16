@@ -436,7 +436,6 @@ def fit_map_slope(nd, tx, ty, w, edges, cos_t, phi, azorder=0, mc="bb",
     used = np.ones(nd.shape, bool) if used is None else np.asarray(used, bool)
     free_s = [nm for nm, v in (("sx", fixed_sx), ("sy", fixed_sy)) if v is None]
     nd_u = nd[used].ravel()
-    cs_u, ph_u = cos_t[used].ravel(), phi[used].ravel()
 
     def unpack(p):
         logk, i = p[0], 1

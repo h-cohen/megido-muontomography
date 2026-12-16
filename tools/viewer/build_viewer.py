@@ -381,7 +381,7 @@ def los_table_attrs(v: np.ndarray, pl: dict) -> tuple[np.ndarray, np.ndarray]:
     flag is 0 = table, 1 = below the horizon (no table), 2 = ray leaves the crop.
     """
     th_tab, ph_tab = pl["theta"], pl["phi"]
-    L, op, tr = pl["L"], pl["opacity_mwe"], pl["truncated"]
+    _L, op, tr = pl["L"], pl["opacity_mwe"], pl["truncated"]
     x, y, z = v[:, 0], v[:, 1], v[:, 2]
     r = np.sqrt(x * x + y * y + z * z)
     ok = r > 1e-9
@@ -504,7 +504,6 @@ def main() -> int:
                     float(cfg["det_origin_offset_y"]),
                     float(cfg["det_origin_offset_z"])])
     layer_z = np.array([float(cfg[f"det_layer_z_{k}"]) for k in range(4)])
-    bar_w, bar_h = float(cfg["det_bar_width"]), float(cfg["det_bar_height"])
 
     print("reading meshes ...")
     tv, tt = read_tmesh(GEOM / "terrain.tmesh")
@@ -565,7 +564,6 @@ def main() -> int:
         b0, b1 = cs[min(cs)], cs[max(cs)]
         az_stack.append(_az(b1[0] - b0[0], b1[1] - b0[1]))
     az_stack = float(np.mean(az_stack))
-    az_from_bars = az_long
     az_dev = max(abs((a - az_deg + 180) % 360 - 180) for a in (az_long, az_stack))
 
     # ---------------------------------------------------------- envelope

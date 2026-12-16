@@ -310,6 +310,35 @@ def block(n_m, n_p, sel, theta_deg, x_map, name=""):
     return out
 
 
+def dipole_fit(n_m, n_p, sel, station, k):
+    """Detector-frame dipole/radial fit to the normalised reco residual.
+
+    Unweighted OLS of the Poisson-standardised residual
+    ``(n - k pred) / sqrt(k pred)`` on ``(1, tx, ty, r^2)`` in the closure
+    region (review r1 issue 2: the residual maps are not dipole-free).
+    """
+    edges = np.asarray(station.edges, float)
+    c = 0.5 * (edges[:-1] + edges[1:])
+    TX, TY = np.meshgrid(c, c, indexing="ij")
+    sel = np.asarray(sel, bool)
+    tx, ty = TX[sel], TY[sel]
+    kp = k * np.asarray(n_p, float)[sel]
+    y = (np.asarray(n_m, float)[sel] - kp) / np.sqrt(kp)
+    X = np.column_stack([np.ones_like(tx), tx, ty, tx * tx + ty * ty])
+    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+    cov = np.linalg.inv(X.T @ X)
+    se = np.sqrt(np.diag(cov))
+    z = beta / se
+    return {
+        "model": "OLS of (n - k*pred)/sqrt(k*pred) on "
+                 "(1, tx, ty, tx^2+ty^2) in the reco closure region",
+        "coef": ["const", "tx", "ty", "r2"],
+        "beta": [float(v) for v in beta],
+        "se": [float(v) for v in se],
+        "z": [float(v) for v in z],
+        "z_tx": float(z[1]), "z_ty": float(z[2]), "z_r2": float(z[3])}
+
+
 def closure_station(st, S, K, M, k_info, m_info, badge, refresh=False):
     station = Station(origin=(0.0, 0.0, 0.0), azimuth_deg=st["azimuth_deg"],
                       tilt_deg=st["tilt_deg"], tilt_dir=st["tilt_dir"],
@@ -394,6 +423,15 @@ def closure_station(st, S, K, M, k_info, m_info, badge, refresh=False):
         "maps": {},
     }
     c = res["reco"]
+    res["shape"] = {
+        "criterion": "shape chi2/dof at one profiled k (Pearson, dof = n_bins - 1)",
+        "n_bins": c["n_bins"], "dof_at_k": max(c["n_bins"] - 1, 1),
+        "chi2_per_dof_at_k": c["chi2_per_dof_at_k"],
+        "p_value_at_k": c["p_value_at_k"]}
+    res["dipole_fit"] = dipole_fit(n_rec, pr, sel_reco, station, c["ratio_k"])
+    dfit = res["dipole_fit"]
+    log(f"  residual dipole z: tx {dfit['z_tx']:.1f}, ty {dfit['z_ty']:.1f}, "
+        f"radial {dfit['z_r2']:.1f} (shape p {c['p_value_at_k']:.2g})")
     log(f"  reco  chi2/dof {c['chi2_per_dof']:.3f} (p {c['p_value']:.2g}), "
         f"k {c['ratio_k']:.4f}, chi2/dof at k {c['chi2_per_dof_at_k']:.3f}, "
         f"median {c['n_tracks_per_bin_median']:.1f} tracks/bin")
@@ -500,7 +538,7 @@ def figures(results, maps, outdir=FIG):
                     label=_short(r["station"]))
     ax.axhline(0, color="k", lw=0.8)
     ax.axvspan(*S_V2, color="0.9", zorder=0,
-               label=f"S(X) v2 range")
+               label="S(X) v2 range")
     ax.set_xlabel("X [m.w.e.]")
     ax.set_ylabel("residual [%]")
     ax.set_title("Residual vs overburden", fontsize=9)

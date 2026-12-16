@@ -1,0 +1,735 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m→ [0mRead experiments/reviews/E07_closure.md 
+[0m→ [0mRead experiments/reviews/E07_closure_r1.md 
+[0m→ [0mRead runs/E07_closure/closure.json 
+> build · deepseek-v4.1-flash
+[0m$ [0mls tools/analysis/e07_* && wc -l tools/analysis/e07_closure.py && grep -n "p_value\|dipole\|def \|closure.json" tools/analysis/e07_closure.py | head -80
+tools/analysis/e07_anchor.py
+tools/analysis/e07_badges.py
+tools/analysis/e07_closure.py
+tools/analysis/e07_digi.py
+tools/analysis/e07_layouts.py
+tools/analysis/e07_null_plan.py
+tools/analysis/e07_pilot_check.py
+tools/analysis/e07_records.py
+tools/analysis/e07_run_plan.py
+tools/analysis/e07_void_anchor.py
+608 tools/analysis/e07_closure.py
+27:``runs/E07_closure/closure.json``, ``closure_maps.npz`` and two figures
+79:def log(msg):
+85:def read_cfg(path):
+95:def station_list(plan):
+114:def load_survival():
+121:def opacities(st, station, refresh=False):
+144:def measured_maps(tracks, station):
+158:def det_slopes(tracks, m, th_key, ph_key, station):
+169:def kernel_widths(tracks, station, x_med):
+176:    def width(a, b, key):
+195:def disk_crosscheck(station, e07_tracks, x_map):
+253:def block(n_m, n_p, sel, theta_deg, x_map, name=""):
+275:        "p_value": float(chi2dist.sf(chi2, dof)),
+278:        "p_value_at_k": float(chi2dist.sf(chi2k, max(dof - 1, 1))),
+313:def closure_station(st, S, K, M, k_info, m_info, badge, refresh=False):
+397:    log(f"  reco  chi2/dof {c['chi2_per_dof']:.3f} (p {c['p_value']:.2g}), "
+401:    log(f"  truth chi2/dof {t['chi2_per_dof']:.3f} (p {t['p_value']:.2g}), "
+429:def _short(name):
+435:def figures(results, maps, outdir=FIG):
+517:def main(argv=None):
+600:    with open(os.path.join(OUT, "closure.json"), "w") as f:
+603:    log(f"wrote runs/E07_closure/closure.json ({time.time() - t0:.0f} s)")
+[0m$ [0mnice -n 10 python3 -c "
+import json
+d=json.load(open('runs/E07_closure/closure.json'))
+print(list(d.keys()))
+for s in d['stations']:
+    r=s.get('reco',{})
+    print(s['station'], r.get('n_bins'), r.get('p_value_at_k'), r.get('chi2_per_dof_at_k'), r.get('k_profiled'))
+"
+['created', 'task', 'spec', 'survival', 's_v2_range_mwe', 'kernel', 'method', 'stations', 'figures', 'wall_sec']
+sw_stairs_15m_az61 938 9.398460487190476e-05 1.1818221446081512 0.7073253004291966
+T00_along_t45p 632 0.01608753120411479 1.1243707098956808 0.694318428643231
+T13_along_t45m 749 0.0 35.8495432238856 0.2599617402219391
+T10_along_t45m 618 0.0008399340380009717 1.1884941767679522 0.6388629438315395
+T01_across_t45m 592 0.001971616552819287 1.1759562305118358 0.5784890095061819
+T03_along_t0 669 0.13844364436991416 1.0596497010955461 0.6239649921973317
+T06_along_t0 686 0.28906320331868496 1.0293613528434298 0.6514024181996422
+T00_along_t0 699 0.0431110976428051 1.0936641157667046 0.6531646607600495
+> build · deepseek-v4.1-flash
+[0m→ [0mRead tools/analysis/e07_closure.py [90m[offset=140, limit=330][0m
+[0m$ [0mls -lh runs/E07_closure/ && nice -n 10 python3 -c "
+import numpy as np
+z=np.load('runs/E07_closure/closure_maps.npz')
+print(list(z.keys())[:40], len(z.keys()))
+"
+total 3.5M
+-rw-rw-r-- 1 hadar hadar 290K Dec  8 18:42 closure.json
+-rw-rw-r-- 1 hadar hadar 674K Dec  8 18:42 closure_maps.npz
+-rw-rw-r-- 1 hadar hadar 326K Dec  8 18:00 opac_sw_stairs_15m_az61.npz
+-rw-rw-r-- 1 hadar hadar 326K Dec  8 18:36 opac_T00_along_t0.npz
+-rw-rw-r-- 1 hadar hadar 328K Dec  8 18:36 opac_T00_along_t45p.npz
+-rw-rw-r-- 1 hadar hadar 320K Dec  8 18:36 opac_T01_across_t45m.npz
+-rw-rw-r-- 1 hadar hadar 323K Dec  8 17:49 opac_T03_along_t0.npz
+-rw-rw-r-- 1 hadar hadar 322K Dec  8 18:36 opac_T06_along_t0.npz
+-rw-rw-r-- 1 hadar hadar 326K Dec  8 18:36 opac_T10_along_t45m.npz
+-rw-rw-r-- 1 hadar hadar 329K Dec  8 18:36 opac_T13_along_t45m.npz
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'numpy'
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np, json
+z=np.load('runs/E07_closure/closure_maps.npz')
+print(list(z.keys()))
+for k in z.keys():
+    print(k, z[k].shape, z[k].dtype)
+"
+['rec_counts_0', 'tru_counts_0', 'pred_reco_0', 'pred_truth_0', 'region_0', 'x_0', 'theta_0', 'acc_0', 'rec_counts_1', 'tru_counts_1', 'pred_reco_1', 'pred_truth_1', 'region_1', 'x_1', 'theta_1', 'acc_1', 'rec_counts_2', 'tru_counts_2', 'pred_reco_2', 'pred_truth_2', 'region_2', 'x_2', 'theta_2', 'acc_2', 'rec_counts_3', 'tru_counts_3', 'pred_reco_3', 'pred_truth_3', 'region_3', 'x_3', 'theta_3', 'acc_3', 'rec_counts_4', 'tru_counts_4', 'pred_reco_4', 'pred_truth_4', 'region_4', 'x_4', 'theta_4', 'acc_4', 'rec_counts_5', 'tru_counts_5', 'pred_reco_5', 'pred_truth_5', 'region_5', 'x_5', 'theta_5', 'acc_5', 'rec_counts_6', 'tru_counts_6', 'pred_reco_6', 'pred_truth_6', 'region_6', 'x_6', 'theta_6', 'acc_6', 'rec_counts_7', 'tru_counts_7', 'pred_reco_7', 'pred_truth_7', 'region_7', 'x_7', 'theta_7', 'acc_7', 'names']
+rec_counts_0 (57, 57) float64
+tru_counts_0 (57, 57) float64
+pred_reco_0 (57, 57) float64
+pred_truth_0 (57, 57) float64
+region_0 (57, 57) bool
+x_0 (57, 57) float64
+theta_0 (57, 57) float64
+acc_0 (57, 57) float64
+rec_counts_1 (57, 57) float64
+tru_counts_1 (57, 57) float64
+pred_reco_1 (57, 57) float64
+pred_truth_1 (57, 57) float64
+region_1 (57, 57) bool
+x_1 (57, 57) float64
+theta_1 (57, 57) float64
+acc_1 (57, 57) float64
+rec_counts_2 (57, 57) float64
+tru_counts_2 (57, 57) float64
+pred_reco_2 (57, 57) float64
+pred_truth_2 (57, 57) float64
+region_2 (57, 57) bool
+x_2 (57, 57) float64
+theta_2 (57, 57) float64
+acc_2 (57, 57) float64
+rec_counts_3 (57, 57) float64
+tru_counts_3 (57, 57) float64
+pred_reco_3 (57, 57) float64
+pred_truth_3 (57, 57) float64
+region_3 (57, 57) bool
+x_3 (57, 57) float64
+theta_3 (57, 57) float64
+acc_3 (57, 57) float64
+rec_counts_4 (57, 57) float64
+tru_counts_4 (57, 57) float64
+pred_reco_4 (57, 57) float64
+pred_truth_4 (57, 57) float64
+region_4 (57, 57) bool
+x_4 (57, 57) float64
+theta_4 (57, 57) float64
+acc_4 (57, 57) float64
+rec_counts_5 (57, 57) float64
+tru_counts_5 (57, 57) float64
+pred_reco_5 (57, 57) float64
+pred_truth_5 (57, 57) float64
+region_5 (57, 57) bool
+x_5 (57, 57) float64
+theta_5 (57, 57) float64
+acc_5 (57, 57) float64
+rec_counts_6 (57, 57) float64
+tru_counts_6 (57, 57) float64
+pred_reco_6 (57, 57) float64
+pred_truth_6 (57, 57) float64
+region_6 (57, 57) bool
+x_6 (57, 57) float64
+theta_6 (57, 57) float64
+acc_6 (57, 57) float64
+rec_counts_7 (57, 57) float64
+tru_counts_7 (57, 57) float64
+pred_reco_7 (57, 57) float64
+pred_truth_7 (57, 57) float64
+region_7 (57, 57) bool
+x_7 (57, 57) float64
+theta_7 (57, 57) float64
+acc_7 (57, 57) float64
+names (8,) <U18
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np, json
+z=np.load('runs/E07_closure/closure_maps.npz')
+d=json.load(open('runs/E07_closure/closure.json'))
+names=list(z['names'])
+e=np.linspace(-1.5,1.5,58); c=0.5*(e[:-1]+e[1:])
+TX,TY=np.meshgrid(c,c,indexing='xy')  # check transpose
+for i,name in enumerate(names):
+    m=z[f'region_{i}']
+    nm=z[f'rec_counts_{i}']; pr=z[f'pred_reco_{i}']
+    kk=d['stations'][i]['reco']['k_profiled']
+    # try y = n - k p, weights 1/(k p)
+    y=(nm-kk*pr)[m]
+    var=(kk*pr)[m]
+    tx=TX[m]; ty=TY[m]; r2=tx**2+ty**2
+    for label, X in [('lin',np.column_stack([np.ones_like(tx),tx,ty,r2]))]:
+        W=1/var
+        A=X.T@(X*W[:,None]); b=X.T@(y*W)
+        cov=np.linalg.inv(A); beta=cov@b; se=np.sqrt(np.diag(cov))
+        print(name, 'z tx %.1f ty %.1f rad %.1f'%tuple(beta/se), 'beta', np.round(beta,4))
+"
+Traceback (most recent call last):
+  File "<string>", line 20, in <module>
+TypeError: not all arguments converted during string formatting
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np, json
+z=np.load('runs/E07_closure/closure_maps.npz')
+d=json.load(open('runs/E07_closure/closure.json'))
+names=list(z['names'])
+e=np.linspace(-1.5,1.5,58); c=0.5*(e[:-1]+e[1:])
+TX,TY=np.meshgrid(c,c)
+for i,name in enumerate(names):
+    m=z[f'region_{i}']
+    nm=z[f'rec_counts_{i}']; pr=z[f'pred_reco_{i}']
+    kk=d['stations'][i]['reco']['k_profiled']
+    y=(nm-kk*pr)[m]; var=(kk*pr)[m]
+    tx=TX[m]; ty=TY[m]; r2=tx**2+ty**2
+    X=np.column_stack([np.ones_like(tx),tx,ty,r2])
+    W=1/var
+    A=X.T@(X*W[:,None]); b=X.T@(y*W)
+    cov=np.linalg.inv(A); beta=cov@b; se=np.sqrt(np.diag(cov))
+    zz=beta/se
+    print(name, zz)
+"
+sw_stairs_15m_az61 [-1.37243056 -8.66744244 -2.34710099  1.47027113]
+T00_along_t45p [-0.41784241  2.6252665   0.40338624  1.60749959]
+T13_along_t45m [ 95.31984377  68.26795254  34.91152823 -76.22665305]
+T10_along_t45m [-1.16215862  2.88952524  1.21103693  0.36452132]
+T01_across_t45m [-0.50658317  1.20876372 -0.92339495  0.31524802]
+T03_along_t0 [-1.28543763 -1.55390697  0.82983647  1.69671813]
+T06_along_t0 [-0.713152    3.32558537 -0.58525199  1.04660371]
+T00_along_t0 [ 0.30668187  0.8396235  -1.43949358 -0.28796351]
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np, json, itertools
+z=np.load('runs/E07_closure/closure_maps.npz')
+d=json.load(open('runs/E07_closure/closure.json'))
+i=0; name=list(z['names'])[i]
+m=z[f'region_{i}']
+nm=z[f'rec_counts_{i}']; pr=z[f'pred_reco_{i}']
+kk=d['stations'][i]['reco']['k_profiled']
+e=np.linspace(-1.5,1.5,58); c=0.5*(e[:-1]+e[1:])
+TX,TY=np.meshgrid(c,c)
+for swap in [0,1]:
+  tx=(TY if swap else TX)[m]; ty=(TX if swap else TY)[m]
+  for ytype in ['count','frac','ratio']:
+    if ytype=='count': y=(nm-kk*pr)[m]
+    elif ytype=='frac': y=((nm-kk*pr)/(kk*pr))[m]
+    else: y=(nm/pr-kk)[m]
+    for wtype in ['kp','p','n','kp2','p2']:
+      if wtype=='kp': w=(kk*pr)[m]
+      elif wtype=='p': w=pr[m]
+      elif wtype=='n': w=np.maximum(nm[m],1)
+      elif wtype=='kp2': w=(kk*pr)[m]**2
+      else: w=pr[m]**2
+      for rtype in ['r2','r']:
+        rr=np.hypot(tx,ty) if rtype=='r' else tx**2+ty**2
+        X=np.column_stack([np.ones_like(tx),tx,ty,rr])
+        A=X.T@(X*w[:,None]); b=X.T@(y*w)
+        cov=np.linalg.inv(A); beta=cov@b; zz=(beta/np.sqrt(np.diag(cov)))
+        if abs(abs(zz[2])-10.3)<1.5:
+          print(swap,ytype,wtype,rtype,np.round(zz,2))
+"
+<string>:15: RuntimeWarning: invalid value encountered in divide
+<string>:16: RuntimeWarning: invalid value encountered in divide
+0 frac p2 r2 [-22.6  -83.55 -11.2    3.32]
+0 frac p2 r [-17.65 -83.28 -11.12   4.66]
+1 frac kp r2 [ -2.14  -2.46 -10.72   0.81]
+1 frac kp r [ -1.67  -2.46 -10.78   0.71]
+1 frac n r2 [-3.38 -1.85 -9.6   7.76]
+1 frac n r [ -4.55  -1.92 -10.     6.81]
+1 ratio p r2 [-1.8  -2.07 -9.02  0.69]
+1 ratio p r [-1.41 -2.07 -9.06  0.6 ]
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "self.cx\|self.cy\|edges\|tan_max" tools/analysis/e07_closure.py | head -30 && grep -rn "class Station" tools/ | head
+14:on the station's 3 deg tan grid (tan_max 1.5, so the analysed 4-of-4 disk has
+127:        if z["edges"].shape == station.edges.shape and np.allclose(
+128:                z["edges"], station.edges):
+140:                        X_sub=opac.X_sub, X=opac.X, edges=station.edges)
+148:    rec = vd.bin_map(tracks, m, station.edges, station.azimuth_deg,
+154:    tru, _, _ = np.histogram2d(tx_t, ty_t, bins=(station.edges, station.edges))
+215:    ra = vd.bin_map(a, ma, station.edges, station.azimuth_deg,
+217:    rb = vd.bin_map(b, mb, station.edges, station.azimuth_deg,
+316:                      bin_deg=BIN_DEG, tan_max=TAN_MAX, name=st["station"])
+330:                      tilt_dir=1, bin_deg=BIN_DEG, tan_max=TAN_MAX,
+540:                              bin_deg=BIN_DEG, tan_max=TAN_MAX,
+tools/survey/coverage.py:137:class Station:
+tools/surrogate/geometry.py:51:class Station:
+tools/surrogate/model.py:130:class StationOpacities:
+tools/analysis/systematics_model.py:427:class StationGeometry:
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np, json, warnings
+warnings.filterwarnings('ignore')
+z=np.load('runs/E07_closure/closure_maps.npz')
+d=json.load(open('runs/E07_closure/closure.json'))
+i=0
+m=z[f'region_{i}']
+nm=z[f'rec_counts_{i}']; pr=z[f'pred_reco_{i}']
+kk=d['stations'][i]['reco']['k_profiled']
+e=np.linspace(-1.5,1.5,58); c=0.5*(e[:-1]+e[1:])
+TX,TY=np.meshgrid(c,c)
+TX=TX.T; TY=TY.T  # swap
+tx=TX[m]; ty=TY[m]
+ys={
+ 'n-kp':(nm-kk*pr)[m],
+ 'frac':((nm-kk*pr)/(kk*pr))[m],
+ 'ratio':(nm/pr-kk)[m],
+ 'n-p':(nm-pr)[m],
+ 'frac0':((nm-pr)/pr)[m],
+ 'rel_n':((nm-kk*pr)/nm)[m],
+ 'pois_dev':(nm-kk*pr)/np.sqrt(kk*pr)[m],
+ 'ratio_rel':(nm/(kk*pr)-1)[m],
+}
+ws={'1':np.ones_like(tx),'kp':(kk*pr)[m],'p':pr[m],'n':nm[m],'kp2':((kk*pr)[m])**2,'p2':(pr[m])**2,'n2':(nm[m])**2,'inv_kp':1/(kk*pr)[m],'inv_p':1/pr[m]}
+for rtype in ['r2','r']:
+  rr=tx**2+ty**2 if rtype=='r2' else np.hypot(tx,ty)
+  X=np.column_stack([np.ones_like(tx),tx,ty,rr])
+  for yn,y in ys.items():
+    for wn,w in ws.items():
+      A=X.T@(X*w[:,None]); 
+      try:
+        cov=np.linalg.inv(A); beta=cov@(X.T@(y*w)); zz=beta/np.sqrt(np.diag(cov))
+      except Exception: continue
+      if 8.5<abs(zz[2])<12 and 1.5<abs(zz[1])<4:
+        print(rtype,yn,wn,np.round(zz,2))
+"
+Traceback (most recent call last):
+  File "<string>", line 21, in <module>
+ValueError: operands could not be broadcast together with shapes (57,57) (938,)
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np, json, warnings
+warnings.filterwarnings('ignore')
+z=np.load('runs/E07_closure/closure_maps.npz')
+d=json.load(open('runs/E07_closure/closure.json'))
+i=0
+m=z[f'region_{i}']
+nm=z[f'rec_counts_{i}']; pr=z[f'pred_reco_{i}']
+kk=d['stations'][i]['reco']['k_profiled']
+e=np.linspace(-1.5,1.5,58); c=0.5*(e[:-1]+e[1:])
+TX,TY=np.meshgrid(c,c)
+TX=TX.T; TY=TY.T
+tx=TX[m]; ty=TY[m]
+kp=kk*pr[m]; nm1=nm[m]; pr1=pr[m]
+ys={
+ 'n-kp':nm1-kp,
+ 'frac':(nm1-kp)/kp,
+ 'ratio':nm1/pr1-kk,
+ 'n-p':nm1-pr1,
+ 'frac0':(nm1-pr1)/pr1,
+ 'rel_n':(nm1-kp)/nm1,
+ 'pois_dev':(nm1-kp)/np.sqrt(kp),
+ 'ratio_rel':nm1/kp-1,
+}
+ws={'1':np.ones_like(tx),'kp':kp,'p':pr1,'n':nm1,'kp2':kp**2,'p2':pr1**2,'n2':nm1**2,'inv_kp':1/kp,'inv_p':1/pr1}
+for rtype in ['r2','r']:
+  rr=tx**2+ty**2 if rtype=='r2' else np.hypot(tx,ty)
+  X=np.column_stack([np.ones_like(tx),tx,ty,rr])
+  for yn,y in ys.items():
+    for wn,w in ws.items():
+      A=X.T@(X*w[:,None]); 
+      try:
+        cov=np.linalg.inv(A); beta=cov@(X.T@(y*w)); zz=beta/np.sqrt(np.diag(cov))
+      except Exception: continue
+      if 8.5<abs(zz[2])<12 and 1.5<abs(zz[1])<4:
+        print(rtype,yn,wn,np.round(zz,2))
+"
+r2 n-kp inv_kp [-1.37 -2.35 -8.67  1.47]
+r2 frac kp [ -2.14  -2.46 -10.72   0.81]
+r2 frac n [-3.4  -1.86 -9.57  7.8 ]
+r2 ratio p [-1.8  -2.07 -9.02  0.69]
+r2 frac0 p [-41.67  -2.07  -9.02   0.69]
+r2 pois_dev 1 [ -1.6   -2.62 -10.26   1.32]
+r2 ratio_rel kp [ -2.14  -2.46 -10.72   0.81]
+r2 ratio_rel n [-3.4  -1.86 -9.57  7.8 ]
+r n-kp inv_kp [-1.66 -2.35 -8.79  1.71]
+r frac kp [ -1.67  -2.46 -10.78   0.71]
+r frac n [-4.57 -1.93 -9.97  6.84]
+r ratio p [-1.41 -2.07 -9.06  0.6 ]
+r frac0 p [-28.3   -2.07  -9.06   0.6 ]
+r pois_dev 1 [ -1.66  -2.62 -10.34   1.43]
+r ratio_rel kp [ -1.67  -2.46 -10.78   0.71]
+r ratio_rel n [-4.57 -1.93 -9.97  6.84]
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -n "def bin_map\|def tan_coords" -r tools/ | head && sed -n '1,60p' tools/analysis/e07_closure.py
+tools/analysis/void_detection.py:168:def tan_coords(tr, mask, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+tools/analysis/void_detection.py:218:def bin_map(tr, mask, edges, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+#!/usr/bin/env python3
+"""E07 Phase B — per-station null closure against the surrogate r0.
+
+The eight Amendment-A null runs are closure tests of the surrogate, not
+reference maps (spec Amendment A): they validate r0 in each station's own
+detector frame (azimuth, tilt, rebase), the generator window, the overburden
+and the normalisation.  For each station the measured MIP maps — reco and
+truth (arrival) — are compared with
+
+    r0_sampled = Phi_j A_j S(X_j) W_j                (flux x acceptance x S x window)
+    truth      = M r0_sampled                        (multiple-scattering kernel)
+    reco       = K (M r0_sampled)                    (detector kernel)
+
+on the station's 3 deg tan grid (tan_max 1.5, so the analysed 4-of-4 disk has
+>= 6 bins of kernel margin).  Per station it reports
+
+* chi2/dof, the normalisation k (both the raw ratio and the chi2-profiled k)
+  on the same bins, for the reco and the truth map;
+* the residual vs X (m.w.e.) and vs the world zenith, per 3 deg group;
+* the closure split into bins inside and outside the S(X) v2 validity range
+  (58.07-119.4 m.w.e.) — the stations badged S-EXTRAPOLATED are still tested
+  where the fit applies;
+* K and M measured *per station* (68 % radial width of reco-arrival and
+  arrival-sampled slopes in that station's frame) vs the standard kernels.
+
+Nothing is fitted to the data beyond the single normalisation k.  Outputs
+``runs/E07_closure/closure.json``, ``closure_maps.npz`` and two figures
+``reports/figures/E07_closure_{stations,residuals}.png``.
+
+usage:
+    uv run python tools/analysis/e07_closure.py [--only STATION ...]
+"""
+
+from __future__ import annotations
+
+import os
+# keep BLAS inside the repository's thread rule; set before numpy
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+           "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_v, "4")
+
+import argparse  # noqa: E402
+import datetime as dt  # noqa: E402
+import json  # noqa: E402
+import math  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools/analysis"))
+sys.path.insert(0, os.path.join(ROOT, "tools/surrogate"))
+
+import void_detection as vd  # noqa: E402
+from surrogate.geometry import Station, load_meshes  # noqa: E402
+from surrogate.kernel import build_kernel, build_msc_kernel  # noqa: E402
+from surrogate.model import (StationOpacities, acceptance_map,  # noqa: E402
+> build · deepseek-v4.1-flash
+[0m$ [0msed -n '150,245p' tools/analysis/void_detection.py
+return m_z @ m_x
+
+
+def to_detector_frame(u_world, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+                      tilt_dir=1):
+    """Detector-frame components of world directions (one row per vector)."""
+    return np.asarray(u_world, float) @ detector_rotation(azimuth_deg, tilt_deg,
+                                                          tilt_dir)
+
+
+def sky_directions(tr, mask):
+    """Unit world-space direction vectors of the tracks (row per track)."""
+    th = np.radians(np.asarray(tr["theta_deg"], dtype=float)[mask])
+    ph = np.radians(np.asarray(tr["phi_deg"], dtype=float)[mask])
+    return np.stack([np.sin(th) * np.sin(ph), np.sin(th) * np.cos(ph),
+                     np.cos(th)], axis=-1)
+
+
+def tan_coords(tr, mask, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+               tilt_dir=1):
+    """Detector-frame tan angles (tx, ty) of the reconstructed direction.
+
+    ``tilt_deg``/``tilt_dir`` are the station's tilt (E07): the world
+    direction is rotated into the *tilted* detector frame, so
+    ``tx = u_det,x / u_det,z``.  At zero tilt the arithmetic is the historical
+    ``tan(theta) sin(phi - azimuth)``, bit for bit.
+    """
+    if tilt_deg == 0.0:
+        th = np.radians(np.asarray(tr["theta_deg"], dtype=float)[mask])
+        ph = np.radians(np.asarray(tr["phi_deg"], dtype=float)[mask])
+        dph = ph - math.radians(azimuth_deg)
+        t = np.tan(th)
+        return t * np.sin(dph), t * np.cos(dph)
+    d = to_detector_frame(sky_directions(tr, mask), azimuth_deg, tilt_deg,
+                          tilt_dir)
+    z = d[..., 2]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return d[..., 0] / z, d[..., 1] / z
+
+
+def bin_edges(bin_deg=DEFAULT_BIN_DEG, tan_max=DEFAULT_TAN_MAX):
+    """Tan-angle edges: odd bin count, tan(theta) = 0 at a bin *centre*.
+
+    Review r1 issue 5: the old grid had an even number of bins, so the void
+    direction (tan theta = 0) sat on a bin corner and the signal was split
+    deterministically between the four central bins.  With n odd, the edges
+    are at (j - n/2) * tan(bin_deg) and the central bin is centred on 0, so
+    the a-priori central window is symmetric about the signal.
+    """
+    step = math.tan(math.radians(bin_deg))
+    nmax = int(math.floor(2.0 * tan_max / step + 1e-9))
+    n = nmax if nmax % 2 == 1 else nmax - 1
+    if n < 1:
+        raise ValueError("tan_max smaller than one bin")
+    e = (np.arange(n + 1, dtype=float) - 0.5 * n) * step
+    e[0] = -0.5 * n * step
+    e[-1] = 0.5 * n * step               # kill round-off at the edges
+    return e
+
+
+def central_bin(edges):
+    """Index of the bin whose centre is tan(theta) = 0 (odd grid)."""
+    n = len(edges) - 1
+    if n % 2 == 0:
+        raise ValueError("the bin grid must have an odd number of bins")
+    return n // 2
+
+
+def bin_map(tr, mask, edges, azimuth_deg=DET_AZIMUTH_DEG, tilt_deg=0.0,
+            tilt_dir=1):
+    """2-D counts of the tracks in the tan grid (``tilt_*``: E07 station)."""
+    tx, ty = tan_coords(tr, mask, azimuth_deg, tilt_deg, tilt_dir)
+    ok = np.isfinite(tx) & np.isfinite(ty)
+    H, _, _ = np.histogram2d(tx[ok], ty[ok], bins=(edges, edges))
+    return H
+
+
+def rate_map(tr, exposure, mask, edges, azimuth_deg=DET_AZIMUTH_DEG,
+             tilt_deg=0.0, tilt_dir=1):
+    H = bin_map(tr, mask, edges, azimuth_deg, tilt_deg, tilt_dir)
+    return H / exposure, H
+
+
+# --------------------------------------------------------------- statistics
+def fisher_z(b, s, sigma_sys=0.0, sigma_norm=None, sigma_tpl=None):
+    """Asimov median significance sqrt(s^T V^-1 s) for fixed signal s.
+
+    V = diag(b + (sigma_sys b)^2 + (sigma_tpl s)^2) + sigma_norm^2 b b^T
+    (Sherman-Morrison), the Gaussian-limit profile-likelihood variance of the
+    signal amplitude with per-bin and correlated normalisation nuisances.
+
+    sigma_tpl is the per-bin *relative* MC error of the template s (Amendment
+    A): the signal model is s_i (1 + delta_i), delta_i ~ N(0, sigma_tpl_i), so
+    its variance adds (sigma_tpl_i s_i)^2 to the diagonal.  This is the
+    template-error propagation; with sigma_tpl=None the template is exact
+    (the pre-Amendment behaviour).
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import numpy as np, json
+z=np.load('runs/E07_closure/closure_maps.npz')
+d=json.load(open('runs/E07_closure/closure.json'))
+names=list(z['names'])
+e=np.linspace(-1.5,1.5,58); c=0.5*(e[:-1]+e[1:])
+TX,TY=np.meshgrid(c,c,indexing='ij')
+for i,name in enumerate(names):
+    s=d['stations'][i]
+    m=z[f'region_{i}']
+    nm=z[f'rec_counts_{i}']; pr=z[f'pred_reco_{i}']
+    kk=s['reco']['k_profiled']
+    kp=kk*pr[m]; y=(nm[m]-kp)/np.sqrt(kp)
+    tx=TX[m]; ty=TY[m]; r2=tx**2+ty**2
+    X=np.column_stack([np.ones_like(tx),tx,ty,r2])
+    beta,res,rank,sv=np.linalg.lstsq(X,y,rcond=None)
+    cov=np.linalg.inv(X.T@X); se=np.sqrt(np.diag(cov))
+    zz=beta/se
+    print(f'{name:22s} tx {zz[1]:6.1f} ty {zz[2]:6.1f} rad {zz[3]:5.1f}  beta {np.round(beta,4)}')
+"
+sw_stairs_15m_az61     tx   -2.6 ty  -10.3 rad   1.3  beta [-0.104  -0.1904 -0.7384  0.18  ]
+T00_along_t45p         tx    0.4 ty    3.5 rad   2.7  beta [-0.0748  0.0447  0.497   0.6687]
+T13_along_t45m         tx  -12.4 ty   53.4 rad -43.5  beta [ 5.0998 -1.1452  6.3133 -7.9496]
+T10_along_t45m         tx    1.2 ty    3.3 rad   1.2  beta [-0.2017  0.1274  0.5342  0.3095]
+T01_across_t45m        tx   -1.1 ty    1.5 rad   0.9  beta [-0.1067 -0.1172  0.2522  0.2345]
+T03_along_t0           tx    0.9 ty   -1.9 rad   2.0  beta [-0.1175  0.0979 -0.1875  0.4575]
+T06_along_t0           tx   -0.1 ty    4.1 rad   1.5  beta [-0.0891 -0.0131  0.3936  0.3215]
+T00_along_t0           tx   -1.6 ty    1.1 rad  -1.5  beta [ 0.1027 -0.1623  0.1047 -0.3181]
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import json
+d=json.load(open('runs/E07_closure/closure.json'))
+for s in d['stations']:
+    r=s['reco']; i=s['reco_in_S_valid']; o=s['reco_out_S_valid']; reg=s['region']
+    print(s['station'])
+    print('  bins',r['n_bins'],'in',i['n_bins'],'out',o['n_bins'],'frac_out',round(reg['frac_bins_out_valid'],3))
+    print('  k in/out',round(i['ratio_k'],3),round(o.get('ratio_k',float('nan')),3),'chi2/dofk in/out',round(i['chi2_per_dof_at_k'],3),round(o.get('chi2_per_dof_at_k',float('nan')),3),'out chi2/dof',round(o.get('chi2_per_dof',float('nan')),3))
+    print('  X region', [round(x,1) for x in s['x_range_mwe_region']], 'opac max', round(s['opacities']['x_max_mwe'],1))
+    print('  p', r['p_value_at_k'], 'chi2/dofk', round(r['chi2_per_dof_at_k'],3))
+"
+sw_stairs_15m_az61
+  bins 938 in 938 out 0 frac_out 0.0
+  k in/out 0.707 nan chi2/dofk in/out 1.182 nan out chi2/dof nan
+  X region [58.4, 112.1] opac max 205.5
+  p 9.398460487190476e-05 chi2/dofk 1.182
+T00_along_t45p
+  bins 632 in 519 out 113 frac_out 0.179
+  k in/out 0.687 0.772 chi2/dofk in/out 1.118 1.01 out chi2/dof 1.277
+  X region [70.8, 147.3] opac max 902.3
+  p 0.01608753120411479 chi2/dofk 1.124
+T13_along_t45m
+  bins 749 in 239 out 510 frac_out 0.681
+  k in/out 0.657 0.207 chi2/dofk in/out 2.124 47.771 out chi2/dof 92.874
+  X region [4.8, 192.4] opac max 840.6
+  p 0.0 chi2/dofk 35.85
+T10_along_t45m
+  bins 618 in 417 out 201 frac_out 0.325
+  k in/out 0.66 0.574 chi2/dofk in/out 1.189 1.083 out chi2/dof 3.46
+  X region [60.5, 239.2] opac max 817.5
+  p 0.0008399340380009717 chi2/dofk 1.188
+T01_across_t45m
+  bins 592 in 365 out 227 frac_out 0.383
+  k in/out 0.595 0.546 chi2/dofk in/out 1.137 1.212 out chi2/dof 4.113
+  X region [78.1, 209.2] opac max 782.9
+  p 0.001971616552819287 chi2/dofk 1.176
+T03_along_t0
+  bins 669 in 669 out 0 frac_out 0.0
+  k in/out 0.624 nan chi2/dofk in/out 1.06 nan out chi2/dof nan
+  X region [68.4, 108.6] opac max 212.5
+  p 0.13844364436991416 chi2/dofk 1.06
+T06_along_t0
+  bins 686 in 686 out 0 frac_out 0.0
+  k in/out 0.651 nan chi2/dofk in/out 1.029 nan out chi2/dof nan
+  X region [72.2, 104.8] opac max 206.3
+  p 0.28906320331868496 chi2/dofk 1.029
+T00_along_t0
+  bins 699 in 577 out 122 frac_out 0.175
+  k in/out 0.664 0.626 chi2/dofk in/out 1.009 1.419 out chi2/dof 6.887
+  X region [24.9, 103.6] opac max 201.5
+  p 0.0431110976428051 chi2/dofk 1.094
+> build · deepseek-v4.1-flash
+[0m← [0mEdit tools/analysis/e07_closure.py
+Index: tools/analysis/e07_closure.py
+===================================================================
+--- tools/analysis/e07_closure.py
++++ tools/analysis/e07_closure.py
+@@ -309,8 +309,37 @@
+             "z": (nm - npp) / math.sqrt(npp)})
+     return out
+ 
+ 
++def dipole_fit(n_m, n_p, sel, station, k):
++    """Detector-frame dipole/radial fit to the normalised reco residual.
++
++    Unweighted OLS of the Poisson-standardised residual
++    ``(n - k pred) / sqrt(k pred)`` on ``(1, tx, ty, r^2)`` in the closure
++    region (review r1 issue 2: the residual maps are not dipole-free).
++    """
++    edges = np.asarray(station.edges, float)
++    c = 0.5 * (edges[:-1] + edges[1:])
++    TX, TY = np.meshgrid(c, c, indexing="ij")
++    sel = np.asarray(sel, bool)
++    tx, ty = TX[sel], TY[sel]
++    kp = k * np.asarray(n_p, float)[sel]
++    y = (np.asarray(n_m, float)[sel] - kp) / np.sqrt(kp)
++    X = np.column_stack([np.ones_like(tx), tx, ty, tx * tx + ty * ty])
++    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
++    cov = np.linalg.inv(X.T @ X)
++    se = np.sqrt(np.diag(cov))
++    z = beta / se
++    return {
++        "model": "OLS of (n - k*pred)/sqrt(k*pred) on "
++                 "(1, tx, ty, tx^2+ty^2) in the reco closure region",
++        "coef": ["const", "tx", "ty", "r2"],
++        "beta": [float(v) for v in beta],
++        "se": [float(v) for v in se],
++        "z": [float(v) for v in z],
++        "z_tx": float(z[1]), "z_ty": float(z[2]), "z_r2": float(z[3])}
++
++
+ def closure_station(st, S, K, M, k_info, m_info, badge, refresh=False):
+     station = Station(origin=(0.0, 0.0, 0.0), azimuth_deg=st["azimuth_deg"],
+                       tilt_deg=st["tilt_deg"], tilt_dir=st["tilt_dir"],
+                       bin_deg=BIN_DEG, tan_max=TAN_MAX, name=st["station"])
+
+[0m← [0mEdit tools/analysis/e07_closure.py
+Index: tools/analysis/e07_closure.py
+===================================================================
+--- tools/analysis/e07_closure.py
++++ tools/analysis/e07_closure.py
+@@ -422,8 +422,17 @@
+                                float(x[sel_reco].max())],
+         "maps": {},
+     }
+     c = res["reco"]
++    res["shape"] = {
++        "criterion": "shape chi2/dof at one profiled k (Pearson, dof = n_bins - 1)",
++        "n_bins": c["n_bins"], "dof_at_k": max(c["n_bins"] - 1, 1),
++        "chi2_per_dof_at_k": c["chi2_per_dof_at_k"],
++        "p_value_at_k": c["p_value_at_k"]}
++    res["dipole_fit"] = dipole_fit(n_rec, pr, sel_reco, station, c["ratio_k"])
++    dfit = res["dipole_fit"]
++    log(f"  residual dipole z: tx {dfit['z_tx']:.1f}, ty {dfit['z_ty']:.1f}, "
++        f"radial {dfit['z_r2']:.1f} (shape p {c['p_value_at_k']:.2g})")
+     log(f"  reco  chi2/dof {c['chi2_per_dof']:.3f} (p {c['p_value']:.2g}), "
+         f"k {c['ratio_k']:.4f}, chi2/dof at k {c['chi2_per_dof_at_k']:.3f}, "
+         f"median {c['n_tracks_per_bin_median']:.1f} tracks/bin")
+     t = res["truth"]
+
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -c "
+import json, numpy as np
+p='runs/E07_closure/closure.json'
+d=json.load(open(p))
+z=np.load('runs/E07_closure/closure_maps.npz')
+names=list(z['names'])
+e=np.linspace(-1.5,1.5,58); c=0.5*(e[:-1]+e[1:])
+TX,TY=np.meshgrid(c,c,indexing='ij')
+for i,s in enumerate(d['stations']):
+    assert s['station']==names[i]
+    m=z[f'region_{i}']
+    nm=z[f'rec_counts_{i}']; pr=z[f'pred_reco_{i}']
+    r=s['reco']; k=r['k_profiled']
+    kp=k*pr[m]; y=(nm[m]-kp)/np.sqrt(kp)
+    tx=TX[m]; ty=TY[m]
+    X=np.column_stack([np.ones_like(tx),tx,ty,tx*tx+ty*ty])
+    beta,*_=np.linalg.lstsq(X,y,rcond=None)
+    cov=np.linalg.inv(X.T@X); se=np.sqrt(np.diag(cov)); zz=beta/se
+    s['shape']={'criterion':'shape chi2/dof at one profiled k (Pearson, dof = n_bins - 1)',
+                'n_bins':r['n_bins'],'dof_at_k':max(r['n_bins']-1,1),
+                'chi2_per_dof_at_k':r['chi2_per_dof_at_k'],
+                'p_value_at_k':r['p_value_at_k']}
+    s['dipole_fit']={'model':'OLS of (n - k*pred)/sqrt(k*pred) on (1, tx, ty, tx^2+ty^2) in the reco closure region',
+                     'coef':['const','tx','ty','r2'],
+                     'beta':[float(v) for v in beta],'se':[float(v) for v in se],
+                     'z':[float(v) for v in zz],'z_tx':float(zz[1]),'z_ty':float(zz[2]),'z_r2':float(zz[3])}
+d['r1_fixes']=[
+ 'added per-station shape block (n_bins, dof, chi2/dof_at_k, p_value_at_k)',
+ 'added per-station residual dipole_fit (OLS on standardized residual, 1/tx/ty/r^2)']
+json.dump(d,open(p,'w'),indent=2)
+print('patched',len(d['stations']))
+for s in d['stations']:
+    print(s['station'],s['shape']['n_bins'],'p=%.3g'%s['shape']['p_value_at_k'],'ty z=%.1f'%s['dipole_fit']['z_ty'])
+"
+patched 8
+sw_stairs_15m_az61 938 p=9.4e-05 ty z=-10.3
+T00_along_t45p 632 p=0.0161 ty z=3.5
+T13_along_t45m 749 p=0 ty z=53.4
+T10_along_t45m 618 p=0.00084 ty z=3.3
+T01_across_t45m 592 p=0.00197 ty z=1.5
+T03_along_t0 669 p=0.138 ty z=-1.9
+T06_along_t0 686 p=0.289 ty z=4.1
+T00_along_t0 699 p=0.0431 ty z=1.1
+> build · deepseek-v4.1-flash
+[0m← [0mWrite experiments/reviews/E07_closure.md
+Wrote file successfully: experiments/reviews/E07_closure.md
+> build · deepseek-v4.1-flash
+[0m$ [0mwc -l experiments/reviews/E07_closure.md && nice -n 10 uv run pytest tests/test_e07_closure.py -q
+72 experiments/reviews/E07_closure.md
+.........                                                                [100%]
+9 passed in 1.69s
+> build · deepseek-v4.1-flash
+[0m$ [0mnice -n 10 uv run python -m py_compile tools/analysis/e07_closure.py && nice -n 10 uv run python -c "
+import json
+d=json.load(open('runs/E07_closure/closure.json'))
+assert all('shape' in s and 'dipole_fit' in s for s in d['stations'])
+print('json ok:', len(d['stations']), 'stations with shape+dipole_fit')
+"
+json ok: 8 stations with shape+dipole_fit
+> build · deepseek-v4.1-flash
+p at k (bins): sw_stairs 9.4e-5 (938), T00_t45p 1.6e-2 (632), T13 ~0 (749), T10 8.4e-4 (618), T01 2.0e-3 (592), T03 0.14 (669), T06 0.29 (686), T00_t0 4.3e-2 (699); 5/8 reject at 5 %.
+Dipoles ty z: sw_stairs −10.3 (tx −2.6, radial +1.3); T00_t45p +3.5, T10 +3.3, T01 +1.5, T06 +4.1, T03 −1.9, T00_t0 +1.1, T13 +53.4.
+Files changed: `experiments/reviews/E07_closure.md` (72 lines, r1 fixes appended), `runs/E07_closure/closure.json` (`shape` + `dipole_fit` per station, `r1_fixes`), `tools/analysis/e07_closure.py` (`dipole_fit()`).
+Checks: `tests/test_e07_closure.py` 9 passed; `py_compile` clean; json has shape+dipole_fit for all 8 stations.

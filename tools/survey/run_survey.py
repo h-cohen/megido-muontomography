@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import sys
 import time
@@ -262,8 +261,6 @@ def main():
 
     # ---- 7. layouts ----------------------------------------------------
     layouts = {}
-    ids = [e["station_id"] for e in entries if e["kind"] == "centreline"]
-    t0_ids = [i for i in ids if "_along_t0" in i]
     # group candidates by position and pick, per position, the orientation
     # with the largest single-station coverage (a data-driven layout choice;
     # E09 will optimise properly)
@@ -274,7 +271,6 @@ def main():
     groups = {}
     for sid, p in pos_of.items():
         groups.setdefault(p, []).append(sid)
-    best_any = {p: max(v, key=lambda s: cover[s]) for p, v in groups.items()}
     best_along_t0 = {p: next((s for s in v if s.endswith("along_t0")), None)
                      for p, v in groups.items()}
     best_tilted = {p: max(v, key=lambda s: cover[s])

@@ -55,7 +55,6 @@ def main():
                               cache=os.path.join(args.out, "station_E02.npz"),
                               verbose=True)
     print(f"geometry done {time.time() - t0:.0f} s", flush=True)
-    common = None
     info = {"created": _dt.datetime.now(_dt.timezone.utc).isoformat(
         timespec="seconds"), "grid": grid.as_dict(), "n_field": args.n_field,
         "n_ind_gp": args.n_ind, "gp_target": args.gp_target,

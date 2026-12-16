@@ -340,8 +340,6 @@ def figures(runs, outdir, order, absorp):
     times = sorted(float(p) for p in run["targeted"].keys())
     for m, sty in (("a_flat", "o-"), ("b_profile", "s--"),
                    ("bp_gp", "d-."), ("c_smooth", "^-")):
-        z = [run["targeted"][f"{T:.6g}"][m]["2"] for T in times]
-        t3 = vd.t_det_from_curve(np.asarray(times), np.asarray(z), 3.0)
         zs = {L: [run["targeted"][f"{T:.6g}"][m][f"{L:g}"] for T in times]
               for L in SIZES}
         tds = [vd.t_det_from_curve(np.asarray(times), np.asarray(zs[L]), 3.0)

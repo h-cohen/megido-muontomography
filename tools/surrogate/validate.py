@@ -244,7 +244,6 @@ def _figures(res, S_info, k_info, station, opac, amp, maps, fig_closure):
     fig, ax = plt.subplots(figsize=(5.2, 3.8))
     ax.errorbar(op[keep], srel[keep], yerr=serr[keep], fmt=".", ms=3,
                 color="0.55", lw=0.6, label="null bins (rel. CSDA)")
-    S = amp["survival"]
     from surrogate.survival import csda_survival
     ax.plot(xs, amp["survival_obj"](xs) / csda_survival(xs), color="C0",
             lw=1.8, label="S(X) fit / CSDA")
@@ -384,7 +383,7 @@ def main():
                             X_sub=opac.X_sub, X=opac.X)
         print("opacities done %.1fs" % t_opac, flush=True)
     X = opac.X
-    r0 = null_rate_map(station, S, X)
+    _r0 = null_rate_map(station, S, X)
     theta, _ = station.theta_phi(station.cx, station.cy)
 
     closure_out = {}
