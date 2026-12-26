@@ -1,8 +1,8 @@
 # HANDOFF
 
 ## NEXT ACTION — 2026-12-26 (E10 complete)
-E10 VALID: `experiments/reviews/E10_results.md` (reviews `E10_results_r1/r2.md`). Nothing committed.
-**Next (await user):** (1) commit E10 artifacts if requested (explicit paths; see git status); (2) optionally add E10 to the status report (`tools/report/report_config.yaml`, then `bash scripts/make_status_report.sh`); (3) next study candidates: model/measure the null-shape floor and k (dominant limitation), Geant4 acceptance instead of analytic A₄ at the edge.
+E10 VALID: `experiments/reviews/E10_results.md` (reviews `E10_results_r1/r2.md`). Committed 9611349 (incl. status report v4 with E10). Not pushed.
+**Next (await user):** next study candidates: model/measure the null-shape floor and k (dominant limitation), Geant4 acceptance instead of analytic A₄ at the edge.
 **Escalate if:** the user wants deployment numbers — these need the floor resolved first.
 
 ## NEXT ACTION (for a fresh agent) — 2026-12-16
