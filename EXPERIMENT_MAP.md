@@ -12,6 +12,7 @@
 | E06 | Tunnel station survey | VALID (geometry) | 142 candidates | `reviews/E06_notes.md` | — |
 | E07 | Multi-station joint detection | closure NOT valid (r2) | shape consistent 2/8 stations; sw_stairs ~10σ dipole; T13 out of S(X); k ≈ 0.63 | `reviews/E07_closure.md`, `E07_closure_r1.md`, `E07_closure_r2.md` | regenerate closure.json → Phase C with per-station shape nuisance |
 | E08 | 3D reconstruction (cafeteria SIRT/TV) | planned | — | PROGRAM §4 | re-choose anchor with rate term; hit smearing |
+| E10 | 2–3 detectors, one air void L 1–4 m: detection, 3D localisation, surrogate validity | **VALID** (r2 APPROVE, 12-26) | joint a 1.243 ± 0.080 (θ<36°); L_min(3σ,90 d) sw+T06 1.18–1.66 m by floor; 3rd station ≤ 5.5 % → stop at 2 | `reviews/E10_results.md`, `E10_results_geant4.md`, `E10_capability.md` | accept conditional on 4 % shape floor; floor dominates; A₄ edge; T10 a +1.9σ |
 | E09 | Deployment optimisation | planned | — | PROGRAM §4 | after E08 |
 
 Stop rules: per spec. Viewer: V6 (`reports/scene_viewer.html`); V7 after E07/E08. Status report: `docs/status/` (ACCEPTED/VALID only).

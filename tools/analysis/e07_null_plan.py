@@ -51,7 +51,9 @@ LAYOUTS = os.path.join(OUT, "layouts.json")
 CONFIGS = os.path.join(ROOT, "experiments/configs")
 COMMITTED_CFG = "configs/geometry/sw_stairs_15m_az61_full.cfg"
 DEFAULT_MS8 = None
-DISK_R_M = 0.479327                     # C01 tight disk (E03/E07 pilot)
+from analysis.disk_radius import read_cfg_disk_radius_m   # noqa: E402
+# generation disk radius: from the committed station cfg (no literal; E10)
+DISK_R_M = read_cfg_disk_radius_m("configs/geometry/sw_stairs_15m_az61_full.cfg")
 A_DISK_CM2 = math.pi * (DISK_R_M * 100.0) ** 2
 BYTES_PER_EVENT = 55.0                  # E03 measured (null60)
 # committed station products (data/geometry/<dir>/), in the sw_stairs frame

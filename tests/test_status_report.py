@@ -62,10 +62,10 @@ def test_build_from_current_artifacts(tmp_path: Path) -> None:
 
     html = (out / "status_report.html").read_text()
     assert "PENDING" not in html
-    assert html.count("<figure>") == 4
+    assert html.count("<figure>") == 5
 
     # Only ACCEPTED / VALID experiments, per the config filter.
-    assert _table_ids(html) == {"E02", "S01", "E03", "E06"}
+    assert _table_ids(html) == {"E02", "S01", "E03", "E06", "E10"}
 
     # Definitions box starts page 2, plain words only.
     assert "Definitions" in html
@@ -82,13 +82,15 @@ def test_build_from_current_artifacts(tmp_path: Path) -> None:
 
     # Artifact values, not defaults.
     assert "0.864" in html  # C01 slope scale (calibration line / open item)
-    assert "1.108" in html  # latest joint amplitude (11 terms)
-    assert "0.061" in html  # its uncertainty
-    assert "11 terms" in html
+    assert "1.107" in html  # S01 joint amplitude (9 anchors)
+    assert "0.062" in html  # its uncertainty
+    assert "9 terms" in html
     assert "1.19" in html  # E03 L_min at 90 d, alpha = 0
     assert "α ≤ 30°" in html  # E03 scope is stated
     assert "which checks the fast model" in html
-    assert "E07" not in _table_ids(html)  # PENDING REVIEW is filtered out
+    assert "E07" not in _table_ids(html)  # superseded by E10
+    assert "Multi-station result (E10)" in html
+    assert "1.243 ± 0.080" in html
 
     # No provisional content in the figure captions.
     captions = _captions(html).lower()
@@ -96,7 +98,7 @@ def test_build_from_current_artifacts(tmp_path: Path) -> None:
     assert "40°" not in captions
 
     figures = sorted((out / "figures").glob("*.png"))
-    assert len(figures) == 4
+    assert len(figures) == 5
     for figure in figures:
         assert figure.stat().st_size > 10_000
 
@@ -119,7 +121,7 @@ def test_build_from_current_artifacts(tmp_path: Path) -> None:
     assert "commit " in line and "dirty: " in line
     assert "outputs: " in line and "status_report.html" in line
     assert "included: E02(VALID), S01(ACCEPTED), E03(VALID), E06(VALID)" in line
-    assert "E07(PENDING REVIEW)" in line
+    assert "E10(VALID)" in line
     assert "pending: none" in line
     assert line in result.stdout
 
@@ -133,10 +135,10 @@ def test_missing_artifacts_render_pending(tmp_path: Path) -> None:
 
     html = (out / "status_report.html").read_text()
     assert "PENDING" in html
-    assert html.count("<figure>") == 4
+    assert html.count("<figure>") == 4  # E10 figure is omitted when blocked
     # With nothing usable every badge is PENDING; the table stays (not empty)
     # so the degradation is visible rather than silently dropping everything.
-    assert _table_ids(html) == {"C01", "E02", "S01", "E03", "E04", "E06", "E07"}
+    assert _table_ids(html) == {"C01", "E02", "S01", "E03", "E04", "E06", "E10"}
 
     figures = sorted((out / "figures").glob("*.png"))
     assert len(figures) == 4
@@ -155,7 +157,7 @@ def test_table_filter_is_config_driven(tmp_path: Path) -> None:
     html = (tmp_path / "out" / "status_report.html").read_text()
     ids = _table_ids(html)
     assert {"C01", "E04"} <= ids
-    assert not ({"E02", "S01", "E03", "E06", "E07"} & ids)
+    assert not ({"E02", "S01", "E03", "E06", "E10"} & ids)
 
 
 def test_generation_log_appends_one_line_per_build(tmp_path: Path) -> None:
@@ -172,12 +174,12 @@ def test_generation_log_appends_one_line_per_build(tmp_path: Path) -> None:
     assert entries[1] in second.stdout
 
 
-def test_e07_review_gate_both_ways(tmp_path: Path) -> None:
+def test_e10_review_gate_both_ways(tmp_path: Path) -> None:
     config = yaml.safe_load(CONFIG.read_text())
-    review = tmp_path / "E07_closure_r1.md"
-    review.write_text("VERDICT: REJECT\n")
+    review = tmp_path / "E10_results_r1.md"
+    review.write_text("VERDICT: CHANGES_REQUIRED\n")
     for row in config["table"]:
-        if row["id"] == "E07":
+        if row["id"] == "E10":
             row["status_from"]["path"] = str(review)
     gated = tmp_path / "config.yaml"
     gated.write_text(yaml.safe_dump(config, sort_keys=False))
@@ -186,26 +188,24 @@ def test_e07_review_gate_both_ways(tmp_path: Path) -> None:
     result = _run(closed_out, config=gated)
     assert result.returncode == 0, result.stderr
     html = (closed_out / "status_report.html").read_text()
-    assert "E07" not in _table_ids(html)
+    assert "E10" not in _table_ids(html)
+    assert "Multi-station result" not in html
     assert html.count("<figure>") == 4
     log = (closed_out / "GENERATION_LOG.md").read_text()
-    assert "E07(PENDING REVIEW)" in log
+    assert "E10(PENDING REVIEW)" in log
 
     review.write_text("VERDICT: APPROVE\n")
     open_out = tmp_path / "open"
     result = _run(open_out, config=gated)
     assert result.returncode == 0, result.stderr
     html = (open_out / "status_report.html").read_text()
-    assert "E07" in _table_ids(html)
-    assert (
-        "shape χ²/dof 1.03–1.19 at 7/8 stations; small residuals significant "
-        "at 5/8 (p &lt; 0.05)" in html
-    )
+    assert "E10" in _table_ids(html)
+    assert "Multi-station result (E10)" in html
+    assert "Use two stations" in html
     assert html.count("<figure>") == 5
-    assert "Station check vs station" in html
     assert "PENDING" not in html
     log = (open_out / "GENERATION_LOG.md").read_text()
-    assert "E07(VALID)" in log
+    assert "E10(VALID)" in log
 
 
 def test_fig1_has_like_for_like_no_systematics_curve(tmp_path: Path) -> None:

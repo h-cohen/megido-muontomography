@@ -66,36 +66,30 @@ sources:
     where: {channel: q1, metric: L_min_3sigma, variant: bp_d1l3, T_d: 90, alpha_deg: 0, d_frac: 0.5}
     column: value
   s01_a:
-    kind: jsonl
-    path: experiments/results.jsonl
-    where: {run_id: E07_void_anchor_2view}
-    field: metrics.a_joint_11term
+    kind: json
+    path: runs/S01_anchors/anchors.json
+    field: joint.combined.a
   s01_sigma_a:
-    kind: jsonl
-    path: experiments/results.jsonl
-    where: {run_id: E07_void_anchor_2view}
-    field: metrics.sigma_a_joint_11term
+    kind: json
+    path: runs/S01_anchors/anchors.json
+    field: joint.combined.sigma
   s01_n_terms:
-    kind: sum
-    of:
-      - kind: json
-        path: runs/S01_anchors/anchors.json
-        field: joint.terms
-        length: true
-      - kind: jsonl
-        path: experiments/results.jsonl
-        where: {run_id: E07_void_anchor_2view}
-        field: metrics.a_per_view
-        length: true
+    kind: json
+    path: runs/S01_anchors/anchors.json
+    field: joint.combined.n_terms
   surrogate_template_s:
     kind: jsonl
     path: experiments/results.jsonl
     where: {run_id: S01_validation}
     field: metrics.template_seconds_cached
-  e07_k_disk:
+  e10_a:
     kind: json
-    path: runs/E07_closure/closure.json
-    field: stations.0.generator.disk_crosscheck.ratio_median_per_bin
+    path: runs/E10_stage2_analysis/joint.json
+    field: joint_thdet36.common_a.a
+  e10_sigma_a:
+    kind: json
+    path: runs/E10_stage2_analysis/joint.json
+    field: joint_thdet36.common_a.sigma
   e06_n_candidates:
     kind: json
     path: runs/E06_survey/survey_summary.json
@@ -111,7 +105,7 @@ sources:
 data:
   - "All events are Geant4 {geant4} simulation ({physics}) through the LiDAR terrain and tunnel meshes; rock {rock_density:.2f} ± {rock_density_err:.1f} g/cm³; detector geometry = the cafeteria DAQ file."
   - "Calibration: primary flux normalised to the measured open-sky rate, ±{flux_norm_pct:.0f} % normalisation; the slope-scale item (s = {c01_s:.3f} ± {c01_s_err:.3f}) is still open."
-  - "Fast model: predicts the muon count per direction from the rock thickness along each line of sight through the LiDAR model, using a survival curve fitted to Geant4 empty-rock runs, including the detector response. It makes a map in {surrogate_template_s:.2f} s instead of hours of Geant4, so thousands of void positions can be scanned. Checked against {s01_n_terms} Geant4 test voids; joint scale a = {s01_a:.3f} ± {s01_sigma_a:.3f} over {s01_n_terms} terms."
+  - "Fast model (defined on page 2): makes a map in {surrogate_template_s:.2f} s instead of hours of Geant4, so thousands of void positions can be scanned. Checked against {s01_n_terms} Geant4 test voids; joint scale a = {s01_a:.3f} ± {s01_sigma_a:.3f} over {s01_n_terms} terms."
 
 # ---------------------------------------------------------------------------
 # Plain-word definitions, shown at the start of page 2 (4-6 lines).
@@ -166,7 +160,7 @@ table:
     gate: runs/E06_survey/survey_summary.json
     key: "{e06_n_candidates} candidates at {e06_n_positions} positions"
   # Not yet at ACCEPTED / VALID -> hidden by table_filter, kept for the day
-  # the status flips (E07 is derived from its run plan).
+  # the status flips.
   - id: C01
     question: "Flux calibration against the measured open sky"
     status: OPEN
@@ -177,16 +171,16 @@ table:
     status: PROVISIONAL
     gate: runs/E04_main_r1/summary/E04_summary.json
     key: "blind L_min = {e04_lmin90:.2f} m at 90 d (δ 1 %, ℓ 3 m; optimistic null)"
-  - id: E07
-    question: "Multi-station: station checks"
+  - id: E10
+    question: "Two vs three stations, void size (Geant4 check)"
     status_from:
       kind: text_contains
-      path: experiments/reviews/E07_closure_r*.md
+      path: experiments/reviews/E10_results_r*.md
       pattern: "VERDICT: APPROVE"
       "true": VALID
       "false": "PENDING REVIEW"
-    gate: runs/E07_closure/closure.json
-    key: "shape χ²/dof {e07_chi2_min:.2f}–{e07_chi2_max:.2f} at {e07_stations_pass}/{e07_stations_total} stations; small residuals significant at {e07_p_sig} (p < 0.05)"
+    gate: runs/E10_capability/capability.json
+    key: "2 stations: L_min {e10_lmin_stat_90d:.2f}–{e10_lmin_floor_90d:.2f} m at 90 d; Geant4 scale a = {e10_a:.3f} ± {e10_sigma_a:.3f} (stat)"
 
 # ---------------------------------------------------------------------------
 # Figures.  `spec` names the artifact; all plotted values are read from it.
@@ -275,20 +269,38 @@ figures:
       counts; bars are Geant4 errors. The line is the joint scale a with its
       ± σ band. Points below {z_min:.0f}σ are faded; {fig4_n_drop} anchors
       measuring ≤ 0 counts are omitted.
-  stations:
-    file: fig5_station_check.png
-    title: "Station check vs station"
-    experiments: [E07]
+  lmin:
+    file: fig0_stations_lmin.png
+    placement: e10
+    title: "Void size vs exposure (air void, 3σ)"
+    experiments: [E10]
     omit_when_blocked: true
-    artifact: runs/E07_closure/closure.json
-    chi2_max_agree: 2.0
-    xlabel: "station"
-    ylabel: "χ²/dof after one normalisation"
+    artifact: runs/E10_capability/capability.json
+    gain_artifact: runs/E10_capability/report_summary.json
+    gain_prefix: "D0/"
+    depth_key: D0
+    value_key: L3_nom
+    flag_key: flag3_nom
+    case_stat: stat
+    case_floor: diag4
+    t_labels: ["30d", "90d", "1yr"]
+    t_tags: ["30d", "90d", "1yr"]
+    t_days: [30, 90, 365.25]
+    xticklabels: ["30 d", "90 d", "1 yr"]
+    xlabel: "exposure (live time per detector) [d]"
+    ylabel: "smallest detectable void L_min [m]"
+    ylim: [0.8, 2.6]
+    legend_title: "fast model (scale a = 1.107)"
+    two_station: "sw+T06"
+    layouts:
+      - {layout: sw, label: "1 station"}
+      - {layout: "sw+T06", label: "2 stations"}
+      - {layout: "sw+T06+T10", label: "3 stations"}
+    colours: ["#7f7f7f", "#1f6fb4", "#d9822b"]
     caption: >-
-      Station check: χ²/dof near 1 means the measured station sky agrees with
-      the fast model after one normalisation. Tilted and untilted stations are
-      marked separately; the failing station is annotated with its reason, and
-      the label at each point gives its p-value at the fitted normalisation.
+      Fast model, 1–3 stations. Solid: counting statistics only; dashed: with
+      a 4 % shape-error floor. The floor, not exposure, sets the limit, and a
+      third station barely helps.
   range:
     artifact: runs/E03_atlas/e03_atlas.csv
     metric: D_ambiguity
@@ -297,12 +309,23 @@ figures:
     alpha_max_deg: 30
 
 # ---------------------------------------------------------------------------
+# E10 multi-station section (shown only when E10 is VALID).
+# ---------------------------------------------------------------------------
+e10_section:
+  heading: "Multi-station result (E10)"
+  items:
+    - "<b>Use two stations</b>, sw_stairs + T06, exposed at the same time. A third (T10) improves L_min by at most {e10_gain3_pct:.1f} %, under our 10 % stop criterion."
+    - "Smallest air void seen at 3σ with the two stations: {e10_lmin_stat_90d:.2f}–{e10_lmin_floor_90d:.2f} m at 90 d and {e10_lmin_stat_1yr:.2f}–{e10_lmin_floor_1yr:.2f} m at 1 yr (from counting statistics only to a 4 % shape-error floor)."
+    - "The <b>systematic floor, not exposure, sets the limit</b>: with the floor, 90 d to 1 yr gains only {e10_floor_gain_pct:.1f} %."
+    - "Geant4 check: fast-model scale a = {e10_a:.3f} ± {e10_sigma_a:.3f} (stat), accepted only conditional on the 4 % shape floor, because the empty-rock shape test failed at all three stations."
+
+# ---------------------------------------------------------------------------
 # Open items / next (editable text, max 4 bullets).
 # ---------------------------------------------------------------------------
 open_items:
   - "Apply the flux calibration (k, s = {c01_s:.2f}) to every absolute rate; the lever-arm convention in the DAQ producer is the remaining open input."
   - "No detection claim where the inhomogeneity is strong (δ ≥ 3 %, ℓ ≤ 3 m): the fix is external constraints plus multiple stations, not more exposure."
-  - "Multi-station (E07, not yet valid): the fast model matches each station's Geant4 sky only roughly (statistically consistent at 2 of 8 stations; a ~10σ left-right imbalance at sw_stairs; T13 outside the model's range); the overall rate factor k ≈ {e07_k_disk:.2f} is a generator effect, and the two-station test void was too weak to locate in 3D."
+  - "Two-station limit: the 4–5 % shape floor and the overall rate factor k (0.92–1.06 across stations) dominate, so model or measure them; the analytic acceptance (A₄) under-predicts near the detector edge and should be replaced by Geant4 acceptance."
   - "Unpositioned (blind) detection and α ≥ 40° cells remain provisional (linearisation floor, model edge) and are not shown."
 
 # Staleness reference for the provenance footer: sources older than this are

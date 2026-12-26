@@ -75,12 +75,20 @@ BIT_N=${BIT_N:-2000}
 PILOT_N=${PILOT_N:-200000}
 PILOT_TILT=${PILOT_TILT:-45}
 PILOT_WALL_CAP=${PILOT_WALL_CAP:-900}          # 15 min, spec
-DISK_R=0.479327                                 # C01 tight-disk open sky
+# generation disk radius [m]: from the base geometry cfg (gen_disk_radius), no
+# literal (E10 Stage 0); override with DISK_R=...  Records read the radius back
+# from each run's rock.root.meta.json.
+DISK_R=${DISK_R:-$(awk -F'=' '/^gen_disk_radius[ \t]*=/{gsub(/[ \t]/,"",$2); print $2; exit}' "${BASE_CFG}")}
+[ -n "${DISK_R}" ] || { echo "ABORT: no gen_disk_radius in ${BASE_CFG}" >&2; exit 2; }
 EMIN=0.2                                        # open-sky generator cut
 THETA=81
 SEEDS="20261206 1017"
 
 mkdir -p experiments/configs experiments/logs experiments/pids runs/E07_g4check
+
+meta_disk_r() {   # <rock.root> -> disk radius [m] the generator used, else null
+  uv run --quiet python tools/analysis/disk_radius.py "$1" 2>/dev/null || echo null
+}
 
 # ------------------------------------------------------------------ helpers
 record_schema_check() {
@@ -344,7 +352,7 @@ if [ "${E07_NULL_PILOT:-0}" = "1" ]; then
   append_record "${tag}" \
       "{\"generator\": \"standard-rock\", \"tilt_deg\": ${PILOT_TILT}, \
 \"window_theta\": [0, ${THETA}], \"window_phi\": [0, 360], \
-\"emin_gev\": 7.4499, \"disk_radius_m\": 0.479327, \
+\"emin_gev\": 7.4499, \"disk_radius_m\": $(meta_disk_r "${outdir}/sim/rock.root"), \
 \"station_cfg\": \"${station}/terrain.cfg\", \"threads\": ${THREADS}, \
 \"seeds\": [20261206, 4242], \"purpose\": \"E07 B null cost pilot\", \
 \"command\": \"${cmdstr}\"}" \
@@ -506,7 +514,7 @@ if [ "${E07_NULL_LAUNCH:-0}" = "1" ]; then
     append_record "${tag}" \
         "{\"generator\": \"standard-rock\", \"station\": \"${sid}\", \
 \"kind\": \"${kind}\", \"window_theta\": [${th0}, ${th1}], \
-\"window_phi\": [0, 360], \"emin_gev\": 7.4499, \"disk_radius_m\": 0.479327, \
+\"window_phi\": [0, 360], \"emin_gev\": 7.4499, \"disk_radius_m\": $(meta_disk_r "${out}"), \
 \"station_cfg\": \"${cfg}\", \"threads\": ${NULL_THREADS}, \
 \"seeds\": [${s1}, ${s2}], \"purpose\": \"E07 B ${kind} (Amendment A)\", \
 \"command\": \"${cmdstr}\"}" \

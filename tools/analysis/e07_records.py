@@ -36,6 +36,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools/analysis"))
+from disk_radius import read_disk_radius_m  # noqa: E402
+
 RESULTS = os.path.join(ROOT, "experiments/results.jsonl")
 LOGS = os.path.join(ROOT, "experiments/logs")
 PLAN = os.path.join(ROOT, "runs/E07_layouts/run_plan.json")
@@ -151,7 +154,8 @@ def build(tag, plan, now):
                          run["window"]["theta_max_deg"]],
         "window_phi": [run["window"]["phi_min_deg"],
                        run["window"]["phi_max_deg"]],
-        "emin_gev": 7.4499, "disk_radius_m": 0.479327,
+        "emin_gev": 7.4499,
+        "disk_radius_m": read_disk_radius_m(sim_rel),
         "station_cfg": run["void_cfg"] or run["cfg"],
         "geometry_cfg": run["cfg"],
         "void_cfg": run["void_cfg"],

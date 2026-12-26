@@ -10,8 +10,8 @@ it.
 
 Outputs (overwritten on every run):
     docs/status/status_report.html      self-contained (figures embedded)
-    docs/status/status_report.pdf       A4, <= 2 pages (<= 3 with E07 figure)
-    docs/status/figures/*.png           four/five figures, one style
+    docs/status/status_report.pdf       A4, <= 2 pages
+    docs/status/figures/*.png           five figures, one style
     docs/status/archive/status_<date>.{html,pdf}
     docs/status/GENERATION_LOG.md       one summary line appended per build
 """
@@ -1123,6 +1123,79 @@ def fig_stations(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 
+def fig_lmin(res: Resolver, spec: dict, out: Path, values: dict) -> dict:
+    """E10: L_min vs exposure for 1/2/3 stations (fast model, air void, 3 sigma)."""
+    cap = res.json(spec["artifact"])
+    rows = cap["results"]
+
+    def get(layout: str, t_label: str, case: str) -> float:
+        for row in rows:
+            if (row["layout"], row["T"], row["D"], row["case"]) == (
+                layout, t_label, spec["depth_key"], case
+            ):
+                if row.get(spec["flag_key"], ""):
+                    raise Pending(f"L_min outside grid for {layout} {t_label} {case}")
+                return float(row[spec["value_key"]])
+        raise Pending(f"no capability row {layout} {t_label} {case}")
+
+    labels = spec["t_labels"]
+    days = spec["t_days"]
+    try:
+        for item in spec["layouts"]:
+            for case in (spec["case_stat"], spec["case_floor"]):
+                for t in labels:
+                    get(item["layout"], t, case)
+    except Pending as exc:
+        fig, ax = _axes()
+        ax.set_title(spec["title"], loc="left")
+        _pending(ax, str(exc))
+        _save(fig, out)
+        raise
+    fig, ax = _axes()
+    colours = spec["colours"]
+    for item, colour in zip(spec["layouts"], colours):
+        for case, style, text in (
+            (spec["case_stat"], "-", "statistics only"),
+            (spec["case_floor"], "--", "4 % floor"),
+        ):
+            ys = [get(item["layout"], t, case) for t in labels]
+            ax.plot(days, ys, style, color=colour, marker="o",
+                    label=item["label"] if style == "-" else None)
+    ax.set_xscale("log")
+    ax.set_xticks(days)
+    ax.set_xticklabels(spec["xticklabels"])
+    ax.minorticks_off()
+    ax.set_title(spec["title"], loc="left")
+    ax.set_xlabel(spec["xlabel"])
+    ax.set_ylabel(spec["ylabel"])
+    from matplotlib.lines import Line2D
+
+    handles, names = ax.get_legend_handles_labels()
+    handles += [
+        Line2D([], [], color="k", ls="-", label="statistics only"),
+        Line2D([], [], color="k", ls="--", label="with 4 % floor"),
+    ]
+    ax.legend(handles=handles, title=spec["legend_title"], loc="upper right",
+              ncol=1, fontsize=6.0, title_fontsize=6.2)
+    ax.set_ylim(*spec["ylim"])
+
+    two = spec["two_station"]
+    derived = {}
+    for t, tag in zip(labels, spec["t_tags"]):
+        derived[f"e10_lmin_stat_{tag}"] = get(two, t, spec["case_stat"])
+        derived[f"e10_lmin_floor_{tag}"] = get(two, t, spec["case_floor"])
+    f90 = get(two, labels[spec["t_tags"].index("90d")], spec["case_floor"])
+    f1y = get(two, labels[spec["t_tags"].index("1yr")], spec["case_floor"])
+    derived["e10_floor_gain_pct"] = 100.0 * (1.0 - f1y / f90)
+    gains = res.json(spec["gain_artifact"])["gains"]
+    derived["e10_gain3_pct"] = 100.0 * max(
+        float(v) for k, v in gains.items() if k.startswith(spec["gain_prefix"])
+        and "rho" not in k
+    )
+    _save(fig, out)
+    return derived
+
+
 def _as_list(value) -> list:
     if value is None:
         return []
@@ -1315,6 +1388,8 @@ td.key { font-variant-numeric: tabular-nums; }
         border-radius: 1.2mm; padding: 1.8mm 3mm .6mm; margin: 0 0 2.8mm; }
 .defs h2 { margin: 0 0 1.2mm; border-bottom: none; padding: 0; }
 .defs p { font-size: 8.3pt; margin: 0 0 1.1mm; color: #26384c; }
+.e10 { display: grid; grid-template-columns: 1.12fr 1fr; gap: 4mm; align-items: start; }
+.e10 ul { margin-top: 0; }
 .regen { font-size: 7.4pt; color: #5b6b7c; margin-top: 3.2mm; }
 figure { margin: 0; break-inside: avoid; }
 figure img { width: 100%; height: auto; display: block; border: .4pt solid #e3e8ee;
@@ -1370,14 +1445,28 @@ def _html(cfg: dict, values: dict, rows: list[dict], figures: list[dict],
     )
 
     fig_html = []
+    e10_fig_html = ""
     for index, figure in enumerate(figures, start=1):
         img = _b64_png(figure["path"])
-        fig_html.append(
+        block = (
             "<figure>"
             f'<img src="data:image/png;base64,{img}" alt="{esc(figure["title"])}">'
             f"<figcaption><b>Figure {index}.</b> "
             f"{esc(fmt(figure['caption'], values))}</figcaption>"
             "</figure>"
+        )
+        if figure.get("placement") == "e10":
+            e10_fig_html = block
+        else:
+            fig_html.append(block)
+
+    e10_html = ""
+    e10_cfg = cfg.get("e10_section")
+    if e10_cfg and values.get("e10_ok"):
+        items = "".join(f"<li>{fmt(item, values)}</li>" for item in e10_cfg["items"])
+        e10_html = (
+            f"<section><h2>{esc(e10_cfg['heading'])}</h2>"
+            f'<div class="e10"><ul>{items}</ul>{e10_fig_html}</div></section>'
         )
 
     generated = provenance["generated"]
@@ -1411,6 +1500,7 @@ def _html(cfg: dict, values: dict, rows: list[dict], figures: list[dict],
 {table_html}
 </section>
 
+{e10_html}
 <section>
 <h2>Open items / next</h2>
 <ul>{open_html}</ul>
@@ -1521,6 +1611,7 @@ def build(
     figure_specs = config.get("figures", {})
     figures: list[dict] = []
     drawers = {
+        "lmin": fig_lmin,
         "size": fig_size,
         "direction": fig_direction,
         "depth": fig_depth,
@@ -1556,8 +1647,11 @@ def build(
             derived = {}
             pending[f"figure:{name}"] = f"{type(exc).__name__}: {exc}"
         values.update(derived)
+        if spec.get("placement") == "e10" and not blocked:
+            values["e10_ok"] = True
         figures.append(
-            {"path": path, "title": spec["title"], "caption": spec["caption"]}
+            {"path": path, "title": spec["title"], "caption": spec["caption"],
+             "placement": spec.get("placement", "grid")}
         )
 
     # Provenance: every artifact referenced anywhere in the config.
@@ -1711,7 +1805,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  - {key}: {reason}")
     if result["pdf"] and result["pages"] > 3:
         print(
-            f"WARNING: PDF has {result['pages']} pages (target <= 2, <= 3 with E07 figure)",
+            f"WARNING: PDF has {result['pages']} pages (target <= 2)",
             file=sys.stderr,
         )
     return 0

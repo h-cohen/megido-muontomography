@@ -136,6 +136,24 @@ def main():
     ap.add_argument("--det-tilt-dir", type=int, default=None, choices=(1, -1),
                     help="tilt towards +Y (+1) or -Y (-1) (default: "
                          "geometry.det_tilt_dir, else +1)")
+    ap.add_argument("--sigma-hit-mm", type=float, default=0.0,
+                    help="Gaussian smearing of the layer hit positions [mm] "
+                         "(E10; default 0 = bit-identical to the unsmeared "
+                         "chain)")
+    ap.add_argument("--sigma-hit-total-mm", type=float, default=None,
+                    help="E10: target TOTAL hit resolution [mm]; the added "
+                         "smearing is sqrt(total^2 - intrinsic^2) "
+                         "(requires --sigma-intr-mm; overrides --sigma-hit-mm)")
+    ap.add_argument("--sigma-intr-mm", type=float, default=None,
+                    help="intrinsic sim hit resolution [mm], measured from the "
+                         "null (position_vs_truth rms)")
+    ap.add_argument("--keyed-rng", action="store_true",
+                    help="E10: event-keyed RNG for the digitiser and the "
+                         "smearing (paired null/void runs digitise identically "
+                         "where the simulation is identical); default off = "
+                         "the historical stream, bit-identical")
+    ap.add_argument("--det-azimuth-deg", type=float, default=None,
+                    help="detector azimuth_y [deg] (default: the config's)")
     ap.add_argument("--summary", default=None,
                     help="run summary.txt (default <sim>.summary.txt)")
     ap.add_argument("-o", "--out", default=None, help="output directory")
@@ -156,6 +174,13 @@ def main():
         cfg["position"]["phase_offset_cm"] = args.phase_offset_cm
     if args.efficiency_0p95:
         cfg["efficiency"]["per_layer"] = list(cfg["efficiency"]["variant_0p95"])
+    if args.det_azimuth_deg is not None:
+        cfg["geometry"]["det_azimuth_y_deg"] = float(args.det_azimuth_deg)
+    if args.sigma_hit_total_mm is not None:
+        if args.sigma_intr_mm is None:
+            raise SystemExit("--sigma-hit-total-mm needs --sigma-intr-mm")
+        args.sigma_hit_mm = dg.sigma_add_mm(args.sigma_hit_total_mm,
+                                            args.sigma_intr_mm)
     if args.det_tilt_deg is not None:
         cfg["geometry"]["det_tilt_deg"] = float(args.det_tilt_deg)
     if args.det_tilt_dir is not None:
@@ -167,7 +192,10 @@ def main():
                      flag_floor_adc=args.flag_floor_adc,
                      gain_spread=args.gain_spread,
                      pedestal_neighbour=args.pedestal_neighbour,
-                     edge_delete_single=args.edge_delete_single)
+                     edge_delete_single=args.edge_delete_single,
+                     keyed=args.keyed_rng)
+    dg.smear_hits(cl, args.sigma_hit_mm, seed=args.seed,
+                  event_ids=data["events"]["event"] if args.keyed_rng else None)
     tracks = dg.reconstruct(cl, cfg)
     summary = dg.summarise(data["events"], data["bars"], cl, tracks, cfg)
     summary["inputs"] = {
@@ -185,6 +213,16 @@ def main():
         "det_tilt_dir": int(cfg["geometry"].get("det_tilt_dir", 1)),
         "summary": os.path.relpath(os.path.abspath(run["summary_path"]), ROOT),
     }
+
+    if args.sigma_hit_mm:       # key absent at sigma = 0: output unchanged
+        summary["inputs"]["sigma_hit_mm"] = float(args.sigma_hit_mm)
+    if args.sigma_hit_total_mm is not None:
+        summary["inputs"]["sigma_hit_total_mm"] = float(args.sigma_hit_total_mm)
+        summary["inputs"]["sigma_intr_mm"] = float(args.sigma_intr_mm)
+    if args.keyed_rng:          # E10 mode keys; absent in the default mode
+        summary["inputs"]["keyed_rng"] = True
+        summary["inputs"]["det_azimuth_y_deg"] = float(
+            cfg["geometry"]["det_azimuth_y_deg"])
 
     summary["exposure_s"] = run["exposure_s"]
     summary["events_generated"] = run["events"]

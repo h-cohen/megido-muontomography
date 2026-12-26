@@ -89,3 +89,10 @@ the shape passes at only 2/8 stations (p-values 9.4e-5 … 0.29), a real ~10 σ 
 dipole is present at sw_stairs, the tight-disk normalisation explains the E03→E07 difference
 at sw_stairs only, T13 fails as badged, and the two-station void anchor remains
 under-powered (~30× exposure) and uninformative for 3D localisation.
+
+## r1_fixes provenance
+
+Carried over from the pre-regeneration `closure.json` (`runs/E07_closure/closure.prepatch.json`); the regenerated artifact no longer carries this top-level key:
+
+- added per-station shape block (n_bins, dof, chi2/dof_at_k, p_value_at_k)
+- added per-station residual dipole_fit (OLS on standardized residual, 1/tx/ty/r^2)

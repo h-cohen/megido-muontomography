@@ -55,6 +55,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools/analysis"))
 sys.path.insert(0, os.path.join(ROOT, "tools/surrogate"))
 
 import void_detection as vd  # noqa: E402
+from disk_radius import read_disk_radius_m  # noqa: E402
 from surrogate.geometry import Station, load_meshes  # noqa: E402
 from surrogate.kernel import build_kernel, build_msc_kernel  # noqa: E402
 from surrogate.model import (StationOpacities, acceptance_map,  # noqa: E402
@@ -192,12 +193,12 @@ def kernel_widths(tracks, station, x_med):
     return out
 
 
-def disk_crosscheck(station, e07_tracks, x_map):
+def disk_crosscheck(station, e07_tracks, x_map, disk_radius_m):
     """Same-station E07 (0.479 m disk) vs E03 null60 (2 m disk) rate ratio.
 
     ``runs/E03_null60`` is the only other Geant4 run of the sw_stairs station,
-    and it closed against this same r0 at 0.973 (chi2/dof 0.957, reproduced
-    exactly by this tool).  The two runs have the same geometry, the same
+    and it closed against this same r0 at 0.973 (chi2/dof 0.957; quoted from
+    its artifact, not recomputed by this tool).  The two runs have the same geometry, the same
     sampled-zenith and per-track opacity distributions (percentiles agree to
     1 deg / 1 m.w.e.) and differ only in the generation disk: 2 m there, the
     C01 tight disk (0.479 m) here.  The measured rate ratio in the *same* bins
@@ -219,7 +220,7 @@ def disk_crosscheck(station, e07_tracks, x_map):
     th = np.degrees(np.arctan(np.hypot(station.cx, station.cy)))
     g = (ra > 0) & (rb > 0) & (th < 45.5)
     out = {"reference": "runs/E03_null60 (generation disk radius 2.0 m)",
-           "this_run_disk_m": 0.479327,
+           "this_run_disk_m": float(disk_radius_m),
            "n_bins": int(g.sum()),
            "ratio_total": float(rb[g].sum() / ra[g].sum()),
            "ratio_median_per_bin": float(np.median(rb[g] / ra[g])),
@@ -347,6 +348,7 @@ def closure_station(st, S, K, M, k_info, m_info, badge, refresh=False):
     tracks = vd.load_tracks(os.path.join(ROOT, "runs", st["tag"],
                                          "digi/tracks.npz"))
     rec, tru, exp, n_tracks = measured_maps(tracks, station)
+    disk_r = read_disk_radius_m(os.path.join("runs", st["tag"], "sim/rock.root"))
     wmax = float(st["window"]["theta_max_deg"])
     pred = predicted_reco_map(station, S, opac.X, K, msc=M, theta_max_deg=wmax)
     # negative control for the tilt frame: the same r0 seen through the
@@ -410,10 +412,10 @@ def closure_station(st, S, K, M, k_info, m_info, badge, refresh=False):
             "K_sigma_2d_deg": k_info.get("sigma_deg_2d"),
             "M_sigma_2d_deg": m_info.get("sigma_deg_2d")},
         "generator": {
-            "disk_radius_m": 0.479327,
-            "disk_basis": "C01 tight disk (the E02/E03/S01 closure runs used "
-                          "2.0 m; only the E07 runs use the tight disk)",
-            "disk_crosscheck": (disk_crosscheck(station, tracks, x)
+            "disk_radius_m": disk_r,
+            "disk_basis": "read from the run's rock.root.meta.json (what the "
+                          "generator used; E03_null60 reference = 2.0 m)",
+            "disk_crosscheck": (disk_crosscheck(station, tracks, x, disk_r)
                                 if st["station"] == "sw_stairs_15m_az61"
                                 else None)},
         "theta_world_range_deg": [float(thw_deg[sel_reco].min()),

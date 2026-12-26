@@ -1,0 +1,114 @@
+{
+  "_comment": "E10 configuration (spec experiments/specs/E10_multistation_void_size.md). Read by tools/analysis/e10_plan.py and scripts/run_e10.sh. No literals elsewhere.",
+  "design": "runs/E10_design/recommended.json",
+  "design_key": "3st sw+T06+T10",
+  "void": {
+    "centre_itm_m": [
+      217401.125,
+      721136.125,
+      143.62
+    ],
+    "yaw_deg": 61.0,
+    "material": "G4_AIR",
+    "sizes_m_stage2": [
+      2.0,
+      3.0,
+      4.0
+    ],
+    "window_size_m": 4.0
+  },
+  "stations": {
+    "sw_stairs_15m_az61": "configs/geometry/sw_stairs_15m_az61_full.cfg",
+    "T06_along_t0": "runs/E07_stations/T06_along_t0/terrain.cfg",
+    "T10_along_t45m": "runs/E07_stations/T10_along_t45m/terrain.cfg"
+  },
+  "stage2_order": [
+    "sw_stairs_15m_az61",
+    "T06_along_t0",
+    "T10_along_t45m"
+  ],
+  "generator": {
+    "disk_radius_m": 2.0,
+    "margin_deg": 5.0,
+    "outside_air": "vacuum",
+    "sim_binary": "sim/build_e07/megiddo_sim",
+    "threads": 32,
+    "thread_clamp": 48,
+    "threads_preferred": 48
+  },
+  "stage1": {
+    "station": "sw_stairs_15m_az61",
+    "void_size_m": 4.0,
+    "runs": [
+      {
+        "kind": "null",
+        "disk_radius_m": 2.0,
+        "n_events": 1000000,
+        "seed_group": 0
+      },
+      {
+        "kind": "void",
+        "disk_radius_m": 2.0,
+        "n_events": 1000000,
+        "seed_group": 0
+      },
+      {
+        "kind": "null",
+        "disk_radius_m": 3.0,
+        "n_events": 2000000,
+        "seed_group": 1
+      }
+    ]
+  },
+  "seeds": {
+    "base": 20261221
+  },
+  "cost": {
+    "reference_run": "E03_null60",
+    "reference_results_run_id": "E03_null60",
+    "conservative_bytes_per_event": 55.0,
+    "thread_scaling_exponent": 1.0,
+    "budget_wall_h": 200.0,
+    "budget_output_gb": 50.0,
+    "stage1_wall_cap_h": 12.0,
+    "budget_thread_equivalents": 32
+  },
+  "digitisation": {
+    "sigma_hit_total_mm_nominal": 4.0,
+    "sigma_hit_total_mm_variants": [
+      3.5,
+      4.5
+    ],
+    "sigma_intr_mm_default_if_unmeasured": 2.0,
+    "keyed_rng": true,
+    "seed": 12345,
+    "config": "configs/digitisation/position3_v1.yaml"
+  },
+  "stage2": {
+    "sigma_a_target": {
+      "2": 0.2,
+      "3": 0.15,
+      "4": 0.15
+    },
+    "sizes_by_station": {
+      "sw_stairs_15m_az61": [
+        2,
+        3,
+        4
+      ],
+      "T06_along_t0": [
+        2,
+        3,
+        4
+      ],
+      "T10_along_t45m": [
+        3,
+        4
+      ]
+    },
+    "surrogate_exposure_s": 7776000.0,
+    "note": "Amendment D: N from the measured Stage-1 paired gain (sizing_artifact); surrogate placeholder is fallback only",
+    "sizing_artifact": "runs/E10_stage1_analysis/stage2_digi.json",
+    "sizing_ms_threads": 32
+  }
+}

@@ -516,7 +516,38 @@ def _layer_sigma(cfg):
     return np.array([sig[asic[i]] for i in range(n)], dtype=float)
 
 
-def _spurious_charge(rng, sigma, thr_sigma, size):
+# ------------------------------------------------- event-keyed RNG (E10, opt-in)
+_M64 = np.uint64(0xFFFFFFFFFFFFFFFF)
+
+
+def _mix64(x):
+    """splitmix64 finaliser on a uint64 array (wraps silently)."""
+    with np.errstate(over="ignore"):
+        x = np.asarray(x, dtype=np.uint64)
+        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+        return x ^ (x >> np.uint64(31))
+
+
+def keyed_uniform(seed, tag, *keys):
+    """Uniform(0,1) per element, a pure function of (seed, tag, keys...).
+
+    Each key is an integer array (broadcast together).  The value of an
+    element does not depend on which other rows are present, so two runs that
+    store different row sets draw identical numbers for identical
+    (event, layer, bar, ...) keys.  Strictly inside (0, 1).
+    """
+    with np.errstate(over="ignore"):
+        h = _mix64(np.uint64(int(seed) & 0xFFFFFFFFFFFFFFFF)
+                   + np.uint64(0x9E3779B97F4A7C15) * np.uint64(int(tag) + 1))
+        for k in keys:
+            k = np.asarray(k).astype(np.int64).astype(np.uint64)
+            h = _mix64(h ^ (k * np.uint64(0xD6E8FEB86659FD93)
+                            + np.uint64(0xA5A5A5A5A5A5A5A5)))
+    return ((h >> np.uint64(11)).astype(np.float64) + 0.5) / 9007199254740992.0
+
+
+def _spurious_charge(rng, sigma, thr_sigma, size, u=None):
     """|N(0, sigma)| conditional on exceeding thr_sigma sigma (exact sampling).
 
     z = -Phi^-1(Phi(-k) * (1-U)) with U uniform, q = sigma * z.  The old code
@@ -526,7 +557,8 @@ def _spurious_charge(rng, sigma, thr_sigma, size):
     """
     from scipy.special import ndtri
 
-    u = rng.random(size)
+    if u is None:
+        u = rng.random(size)
     c = 0.5 * math.erfc(thr_sigma / math.sqrt(2.0))   # Phi(-k)
     z = -ndtri(c * (1.0 - u))
     return np.abs(z) * np.asarray(sigma, dtype=float)
@@ -534,7 +566,7 @@ def _spurious_charge(rng, sigma, thr_sigma, size):
 
 def digitise(events, bars, cfg, seed=12345, flag_floor_adc=0.0,
              gain_spread=0.0, pedestal_neighbour=False,
-             edge_delete_single=False):
+             edge_delete_single=False, keyed=False):
     """Apply physical-bar light sharing, noise, thresholds and clustering.
 
     One `events` row = one generated event that deposited energy in >= 1 bar.
@@ -561,6 +593,13 @@ def digitise(events, bars, cfg, seed=12345, flag_floor_adc=0.0,
                          bar n_bars-1 (the measured offline selection; T03 §7).
                          The layer then has no hit, so a 4-of-4 track is lost -
                          exactly what the measured `HistsOut` sample shows.
+
+    keyed              opt-in (E10): every random number is a pure function of
+                         (seed, event id, layer, bar, ...) instead of one
+                         global stream over the stored rows, so a null and a
+                         void run digitise identically every event whose
+                         simulation is identical.  Default False = the
+                         historical stream, bit-identical.
 
     Returns a `Clusters` object (matrices n_events x n_layers plus a flat
     cluster table for diagnostics).
@@ -616,12 +655,21 @@ def digitise(events, bars, cfg, seed=12345, flag_floor_adc=0.0,
     # ---- per-layer efficiency (not measurable, characterisation §7)
     eps_of_group = np.asarray(d.efficiency, dtype=float)[np.arange(n_groups)
                                                          % n_layers]
-    kept = rng.random(n_groups) < eps_of_group
+    if keyed:
+        g_ev = np.repeat(ev_ids, n_layers)
+        g_lay = np.tile(np.arange(n_layers), n_ev)
+        kept = keyed_uniform(seed, 1, g_ev, g_lay) < eps_of_group
+    else:
+        kept = rng.random(n_groups) < eps_of_group
 
     # ---- signal charge per physical bar (physical bars, not virtual cells)
     q_sig = signal_charge(edep, d.edep_per_cm_mip, d.adc_per_cm) * kept[g_row]
     sig_row = np.array([d.sigma_by_asic.get(int(a), 0.0) for a in asic])
-    q_obs = q_sig + rng.normal(0.0, sig_row)
+    if keyed:
+        from scipy.special import ndtri
+        q_obs = q_sig + sig_row * ndtri(keyed_uniform(seed, 2, ev_ids[own], lay, bar))
+    else:
+        q_obs = q_sig + rng.normal(0.0, sig_row)
     if gain_spread:
         gains = 1.0 + gain_spread * rng.normal(size=(n_layers, n_bars))
         q_obs = q_obs * gains[lay, bar]
@@ -644,12 +692,27 @@ def digitise(events, bars, cfg, seed=12345, flag_floor_adc=0.0,
     # ---- spurious flags in every layer (including layers not crossed)
     spur = np.asarray(d.spurious_per_layer, dtype=float)[np.arange(n_groups)
                                                          % n_layers]
-    n_sp = rng.poisson(spur, size=n_groups)
+    if keyed:
+        from scipy.stats import poisson as _poisson
+        u_n = keyed_uniform(seed, 3, g_ev, g_lay)
+        n_sp = np.where(spur > 0, _poisson.ppf(u_n, np.maximum(spur, 1e-300)),
+                        0).astype(np.int64)
+    else:
+        n_sp = rng.poisson(spur, size=n_groups)
     n_sp_tot = int(n_sp.sum())
     sp_group = np.repeat(np.arange(n_groups), n_sp)
-    sp_bar = rng.integers(0, n_bars, size=n_sp_tot)
+    if keyed:
+        j_in = np.arange(n_sp_tot) - np.repeat(np.cumsum(n_sp) - n_sp, n_sp)
+        sp_bar = np.minimum((keyed_uniform(seed, 4, g_ev[sp_group], g_lay[sp_group],
+                                           j_in) * n_bars).astype(np.int64),
+                            n_bars - 1)
+    else:
+        sp_bar = rng.integers(0, n_bars, size=n_sp_tot)
     sp_sig = _layer_sigma(cfg)[sp_group % n_layers] if n_sp_tot else np.zeros(0)
-    sp_q = np.minimum(_spurious_charge(rng, sp_sig, d.threshold_sigma, n_sp_tot),
+    u_sp = (keyed_uniform(seed, 5, g_ev[sp_group], g_lay[sp_group], j_in)
+            if keyed and n_sp_tot else None)
+    sp_q = np.minimum(_spurious_charge(rng, sp_sig, d.threshold_sigma, n_sp_tot,
+                                       u=u_sp),
                       d.full_scale_adc)
     if flag_floor_adc and n_sp_tot:
         # the measured flag is a charge cut, so electronic noise alone cannot
@@ -848,6 +911,46 @@ def digitise(events, bars, cfg, seed=12345, flag_floor_adc=0.0,
         "n_hits": chosen_size.astype(np.int16),
         "n_clusters": n_clusters_flat[gs].astype(np.int16),
     }
+    return cl
+
+
+# ---------------------------------------------------------------- hit smearing
+
+
+def sigma_add_mm(total_mm, intrinsic_mm):
+    """Smearing to add so that intrinsic (+) added = total, in quadrature."""
+    total_mm, intrinsic_mm = float(total_mm), float(intrinsic_mm)
+    if total_mm < intrinsic_mm:
+        raise ValueError(f"total resolution {total_mm} mm is below the "
+                         f"intrinsic {intrinsic_mm} mm")
+    return math.sqrt(total_mm ** 2 - intrinsic_mm ** 2)
+
+
+def smear_hits(cl, sigma_mm, seed=12345, event_ids=None):
+    """Gaussian smearing of the reconstructed layer positions (E10).
+
+    Adds N(0, sigma_mm) [mm] to every finite ``cl.x`` [cm] entry, in place.
+    ``sigma_mm`` is the *added* smearing (see :func:`sigma_add_mm`).  Default
+    stream: array-position draws from a separate RNG ``[seed, 0xE10]`` (the
+    digitiser's stream is untouched).  With ``event_ids`` (keyed mode) the
+    noise is a pure function of (seed, event id, layer), so identical events
+    in two runs get identical smearing.  ``sigma_mm == 0`` returns without
+    touching ``cl`` (bit-identical output).
+    """
+    sigma_mm = float(sigma_mm)
+    if not (sigma_mm >= 0.0 and np.isfinite(sigma_mm)):
+        raise ValueError(f"sigma_hit_mm must be finite and >= 0, got {sigma_mm}")
+    if sigma_mm == 0.0:
+        return cl
+    if event_ids is None:
+        rng = np.random.default_rng([int(seed), 0xE10])
+        noise = rng.normal(0.0, sigma_mm / 10.0, size=cl.x.shape)
+    else:
+        from scipy.special import ndtri
+        ev = np.asarray(event_ids, dtype=np.int64)[:, None]
+        lay = np.arange(cl.x.shape[1])[None, :]
+        noise = (sigma_mm / 10.0) * ndtri(keyed_uniform(seed, 6, ev, lay))
+    cl.x = np.where(np.isfinite(cl.x), cl.x + noise, cl.x)
     return cl
 
 
