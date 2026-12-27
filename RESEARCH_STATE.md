@@ -1,4 +1,4 @@
-# Research state (compact) — 2026-12-26
+# Research state (compact) — 2026-12-27
 
 ## Goal / phase
 - Goal (user): analyse the real detector with Geant4 simulation normalised to the **calibrated flux** (measured open sky × simulated transmission), and quantify how well voids of different size and location are detected. Part 1 = one station; Part 2 = multiple stations + 3D reconstruction (cafeteria SIRT/TV method). Program: `experiments/specs/PROGRAM_void_capability.md`.
